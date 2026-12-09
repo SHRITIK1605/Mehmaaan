@@ -542,20 +542,22 @@
 }
 
 .mh-how-grid {
+  /* desktop proportions kept in one row, scaled to the viewport */
+  --wu: min(1px, calc((100vw - 48px) / 1180));
   width: min(1180px, calc(100% - 48px));
   margin: 0 auto;
   display: grid;
-  grid-template-columns: minmax(0, 725px) minmax(0, 390px);
-  gap: 65px;
+  grid-template-columns: minmax(0, 725fr) minmax(0, 390fr);
+  gap: calc(65 * var(--wu));
 }
 
 .mh-step {
   width: 100%;
   display: grid;
-  grid-template-columns: 45px 1fr 100px;
-  gap: 15px;
+  grid-template-columns: calc(45 * var(--wu, 1px)) 1fr calc(100 * var(--wu, 1px));
+  gap: calc(15 * var(--wu, 1px));
   align-items: center;
-  padding: 23px 0;
+  padding: calc(23 * var(--wu, 1px)) 0;
   border-top: 1px solid #cfcec3;
   background: none;
   text-align: left;
@@ -574,7 +576,7 @@
 .mh-step b {
   font-family: "Instrument Serif", serif;
   font-weight: 400;
-  font-size: 30px;
+  font-size: calc(30 * var(--wu, 1px));
   color: #b86f52;
 }
 
@@ -582,13 +584,13 @@
   display: block;
   font-family: "Instrument Serif", serif;
   font-weight: 400;
-  font-size: 24px;
+  font-size: calc(24 * var(--wu, 1px));
 }
 
 .mh-step span {
   color: #74766f;
-  font-size: 13px;
-  line-height: 22.1px;
+  font-size: max(12px, calc(13 * var(--wu, 1px)));
+  line-height: 1.7;
 }
 
 .mh-step em {
@@ -599,9 +601,9 @@
 
 .mh-step small {
   justify-self: end;
-  font-size: 16px;
+  font-size: max(11px, calc(16 * var(--wu, 1px)));
   font-weight: 700;
-  letter-spacing: 1.92px;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
@@ -613,8 +615,22 @@
   margin: 18px 0 0;
   font-family: "Instrument Serif", serif;
   font-weight: 400;
-  font-size: 48px;
-  line-height: 48px;
+  font-size: calc(48 * var(--wu, 1px));
+  line-height: 1;
+}
+
+/* readability limit reached: steps above, heading below */
+@media (max-width: 860px) {
+  .mh-how-grid {
+    --wu: 1px;
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .mh-how-copy,
+  .mh-how-copy h2 {
+    text-align: left;
+  }
 }
 
 .mh-compare {
@@ -973,14 +989,8 @@
 }
 
 @media (max-width: 1100px) {
-  .mh-how-grid,
   .mh-compare {
     grid-template-columns: 1fr;
-  }
-
-  .mh-how-copy,
-  .mh-how-copy h2 {
-    text-align: left;
   }
 
   .mh-links {
