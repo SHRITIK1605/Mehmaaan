@@ -70,7 +70,7 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
 
   return (
     <div className="mh">
-      <div className="mh-bar">Mehmaan Nawazi, reimagined</div>
+      <div className="mh-bar">Mehmaaan Nawazi, reimagined</div>
       <header className="mh-header">
         <nav className="mh-nav">
           <Link to="/" aria-label="mehmaaan home"><Brand /></Link>
@@ -101,7 +101,7 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
             <button className="mh-btn" type="button" onClick={() => setOpen(true)}>Early Access Registration ↗</button>
             <button className="mh-btn ghost" type="button" onClick={() => go("experience")}>Discover the experience</button>
           </div>
-          <p className="mh-note">30 Day Free Trial + 51% OFF on Early Registrations by 31st Dec 2026</p>
+          <p className="mh-note">15 Day Free Trial + 51% OFF on Early Registrations by 31st Dec 2026</p>
         </div>
         <div className="mh-visual" ref={visualRef}>
           <div className="mh-visual-canvas">
@@ -259,7 +259,7 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
           <div>
             <Brand small />
             <div className="brand">mehmaaan</div>
-            <p className="blurb">Mehmaan Nawazi, reimagined. Thoughtful technology for a more personal guest experience.</p>
+            <p className="blurb">Mehmaaan Nawazi, reimagined. Thoughtful technology for a more personal guest experience.</p>
           </div>
           <div>
             <h3>Explore</h3>
@@ -281,7 +281,7 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
         </div>
         <div className="mh-copy">
           <span>© 2026 Mehmaaan. Thoughtfully made for hospitality.</span>
-          <span>Made with the spirit of Mehmaan Nawazi.</span>
+          <span>Made with the spirit of Mehmaaan Nawazi.</span>
         </div>
       </footer>
       {open ? <EarlyAccessModal onClose={closeModal} /> : null}

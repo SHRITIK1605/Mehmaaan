@@ -102,7 +102,7 @@ export function EarlyAccessModal({ onClose }: Props) {
             <h2 id={titleId}>You’re on the list.</h2>
             <p>We’ll write to {fields.contact.trim()} before 31 December 2026.</p>
             <p className="mh-offer">
-              <strong>30 Day Free Trial</strong>
+              <strong>15 Day Free Trial</strong>
               + 51% OFF on Early Registrations by 31st Dec 2026
             </p>
             <button className="mh-btn" type="button" onClick={onClose}>
@@ -114,7 +114,7 @@ export function EarlyAccessModal({ onClose }: Props) {
             <p className="mh-kicker">Early access</p>
             <h2 id={titleId}>Register for early access</h2>
             <p className="mh-offer" role="note">
-              <strong>30 Day Free Trial</strong>
+              <strong>15 Day Free Trial</strong>
               + 51% OFF on Early Registrations by 31st Dec 2026
             </p>
             <p className="mh-modal-lead">Name and a way to reach you. Everything else can wait.</p>
