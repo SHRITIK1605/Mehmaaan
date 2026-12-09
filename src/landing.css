@@ -379,8 +379,9 @@
   --bu: min(1px, calc((100vw - 48px) / 1180));
   width: min(1180px, calc(100% - 48px));
   margin: 28px auto 10px;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  /* equal gaps: first item flush left, last flush right */
+  display: flex;
+  justify-content: space-between;
   gap: calc(24 * var(--bu));
   min-height: 120px;
   align-items: center;
@@ -390,7 +391,6 @@
   display: flex;
   gap: calc(14 * var(--bu));
   align-items: center;
-  justify-content: center;
   background: none;
   border: 0;
   padding: 0;
@@ -423,21 +423,26 @@
 @media (max-width: 1024px) {
   .mh-benefits {
     --bu: 1px;
-    grid-template-columns: repeat(2, 1fr);
+    display: grid;
+    /* two tidy columns with matching left edges, centred as a block */
+    grid-template-columns: repeat(2, max-content);
+    justify-content: center;
+    column-gap: 72px;
     row-gap: 28px;
   }
 }
 
 @media (max-width: 560px) {
   .mh-benefits {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: 16px;
     align-items: start;
   }
 
   .mh-benefit {
     flex-direction: column;
-    align-items: center;
-    text-align: center;
+    align-items: flex-start;
+    text-align: left;
     gap: 10px;
   }
 
