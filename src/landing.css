@@ -142,7 +142,7 @@
 }
 
 .mh-btn.mh-btn-head:hover {
-  background-image: linear-gradient(120deg, #233f35 0%, #2f5a4a 45%, #b86f52 100%);
+  background-image: linear-gradient(120deg, #1a3129 0%, #2f5a4a 55%, #4f8a6f 100%);
   background-position: 100% 0%;
   box-shadow: 0 6px 18px rgba(35, 63, 53, 0.25);
 }
@@ -390,6 +390,7 @@
   display: flex;
   gap: calc(14 * var(--bu));
   align-items: center;
+  justify-content: center;
   background: none;
   border: 0;
   padding: 0;
@@ -435,7 +436,8 @@
 
   .mh-benefit {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
+    text-align: center;
     gap: 10px;
   }
 
@@ -1222,7 +1224,7 @@
 }
 
 .mh-dialog .mh-btn.mh-submit:hover {
-  background-image: linear-gradient(120deg, #233f35 0%, #2f5a4a 45%, #b86f52 100%);
+  background-image: linear-gradient(120deg, #1a3129 0%, #2f5a4a 55%, #4f8a6f 100%);
   background-position: 100% 0%;
   box-shadow: 0 6px 18px rgba(35, 63, 53, 0.25);
 }
