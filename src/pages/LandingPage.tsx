@@ -58,11 +58,6 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  function enterProduct(path: string) {
-    if (loggedIn) navigate(path);
-    else setOpen(true);
-  }
-
   function closeModal() {
     setOpen(false);
     if (startOpen || params.get("register") === "1") navigate("/", { replace: true });
@@ -78,7 +73,7 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
             <button type="button" onClick={() => go("experience")}>The experience</button>
             <button type="button" onClick={() => go("how")}>How it works</button>
             <button type="button" onClick={() => go("platform")}>Platform</button>
-            {loggedIn ? <Link to="/app/bookings">For hosts</Link> : <button type="button" onClick={() => setOpen(true)}>For hosts</button>}
+            {loggedIn ? <Link to="/app/bookings">For hosts</Link> : <button type="button" onClick={() => go("how")}>For hosts</button>}
           </div>
           <button className="mh-btn mh-btn-head" type="button" onClick={() => setOpen(true)}>
             Early Access
@@ -133,22 +128,22 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
       </section>
 
       <section className="mh-benefits" id="platform">
-        <button type="button" className="mh-benefit" onClick={() => enterProduct("/app/form")}>
+        <div className="mh-benefit">
           <img src="/landing/d48e3.svg" alt="" />
           <span><strong>Made for your property</strong><span>Custom check-in forms</span></span>
-        </button>
-        <button type="button" className="mh-benefit" onClick={() => enterProduct("/app/bookings")}>
+        </div>
+        <div className="mh-benefit">
           <img src="/landing/99382.svg" alt="" />
           <span><strong>Ready before arrival</strong><span>Digital guest verification</span></span>
-        </button>
-        <button type="button" className="mh-benefit" onClick={() => enterProduct("/app/today")}>
+        </div>
+        <div className="mh-benefit">
           <img src="/landing/9e7a6.svg" alt="" />
           <span><strong>One clear view</strong><span>Guest and booking dashboard</span></span>
-        </button>
-        <button type="button" className="mh-benefit" onClick={() => go("trust")}>
+        </div>
+        <div className="mh-benefit">
           <img src="/landing/052b7.svg" alt="" />
           <span><strong>Your data, your control</strong><span>Privacy-conscious by design</span></span>
-        </button>
+        </div>
       </section>
 
       <section className="mh-split" id="experience">
@@ -168,21 +163,21 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
       <section className="mh-how" id="how">
         <div className="mh-how-grid">
           <div>
-            <button className="mh-step" type="button" onClick={() => enterProduct("/app/bookings/new")}>
+            <div className="mh-step">
               <b>01</b>
               <span><strong>Create a booking</strong><span>Add stay details</span></span>
               <small>Set up</small>
-            </button>
-            <button className="mh-step" type="button" onClick={() => enterProduct("/app/bookings")}>
+            </div>
+            <div className="mh-step">
               <b>02</b>
               <span><strong>Send the check-in link</strong><span>Now OR at a scheduled time before checkin.</span></span>
               <small>Connect</small>
-            </button>
-            <button className="mh-step" type="button" onClick={() => enterProduct("/app/bookings")}>
+            </div>
+            <div className="mh-step">
               <b>03</b>
               <span><strong>Welcome them prepared</strong><span>Manage every checkins in one view & get your guest ready for a <em>WARM WELCOME!</em></span></span>
               <small>Welcome</small>
-            </button>
+            </div>
           </div>
           <div className="mh-how-copy">
             <p className="mh-kicker">Simple for hosts. Easy for guests.</p>
@@ -260,12 +255,6 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
             <Brand small />
             <div className="brand">mehmaaan</div>
             <p className="blurb">Mehmaaan Nawazi, reimagined. Thoughtful technology for a more personal guest experience.</p>
-          </div>
-          <div>
-            <h3>Explore</h3>
-            <button type="button" onClick={() => go("experience")}>The experience</button>
-            <button type="button" onClick={() => go("how")}>How it works</button>
-            <button type="button" onClick={() => go("platform")}>Platform</button>
           </div>
           <div>
             <h3>For hosts</h3>
