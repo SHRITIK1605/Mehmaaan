@@ -334,6 +334,10 @@
 
 .mh-phone-btn {
   display: block;
+  width: 100%;
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
   margin-top: 12px;
   background: #233f35;
   color: #f8f5ef;

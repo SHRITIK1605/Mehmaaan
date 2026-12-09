@@ -111,7 +111,7 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
             <div className="mh-field">Full name ·</div>
             <p className="mh-label">Identity document</p>
             <div className="mh-field">＋ Upload your ID · PDF or photo</div>
-            <Link className="mh-phone-btn" to="/checkin/arya-meera">Continue check-in →</Link>
+            <button className="mh-phone-btn" type="button" onClick={() => setOpen(true)}>Continue check-in →</button>
           </div>
           <div className="mh-float left">
             <strong>Before they arrive</strong>
