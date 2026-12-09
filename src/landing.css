@@ -387,6 +387,20 @@
   align-items: center;
 }
 
+/* light ornaments framing the row on both side edges */
+.mh-benefits::before,
+.mh-benefits::after {
+  content: "";
+  flex: none;
+  width: calc(72 * var(--bu));
+  height: calc(16 * var(--bu));
+  background: url("/landing/edge-ornament.svg") center / contain no-repeat;
+}
+
+.mh-benefits::after {
+  transform: scaleX(-1);
+}
+
 .mh-benefit {
   display: flex;
   gap: calc(14 * var(--bu));
@@ -429,6 +443,11 @@
     justify-content: center;
     column-gap: 72px;
     row-gap: 28px;
+  }
+
+  .mh-benefits::before,
+  .mh-benefits::after {
+    display: none;
   }
 }
 
