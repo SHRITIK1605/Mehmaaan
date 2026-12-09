@@ -215,7 +215,18 @@
 
 .mh-visual {
   position: relative;
+  height: calc(500px * var(--mh-s, 1));
+}
+
+/* Fixed 591x500 design canvas, scaled as a whole (see useCanvasScale) */
+.mh-visual-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 591px;
   height: 500px;
+  transform-origin: top left;
+  transform: scale(var(--mh-s, 1)) translateX(var(--mh-x, 0px));
 }
 
 .mh-arch {
@@ -819,7 +830,6 @@
 }
 
 @media (max-width: 1100px) {
-  .mh-hero,
   .mh-split,
   .mh-how-grid,
   .mh-compare,
@@ -828,22 +838,13 @@
     grid-template-columns: 1fr;
   }
 
+  .mh-hero {
+    gap: 32px;
+  }
+
   .mh-hero h1 {
-    font-size: 64px;
-    line-height: 0.95;
-  }
-
-  .mh-visual {
-    height: 520px;
-  }
-
-  .mh-arch {
-    left: 0;
-    width: min(100%, 543px);
-  }
-
-  .mh-float.right {
-    right: 12px;
+    font-size: clamp(56px, 7.6vw, 86px);
+    line-height: 0.86;
   }
 
   .mh-caption {
@@ -870,40 +871,6 @@
     padding: 36px 28px 32px;
   }
 
-  .mh-hero {
-    padding-top: 36px;
-  }
-
-  .mh-hero h1 {
-    font-size: 48px;
-    line-height: 0.95;
-  }
-
-  .mh-hero h1 span {
-    font-size: 32px;
-    line-height: 1.15;
-  }
-
-  .mh-visual {
-    height: auto;
-    min-height: 460px;
-  }
-
-  .mh-arch {
-    width: min(100%, 420px);
-    height: auto;
-    left: 50%;
-    transform: translateX(-50%);
-  }
-
-  .mh-phone {
-    left: 50%;
-    transform: translateX(-50%) rotate(-2deg);
-  }
-
-  .mh-float {
-    display: none;
-  }
 
   .mh-actions .mh-btn {
     min-height: 48px;
@@ -1029,6 +996,36 @@
 .mh-modal-success p {
   color: #686e64;
   line-height: 1.5;
+}
+
+@media (max-width: 720px) {
+  .mh-hero {
+    grid-template-columns: 1fr;
+    padding-top: 36px;
+  }
+
+  .mh-hero h1 {
+    font-size: 48px;
+    line-height: 0.95;
+  }
+
+  .mh-hero h1 span {
+    font-size: 32px;
+    line-height: 1.15;
+  }
+
+  /* Visual moves below the text; arch is centred and fills the width */
+  .mh-visual {
+    height: calc(530px * var(--mh-s, 1));
+  }
+
+  .mh-visual-canvas {
+    left: calc((100% - 543px * var(--mh-s, 1)) / 2);
+  }
+
+  .mh-float {
+    display: none;
+  }
 }
 
 @media (min-width: 720px) {

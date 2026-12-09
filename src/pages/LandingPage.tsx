@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useStore } from "../store";
 import { EarlyAccessModal } from "./EarlyAccessModal";
@@ -13,10 +13,36 @@ function Brand({ small = false }: { small?: boolean }) {
   );
 }
 
+/* Scales the hero visual as one fixed-size canvas so the phone always stays inside the arch. */
+function useCanvasScale() {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const update = () => {
+      const mobile = window.matchMedia("(max-width: 720px)").matches;
+      const base = mobile ? 543 : 591;
+      const scale = Math.min(1, el.clientWidth / base);
+      el.style.setProperty("--mh-s", String(scale));
+      el.style.setProperty("--mh-x", mobile ? "-48px" : "0px");
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    window.addEventListener("resize", update);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+  return ref;
+}
+
 export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
   const { loggedIn } = useStore();
   const navigate = useNavigate();
   const [params] = useSearchParams();
+  const visualRef = useCanvasScale();
   const [open, setOpen] = useState(startOpen || params.get("register") === "1");
 
   useEffect(() => {
@@ -72,7 +98,8 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
           </div>
           <p className="mh-note">30 Day Free Trial + 51% OFF on Early Registrations by 31st Dec 2026</p>
         </div>
-        <div className="mh-visual">
+        <div className="mh-visual" ref={visualRef}>
+          <div className="mh-visual-canvas">
           <img className="mh-arch" src="/landing/b2738.svg" alt="" />
           <div className="mh-phone">
             <div className="mh-phone-bar"><span>‹</span><strong>mehmaaan</strong><span>☰</span></div>
@@ -95,6 +122,7 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
             <strong>A warmer arrival</strong>
             <span>Less admin at the door.</span>
             <span>More time to host.</span>
+          </div>
           </div>
         </div>
       </section>
