@@ -1,0 +1,246 @@
+import { useEffect, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useStore } from "../store";
+import { EarlyAccessModal } from "./EarlyAccessModal";
+import "../landing.css";
+
+function Brand({ small = false }: { small?: boolean }) {
+  return (
+    <span className="mh-brand" style={small ? { fontSize: 11, letterSpacing: "-0.66px", color: "#6b7067" } : undefined}>
+      <span className="mh-mark" style={small ? { color: "#6b7067" } : undefined}>म</span>
+      {!small ? <span>mehmaaan</span> : null}
+    </span>
+  );
+}
+
+export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
+  const { loggedIn } = useStore();
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const [open, setOpen] = useState(startOpen || params.get("register") === "1");
+
+  useEffect(() => {
+    if (params.get("register") === "1") setOpen(true);
+  }, [params]);
+
+  function go(id: string) {
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function enterProduct(path: string) {
+    if (loggedIn) navigate(path);
+    else setOpen(true);
+  }
+
+  function closeModal() {
+    setOpen(false);
+    if (startOpen || params.get("register") === "1") navigate("/", { replace: true });
+  }
+
+  return (
+    <div className="mh">
+      <div className="mh-bar">Mehmaan Nawazi, reimagined</div>
+      <header className="mh-header">
+        <nav className="mh-nav">
+          <Link to="/" aria-label="mehmaaan home"><Brand /></Link>
+          <div className="mh-links">
+            <button type="button" onClick={() => go("experience")}>The experience</button>
+            <button type="button" onClick={() => go("how")}>How it works</button>
+            <button type="button" onClick={() => go("platform")}>Platform</button>
+            {loggedIn ? <Link to="/app/bookings">For hosts</Link> : <button type="button" onClick={() => setOpen(true)}>For hosts</button>}
+          </div>
+          <button className="mh-btn" type="button" onClick={() => setOpen(true)}>Early Access ↗</button>
+        </nav>
+      </header>
+
+      <section className="mh-hero">
+        <div>
+          <p className="mh-kicker">Thoughtful check-in for modern stays</p>
+          <h1>
+            Make Hospitality feel personal.
+            <span>Digital checkins</span>
+            <span>Personal welcomes</span>
+          </h1>
+          <div className="mh-actions">
+            <button className="mh-btn" type="button" onClick={() => setOpen(true)}>Early Access Registration ↗</button>
+            <button className="mh-btn ghost" type="button" onClick={() => go("experience")}>Discover the experience</button>
+          </div>
+          <p className="mh-note">30 Day Free Trial + 51% OFF on Early Registrations by 31st Dec 2026</p>
+        </div>
+        <div className="mh-visual">
+          <img className="mh-arch" src="/landing/b2738.svg" alt="" />
+          <div className="mh-phone">
+            <div className="mh-phone-bar"><span>‹</span><strong>mehmaaan</strong><span>☰</span></div>
+            <div className="mh-thumb" />
+            <h2>Welcome, Tanya.</h2>
+            <p>Your stay at Aarya Stays 3 BHK<br />Dec 14 — Dec 19 · 4 guests</p>
+            <div className="mh-progress"><i className="on" /><i /><i /></div>
+            <p className="mh-label">Guest details</p>
+            <div className="mh-field">Full name ·</div>
+            <p className="mh-label">Identity document</p>
+            <div className="mh-field">＋ Upload your ID · PDF or photo</div>
+            <Link className="mh-phone-btn" to="/checkin/arya-meera">Continue check-in →</Link>
+          </div>
+          <div className="mh-float left">
+            <strong>Before they arrive</strong>
+            <span>Guest details, documents</span>
+            <span>and signatures collected.</span>
+          </div>
+          <div className="mh-float right">
+            <strong>A warmer arrival</strong>
+            <span>Less admin at the door.</span>
+            <span>More time to host.</span>
+          </div>
+        </div>
+      </section>
+
+      <section className="mh-benefits" id="platform">
+        <button type="button" className="mh-benefit" onClick={() => enterProduct("/app/form")}>
+          <img src="/landing/d48e3.svg" alt="" />
+          <span><strong>Made for your property</strong><span>Custom check-in forms</span></span>
+        </button>
+        <button type="button" className="mh-benefit" onClick={() => enterProduct("/app/bookings")}>
+          <img src="/landing/99382.svg" alt="" />
+          <span><strong>Ready before arrival</strong><span>Digital guest verification</span></span>
+        </button>
+        <button type="button" className="mh-benefit" onClick={() => enterProduct("/app/today")}>
+          <img src="/landing/9e7a6.svg" alt="" />
+          <span><strong>One clear view</strong><span>Guest and booking dashboard</span></span>
+        </button>
+        <button type="button" className="mh-benefit" onClick={() => go("trust")}>
+          <img src="/landing/052b7.svg" alt="" />
+          <span><strong>Your data, your control</strong><span>Privacy-conscious by design</span></span>
+        </button>
+      </section>
+
+      <section className="mh-split" id="experience">
+        <div>
+          <p className="mh-kicker">The moments before the welcome</p>
+          <h2>They’ve travelled enough. <em>Don’t make check-in another task.</em></h2>
+          <p>After a long journey, guests want to put their bags down; not fill out forms, search for documents or wait while details are collected.</p>
+          <p>Mehmaaan moves the formalities online, before arrival, so the first moments at your property can feel like hospitality.</p>
+          <button className="mh-btn ghost" type="button" onClick={() => go("how")}>See how it works ↗</button>
+        </div>
+        <div className="mh-photo">
+          <div className="inset" />
+          <div className="mh-caption">The paperwork happens before the journey ends. The welcome happens when they arrive.</div>
+        </div>
+      </section>
+
+      <section className="mh-how" id="how">
+        <div className="mh-how-grid">
+          <div>
+            <button className="mh-step" type="button" onClick={() => enterProduct("/app/bookings/new")}>
+              <b>01</b>
+              <span><strong>Create a booking</strong><span>Add stay details</span></span>
+              <small>Set up</small>
+            </button>
+            <button className="mh-step" type="button" onClick={() => enterProduct("/app/bookings")}>
+              <b>02</b>
+              <span><strong>Send the check-in link</strong><span>Now OR at a scheduled time before checkin.</span></span>
+              <small>Connect</small>
+            </button>
+            <button className="mh-step" type="button" onClick={() => enterProduct("/app/bookings")}>
+              <b>03</b>
+              <span><strong>Welcome them prepared</strong><span>Manage every checkins in one view & get your guest ready for a <em>WARM WELCOME!</em></span></span>
+              <small>Welcome</small>
+            </button>
+          </div>
+          <div className="mh-how-copy">
+            <p className="mh-kicker">Simple for hosts. Easy for guests.</p>
+            <h2>From booking<br />to welcome, with<br />3 thoughtful steps</h2>
+          </div>
+        </div>
+      </section>
+
+      <section className="mh-compare">
+        <div>
+          <p className="mh-eyebrow terra">A BETTER RHYTHM TO HOSTING</p>
+          <h2>Less admin.<em>More hospitality.</em></h2>
+          <p className="mh-eyebrow">BEFORE</p>
+          <ul className="mh-before">
+            <li><span><span className="mh-x">×</span>Collecting details at the door</span><span className="mh-tag">AT THE DOOR</span></li>
+            <li><span><span className="mh-x">×</span>Following up for missing documents</span><span className="mh-tag">CHASING</span></li>
+            <li><span><span className="mh-x">×</span>Coordinating arrivals over messages</span><span className="mh-tag">BACK AND FORTH</span></li>
+            <li><span><span className="mh-x">×</span>Searching across scattered guest information</span><span className="mh-tag">SCATTERED</span></li>
+          </ul>
+        </div>
+        <div className="mh-with">
+          <p>WITH MEHMAAAN</p>
+          <ul>
+            <li>
+              <span className="mh-check" aria-hidden="true">
+                <img src="/landing/04246.svg" alt="" />
+                <img className="tick" src="/landing/be22e.svg" alt="" />
+              </span>
+              <span>Digital guest registration before arrival</span>
+            </li>
+            <li>
+              <span className="mh-check" aria-hidden="true">
+                <img src="/landing/04246.svg" alt="" />
+                <img className="tick" src="/landing/be22e.svg" alt="" />
+              </span>
+              <span>Documents collected online,<br />follow ups in a click</span>
+            </li>
+            <li>
+              <span className="mh-check" aria-hidden="true">
+                <img src="/landing/04246.svg" alt="" />
+                <img className="tick" src="/landing/be22e.svg" alt="" />
+              </span>
+              <span>Check-in links shared at the right time</span>
+            </li>
+            <li>
+              <span className="mh-check" aria-hidden="true">
+                <img src="/landing/04246.svg" alt="" />
+                <img className="tick" src="/landing/be22e.svg" alt="" />
+              </span>
+              <span>Guest information organised in one place</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section className="mh-trust" id="trust">
+        <div className="mh-trust-inner">
+          <p className="mh-kicker" style={{ color: "#e2b9a3" }}>TRUST IS PART OF HOSPITALITY</p>
+          <h2>Your guests’ data.<em>Only yours.</em></h2>
+          <p>Good hosting is personal. Your guest<br />information should be treated that way, too.</p>
+          <p className="mh-promise">MEHMAAAN · OUR PROMISE</p>
+        </div>
+        <img className="mh-archway" src="/landing/25eec.svg" alt="" />
+      </section>
+
+      <footer className="mh-footer">
+        <div className="mh-footer-grid">
+          <div>
+            <Brand small />
+            <div className="brand">mehmaaan</div>
+            <p className="blurb">Mehmaan Nawazi, reimagined. Thoughtful technology for a more personal guest experience.</p>
+          </div>
+          <div>
+            <h3>Explore</h3>
+            <button type="button" onClick={() => go("experience")}>The experience</button>
+            <button type="button" onClick={() => go("how")}>How it works</button>
+            <button type="button" onClick={() => go("platform")}>Platform</button>
+          </div>
+          <div>
+            <h3>For hosts</h3>
+            <button type="button" onClick={() => go("trust")}>Your data</button>
+            <button type="button" onClick={() => setOpen(true)}>Early access</button>
+            <Link to="/write">Write to Us</Link>
+          </div>
+          <div>
+            <h3>Information</h3>
+            <Link to="/privacy">Privacy policy</Link>
+            <Link to="/terms">Terms of use</Link>
+          </div>
+        </div>
+        <div className="mh-copy">
+          <span>© 2026 Mehmaaan. Thoughtfully made for hospitality.</span>
+          <span>Made with the spirit of Mehmaan Nawazi.</span>
+        </div>
+      </footer>
+      {open ? <EarlyAccessModal onClose={closeModal} /> : null}
+    </div>
+  );
+}

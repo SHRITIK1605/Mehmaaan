@@ -1,0 +1,25 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="47.6975" height="45.9802" viewBox="0 0 47.6975 45.9802" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Group">
+<path id="Vector" d="M8.52843 6.22553V3.72636C8.52843 1.90879 9.43721 1 11.2548 1H16.2531" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#C47A43"/>
+<path id="Vector_2" d="M38.9729 1H43.9712C45.7888 1 46.6975 1.90879 46.6975 3.72636V6.22553" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#C47A43"/>
+<path id="Vector_3" d="M8.52843 31.2172V33.9436C8.52843 35.7612 9.43721 36.67 11.2548 36.67H16.2531" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#C47A43"/>
+<path id="Vector_4" d="M41.2448 5.544H14.4356C12.9299 5.544 11.7092 6.76463 11.7092 8.27036V28.0365C11.7092 29.5422 12.9299 30.7629 14.4356 30.7629H41.2448C42.7506 30.7629 43.9712 29.5422 43.9712 28.0365V8.27036C43.9712 6.76463 42.7506 5.544 41.2448 5.544Z" fill="#F7F0E4" stroke-width="3" stroke="#777F60"/>
+<path id="Vector_5" d="M20.7971 18.4943C22.6793 18.4943 24.205 16.9685 24.205 15.0863C24.205 13.2041 22.6793 11.6783 20.7971 11.6783C18.9149 11.6783 17.3891 13.2041 17.3891 15.0863C17.3891 16.9685 18.9149 18.4943 20.7971 18.4943Z" fill="#929474"/>
+<path id="Vector_6" d="M14.89 25.5373C15.3444 20.5389 18.0707 18.7214 21.0243 18.7214C23.9778 18.7214 26.7042 20.5389 27.1586 25.5373H14.89Z" fill="#929474"/>
+<path id="Vector_7" d="M29.4306 13.723H38.9729M29.4306 17.8125H38.0641M29.4306 21.9021H35.3377" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#8C9270"/>
+<path id="Vector_8" d="M37.3825 24.6285L46.0159 27.582V33.2619C46.0159 37.8059 42.3808 40.9866 37.3825 43.4858C32.3841 40.9866 28.749 37.8059 28.749 33.2619V27.582L37.3825 24.6285Z" fill="url(#paint0_linear_0_30)" stroke-width="2" stroke="#B46B3C"/>
+<path id="Vector_9" d="M32.8385 33.2619L36.2465 36.6699L42.1536 30.0812" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke="#FFF7E9"/>
+<g id="smallLeaves">
+<path id="Vector_10" d="M5.34769 43.0314C1.87158 39.5553 1.87158 37.1016 3.50739 35.0568C6.37008 36.6926 7.39246 39.3508 5.34769 43.0314Z" fill="#85865D" stroke-width="0.99" stroke-linejoin="round" stroke="#777A55"/>
+<path id="Vector_11" d="M6.77904 44.4628C7.59695 40.1687 10.2552 38.5329 12.7089 39.3508C12.2999 42.418 10.0507 44.4628 6.77904 44.4628Z" fill="#A2A078" stroke-width="0.9" stroke-linejoin="round" stroke="#85865D"/>
+<path id="Vector_12" d="M5.14321 45.4852C1.25814 44.0538 0.0312777 41.8046 0.644709 39.5553C3.91635 39.9643 5.75664 42.2135 5.14321 45.4852Z" fill="#85865D" stroke-width="0.99" stroke-linejoin="round" stroke="#777A55"/>
+<path id="Vector_13" d="M4.93875 45.2807L3.71189 39.3508M5.75666 44.0538L10.8686 40.3732M5.14323 44.6672L1.8716 41.1911" stroke-width="1.26" stroke-linecap="round" stroke="#6F7650"/>
+</g>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_30" x1="28.749" y1="24.6285" x2="47.5334" y2="41.8286" gradientUnits="userSpaceOnUse">
+<stop stop-color="#D99455"/>
+<stop offset="1" stop-color="#B96F3E"/>
+</linearGradient>
+</defs>
+</svg>
