@@ -201,10 +201,24 @@
 }
 
 .mh-actions {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  width: max-content;
+  max-width: 100%;
   gap: 12px;
   margin-top: 28px;
+}
+
+.mh-actions .mh-btn {
+  width: 100%;
+}
+
+@media (max-width: 440px) {
+  .mh-actions {
+    grid-auto-flow: row;
+    width: 100%;
+  }
 }
 
 .mh-note {
@@ -436,21 +450,23 @@
 }
 
 .mh-split {
+  /* desktop proportions kept side by side, scaled to the viewport */
+  --su: min(1px, calc((100vw - 48px) / 1180));
   width: min(1180px, calc(100% - 48px));
   margin: 70px auto 105px;
   display: grid;
-  grid-template-columns: minmax(0, 470px) minmax(0, 635px);
-  gap: 75px;
+  grid-template-columns: minmax(0, 470fr) minmax(0, 635fr);
+  gap: calc(75 * var(--su));
   align-items: center;
 }
 
 .mh-split h2 {
-  margin: 17px 0;
+  margin: calc(17 * var(--su)) 0;
   font-family: "Instrument Serif", serif;
   font-weight: 400;
-  font-size: 60px;
-  line-height: 60px;
-  letter-spacing: -1.5px;
+  font-size: calc(60 * var(--su));
+  line-height: calc(60 * var(--su));
+  letter-spacing: calc(-1.5 * var(--su));
 }
 
 .mh-split h2 em {
@@ -459,16 +475,20 @@
 }
 
 .mh-split p {
-  margin: 0 0 14px;
-  max-width: 450px;
+  margin: 0 0 calc(14 * var(--su));
+  max-width: calc(450 * var(--su));
   color: #686e64;
-  font-size: 14px;
-  line-height: 25.2px;
+  font-size: max(12.5px, calc(14 * var(--su)));
+  line-height: 1.8;
+}
+
+.mh-split .mh-kicker {
+  max-width: none;
 }
 
 .mh-photo {
   position: relative;
-  height: 440px;
+  height: calc(440 * var(--su));
   background: url("/landing/welcome-arrival.jpg") 60% center / cover no-repeat, linear-gradient(145deg, #d8cdbb 0%, #a99c86 71%);
 }
 
@@ -480,15 +500,38 @@
 
 .mh-caption {
   position: absolute;
-  left: -25px;
-  top: 322px;
-  width: 250px;
+  left: calc(-25 * var(--su, 1px));
+  top: calc(322 * var(--su, 1px));
+  width: calc(250 * var(--su, 1px));
   background: #233f35;
   color: #f8f5ef;
-  padding: 17px 20px;
+  padding: calc(17 * var(--su, 1px)) calc(20 * var(--su, 1px));
   font-family: "Instrument Serif", serif;
-  font-size: 22px;
-  line-height: 25.3px;
+  font-size: calc(22 * var(--su, 1px));
+  line-height: 1.15;
+}
+
+/* readability limit reached: stack, image below the text */
+@media (max-width: 860px) {
+  .mh-split {
+    --su: 1px;
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .mh-split h2 {
+    font-size: min(60px, 11vw);
+    line-height: 1;
+  }
+
+  .mh-split p {
+    max-width: 450px;
+  }
+
+  .mh-caption {
+    left: 16px;
+    max-width: calc(100% - 32px);
+  }
 }
 
 .mh-how {
@@ -923,15 +966,9 @@
 }
 
 @media (max-width: 1100px) {
-  .mh-split,
   .mh-how-grid,
   .mh-compare {
     grid-template-columns: 1fr;
-  }
-
-
-  .mh-caption {
-    left: 16px;
   }
 
   .mh-how-copy,
