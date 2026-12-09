@@ -538,7 +538,7 @@
 
 .mh-how {
   background: #eeeae1;
-  padding: 95px 0;
+  padding: 56px 0 95px;
 }
 
 .mh-how-grid {
@@ -560,6 +560,11 @@
   background: none;
   text-align: left;
   color: inherit;
+}
+
+.mh-step:first-child {
+  border-top: 0;
+  padding-top: 0;
 }
 
 .mh-step:last-child {
