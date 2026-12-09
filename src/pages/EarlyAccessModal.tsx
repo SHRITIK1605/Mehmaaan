@@ -99,14 +99,8 @@ export function EarlyAccessModal({ onClose }: Props) {
         {done ? (
           <div className="mh-modal-success">
             <img className="mh-success-art" src="/landing/welcome-done.svg" alt="" />
-            <p className="mh-milestone">
-              <span aria-hidden="true">✓</span> Milestone unlocked: early access registered
-            </p>
             <h2 id={titleId}>Thank you, {fields.name.trim().split(/\s+/)[0]}. You’re on the list.</h2>
             <p>Our team will reach out to you soon at {fields.contact.trim()} to set things up.</p>
-            <p className="mh-offer">
-              <strong>15 Day Free Trial</strong> + 51% OFF is reserved for you
-            </p>
             <button className="mh-btn mh-submit" type="button" onClick={onClose}>
               Back to mehmaaan
             </button>
