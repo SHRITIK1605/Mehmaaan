@@ -22,7 +22,6 @@ export function EarlyAccessModal({ onClose }: Props) {
   const [fields, setFields] = useState(empty);
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
-  const [more, setMore] = useState(false);
   const [done, setDone] = useState(false);
 
   useEffect(() => {
@@ -112,8 +111,7 @@ export function EarlyAccessModal({ onClose }: Props) {
           </div>
         ) : (
           <form className="mh-form mh-form-simple" onSubmit={submit}>
-            <h2 id={titleId}>Name and a way to reach you.</h2>
-            <p className="mh-modal-lead">Everything else can wait.</p>
+            <h2 id={titleId} className="mh-form-title">Name and a way to reach you. Everything else can wait.</h2>
             <input
               ref={nameRef}
               name="name"
@@ -134,9 +132,7 @@ export function EarlyAccessModal({ onClose }: Props) {
               placeholder="Phone or email"
               required
             />
-            {more ? (
-              <>
-                <input
+            <input
                   name="company"
                   aria-label="Company name (optional)"
                   autoComplete="organization"
@@ -144,7 +140,7 @@ export function EarlyAccessModal({ onClose }: Props) {
                   onChange={(event) => set("company", event.target.value)}
                   placeholder="Company name (optional)"
                 />
-                <input
+            <input
                   name="property"
                   aria-label="Property name or link (optional)"
                   value={fields.property}
@@ -158,12 +154,6 @@ export function EarlyAccessModal({ onClose }: Props) {
                   onChange={(event) => set("message", event.target.value)}
                   placeholder="Anything you’d like us to know (optional)"
                 />
-              </>
-            ) : (
-              <button className="mh-more" type="button" onClick={() => setMore(true)}>
-                + Add property details <span>optional</span>
-              </button>
-            )}
             {error ? <p className="mh-error">{error}</p> : null}
             <button className="mh-btn mh-submit" type="submit" disabled={sending}>
               {sending ? "Saving…" : "Get early access"}

@@ -1115,13 +1115,13 @@
 }
 
 /* Simplified early access form */
-.mh-form-simple h2 {
-  margin: 6px 48px 4px 0;
-}
-
-.mh-form-simple .mh-modal-lead {
-  margin: 0 0 14px;
+.mh-dialog .mh-form-simple h2.mh-form-title {
+  margin: 10px 48px 10px 0;
+  font-family: "DM Sans", sans-serif;
   font-size: 15px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #233f35;
 }
 
 .mh-dialog .mh-form-simple input,
