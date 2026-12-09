@@ -1,0 +1,97 @@
+import { Link } from "react-router-dom";
+import "../landing.css";
+
+const CONTACT = "hello.mehmaaan@gmail.com";
+
+const promises = [
+  {
+    icon: "/landing/052b7.svg",
+    title: "Your guests’ data belongs to you",
+    body: "Guest details, ID documents and signatures are collected only for the host who sent the check-in link. We never sell, rent or share them for advertising.",
+  },
+  {
+    icon: "/landing/99382.svg",
+    title: "Protected in transit and at rest",
+    body: "Everything travels over encrypted HTTPS connections. Stored records sit in a managed database that encrypts data at rest, with access locked down by row-level security rules.",
+  },
+  {
+    icon: "/landing/d48e3.svg",
+    title: "Only what the stay needs",
+    body: "You choose the fields on your check-in form. We don’t ask guests for anything you haven’t asked for, and we never need card numbers, PINs, OTPs or passwords.",
+  },
+  {
+    icon: "/landing/9e7a6.svg",
+    title: "You stay in control",
+    body: "Hosts can see and delete the records they collect at any time. Guests can ask the host, or us, to correct or remove their details.",
+  },
+];
+
+export function DataPolicyPage() {
+  return (
+    <div className="mh">
+      <div className="mh-bar">Mehmaaan Nawazi, reimagined</div>
+      <header className="mh-header">
+        <nav className="mh-nav">
+          <Link to="/" className="mh-brand"><span className="mh-mark">म</span><span>mehmaaan</span></Link>
+          <Link className="mh-btn mh-btn-head" to="/?register=1">Early Access ↗</Link>
+        </nav>
+      </header>
+
+      <main className="mh-data">
+        <section className="mh-data-hero">
+          <p className="mh-kicker">Your data</p>
+          <h1>Your guests’ data. <em>Only yours.</em></h1>
+          <p className="mh-data-lead">
+            Hospitality starts with trust. Mehmaaan is built so that the details your guests share before arrival stay
+            private, protected and in your hands.
+          </p>
+          <img className="mh-data-art" src="/landing/usp-right.svg" alt="" />
+        </section>
+
+        <section className="mh-data-grid" aria-label="Our data promises">
+          {promises.map((item) => (
+            <article key={item.title} className="mh-data-card">
+              <img src={item.icon} alt="" />
+              <h2>{item.title}</h2>
+              <p>{item.body}</p>
+            </article>
+          ))}
+        </section>
+
+        <section className="mh-data-detail">
+          <div>
+            <h2>What this website collects</h2>
+            <p>
+              When you register for early access we store your name, your phone or email, and the optional company,
+              property and note you add. We use them only to contact you about Mehmaaan early access. The website
+              itself can only add a registration; it cannot read registrations back.
+            </p>
+          </div>
+          <div>
+            <h2>Guest check-in data</h2>
+            <p>
+              Details collected through a check-in link are kept for the host who created the booking and are kept
+              separate from every other host. Hosts decide how long to keep them and can delete them at any time.
+            </p>
+          </div>
+          <div>
+            <h2>Built for India’s data law</h2>
+            <p>
+              We are building Mehmaaan with India’s Digital Personal Data Protection Act, 2023 in mind: clear purpose,
+              minimal collection, and the right to access, correct and erase personal data.
+            </p>
+          </div>
+          <div>
+            <h2>Questions or requests</h2>
+            <p>
+              To see, correct or delete your data, or for any privacy question, write to{" "}
+              <a href={`mailto:${CONTACT}`}>{CONTACT}</a>. We reply within a few working days.
+            </p>
+          </div>
+        </section>
+
+        <p className="mh-data-updated">Last updated 9 December 2026</p>
+      </main>
+    </div>
+  );
+}

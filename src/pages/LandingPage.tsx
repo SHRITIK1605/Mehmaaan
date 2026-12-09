@@ -258,14 +258,12 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
           </div>
           <div>
             <h3>For hosts</h3>
-            <button type="button" onClick={() => go("trust")}>Your data</button>
+            <Link to="/your-data">Your data</Link>
             <button type="button" onClick={() => setOpen(true)}>Early access</button>
-            <Link to="/write">Write to Us</Link>
           </div>
           <div>
-            <h3>Information</h3>
-            <Link to="/privacy">Privacy policy</Link>
-            <Link to="/terms">Terms of use</Link>
+            <h3>Say hello</h3>
+            <a href="mailto:hello.mehmaaan@gmail.com">hello.mehmaaan@gmail.com</a>
           </div>
         </div>
         <div className="mh-copy">

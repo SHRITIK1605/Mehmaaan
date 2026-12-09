@@ -10,7 +10,7 @@ import { MessagesPage } from "./pages/MessagesPage";
 import { FormBuilderPage } from "./pages/FormBuilderPage";
 import { GuestCheckinPage } from "./pages/GuestCheckinPage";
 import { LandingPage } from "./pages/LandingPage";
-import { LegalPage, WritePage } from "./pages/SitePages";
+import { DataPolicyPage } from "./pages/DataPolicyPage";
 
 function PropertyRoute() {
   const { id } = useParams();
@@ -33,9 +33,8 @@ export function App() {
     <Routes>
       <Route path="/" element={<LandingPage />} />
       <Route path="/early-access" element={<LandingPage startOpen />} />
-      <Route path="/write" element={<WritePage />} />
-      <Route path="/privacy" element={<LegalPage kind="privacy" />} />
-      <Route path="/terms" element={<LegalPage kind="terms" />} />
+      <Route path="/your-data" element={<DataPolicyPage />} />
+      <Route path="/privacy" element={<Navigate to="/your-data" replace />} />
       <Route path="/sign-in" element={<LoginPage />} />
       <Route path="/checkin/:token" element={<GuestCheckinPage />} />
       <Route
