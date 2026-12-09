@@ -16,10 +16,14 @@ function Brand({ small = false }: { small?: boolean }) {
 /* Scales the hero visual as one fixed-size canvas so the phone always stays inside the arch. */
 function useCanvasScale() {
   const ref = useRef<HTMLDivElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    const hero = heroRef.current;
+    if (!el || !hero) return;
     const update = () => {
+      // Hero text scales with the hero width (1180px = original desktop size)
+      hero.style.setProperty("--mh-hs", String(Math.min(1, hero.clientWidth / 1180)));
       const mobile = window.matchMedia("(max-width: 720px)").matches;
       const base = mobile ? 543 : 591;
       const scale = Math.min(1, el.clientWidth / base);
@@ -29,20 +33,21 @@ function useCanvasScale() {
     update();
     const ro = new ResizeObserver(update);
     ro.observe(el);
+    ro.observe(hero);
     window.addEventListener("resize", update);
     return () => {
       ro.disconnect();
       window.removeEventListener("resize", update);
     };
   }, []);
-  return ref;
+  return { ref, heroRef };
 }
 
 export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
   const { loggedIn } = useStore();
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const visualRef = useCanvasScale();
+  const { ref: visualRef, heroRef } = useCanvasScale();
   const [open, setOpen] = useState(startOpen || params.get("register") === "1");
 
   useEffect(() => {
@@ -84,7 +89,7 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
         </nav>
       </header>
 
-      <section className="mh-hero">
+      <section className="mh-hero" ref={heroRef}>
         <div>
           <p className="mh-kicker">Thoughtful check-in for modern stays</p>
           <h1>

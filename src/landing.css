@@ -165,8 +165,9 @@
   margin: 0 auto;
   padding: 72px 0 19px;
   display: grid;
-  grid-template-columns: minmax(0, 534px) minmax(0, 591px);
-  gap: 55px;
+  /* Columns keep the desktop 534:591 ratio; everything scales with --mh-hs */
+  grid-template-columns: minmax(0, 534fr) minmax(0, 591fr);
+  gap: calc(55px * var(--mh-hs, 1));
   align-items: center;
 }
 
@@ -182,20 +183,21 @@
   margin: 22px 0 0;
   font-family: "Instrument Serif", serif;
   font-weight: 400;
-  font-size: 86px;
-  line-height: 73.5px;
-  letter-spacing: -2.25px;
+  font-size: calc(86px * var(--mh-hs, 1));
+  line-height: calc(73.5px * var(--mh-hs, 1));
+  letter-spacing: calc(-2.25px * var(--mh-hs, 1));
   font-style: italic;
+  white-space: nowrap;
 }
 
 .mh-hero h1 span {
   display: block;
-  margin-top: 8px;
+  margin-top: calc(8px * var(--mh-hs, 1));
   font-family: "Inria Serif", serif;
   font-style: normal;
-  font-size: 51px;
-  line-height: 73.5px;
-  letter-spacing: -1px;
+  font-size: calc(51px * var(--mh-hs, 1));
+  line-height: calc(73.5px * var(--mh-hs, 1));
+  letter-spacing: calc(-1px * var(--mh-hs, 1));
   color: #b86f52;
 }
 
@@ -838,14 +840,6 @@
     grid-template-columns: 1fr;
   }
 
-  .mh-hero {
-    gap: 32px;
-  }
-
-  .mh-hero h1 {
-    font-size: clamp(56px, 7.6vw, 86px);
-    line-height: 0.86;
-  }
 
   .mh-caption {
     left: 16px;
@@ -1001,17 +995,22 @@
 @media (max-width: 720px) {
   .mh-hero {
     grid-template-columns: 1fr;
+    gap: 40px;
     padding-top: 36px;
   }
 
   .mh-hero h1 {
     font-size: 48px;
     line-height: 0.95;
+    letter-spacing: -1.25px;
+    white-space: normal;
   }
 
   .mh-hero h1 span {
+    margin-top: 8px;
     font-size: 32px;
     line-height: 1.15;
+    letter-spacing: -0.5px;
   }
 
   /* Visual moves below the text; arch is centred and fills the width */
