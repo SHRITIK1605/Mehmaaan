@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 160" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <!-- arched doorway with a hanging lantern and potted plant -->
+  <path d="M30 150 V70 a40 40 0 0 1 80 0 V150" stroke="#233f35" stroke-opacity=".55" stroke-width="1.4"/>
+  <path d="M40 150 V72 a30 30 0 0 1 60 0 V150" stroke="#b86f52" stroke-opacity=".6" stroke-width="1.2"/>
+  <path d="M18 150 H122" stroke="#233f35" stroke-opacity=".45" stroke-width="1.2"/>
+  <path d="M70 42 V54" stroke="#b86f52" stroke-opacity=".7" stroke-width="1.1"/>
+  <path d="M64 54 h12 l-2 14 h-8 z" stroke="#b86f52" stroke-opacity=".8" stroke-width="1.1"/>
+  <circle cx="70" cy="61" r="2" fill="#b86f52" fill-opacity=".55"/>
+  <path d="M90 150 l3 -16 h14 l3 16" stroke="#233f35" stroke-opacity=".55" stroke-width="1.2"/>
+  <path d="M100 134 C96 120 88 116 84 104 M100 134 C104 118 112 114 116 102 M100 134 C100 122 101 112 99 98" stroke="#233f35" stroke-opacity=".5" stroke-width="1.1"/>
+  <path d="M84 104 c6 0 9 5 7 9 c-5 0 -8 -4 -7 -9z M116 102 c-6 1 -8 6 -6 10 c5 -1 7 -5 6 -10z M99 98 c-4 3 -3 9 1 10 c3 -3 3 -8 -1 -10z" fill="#b86f52" fill-opacity=".25" stroke="#b86f52" stroke-opacity=".55" stroke-width=".9"/>
+  <circle cx="10" cy="40" r="1.6" fill="#b86f52" fill-opacity=".45"/>
+  <circle cx="128" cy="24" r="1.2" fill="#233f35" fill-opacity=".4"/>
+  <path d="M14 22 l3 3 l-3 3 l-3 -3z" stroke="#b86f52" stroke-opacity=".55"/>
+</svg>
