@@ -6,6 +6,7 @@
     { "source": "/sitemap.xml", "destination": "/mehmaaan/sitemap.xml" },
     { "source": "/mehmaaan", "destination": "/mehmaaan/index.html" },
     { "source": "/mehmaaan/:path*", "destination": "/mehmaaan/index.html" },
+    { "source": "/", "destination": "/mehmaaan/index.html" },
     { "source": "/:path*", "destination": "/mehmaaan/index.html" }
   ]
 }
