@@ -1,18 +1,31 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 160" fill="none" stroke-linecap="round" stroke-linejoin="round">
-  <!-- suitcase with a key tag, a welcome cup and leaves -->
-  <rect x="26" y="82" width="64" height="62" rx="6" stroke="#233f35" stroke-opacity=".55" stroke-width="1.4"/>
-  <path d="M46 82 V72 a4 4 0 0 1 4 -4 h16 a4 4 0 0 1 4 4 V82" stroke="#233f35" stroke-opacity=".55" stroke-width="1.3"/>
-  <path d="M42 82 V144 M74 82 V144" stroke="#b86f52" stroke-opacity=".55" stroke-width="1.1"/>
-  <circle cx="34" cy="148" r="3" stroke="#233f35" stroke-opacity=".5"/>
-  <circle cx="82" cy="148" r="3" stroke="#233f35" stroke-opacity=".5"/>
-  <path d="M90 92 q10 4 12 16" stroke="#b86f52" stroke-opacity=".6" stroke-width="1"/>
-  <circle cx="104" cy="114" r="5" stroke="#b86f52" stroke-opacity=".8" stroke-width="1.2"/>
-  <path d="M104 119 V134 M104 126 h5 M104 131 h4" stroke="#b86f52" stroke-opacity=".8" stroke-width="1.2"/>
-  <path d="M106 150 h22 l-3 -12 h-16 z" stroke="#233f35" stroke-opacity=".5" stroke-width="1.1"/>
-  <path d="M112 134 c-2 -3 2 -5 0 -8 M120 134 c-2 -3 2 -5 0 -8" stroke="#b86f52" stroke-opacity=".5" stroke-width=".9"/>
-  <path d="M96 40 C110 36 122 46 124 60 C110 62 98 54 96 40z" fill="#233f35" fill-opacity=".08" stroke="#233f35" stroke-opacity=".5" stroke-width="1"/>
-  <path d="M98 42 L122 58" stroke="#233f35" stroke-opacity=".4" stroke-width=".8"/>
-  <path d="M30 40 C40 30 54 32 60 42 C50 50 36 50 30 40z" fill="#b86f52" fill-opacity=".15" stroke="#b86f52" stroke-opacity=".55" stroke-width="1"/>
-  <circle cx="72" cy="22" r="1.6" fill="#b86f52" fill-opacity=".45"/>
-  <path d="M128 22 l3 3 l-3 3 l-3 -3z" stroke="#233f35" stroke-opacity=".45"/>
+  <defs>
+    <linearGradient id="t" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#D99455"/><stop offset="1" stop-color="#B96F3E"/>
+    </linearGradient>
+  </defs>
+  <!-- suitcase -->
+  <path d="M44 62V50C44 46 47 43 51 43H69C73 43 76 46 76 50V62" stroke="#263F35" stroke-width="3"/>
+  <rect x="22" y="62" width="76" height="74" rx="9" fill="#F8F3E9" stroke="#263F35" stroke-width="3"/>
+  <rect x="36" y="62" width="10" height="74" fill="url(#t)" stroke="#B46B3C" stroke-width="1.6"/>
+  <rect x="74" y="62" width="10" height="74" fill="url(#t)" stroke="#B46B3C" stroke-width="1.6"/>
+  <circle cx="34" cy="142" r="4.5" fill="#F8F3E9" stroke="#263F35" stroke-width="2.6"/>
+  <circle cx="86" cy="142" r="4.5" fill="#F8F3E9" stroke="#263F35" stroke-width="2.6"/>
+  <!-- luggage tag with key hole -->
+  <path d="M76 50C88 50 94 58 96 68" stroke="#263F35" stroke-width="2"/>
+  <path d="M90 68H104L108 74V92H90Z" fill="url(#t)" stroke="#B46B3C" stroke-width="2"/>
+  <circle cx="99" cy="77" r="3" fill="#FFF7E9"/>
+  <path d="M99 79V86" stroke="#FFF7E9" stroke-width="2.4"/>
+  <!-- welcome chai -->
+  <path d="M106 128H132L129 146H109Z" fill="#F8F3E9" stroke="#263F35" stroke-width="2.6"/>
+  <path d="M132 132C138 132 138 141 131 141" stroke="#263F35" stroke-width="2.2"/>
+  <path d="M100 147H138" stroke="#263F35" stroke-width="3.2"/>
+  <path d="M114 122C111 117 117 114 114 108M123 122C120 117 126 114 123 108" stroke="#C47A43" stroke-width="2"/>
+  <!-- leaves -->
+  <path d="M18 34C20 22 30 16 40 18C38 30 28 36 18 34Z" fill="#85865D" stroke="#777A55" stroke-width="1.6"/>
+  <path d="M20 33L38 20" stroke="#6F7650" stroke-width="1.6"/>
+  <path d="M46 28C50 20 58 18 64 22C60 30 52 32 46 28Z" fill="#A2A078" stroke="#85865D" stroke-width="1.5"/>
+  <!-- sparkles -->
+  <path d="M120 20V28M116 24H124" stroke="#C47A43" stroke-width="2"/>
+  <path d="M8 96V102M5 99H11" stroke="#C47A43" stroke-width="1.8"/>
 </svg>
