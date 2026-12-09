@@ -471,6 +471,14 @@
   }
 }
 
+/* too narrow for the side illustrations to read well */
+@media (max-width: 900px) {
+  .mh-benefits::before,
+  .mh-benefits::after {
+    display: none;
+  }
+}
+
 @media (max-width: 760px) {
   .mh-benefits {
     grid-template-columns: repeat(2, minmax(0, 1fr));
