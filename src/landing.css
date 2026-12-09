@@ -264,7 +264,8 @@
 
 .mh-thumb {
   height: 95px;
-  background: linear-gradient(#cfc6b6, #a89c88);
+  background: url("/landing/stay-room.jpg") center 55% / cover no-repeat, linear-gradient(#cfc6b6, #a89c88);
+  border-radius: 4px;
   margin-bottom: 12px;
 }
 
@@ -469,7 +470,7 @@
 .mh-photo {
   position: relative;
   height: 440px;
-  background: linear-gradient(145deg, #d8cdbb 0%, #a99c86 71%);
+  background: url("/landing/welcome-arrival.jpg") 60% center / cover no-repeat, linear-gradient(145deg, #d8cdbb 0%, #a99c86 71%);
 }
 
 .mh-photo .inset {
