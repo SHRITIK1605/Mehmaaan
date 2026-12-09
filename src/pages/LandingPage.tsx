@@ -245,7 +245,13 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
           <p>Good hosting is personal. Your guest<br />information should be treated that way, too.</p>
           <p className="mh-promise">MEHMAAAN · OUR PROMISE</p>
         </div>
-        <img className="mh-archway" src="/landing/25eec.svg" alt="" />
+        <svg className="mh-archway" viewBox="870 110 360 440" fill="none" aria-hidden="true">
+          <path d="M870 550V290A180 180 0 0 1 1230 290V550Z" stroke="#F8F5EF" strokeOpacity="0.3" />
+          <path d="M894 550V290A156 156 0 0 1 1206 290V550Z" stroke="#F8F5EF" strokeOpacity="0.5" />
+          <path d="M918 550V290A132 132 0 0 1 1182 290V550Z" fill="#2B4A3F" stroke="#F8F5EF" strokeOpacity="0.85" />
+          <circle cx="1050" cy="372" r="16" fill="#E2B9A3" />
+          <path d="M1044 382H1056L1062 424H1038Z" fill="#E2B9A3" />
+        </svg>
       </section>
 
       <footer className="mh-footer">

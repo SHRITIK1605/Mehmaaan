@@ -698,8 +698,12 @@
 }
 
 .mh-trust {
+  /* 1px at full desktop width; the whole section scales in proportion below that */
+  --tu: min(1px, calc((100vw - 48px) / 1180));
   position: relative;
-  min-height: 483px;
+  min-height: calc(483 * var(--tu));
+  display: flex;
+  align-items: center;
   background: #233f35 url("/landing/87087.svg") center / cover no-repeat;
   color: #f8f5ef;
   overflow: hidden;
@@ -708,16 +712,16 @@
 .mh-trust-inner {
   width: min(1180px, calc(100% - 80px));
   margin: 0 auto;
-  padding: 82px 0 70px;
+  padding: calc(82 * var(--tu)) 0 calc(70 * var(--tu));
   position: relative;
   z-index: 1;
 }
 
 .mh-trust h2 {
-  margin: 12px 0 48px;
+  margin: calc(12 * var(--tu)) 0 calc(48 * var(--tu));
   font-family: "Instrument Serif", serif;
   font-weight: 400;
-  font-size: 84px;
+  font-size: calc(84 * var(--tu));
   line-height: 0.95;
 }
 
@@ -730,7 +734,7 @@
 .mh-trust p {
   margin: 0;
   font-family: "Instrument Serif", serif;
-  font-size: 24px;
+  font-size: max(15px, calc(24 * var(--tu)));
   line-height: 1.25;
   color: rgba(248, 245, 239, 0.9);
 }
@@ -746,10 +750,42 @@
 
 .mh-archway {
   position: absolute;
-  right: 9%;
-  top: 78px;
-  width: 261px;
-  height: 322px;
+  right: 11.5%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: calc(290 * var(--tu));
+  height: calc(354 * var(--tu));
+}
+
+@media (max-width: 720px) {
+  .mh-trust {
+    --tu: 1px;
+    flex-direction: column;
+    align-items: stretch;
+    padding-bottom: 48px;
+  }
+
+  .mh-trust-inner {
+    width: calc(100% - 48px);
+    padding: 56px 0 36px;
+  }
+
+  .mh-trust h2 {
+    font-size: 52px;
+    margin-bottom: 28px;
+  }
+
+  .mh-trust p br {
+    display: none;
+  }
+
+  .mh-archway {
+    position: static;
+    transform: none;
+    align-self: center;
+    width: 200px;
+    height: 244px;
+  }
 }
 
 .mh-footer {
@@ -889,8 +925,7 @@
     display: none;
   }
 
-  .mh-compare h2,
-  .mh-trust h2 {
+  .mh-compare h2 {
     font-size: 56px;
   }
 
@@ -914,7 +949,6 @@
   }
 
   .mh-compare,
-  .mh-trust-inner,
   .mh-how {
     padding-left: 0;
     padding-right: 0;
