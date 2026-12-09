@@ -1,3 +1,21 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="20" height="18" viewBox="0 0 20 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path id="Vector" d="M1 17V10.3134C1 4.8209 4.5122 1 10 1C15.4878 1 19 4.8209 19 10.3134V17" stroke-width="2" stroke-linecap="round" stroke="#263F35"/>
+<svg width="60.6" height="49.3" viewBox="0 0 60.6 49.3" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M18 46V20C18 10.6 24.6 3 33 3C41.4 3 48 10.6 48 20V46H18Z" fill="#F8F3E9" stroke="#263F35" stroke-width="2" stroke-linejoin="round"/>
+<path d="M14 46.5H52" stroke="#263F35" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M27.5 24.5V21.5C27.5 18.2 30 15.8 33 15.8C36 15.8 38.5 18.2 38.5 21.5V24.5" stroke="#263F35" stroke-width="2" stroke-linecap="round"/>
+<rect x="24.5" y="24" width="17" height="14" rx="2.5" fill="url(#lockGrad)" stroke="#B46B3C" stroke-width="1.5"/>
+<circle cx="33" cy="29.8" r="2" fill="#FFF7E9"/>
+<path d="M33 31.2V34.2" stroke="#FFF7E9" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M53.5 12.5V14.5M52.5 13.5H54.5" stroke="#C47A43" stroke-width="1.2" stroke-linecap="round"/>
+<g id="smallLeaves">
+<path d="M7.1 45.4C2.4 40.7 2.4 37.4 4.6 34.7C8.5 36.9 9.9 40.4 7.1 45.4Z" fill="#85865D" stroke="#777A55" stroke-width="1.155" stroke-linejoin="round"/>
+<path d="M9 47.3C10.1 41.5 13.7 39.3 17 40.4C16.4 44.6 13.4 47.3 9 47.3Z" fill="#A2A078" stroke="#85865D" stroke-width="1.05" stroke-linejoin="round"/>
+<path d="M6.8 48.7C1.6 46.8 0 43.7 0.8 40.7C5.2 41.3 7.7 44.3 6.8 48.7Z" fill="#85865D" stroke="#777A55" stroke-width="1.155" stroke-linejoin="round"/>
+<path d="M6.6 48.4L4.9 40.4M7.7 46.8L14.5 41.8M6.8 47.6L2.4 42.9" stroke="#6F7650" stroke-width="1.47" stroke-linecap="round"/>
+</g>
+<defs>
+<linearGradient id="lockGrad" x1="24.5" y1="24" x2="41.5" y2="38" gradientUnits="userSpaceOnUse">
+<stop stop-color="#D99455"/>
+<stop offset="1" stop-color="#B96F3E"/>
+</linearGradient>
+</defs>
 </svg>

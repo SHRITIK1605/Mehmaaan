@@ -360,18 +360,20 @@
 }
 
 .mh-benefits {
+  /* --bu = 1px at full desktop width, shrinks proportionally on narrower screens */
+  --bu: min(1px, calc((100vw - 48px) / 1180));
   width: min(1180px, calc(100% - 48px));
   margin: 28px auto 10px;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 24px;
+  gap: calc(24 * var(--bu));
   min-height: 120px;
   align-items: center;
 }
 
 .mh-benefit {
   display: flex;
-  gap: 14px;
+  gap: calc(14 * var(--bu));
   align-items: center;
   background: none;
   border: 0;
@@ -382,20 +384,55 @@
 }
 
 .mh-benefit img {
-  width: 46px;
-  height: 46px;
+  flex: none;
+  width: calc(46 * var(--bu));
+  height: calc(46 * var(--bu));
   object-fit: contain;
 }
 
 .mh-benefit strong {
   display: block;
-  font-size: 16px;
+  color: #233f35;
+  font-size: calc(16 * var(--bu));
+  white-space: nowrap;
 }
 
 .mh-benefit span {
-  color: #85865d;
-  font-size: 13px;
+  color: #3f5a4e;
+  font-size: calc(13 * var(--bu));
   font-weight: 500;
+  white-space: nowrap;
+}
+
+/* Below ~900px four in a row gets too small to read: switch to two per row */
+@media (max-width: 900px) {
+  .mh-benefits {
+    --bu: 1px;
+    grid-template-columns: repeat(2, 1fr);
+    row-gap: 28px;
+  }
+}
+
+@media (max-width: 560px) {
+  .mh-benefits {
+    column-gap: 16px;
+    align-items: start;
+  }
+
+  .mh-benefit {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .mh-benefit strong {
+    font-size: 15px;
+    white-space: normal;
+  }
+
+  .mh-benefit span {
+    white-space: normal;
+  }
 }
 
 .mh-split {
@@ -834,7 +871,6 @@
   .mh-split,
   .mh-how-grid,
   .mh-compare,
-  .mh-benefits,
   .mh-footer-grid {
     grid-template-columns: 1fr;
   }
