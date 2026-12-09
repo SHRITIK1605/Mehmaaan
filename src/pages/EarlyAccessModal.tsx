@@ -17,6 +17,7 @@ const empty = {
 export function EarlyAccessModal({ onClose }: Props) {
   const titleId = useId();
   const nameRef = useRef<HTMLInputElement>(null);
+  const modalRef = useRef<HTMLDivElement>(null);
   const contactRef = useRef<HTMLInputElement>(null);
   const [badField, setBadField] = useState<"" | "name" | "contact">("");
   const closeRef = useRef(onClose);
@@ -35,7 +36,29 @@ export function EarlyAccessModal({ onClose }: Props) {
       if (event.key === "Escape") closeRef.current();
     }
     window.addEventListener("keydown", onKey);
+
+    // Mobile keyboards shrink the visible area without resizing the page:
+    // pin the modal to the visible area and keep the focused field in view.
+    const vv = window.visualViewport;
+    function fit() {
+      const modal = modalRef.current;
+      if (!modal || !vv) return;
+      modal.style.top = `${vv.offsetTop}px`;
+      modal.style.height = `${vv.height}px`;
+    }
+    function onFocus(event: FocusEvent) {
+      const target = event.target as HTMLElement | null;
+      if (!target || !target.matches("input, textarea")) return;
+      window.setTimeout(() => target.scrollIntoView({ block: "center", behavior: "smooth" }), 250);
+    }
+    fit();
+    vv?.addEventListener("resize", fit);
+    vv?.addEventListener("scroll", fit);
+    document.addEventListener("focusin", onFocus);
     return () => {
+      vv?.removeEventListener("resize", fit);
+      vv?.removeEventListener("scroll", fit);
+      document.removeEventListener("focusin", onFocus);
       document.body.style.overflow = overflow;
       window.removeEventListener("keydown", onKey);
       previous?.focus();
@@ -98,7 +121,7 @@ export function EarlyAccessModal({ onClose }: Props) {
   }
 
   return createPortal(
-    <div className="mh-modal" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
+    <div className="mh-modal" ref={modalRef} onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
       <div
         className="mh-dialog"
         role="dialog"

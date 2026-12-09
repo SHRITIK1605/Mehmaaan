@@ -125,6 +125,17 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
           </div>
           </div>
         </div>
+        {/* On phones the canvas is too small for the floating labels, so they sit below it */}
+        <div className="mh-float-row">
+          <div className="mh-float-card">
+            <strong>Before they arrive</strong>
+            <span>Guest details, documents and signatures collected.</span>
+          </div>
+          <div className="mh-float-card">
+            <strong>A warmer arrival</strong>
+            <span>Less admin at the door. More time to host.</span>
+          </div>
+        </div>
       </section>
 
       <section className="mh-benefits" id="platform">
