@@ -1332,3 +1332,55 @@
     font-size: 44px;
   }
 }
+
+/* early access success: brand illustration + milestone */
+.mh-modal-success {
+  text-align: center;
+}
+
+.mh-success-art {
+  display: block;
+  width: 168px;
+  height: auto;
+  margin: 4px auto 14px;
+}
+
+.mh-modal-success .mh-milestone {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #e8eee9;
+  color: #233f35;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.mh-milestone span {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #233f35;
+  color: #f8f5ef;
+  font-size: 11px;
+  letter-spacing: 0;
+}
+
+.mh-modal-success h2 {
+  margin: 0 0 8px;
+}
+
+.mh-modal-success .mh-offer {
+  color: #f8f5ef;
+  margin: 16px 0;
+}
+
+.mh-modal-success .mh-submit {
+  width: 100%;
+}

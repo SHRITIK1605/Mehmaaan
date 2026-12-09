@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150" fill="none" stroke-linejoin="miter">
+  <!-- milestone done: jharokha arch, toran, and a check in a rangoli diamond -->
+  <path d="M60 140 V74 C60 54 74 42 88 35 L100 24 L112 35 C126 42 140 54 140 74 V140" stroke="#C9957A" stroke-width="6"/>
+  <path d="M40 140 H160" stroke="#C9957A" stroke-width="6"/>
+  <path d="M66 66 H134" stroke="#7D9283" stroke-width="3"/>
+  <g fill="#D9B3A0"><path d="M76 66 L82 74 L76 82 L70 74 Z"/><path d="M124 66 L130 74 L124 82 L118 74 Z"/></g>
+  <path d="M100 66 L107 75 L100 84 L93 75 Z" fill="#7D9283"/>
+  <circle cx="88" cy="71" r="3" fill="#C9957A"/><circle cx="112" cy="71" r="3" fill="#C9957A"/>
+  <path d="M100 92 L124 116 L100 140 L76 116 Z" fill="#233F35"/>
+  <path d="M89 116 L97 124 L112 108" stroke="#F8F3E9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="100" cy="12" r="5.5" fill="#D9B3A0"/>
+  <!-- sparkles and dots -->
+  <path d="M30 52 L36 58 L30 64 L24 58 Z" stroke="#C9957A" stroke-width="3.5"/>
+  <path d="M170 40 L176 46 L170 52 L164 46 Z" stroke="#C9957A" stroke-width="3.5"/>
+  <circle cx="30" cy="100" r="5" fill="#D9B3A0"/><circle cx="172" cy="96" r="5" fill="#D9B3A0"/>
+  <circle cx="48" cy="28" r="3.2" fill="#7D9283"/><circle cx="154" cy="20" r="3.2" fill="#7D9283"/>
+</svg>

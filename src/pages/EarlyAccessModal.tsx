@@ -98,14 +98,16 @@ export function EarlyAccessModal({ onClose }: Props) {
         </button>
         {done ? (
           <div className="mh-modal-success">
-            <p className="mh-kicker">Early access</p>
-            <h2 id={titleId}>You’re on the list.</h2>
-            <p>We’ll write to {fields.contact.trim()} before 31 December 2026.</p>
-            <p className="mh-offer">
-              <strong>15 Day Free Trial</strong>
-              + 51% OFF on Early Registrations by 31st Dec 2026
+            <img className="mh-success-art" src="/landing/welcome-done.svg" alt="" />
+            <p className="mh-milestone">
+              <span aria-hidden="true">✓</span> Milestone unlocked: early access registered
             </p>
-            <button className="mh-btn" type="button" onClick={onClose}>
+            <h2 id={titleId}>Thank you, {fields.name.trim().split(/\s+/)[0]}. You’re on the list.</h2>
+            <p>Our team will reach out to you soon at {fields.contact.trim()} to set things up.</p>
+            <p className="mh-offer">
+              <strong>15 Day Free Trial</strong> + 51% OFF is reserved for you
+            </p>
+            <button className="mh-btn mh-submit" type="button" onClick={onClose}>
               Back to mehmaaan
             </button>
           </div>
@@ -156,7 +158,7 @@ export function EarlyAccessModal({ onClose }: Props) {
                 />
             {error ? <p className="mh-error">{error}</p> : null}
             <button className="mh-btn mh-submit" type="submit" disabled={sending}>
-              {sending ? "Saving…" : "Get early access"}
+              {sending ? "Registering…" : "Register for early access"}
               {sending ? null : (
                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
                   <path d="M3.5 10.5L10.5 3.5M10.5 3.5H5M10.5 3.5V9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />

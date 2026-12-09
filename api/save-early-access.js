@@ -29,6 +29,29 @@ export function registrationFrom(body) {
 export async function saveEarlyAccess(body) {
   const parsed = registrationFrom(body);
   if (parsed.error) return { ok: false, error: parsed.error };
+  const supabaseUrl = process.env.SUPABASE_URL;
+  const supabaseKey = process.env.SUPABASE_PUBLISHABLE_KEY;
+  if (supabaseUrl && supabaseKey) {
+    const r = parsed.row;
+    const response = await fetch(`${supabaseUrl.replace(/\/$/, "")}/rest/v1/early_access`, {
+      method: "POST",
+      headers: {
+        apikey: supabaseKey,
+        Authorization: `Bearer ${supabaseKey}`,
+        "Content-Type": "application/json",
+        Prefer: "return=minimal",
+      },
+      body: JSON.stringify({
+        name: r.name.slice(0, 200),
+        contact: r.contact.slice(0, 200),
+        company: r.company.slice(0, 200),
+        property: r.property.slice(0, 500),
+        message: r.message.slice(0, 2000),
+      }),
+    });
+    if (!response.ok) return { ok: false, error: "We couldn’t save that. Please try again." };
+    return { ok: true };
+  }
   const webhook = process.env.SHEETS_WEBHOOK;
   if (webhook) {
     const response = await fetch(webhook, {
@@ -40,7 +63,7 @@ export async function saveEarlyAccess(body) {
     if (!response.ok) return { ok: false, error: "We couldn’t save that. Please try again." };
     return { ok: true };
   }
-  if (process.env.VERCEL) return { ok: false, error: "Early access is not connected to a sheet yet." };
+  if (process.env.VERCEL) return { ok: false, error: "We couldn’t save that right now. Please try again in a moment." };
   const file = join(process.cwd(), "data", "early-access.jsonl");
   await mkdir(join(process.cwd(), "data"), { recursive: true });
   await appendFile(file, `${JSON.stringify(parsed.row)}\n`);

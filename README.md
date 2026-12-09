@@ -2,7 +2,7 @@
 
 Web check-in portal for small homestays and rentals. Live at https://mehmaaan.vercel.app
 
-Stack: Vite + React 19 + TypeScript + Tailwind 4 + react-router 7. `api/` holds Vercel serverless functions (early-access signups go to a Google Sheet via the `SHEETS_WEBHOOK` env var; see `scripts/early-access.gs`).
+Stack: Vite + React 19 + TypeScript + Tailwind 4 + react-router 7. `api/` holds Vercel serverless functions (early-access signups go to the Supabase table `early_access` via `SUPABASE_URL` + `SUPABASE_PUBLISHABLE_KEY` (insert-only RLS); `SHEETS_WEBHOOK` + `scripts/early-access.gs` is an optional Google Sheet fallback).
 
 ## Run locally
 
