@@ -1,6 +1,6 @@
 import { FormEvent, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { isEmail, isPhone } from "../lib";
+import { isEmail, isPhone, asset } from "../lib";
 
 type Props = {
   onClose: () => void;
@@ -96,7 +96,7 @@ export function EarlyAccessModal({ onClose }: Props) {
     setBadField("");
     setSending(true);
     try {
-      const response = await fetch("/api/early-access", {
+      const response = await fetch(asset("api/early-access"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -134,7 +134,7 @@ export function EarlyAccessModal({ onClose }: Props) {
         </button>
         {done ? (
           <div className="mh-modal-success">
-            <img className="mh-success-art" src="/landing/welcome-done.svg" alt="" />
+            <img className="mh-success-art" src={asset("/landing/welcome-done.svg")} alt="" />
             <h2 id={titleId}>Thank you, {fields.name.trim().split(/\s+/)[0]}. You’re on the list.</h2>
             <p>Our team will reach out to you soon at {fields.contact.trim()} to set things up.</p>
             <button className="mh-btn mh-submit" type="button" onClick={onClose}>

@@ -1,3 +1,11 @@
 {
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/mehmaaan/api/:path*", "destination": "/api/:path*" },
+    { "source": "/robots.txt", "destination": "/mehmaaan/robots.txt" },
+    { "source": "/sitemap.xml", "destination": "/mehmaaan/sitemap.xml" },
+    { "source": "/mehmaaan", "destination": "/mehmaaan/index.html" },
+    { "source": "/mehmaaan/:path*", "destination": "/mehmaaan/index.html" },
+    { "source": "/:path*", "destination": "/mehmaaan/index.html" }
+  ]
 }

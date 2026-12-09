@@ -9,7 +9,7 @@ function earlyAccessApi(): Plugin {
     configureServer(server) {
       const env = loadEnv(server.config.mode, process.cwd(), "");
       if (env.SHEETS_WEBHOOK) process.env.SHEETS_WEBHOOK = env.SHEETS_WEBHOOK;
-      server.middlewares.use("/api/early-access", (req, res) => {
+      server.middlewares.use("/mehmaaan/api/early-access", (req, res) => {
         if (req.method !== "POST") {
           res.statusCode = 405;
           res.setHeader("content-type", "application/json");
@@ -38,5 +38,9 @@ function earlyAccessApi(): Plugin {
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), earlyAccessApi()],
+  // Served at aaryastays.com/mehmaaan (proxied) and at mehmaaan.vercel.app.
+  // Files live under dist/mehmaaan so the same URLs work on both hosts.
+  base: "/mehmaaan/",
+  build: { outDir: "dist/mehmaaan", emptyOutDir: true },
   server: { port: 5173, strictPort: true },
 });

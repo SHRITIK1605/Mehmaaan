@@ -1,26 +1,27 @@
 import { Link } from "react-router-dom";
 import "../landing.css";
+import { asset } from "../lib";
 
 const CONTACT = "hello.mehmaaan@gmail.com";
 
 const promises = [
   {
-    icon: "/landing/052b7.svg",
+    icon: asset("/landing/052b7.svg"),
     title: "Your guests’ data belongs to you",
     body: "Guest details, ID documents and signatures are collected only for the host who sent the check-in link. Mehmaaan has no access to them, and they are never sold, rented or shared.",
   },
   {
-    icon: "/landing/99382.svg",
+    icon: asset("/landing/99382.svg"),
     title: "Protected in transit and at rest",
     body: "Everything travels over encrypted HTTPS connections. Stored records sit in a managed database that encrypts data at rest, with access locked down by row-level security rules.",
   },
   {
-    icon: "/landing/d48e3.svg",
+    icon: asset("/landing/d48e3.svg"),
     title: "Only what the stay needs",
     body: "You choose the fields on your check-in form. We don’t ask guests for anything you haven’t asked for, and we never need card numbers, PINs, OTPs or passwords.",
   },
   {
-    icon: "/landing/9e7a6.svg",
+    icon: asset("/landing/9e7a6.svg"),
     title: "You stay in control",
     body: "Hosts can see and delete the records they collect at any time. Guests ask their host to correct or remove their details.",
   },
@@ -46,7 +47,7 @@ export function DataPolicyPage() {
             private, protected and in your hands.
           </p>
           <p className="mh-data-pledge">Mehmaaan does not have access to any guest check-in data.</p>
-          <img className="mh-data-art" src="/landing/usp-right.svg" alt="" />
+          <img className="mh-data-art" src={asset("/landing/usp-right.svg")} alt="" />
         </section>
 
         <section className="mh-data-grid" aria-label="Our data promises">

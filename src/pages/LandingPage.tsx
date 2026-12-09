@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useStore } from "../store";
 import { EarlyAccessModal } from "./EarlyAccessModal";
 import "../landing.css";
+import { asset } from "../lib";
 
 function Brand({ small = false }: { small?: boolean }) {
   return (
@@ -100,7 +101,7 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
         </div>
         <div className="mh-visual" ref={visualRef}>
           <div className="mh-visual-canvas">
-          <img className="mh-arch" src="/landing/b2738.svg" alt="" />
+          <img className="mh-arch" src={asset("/landing/b2738.svg")} alt="" />
           <div className="mh-phone">
             <div className="mh-phone-bar"><span>‹</span><strong>mehmaaan</strong><span>☰</span></div>
             <div className="mh-thumb" />
@@ -140,19 +141,19 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
 
       <section className="mh-benefits" id="platform">
         <div className="mh-benefit">
-          <img src="/landing/d48e3.svg" alt="" />
+          <img src={asset("/landing/d48e3.svg")} alt="" />
           <span><strong>Made for your property</strong><span>Custom check-in forms</span></span>
         </div>
         <div className="mh-benefit">
-          <img src="/landing/99382.svg" alt="" />
+          <img src={asset("/landing/99382.svg")} alt="" />
           <span><strong>Ready before arrival</strong><span>Digital guest verification</span></span>
         </div>
         <div className="mh-benefit">
-          <img src="/landing/9e7a6.svg" alt="" />
+          <img src={asset("/landing/9e7a6.svg")} alt="" />
           <span><strong>One clear view</strong><span>Guest and booking dashboard</span></span>
         </div>
         <div className="mh-benefit">
-          <img src="/landing/052b7.svg" alt="" />
+          <img src={asset("/landing/052b7.svg")} alt="" />
           <span><strong>Your data, your control</strong><span>Privacy-conscious by design</span></span>
         </div>
       </section>
@@ -214,29 +215,29 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
           <ul>
             <li>
               <span className="mh-check" aria-hidden="true">
-                <img src="/landing/04246.svg" alt="" />
-                <img className="tick" src="/landing/be22e.svg" alt="" />
+                <img src={asset("/landing/04246.svg")} alt="" />
+                <img className="tick" src={asset("/landing/be22e.svg")} alt="" />
               </span>
               <span>Digital guest registration before arrival</span>
             </li>
             <li>
               <span className="mh-check" aria-hidden="true">
-                <img src="/landing/04246.svg" alt="" />
-                <img className="tick" src="/landing/be22e.svg" alt="" />
+                <img src={asset("/landing/04246.svg")} alt="" />
+                <img className="tick" src={asset("/landing/be22e.svg")} alt="" />
               </span>
               <span>Documents collected online,<br />follow ups in a click</span>
             </li>
             <li>
               <span className="mh-check" aria-hidden="true">
-                <img src="/landing/04246.svg" alt="" />
-                <img className="tick" src="/landing/be22e.svg" alt="" />
+                <img src={asset("/landing/04246.svg")} alt="" />
+                <img className="tick" src={asset("/landing/be22e.svg")} alt="" />
               </span>
               <span>Check-in links shared at the right time</span>
             </li>
             <li>
               <span className="mh-check" aria-hidden="true">
-                <img src="/landing/04246.svg" alt="" />
-                <img className="tick" src="/landing/be22e.svg" alt="" />
+                <img src={asset("/landing/04246.svg")} alt="" />
+                <img className="tick" src={asset("/landing/be22e.svg")} alt="" />
               </span>
               <span>Guest information organised in one place</span>
             </li>

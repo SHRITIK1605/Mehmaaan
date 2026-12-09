@@ -76,7 +76,7 @@ export function prettyPhone(value: string) {
 }
 
 export function checkinUrl(token: string, guestId?: string) {
-  const url = new URL(`/checkin/${token}`, window.location.origin);
+  const url = new URL(`${routerBase().replace(/\/$/, "")}/checkin/${token}`, window.location.origin);
   if (guestId) url.searchParams.set("guest", guestId);
   return url.toString();
 }
@@ -178,3 +178,9 @@ export const SECTION_LABEL: Record<(typeof SECTION_ORDER)[number], string> = {
   identity: "Identity",
   rules: "House rules",
 };
+
+/** URL for a file in public/, respecting the app's base path (/mehmaaan/). */
+export const asset = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\//, "")}`;
+
+/** Router basename: the app is served at /mehmaaan (aaryastays.com/mehmaaan) and at the root of mehmaaan.vercel.app. */
+export const routerBase = () => (window.location.pathname.startsWith("/mehmaaan") ? "/mehmaaan" : "/");
