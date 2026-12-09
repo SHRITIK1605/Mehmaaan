@@ -187,7 +187,6 @@
   line-height: calc(73.5px * var(--mh-hs, 1));
   letter-spacing: calc(-2.25px * var(--mh-hs, 1));
   font-style: italic;
-  white-space: nowrap;
 }
 
 .mh-hero h1 span {
@@ -1003,7 +1002,6 @@
     font-size: 48px;
     line-height: 0.95;
     letter-spacing: -2.25px;
-    white-space: normal;
   }
 
   .mh-hero h1 span {
