@@ -49,7 +49,12 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
             <button type="button" onClick={() => go("platform")}>Platform</button>
             {loggedIn ? <Link to="/app/bookings">For hosts</Link> : <button type="button" onClick={() => setOpen(true)}>For hosts</button>}
           </div>
-          <button className="mh-btn" type="button" onClick={() => setOpen(true)}>Early Access ↗</button>
+          <button className="mh-btn mh-btn-head" type="button" onClick={() => setOpen(true)}>
+            Early Access
+            <svg className="mh-arrow" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M3.5 10.5L10.5 3.5M10.5 3.5H5M10.5 3.5V9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
         </nav>
       </header>
 

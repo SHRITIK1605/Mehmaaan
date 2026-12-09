@@ -71,6 +71,9 @@
   font-size: 16px;
   font-weight: 400;
   line-height: 1;
+  /* Devanagari sits high in the arch; nudge down so it reads optically centred */
+  padding-top: 3px;
+  box-sizing: border-box;
 }
 
 .mh-links {
@@ -126,6 +129,35 @@
 
 .mh-btn.ghost:hover {
   background: #233f35;
+}
+
+/* Header Early Access button */
+.mh-btn.mh-btn-head {
+  height: 43px;
+  gap: 8px;
+  background-image: linear-gradient(120deg, #233f35 0%, #233f35 100%);
+  background-size: 200% 100%;
+  background-position: 0% 0%;
+  transition: background-position 0.45s ease, box-shadow 0.25s ease, transform 0.15s ease;
+}
+
+.mh-btn.mh-btn-head:hover {
+  background-image: linear-gradient(120deg, #233f35 0%, #2f5a4a 45%, #b86f52 100%);
+  background-position: 100% 0%;
+  box-shadow: 0 6px 18px rgba(35, 63, 53, 0.25);
+}
+
+.mh-btn.mh-btn-head:active {
+  transform: translateY(1px);
+}
+
+.mh-btn-head .mh-arrow {
+  flex: none;
+  transition: transform 0.25s ease;
+}
+
+.mh-btn-head:hover .mh-arrow {
+  transform: translate(2px, -2px);
 }
 
 .mh-hero {
@@ -873,9 +905,12 @@
     display: none;
   }
 
-  .mh-actions .mh-btn,
-  .mh-header .mh-btn {
+  .mh-actions .mh-btn {
     min-height: 48px;
+  }
+
+  .mh-header .mh-btn {
+    min-height: 43px;
   }
 
   .mh-header {
