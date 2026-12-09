@@ -1114,6 +1114,96 @@
   }
 }
 
+/* Simplified early access form */
+.mh-form-simple h2 {
+  margin: 6px 48px 4px 0;
+}
+
+.mh-form-simple .mh-modal-lead {
+  margin: 0 0 14px;
+  font-size: 15px;
+}
+
+.mh-dialog .mh-form-simple input,
+.mh-dialog .mh-form-simple textarea {
+  height: 52px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: #ece8e0;
+  padding: 0 16px;
+  font-family: "DM Sans", sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  color: #233f35;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.mh-dialog .mh-form-simple textarea {
+  height: 96px;
+  padding: 14px 16px;
+}
+
+.mh-form-simple input::placeholder,
+.mh-form-simple textarea::placeholder {
+  color: #8d9088;
+  font-weight: 400;
+}
+
+.mh-dialog .mh-form-simple input:focus,
+.mh-dialog .mh-form-simple textarea:focus {
+  outline: none;
+  background: #fff;
+  border-color: #233f35;
+}
+
+.mh-more {
+  justify-self: start;
+  background: none;
+  border: 0;
+  padding: 2px 0;
+  color: #233f35;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mh-more span {
+  margin-left: 4px;
+  color: #8d9088;
+  font-weight: 400;
+}
+
+.mh-dialog .mh-btn.mh-submit {
+  height: 52px;
+  gap: 8px;
+  margin-top: 8px;
+  border-radius: 10px;
+  font-size: 14px;
+  background-image: linear-gradient(120deg, #233f35 0%, #233f35 100%);
+  background-size: 200% 100%;
+  transition: background-position 0.45s ease, box-shadow 0.25s ease;
+}
+
+.mh-dialog .mh-btn.mh-submit:hover {
+  background-image: linear-gradient(120deg, #233f35 0%, #2f5a4a 45%, #b86f52 100%);
+  background-position: 100% 0%;
+  box-shadow: 0 6px 18px rgba(35, 63, 53, 0.25);
+}
+
+.mh-offer-line {
+  margin: 2px 0 0;
+  text-align: center;
+  color: #74766f;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.mh-offer-line strong {
+  color: #b86f52;
+  font-weight: 700;
+}
+
 @media (min-width: 720px) {
   .mh-modal {
     align-items: center;

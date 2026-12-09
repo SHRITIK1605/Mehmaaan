@@ -22,6 +22,7 @@ export function EarlyAccessModal({ onClose }: Props) {
   const [fields, setFields] = useState(empty);
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
+  const [more, setMore] = useState(false);
   const [done, setDone] = useState(false);
 
   useEffect(() => {
@@ -110,70 +111,71 @@ export function EarlyAccessModal({ onClose }: Props) {
             </button>
           </div>
         ) : (
-          <form className="mh-form" onSubmit={submit}>
-            <p className="mh-kicker">Early access</p>
-            <h2 id={titleId}>Register for early access</h2>
-            <p className="mh-offer" role="note">
-              <strong>15 Day Free Trial</strong>
-              + 51% OFF on Early Registrations by 31st Dec 2026
-            </p>
-            <p className="mh-modal-lead">Name and a way to reach you. Everything else can wait.</p>
-            <label>
-              <span className="mh-field-name">Name</span>
-              <input
-                ref={nameRef}
-                name="name"
-                autoComplete="name"
-                value={fields.name}
-                onChange={(event) => set("name", event.target.value)}
-                placeholder="Your name"
-                required
-              />
-            </label>
-            <label>
-              <span className="mh-field-name">Contact</span>
-              <input
-                name="contact"
-                autoComplete="email"
-                inputMode="email"
-                value={fields.contact}
-                onChange={(event) => set("contact", event.target.value)}
-                placeholder="Phone or email"
-                required
-              />
-            </label>
-            <label>
-              <span className="mh-field-name">Company name <em>optional</em></span>
-              <input
-                name="company"
-                autoComplete="organization"
-                value={fields.company}
-                onChange={(event) => set("company", event.target.value)}
-                placeholder="Company name"
-              />
-            </label>
-            <label>
-              <span className="mh-field-name">Property name / link <em>optional</em></span>
-              <input
-                name="property"
-                value={fields.property}
-                onChange={(event) => set("property", event.target.value)}
-                placeholder="Property name or website"
-              />
-            </label>
-            <label>
-              <span className="mh-field-name">Message <em>optional</em></span>
-              <textarea
-                name="message"
-                value={fields.message}
-                onChange={(event) => set("message", event.target.value)}
-                placeholder="Tell us about your stay"
-              />
-            </label>
+          <form className="mh-form mh-form-simple" onSubmit={submit}>
+            <h2 id={titleId}>Name and a way to reach you.</h2>
+            <p className="mh-modal-lead">Everything else can wait.</p>
+            <input
+              ref={nameRef}
+              name="name"
+              aria-label="Name"
+              autoComplete="name"
+              value={fields.name}
+              onChange={(event) => set("name", event.target.value)}
+              placeholder="Your name"
+              required
+            />
+            <input
+              name="contact"
+              aria-label="Phone or email"
+              autoComplete="email"
+              inputMode="email"
+              value={fields.contact}
+              onChange={(event) => set("contact", event.target.value)}
+              placeholder="Phone or email"
+              required
+            />
+            {more ? (
+              <>
+                <input
+                  name="company"
+                  aria-label="Company name (optional)"
+                  autoComplete="organization"
+                  value={fields.company}
+                  onChange={(event) => set("company", event.target.value)}
+                  placeholder="Company name (optional)"
+                />
+                <input
+                  name="property"
+                  aria-label="Property name or link (optional)"
+                  value={fields.property}
+                  onChange={(event) => set("property", event.target.value)}
+                  placeholder="Property name or website (optional)"
+                />
+                <textarea
+                  name="message"
+                  aria-label="Message (optional)"
+                  value={fields.message}
+                  onChange={(event) => set("message", event.target.value)}
+                  placeholder="Anything you’d like us to know (optional)"
+                />
+              </>
+            ) : (
+              <button className="mh-more" type="button" onClick={() => setMore(true)}>
+                + Add property details <span>optional</span>
+              </button>
+            )}
             {error ? <p className="mh-error">{error}</p> : null}
-            <button className="mh-btn" type="submit" disabled={sending}>
-              {sending ? "Saving…" : "Early Access Registration ↗"}
+            <button className="mh-btn mh-submit" type="submit" disabled={sending}>
+              {sending ? "Saving…" : "Get early access"}
+              {sending ? null : (
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                  <path d="M3.5 10.5L10.5 3.5M10.5 3.5H5M10.5 3.5V9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              )}
             </button>
+            <p className="mh-offer-line">
+              <strong>15 Day Free Trial</strong> + 51% OFF on early registrations by 31st Dec 2026
+            </p>
           </form>
         )}
       </div>
