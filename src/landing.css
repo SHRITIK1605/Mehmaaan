@@ -1002,7 +1002,7 @@
   .mh-hero h1 {
     font-size: 48px;
     line-height: 0.95;
-    letter-spacing: -1.25px;
+    letter-spacing: -2.25px;
     white-space: normal;
   }
 
@@ -1010,7 +1010,7 @@
     margin-top: 8px;
     font-size: 32px;
     line-height: 1.15;
-    letter-spacing: -0.5px;
+    letter-spacing: -1px;
   }
 
   /* Visual moves below the text; arch is centred and fills the width */
