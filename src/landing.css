@@ -1535,3 +1535,20 @@
     grid-template-columns: 1fr;
   }
 }
+
+.mh-data-pledge {
+  display: inline-block;
+  margin: 22px 0 0;
+  padding: 10px 16px;
+  border: 1px solid rgba(226, 185, 163, 0.55);
+  border-radius: 999px;
+  color: #f8f5ef;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+@media (max-width: 820px) {
+  .mh-data-pledge {
+    border-radius: 12px;
+  }
+}

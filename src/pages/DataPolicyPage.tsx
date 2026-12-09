@@ -7,7 +7,7 @@ const promises = [
   {
     icon: "/landing/052b7.svg",
     title: "Your guests’ data belongs to you",
-    body: "Guest details, ID documents and signatures are collected only for the host who sent the check-in link. We never sell, rent or share them for advertising.",
+    body: "Guest details, ID documents and signatures are collected only for the host who sent the check-in link. Mehmaaan has no access to them, and they are never sold, rented or shared.",
   },
   {
     icon: "/landing/99382.svg",
@@ -22,7 +22,7 @@ const promises = [
   {
     icon: "/landing/9e7a6.svg",
     title: "You stay in control",
-    body: "Hosts can see and delete the records they collect at any time. Guests can ask the host, or us, to correct or remove their details.",
+    body: "Hosts can see and delete the records they collect at any time. Guests ask their host to correct or remove their details.",
   },
 ];
 
@@ -45,6 +45,7 @@ export function DataPolicyPage() {
             Hospitality starts with trust. Mehmaaan is built so that the details your guests share before arrival stay
             private, protected and in your hands.
           </p>
+          <p className="mh-data-pledge">Mehmaaan does not have access to any guest check-in data.</p>
           <img className="mh-data-art" src="/landing/usp-right.svg" alt="" />
         </section>
 
@@ -70,8 +71,9 @@ export function DataPolicyPage() {
           <div>
             <h2>Guest check-in data</h2>
             <p>
-              Details collected through a check-in link are kept for the host who created the booking and are kept
-              separate from every other host. Hosts decide how long to keep them and can delete them at any time.
+              Mehmaaan does not have access to any guest check-in data. Details collected through a check-in link are
+              available only to the host who created the booking and are kept separate from every other host. Hosts
+              decide how long to keep them and can delete them at any time.
             </p>
           </div>
           <div>
@@ -84,7 +86,7 @@ export function DataPolicyPage() {
           <div>
             <h2>Questions or requests</h2>
             <p>
-              To see, correct or delete your data, or for any privacy question, write to{" "}
+              For questions about your early access registration or anything about privacy, write to{" "}
               <a href={`mailto:${CONTACT}`}>{CONTACT}</a>. We reply within a few working days.
             </p>
           </div>
