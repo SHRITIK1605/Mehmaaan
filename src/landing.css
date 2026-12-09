@@ -404,8 +404,8 @@
   white-space: nowrap;
 }
 
-/* Below ~900px four in a row gets too small to read: switch to two per row */
-@media (max-width: 900px) {
+/* Below ~1024px four in a row gets too small to read: switch to two per row */
+@media (max-width: 1024px) {
   .mh-benefits {
     --bu: 1px;
     grid-template-columns: repeat(2, 1fr);
