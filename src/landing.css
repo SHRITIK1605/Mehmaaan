@@ -605,7 +605,7 @@
 
 .mh-how {
   background: #eeeae1;
-  padding: 56px 0 95px;
+  padding: 56px 0;
 }
 
 .mh-how-grid {
@@ -637,7 +637,7 @@
 }
 
 .mh-step:last-child {
-  border-bottom: 1px solid #cfcec3;
+  padding-bottom: 0;
 }
 
 .mh-step b {
