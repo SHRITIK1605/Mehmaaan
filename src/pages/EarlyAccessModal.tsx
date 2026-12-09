@@ -17,6 +17,8 @@ const empty = {
 export function EarlyAccessModal({ onClose }: Props) {
   const titleId = useId();
   const nameRef = useRef<HTMLInputElement>(null);
+  const contactRef = useRef<HTMLInputElement>(null);
+  const [badField, setBadField] = useState<"" | "name" | "contact">("");
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
   const [fields, setFields] = useState(empty);
@@ -50,14 +52,25 @@ export function EarlyAccessModal({ onClose }: Props) {
     const contact = fields.contact.trim();
     if (name.length < 2) {
       setError("Add your name.");
+      setBadField("name");
       nameRef.current?.focus();
       return;
     }
     if (!isEmail(contact) && !isPhone(contact)) {
-      setError("Add a phone number or email so we can reach you.");
+      const looksLikeEmail = /[@a-z]/i.test(contact);
+      setError(
+        !contact
+          ? "Add a phone number or email so we can reach you."
+          : looksLikeEmail
+            ? "Invalid email. Please check it, e.g. name@example.com."
+            : "Invalid phone number. Please enter a 10-digit mobile number.",
+      );
+      setBadField("contact");
+      contactRef.current?.focus();
       return;
     }
     setError("");
+    setBadField("");
     setSending(true);
     try {
       const response = await fetch("/api/early-access", {
@@ -110,24 +123,36 @@ export function EarlyAccessModal({ onClose }: Props) {
             <h2 id={titleId} className="mh-form-title">Name and a way to reach you. Everything else can wait.</h2>
             <input
               ref={nameRef}
+              aria-invalid={badField === "name"}
               name="name"
               aria-label="Name"
               autoComplete="name"
               value={fields.name}
-              onChange={(event) => set("name", event.target.value)}
+              onChange={(event) => {
+                set("name", event.target.value);
+                if (badField === "name") { setBadField(""); setError(""); }
+              }}
               placeholder="Your name"
               required
             />
+            {badField === "name" ? <p className="mh-error mh-field-error" role="alert">{error}</p> : null}
             <input
+              ref={contactRef}
+              aria-invalid={badField === "contact"}
+              aria-describedby={badField === "contact" ? "mh-contact-error" : undefined}
               name="contact"
               aria-label="Phone or email"
               autoComplete="email"
               inputMode="email"
               value={fields.contact}
-              onChange={(event) => set("contact", event.target.value)}
+              onChange={(event) => {
+                set("contact", event.target.value);
+                if (badField === "contact") { setBadField(""); setError(""); }
+              }}
               placeholder="Phone or email"
               required
             />
+            {badField === "contact" ? <p className="mh-error mh-field-error" id="mh-contact-error" role="alert">{error}</p> : null}
             <input
                   name="company"
                   aria-label="Company name (optional)"
@@ -150,7 +175,7 @@ export function EarlyAccessModal({ onClose }: Props) {
                   onChange={(event) => set("message", event.target.value)}
                   placeholder="Anything you’d like us to know (optional)"
                 />
-            {error ? <p className="mh-error">{error}</p> : null}
+            {error && !badField ? <p className="mh-error" role="alert">{error}</p> : null}
             <button className="mh-btn mh-submit" type="submit" disabled={sending}>
               {sending ? "Registering…" : "Register for early access"}
               {sending ? null : (

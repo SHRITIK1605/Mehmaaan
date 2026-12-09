@@ -1385,3 +1385,18 @@
   width: 100%;
   margin-top: 18px;
 }
+
+.mh-dialog .mh-form-simple input[aria-invalid="true"] {
+  background: #fbf1ee;
+}
+
+.mh-dialog .mh-form-simple input[aria-invalid="true"],
+.mh-dialog .mh-form-simple input[aria-invalid="true"]:focus {
+  border-color: #b5483c;
+  outline: none;
+}
+
+.mh-field-error {
+  margin: -4px 0 2px 4px;
+  font-size: 12.5px;
+}
