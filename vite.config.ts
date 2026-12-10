@@ -38,7 +38,7 @@ function earlyAccessApi(): Plugin {
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), earlyAccessApi()],
-  // Served at aaryastays.com/mehmaaan (proxied) and at mehmaaan.vercel.app.
+  // Served at aaryastays.com/mehmaaan (proxied) and at mehmaaan.in / mehmaaan.vercel.app.
   // Files live under dist/mehmaaan so the same URLs work on both hosts.
   base: "/mehmaaan/",
   build: { outDir: "dist/mehmaaan", emptyOutDir: true },

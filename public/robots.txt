@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://mehmaaan.vercel.app/sitemap.xml
+Sitemap: https://mehmaaan.in/sitemap.xml
