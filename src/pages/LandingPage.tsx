@@ -1,10 +1,10 @@
+import type { ReactElement } from "react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useStore } from "../store";
 import { EarlyAccessModal } from "./EarlyAccessModal";
 import "../landing.css";
 import "../landing-v2.css";
-import { asset } from "../lib";
 import { FAQ } from "../faq";
 
 const SITE = "https://mehmaaan.in";
@@ -39,13 +39,37 @@ function useCanvasScale() {
   return ref;
 }
 
-/* Eight-point star (khatam), used as the stage marker */
-function Khatam({ size = 44 }: { size?: number }) {
+/* Lotus (kamal), used as the stage marker */
+function Lotus({ size = 44 }: { size?: number }) {
   return (
-    <svg className="mv-khatam" width={size} height={size} viewBox="0 0 44 44" fill="none" aria-hidden="true">
-      <rect x="9" y="9" width="26" height="26" stroke="#B86F52" strokeWidth="1.3" />
-      <rect x="9" y="9" width="26" height="26" stroke="#B86F52" strokeWidth="1.3" transform="rotate(45 22 22)" />
-      <circle cx="22" cy="22" r="5" fill="#E2B9A3" />
+    <svg className="mv-lotus" width={size} height={size} viewBox="0 0 44 44" fill="none" aria-hidden="true">
+      <g stroke="#B86F52" strokeWidth="1.3" strokeLinejoin="round" strokeLinecap="round">
+        <path d="M22 9C17 15 17 24 22 30C27 24 27 15 22 9Z" fill="#F3E1D6" />
+        <path d="M22 30C16 28 11 22 11 15C15 16 19 19 21 23" />
+        <path d="M22 30C28 28 33 22 33 15C29 16 25 19 23 23" />
+        <path d="M22 31C14 31 7 27 5 21C10 20 15 22 18 25" />
+        <path d="M22 31C30 31 37 27 39 21C34 20 29 22 26 25" />
+        <path d="M12 35H32" />
+        <path d="M16 38.5H28" strokeOpacity="0.6" />
+      </g>
+    </svg>
+  );
+}
+
+/* Rangoli: lotus mandala with marigold dots */
+function Rangoli({ className }: { className?: string }) {
+  const ring = (n: number, offset: number, el: (i: number) => ReactElement) =>
+    Array.from({ length: n }, (_, i) => (
+      <g key={i} transform={`rotate(${(i * 360) / n + offset} 60 60)`}>{el(i)}</g>
+    ));
+  return (
+    <svg className={className} width="120" height="120" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+      {ring(8, 0, () => <path d="M60 60C52 48 52 34 60 22C68 34 68 48 60 60Z" fill="#F3E1D6" stroke="#C9957A" strokeWidth="1.4" />)}
+      {ring(8, 22.5, () => <path d="M60 60C55 50 55 42 60 34C65 42 65 50 60 60Z" fill="#E2B9A3" />)}
+      {ring(16, 0, () => <circle cx="60" cy="10" r="2.4" fill="#D9935F" />)}
+      {ring(8, 22.5, () => <circle cx="60" cy="17" r="1.6" fill="#7D9283" />)}
+      <circle cx="60" cy="60" r="9" fill="#F8F5EF" stroke="#C9957A" strokeWidth="1.4" />
+      <circle cx="60" cy="60" r="3.5" fill="#7D9283" />
     </svg>
   );
 }
@@ -59,11 +83,12 @@ function NudgeArrow() {
   );
 }
 
-function Diamond() {
+/* Paisley (ambi) bullet */
+function Paisley() {
   return (
-    <svg className="mv-diamond" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path d="M8 1 L15 8 L8 15 L1 8Z" stroke="#B86F52" strokeWidth="1.3" />
-      <circle cx="8" cy="8" r="2.2" fill="#233F35" />
+    <svg className="mv-paisley" width="16" height="20" viewBox="-8 -12 16 22" fill="none" aria-hidden="true">
+      <path d="M0 9C-7 9-9 1-4.5-3.5C-1.5-6.5 3-8 4-11C6-6 6.5-1 4.5 3.5C3.3 6.5 1.8 9 0 9Z" stroke="#B86F52" strokeWidth="1.3" fill="#F3E1D6" />
+      <circle cx="-0.5" cy="3" r="1.6" fill="#233F35" />
     </svg>
   );
 }
@@ -222,7 +247,7 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
             {STAGES.map((stage) => (
               <div className="mv-stage" key={stage.step}>
                 <div className="mv-shead">
-                  <Khatam />
+                  <Lotus />
                   <div><small>{stage.step}</small><h3>{stage.title}</h3></div>
                 </div>
                 <ul>
@@ -237,7 +262,7 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
           <div className="mv-hub-line" aria-hidden="true" />
           <div className="mv-hub">
             <div className="mv-jaali" />
-            <Khatam size={34} />
+            <Lotus size={38} />
             <h3>One guest profile</h3>
             <p>Check-in details build the profile. Feedback and stays shape the segments. Direct bookings flow back in as new check-ins. All on one plan, with one login.</p>
           </div>
@@ -250,9 +275,9 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
           <h2>Manage relationships, <em>not just records.</em></h2>
           <p>Because check-in already knows who your guests are, the CRM needs no setup. Your guest list is ready on day one.</p>
           <ul>
-            <li><Diamond /><div><b>Segments fill themselves</b><span>Every completed check-in lands in the right groups.</span></div></li>
-            <li><Diamond /><div><b>Checkout starts the follow-up</b><span>Feedback requests go out automatically after each stay.</span></div></li>
-            <li><Diamond /><div><b>Campaigns end in a booking</b><span>Each offer carries your direct link, and you see what it earned.</span></div></li>
+            <li><Paisley /><div><b>Segments fill themselves</b><span>Every completed check-in lands in the right groups.</span></div></li>
+            <li><Paisley /><div><b>Checkout starts the follow-up</b><span>Feedback requests go out automatically after each stay.</span></div></li>
+            <li><Paisley /><div><b>Campaigns end in a booking</b><span>Each offer carries your direct link, and you see what it earned.</span></div></li>
           </ul>
         </div>
         <div className="mv-dash" aria-label="Example Mehmaaan guest dashboard with sample data" role="img">
@@ -336,8 +361,8 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
       </section>
 
       <section className="mv-cta">
-        <img className="mv-orn l" src={asset("/landing/usp-left.svg")} alt="" />
-        <img className="mv-orn r" src={asset("/landing/usp-left.svg")} alt="" />
+        <Rangoli className="mv-orn l" />
+        <Rangoli className="mv-orn r" />
         <p className="mh-kicker">Early access is open</p>
         <h2>Welcome them once. <em>Welcome them back.</em></h2>
         <p className="mv-cta-sub">Check-in and guest relationships on one plan. 15 Day Free Trial + 51% OFF on Early Registrations by 31st Dec 2026.</p>
