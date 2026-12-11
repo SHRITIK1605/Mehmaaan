@@ -3,8 +3,8 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useStore } from "../store";
 import { EarlyAccessModal } from "./EarlyAccessModal";
 import "../landing.css";
+import "../landing-v2.css";
 import { asset } from "../lib";
-import { FAQ } from "../faq";
 
 const SITE = "https://mehmaaan.in";
 const GUIDES = [
@@ -23,41 +23,87 @@ function Brand({ small = false }: { small?: boolean }) {
   );
 }
 
-/* Scales the hero visual as one fixed-size canvas so the phone always stays inside the arch. */
+/* Scales the hero illustration as one fixed-size canvas (600 x 560) so nothing inside it reflows. */
 function useCanvasScale() {
   const ref = useRef<HTMLDivElement>(null);
-  const heroRef = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     const el = ref.current;
-    const hero = heroRef.current;
-    if (!el || !hero) return;
-    const update = () => {
-      // Hero text scales with the hero width (1180px = original desktop size)
-      hero.style.setProperty("--mh-hs", String(Math.min(1, hero.clientWidth / 1180)));
-      const mobile = window.matchMedia("(max-width: 720px)").matches;
-      const base = mobile ? 543 : 591;
-      const scale = Math.min(1, el.clientWidth / base);
-      el.style.setProperty("--mh-s", String(scale));
-      el.style.setProperty("--mh-x", mobile ? "-48px" : "0px");
-    };
+    if (!el) return;
+    const update = () => el.style.setProperty("--mv-s", String(Math.min(1, el.clientWidth / 600)));
     update();
     const ro = new ResizeObserver(update);
     ro.observe(el);
-    ro.observe(hero);
-    window.addEventListener("resize", update);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener("resize", update);
-    };
+    return () => ro.disconnect();
   }, []);
-  return { ref, heroRef };
+  return ref;
 }
+
+/* Eight-point star (khatam), used as the stage marker */
+function Khatam({ size = 44 }: { size?: number }) {
+  return (
+    <svg className="mv-khatam" width={size} height={size} viewBox="0 0 44 44" fill="none" aria-hidden="true">
+      <rect x="9" y="9" width="26" height="26" stroke="#B86F52" strokeWidth="1.3" />
+      <rect x="9" y="9" width="26" height="26" stroke="#B86F52" strokeWidth="1.3" transform="rotate(45 22 22)" />
+      <circle cx="22" cy="22" r="5" fill="#E2B9A3" />
+    </svg>
+  );
+}
+
+/* Bold arrow that drifts up-right to nudge the click */
+function NudgeArrow() {
+  return (
+    <svg className="mv-nudge" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+      <path d="M4.5 13.5L13 5M13 5H6.5M13 5V11.5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+
+const STAGES = [
+  {
+    step: "01 · Before arrival",
+    title: "Get them ready",
+    items: [
+      ["Check-in links", "Sent now or scheduled, on WhatsApp, SMS or email."],
+      ["Custom check-in forms", "Ask only what your property needs."],
+      ["ID and signatures", "Guests upload documents and sign on their phone."],
+    ],
+  },
+  {
+    step: "02 · At the door",
+    title: "Welcome them",
+    items: [
+      ["One clear dashboard", "Every booking and check-in status in one view."],
+      ["Follow-ups in a click", "Nudge guests for anything still missing."],
+      ["Guest profiles", "Every stay, document and note, kept together."],
+    ],
+  },
+  {
+    step: "03 · After checkout",
+    title: "Hear from them",
+    items: [
+      ["Post-stay feedback", "Hear concerns privately; invite happy guests to review."],
+      ["Automated follow-ups", "Thank-you notes and reminders that send themselves."],
+      ["Guest segmentation", "Group by stays, season, city, party size or rating."],
+    ],
+  },
+  {
+    step: "04 · Between stays",
+    title: "Bring them back",
+    items: [
+      ["Campaigns & returning-guest offers", "Write once, send to the right segment."],
+      ["Direct booking links", "Repeat guests book with you, not through an OTA."],
+      ["Performance tracking", "Opens, clicks and direct bookings in rupees."],
+    ],
+  },
+];
 
 export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
   const { loggedIn } = useStore();
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const { ref: visualRef, heroRef } = useCanvasScale();
+  const visualRef = useCanvasScale();
+  const [write, setWrite] = useState(false);
   const [open, setOpen] = useState(startOpen || params.get("register") === "1");
 
   useEffect(() => {
@@ -81,10 +127,9 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
           <Link to="/" aria-label="mehmaaan home"><Brand /></Link>
           <div className="mh-links">
             <button type="button" onClick={() => go("experience")}>The experience</button>
-            <button type="button" onClick={() => go("how")}>How it works</button>
             <button type="button" onClick={() => go("platform")}>Platform</button>
             <a href={`${SITE}/blog`}>Guides</a>
-            {loggedIn ? <Link to="/app/bookings">For hosts</Link> : <button type="button" onClick={() => go("how")}>For hosts</button>}
+            {loggedIn ? <Link to="/app/bookings">For hosts</Link> : <button type="button" onClick={() => go("platform")}>For hosts</button>}
           </div>
           <button className="mh-btn mh-btn-head" type="button" onClick={() => setOpen(true)}>
             Early Access
@@ -95,86 +140,55 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
         </nav>
       </header>
 
-      <section className="mh-hero" ref={heroRef}>
-        <div>
+      <section className="mv-hero">
+        <div className="mv-hero-copy">
           <p className="mh-kicker">Web check-in &amp; guest CRM for homestays and hotels</p>
           <h1>
             Make Hospitality feel personal.
-            <span>Digital checkins</span>
-            <span>Personal welcomes</span>
+            <span>Before they arrive.</span>
+            <span>Long after they leave.</span>
           </h1>
           <div className="mh-actions">
-            <button className="mh-btn" type="button" onClick={() => setOpen(true)}>Early Access Registration ↗</button>
-            <button className="mh-btn ghost" type="button" onClick={() => go("experience")}>Discover the experience</button>
+            <button className="mh-btn mv-cta-btn" type="button" onClick={() => setOpen(true)}>Early Access Registration <NudgeArrow /></button>
+            <button className="mh-btn ghost" type="button" onClick={() => go("platform")}>See what’s included</button>
           </div>
           <p className="mh-note">15 Day Free Trial + 51% OFF on Early Registrations by 31st Dec 2026</p>
         </div>
-        <div className="mh-visual" ref={visualRef}>
-          <div className="mh-visual-canvas">
-          <img className="mh-arch" src={asset("/landing/b2738.svg")} alt="" />
-          <div className="mh-phone">
-            <div className="mh-phone-bar"><span>‹</span><strong>mehmaaan</strong><span>☰</span></div>
-            <div className="mh-thumb" />
-            <h2>Welcome, Tanya.</h2>
-            <p>Your stay at Aarya Stays 3 BHK<br />Dec 14 — Dec 19 · 4 guests</p>
-            <div className="mh-progress"><i className="on" /><i /><i /></div>
-            <p className="mh-label">Guest details</p>
-            <div className="mh-field">Full name ·</div>
-            <p className="mh-label">Identity document</p>
-            <div className="mh-field">＋ Upload your ID · PDF or photo</div>
-            <button className="mh-phone-btn" type="button" onClick={() => setOpen(true)}>Continue check-in →</button>
-          </div>
-          <div className="mh-float left">
-            <strong>Before they arrive</strong>
-            <span>Guest details, documents</span>
-            <span>and signatures collected.</span>
-          </div>
-          <div className="mh-float right">
-            <strong>A warmer arrival</strong>
-            <span>Less admin at the door.</span>
-            <span>More time to host.</span>
-          </div>
-          </div>
-        </div>
-        {/* On phones the canvas is too small for the floating labels, so they sit below it */}
-        <div className="mh-float-row">
-          <div className="mh-float-card">
-            <strong>Before they arrive</strong>
-            <span>Guest details, documents and signatures collected.</span>
-          </div>
-          <div className="mh-float-card">
-            <strong>A warmer arrival</strong>
-            <span>Less admin at the door. More time to host.</span>
+        <div className="mv-visual" ref={visualRef}>
+          <div className="mv-canvas">
+            <div className="mv-arch"><div className="mv-jaali" /></div>
+            <div className="mv-phone">
+              <div className="mv-pbar"><span>‹</span><strong>mehmaaan</strong><span>☰</span></div>
+              <div className="mv-prof">
+                <span className="mv-av">TS</span>
+                <div><h2>Tanya Sharma</h2><span>Guest since 2024 · 3 stays · Returning</span></div>
+              </div>
+              <ul className="mv-tl">
+                <li><i /><div><b>Checked in online</b><span>ID verified · signed · 4 guests</span></div><small>Check-in</small></li>
+                <li><i /><div><b>Stayed 14–19 Dec</b><span>Aarya Stays 3 BHK</span></div><small>Stay</small></li>
+                <li className="c"><i /><div><b>Shared feedback ★★★★★</b><span>“Loved the morning chai”</span></div><small>Feedback</small></li>
+                <li className="c"><i /><div><b>Added to Returning guests</b><span>Segment · 38 guests</span></div><small>Segment</small></li>
+                <li className="n"><i /><div><b>New Year offer</b><span>Scheduled · direct booking link</span></div><small>Campaign</small></li>
+              </ul>
+              <button className="mv-pbtn" type="button" onClick={() => setOpen(true)}>Send check-in link →</button>
+            </div>
+            <div className="mv-float a"><strong>Before they arrive</strong>Details, documents and<br />signatures collected.</div>
+            <div className="mv-float b"><strong>After they leave</strong>Feedback, follow-ups and<br />a reason to come back.</div>
+            <div className="mv-wa">
+              <div className="from"><i />Aarya Stays · WhatsApp</div>
+              <div className="bubble">Tanya, your favourite room is free over New Year. Book direct for 10% off 🌿<span>mehmaaan.in/b/aarya ↗</span></div>
+            </div>
           </div>
         </div>
       </section>
-
-      <section className="mh-benefits" id="platform">
-        <div className="mh-benefit">
-          <img src={asset("/landing/d48e3.svg")} alt="" />
-          <span><strong>Made for your property</strong><span>Custom check-in forms</span></span>
-        </div>
-        <div className="mh-benefit">
-          <img src={asset("/landing/99382.svg")} alt="" />
-          <span><strong>Ready before arrival</strong><span>Digital guest verification</span></span>
-        </div>
-        <div className="mh-benefit">
-          <img src={asset("/landing/9e7a6.svg")} alt="" />
-          <span><strong>One clear view</strong><span>Guest and booking dashboard</span></span>
-        </div>
-        <div className="mh-benefit">
-          <img src={asset("/landing/052b7.svg")} alt="" />
-          <span><strong>Your data, your control</strong><span>Privacy-conscious by design</span></span>
-        </div>
-      </section>
+      <div className="mv-toran" aria-hidden="true" />
 
       <section className="mh-split" id="experience">
         <div>
           <p className="mh-kicker">The moments before the welcome</p>
           <h2>They’ve travelled enough. <em>Don’t make check-in another task.</em></h2>
           <p>After a long journey, guests want to put their bags down; not fill out forms, search for documents or wait while details are collected.</p>
-          <p>Mehmaaan moves the formalities online, before arrival, so the first moments at your property can feel like hospitality.</p>
-          <button className="mh-btn ghost" type="button" onClick={() => go("how")}>See how it works ↗</button>
+          <p>Mehmaaan moves the formalities online, before arrival, and remembers every guest afterwards, the way a good host would.</p>
         </div>
         <div className="mh-photo">
           <div className="inset" />
@@ -182,84 +196,87 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
         </div>
       </section>
 
-      <section className="mh-how" id="how">
-        <div className="mh-how-grid">
-          <div>
-            <div className="mh-step">
-              <b>01</b>
-              <span><strong>Create a booking</strong><span>Add stay details</span></span>
-              <small>Set up</small>
-            </div>
-            <div className="mh-step">
-              <b>02</b>
-              <span><strong>Send the check-in link</strong><span>Now OR at a scheduled time before checkin.</span></span>
-              <small>Connect</small>
-            </div>
-            <div className="mh-step">
-              <b>03</b>
-              <span><strong>Welcome them prepared</strong><span>Manage every checkins in one view & get your guest ready for a <em>WARM WELCOME!</em></span></span>
-              <small>Welcome</small>
+      <section className="mv-platform" id="platform">
+        <div className="mv-wrap">
+          <div className="mv-phead">
+            <div>
+              <p className="mh-kicker">What Mehmaaan does</p>
+              <h2>One platform for the <em>whole stay, and the next one.</em></h2>
             </div>
           </div>
-          <div className="mh-how-copy">
-            <p className="mh-kicker">Simple for hosts. Easy for guests.</p>
-            <h2>From booking<br />to welcome, with<br />3 thoughtful steps</h2>
+          <div className="mv-stages">
+            {STAGES.map((stage) => (
+              <div className="mv-stage" key={stage.step}>
+                <div className="mv-shead">
+                  <Khatam />
+                  <div><small>{stage.step}</small><h3>{stage.title}</h3></div>
+                </div>
+                <ul>
+                  {stage.items.map(([title, text]) => (
+                    <li key={title}><b>{title}</b><span>{text}</span></li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+          <div className="mv-modules" aria-hidden="true"><div><span>Web check-in</span></div><div><span>Guest relationships (CRM)</span></div></div>
+          <div className="mv-dash" aria-label="Example Mehmaaan guest dashboard with sample data" role="img">
+            <div className="mv-dtop">
+              <span className="mh-brand"><span className="mh-mark">म</span><span>mehmaaan</span></span>
+              <div className="mv-dtabs"><span>Bookings</span><span>Check-ins</span><span className="on">Guests</span><span>Campaigns</span><span>Feedback</span></div>
+              <span className="mv-prop">Aarya Stays ▾</span>
+            </div>
+            <div className="mv-dbody">
+              <div className="mv-dside">
+                <h4>Segments</h4>
+                <div className="on"><span>Returning guests</span><b>38</b></div>
+                <div><span>Families with kids</span><b>61</b></div>
+                <div><span>Weekend · from Pune</span><b>112</b></div>
+                <div><span>Left 5★ feedback</span><b>87</b></div>
+                <div><span>No stay in 12 months</span><b>49</b></div>
+                <h4>Automations</h4>
+                <div><span>Post-stay feedback</span><b className="ok">On</b></div>
+                <div><span>Stay anniversary</span><b className="ok">On</b></div>
+                <div><span>Diwali offer</span><b>Draft</b></div>
+              </div>
+              <div className="mv-dmain">
+                <h5>New Year return offer</h5>
+                <p className="meta">Campaign · Returning guests · WhatsApp + email · sent 2 Dec</p>
+                <div className="mv-kpis">
+                  <div><span>Sent</span><b>38</b></div>
+                  <div><span>Opened</span><b>81%</b></div>
+                  <div><span>Link clicks</span><b>19</b></div>
+                  <div><span>Booked direct</span><b>7</b><i>₹1.4L</i></div>
+                </div>
+                <div className="mv-box">
+                  <div className="ct">Automation · After every stay<span className="ok">● Running</span></div>
+                  <div className="mv-flow">
+                    <div className="ci"><b>Check-in</b>Guest checks out</div><em>→</em>
+                    <div><b>Day 1</b>“How was your stay?”</div><em>→</em>
+                    <div><b>If 4–5★</b>Invite a review</div><em>→</em>
+                    <div><b>Day 300</b>Return offer + link</div>
+                  </div>
+                </div>
+                <div className="mv-box">
+                  <div className="ct">Next arrivals<span>Check-in status</span></div>
+                  <div className="mv-arrivals">
+                    <span>Rohan &amp; Kavya · 22 Dec <b className="ok">Ready ✓</b></span>
+                    <span>Meera J. · 24 Dec <b className="warn">ID missing · nudge</b></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <span className="mv-sample">Sample data</span>
           </div>
         </div>
       </section>
 
-      <section className="mh-compare">
-        <div>
-          <p className="mh-eyebrow terra">A BETTER RHYTHM TO HOSTING</p>
-          <h2>Less admin.<em>More hospitality.</em></h2>
-          <p className="mh-eyebrow">BEFORE</p>
-          <ul className="mh-before">
-            <li><span><span className="mh-x">×</span>Collecting details at the door</span><span className="mh-tag">AT THE DOOR</span></li>
-            <li><span><span className="mh-x">×</span>Following up for missing documents</span><span className="mh-tag">CHASING</span></li>
-            <li><span><span className="mh-x">×</span>Coordinating arrivals over messages</span><span className="mh-tag">BACK AND FORTH</span></li>
-            <li><span><span className="mh-x">×</span>Searching across scattered guest information</span><span className="mh-tag">SCATTERED</span></li>
-          </ul>
-        </div>
-        <div className="mh-with">
-          <p>WITH MEHMAAAN</p>
-          <ul>
-            <li>
-              <span className="mh-check" aria-hidden="true">
-                <img src={asset("/landing/04246.svg")} alt="" />
-                <img className="tick" src={asset("/landing/be22e.svg")} alt="" />
-              </span>
-              <span>Digital guest registration before arrival</span>
-            </li>
-            <li>
-              <span className="mh-check" aria-hidden="true">
-                <img src={asset("/landing/04246.svg")} alt="" />
-                <img className="tick" src={asset("/landing/be22e.svg")} alt="" />
-              </span>
-              <span>Documents collected online,<br />follow ups in a click</span>
-            </li>
-            <li>
-              <span className="mh-check" aria-hidden="true">
-                <img src={asset("/landing/04246.svg")} alt="" />
-                <img className="tick" src={asset("/landing/be22e.svg")} alt="" />
-              </span>
-              <span>Check-in links shared at the right time</span>
-            </li>
-            <li>
-              <span className="mh-check" aria-hidden="true">
-                <img src={asset("/landing/04246.svg")} alt="" />
-                <img className="tick" src={asset("/landing/be22e.svg")} alt="" />
-              </span>
-              <span>Guest information organised in one place</span>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <section className="mh-trust" id="trust">
+      <section className="mh-trust mv-trust" id="trust">
+        <div className="mv-jaali mv-trust-jaali" aria-hidden="true" />
         <div className="mh-trust-inner">
           <p className="mh-kicker" style={{ color: "#e2b9a3" }}>TRUST IS PART OF HOSPITALITY</p>
           <h2>Your guests’ data.<em>Only yours.</em></h2>
-          <p>Good hosting is personal. Your guest<br />information should be treated that way, too.</p>
+          <p>Good hosting is personal. Your guest information should be treated that way, too. Guests choose what they hear from you, and can opt out in one tap.</p>
           <p className="mh-promise">MEHMAAAN · OUR PROMISE</p>
         </div>
         <svg className="mh-archway" viewBox="870 110 360 440" fill="none" aria-hidden="true">
@@ -271,28 +288,30 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
         </svg>
       </section>
 
-      <section className="mh-faq" id="faq" aria-labelledby="faq-title">
-        <p className="mh-kicker">Questions hosts ask</p>
-        <h2 id="faq-title">Good to know</h2>
-        <div className="mh-faq-list">
-          {FAQ.map((item) => (
-            <details key={item.q}>
-              <summary>{item.q}</summary>
-              <p>{item.a}</p>
-            </details>
-          ))}
+
+      <section className="mv-cta">
+        <img className="mv-orn l" src={asset("/landing/usp-left.svg")} alt="" />
+        <img className="mv-orn r" src={asset("/landing/usp-left.svg")} alt="" />
+        <p className="mh-kicker">Early access is open</p>
+        <h2>Welcome them once. <em>Welcome them back.</em></h2>
+        <p className="mv-cta-sub">Check-in and guest relationships on one plan. 15 Day Free Trial + 51% OFF on Early Registrations by 31st Dec 2026.</p>
+        <div className="mh-actions">
+          <button className="mh-btn mv-cta-btn" type="button" onClick={() => setOpen(true)}>Early Access Registration <NudgeArrow /></button>
+          <button className="mh-btn ghost" type="button" onClick={() => setWrite(true)}>Write to us</button>
         </div>
       </section>
 
+      <div className="mv-toran" aria-hidden="true" />
       <footer className="mh-footer">
         <div className="mh-footer-grid">
           <div>
             <Brand small />
             <div className="brand">mehmaaan</div>
-            <p className="blurb">Mehmaaan Nawazi, reimagined. Thoughtful technology for a more personal guest experience.</p>
+            <p className="blurb">Mehmaaan Nawazi, reimagined. Thoughtful technology for a more personal guest experience, from the first link to the next stay.</p>
           </div>
           <div>
             <h3>For hosts</h3>
+            <Link to="/faq">FAQ</Link>
             <Link to="/your-data">Your data</Link>
             <button type="button" onClick={() => setOpen(true)}>Early access</button>
           </div>
@@ -311,6 +330,7 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
         </div>
       </footer>
       {open ? <EarlyAccessModal onClose={closeModal} /> : null}
+      {write ? <EarlyAccessModal variant="founders" onClose={() => setWrite(false)} /> : null}
     </div>
   );
 }
