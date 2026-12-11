@@ -4,6 +4,7 @@ import { isEmail, isPhone, asset } from "../lib";
 
 type Props = {
   onClose: () => void;
+  variant?: "register" | "founders";
 };
 
 const empty = {
@@ -14,7 +15,8 @@ const empty = {
   message: "",
 };
 
-export function EarlyAccessModal({ onClose }: Props) {
+export function EarlyAccessModal({ onClose, variant = "register" }: Props) {
+  const founders = variant === "founders";
   const titleId = useId();
   const nameRef = useRef<HTMLInputElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
@@ -103,7 +105,7 @@ export function EarlyAccessModal({ onClose }: Props) {
           name,
           contact,
           company: fields.company.trim(),
-          property: fields.property.trim(),
+          property: founders ? "Note to founders" : fields.property.trim(),
           message: fields.message.trim(),
         }),
       });
@@ -135,15 +137,31 @@ export function EarlyAccessModal({ onClose }: Props) {
         {done ? (
           <div className="mh-modal-success">
             <img className="mh-success-art" src={asset("/landing/welcome-done.svg")} alt="" />
-            <h2 id={titleId}>Thank you, {fields.name.trim().split(/\s+/)[0]}. You’re on the list.</h2>
-            <p>Our team will reach out to you soon at {fields.contact.trim()} to set things up.</p>
+            {founders ? (
+              <>
+                <h2 id={titleId}>Thank you, {fields.name.trim().split(/\s+/)[0]}. We read every note.</h2>
+                <p>The founders will get back to you at {fields.contact.trim()}.</p>
+              </>
+            ) : (
+              <>
+                <h2 id={titleId}>Thank you, {fields.name.trim().split(/\s+/)[0]}. You’re on the list.</h2>
+                <p>Our team will reach out to you soon at {fields.contact.trim()} to set things up.</p>
+              </>
+            )}
             <button className="mh-btn mh-submit" type="button" onClick={onClose}>
               Back to mehmaaan
             </button>
           </div>
         ) : (
           <form className="mh-form mh-form-simple" onSubmit={submit}>
-            <h2 id={titleId} className="mh-form-title">Name and a way to reach you. Everything else can wait.</h2>
+            {founders ? (
+              <>
+                <h2 id={titleId} className="mh-form-title">Write to the founders</h2>
+                <p className="mv-founders-sub">Running a homestay or hotel? Tell us what works, what doesn’t and what you wish existed. We read every note.</p>
+              </>
+            ) : (
+              <h2 id={titleId} className="mh-form-title">Name and a way to reach you. Everything else can wait.</h2>
+            )}
             <input
               ref={nameRef}
               aria-invalid={badField === "name"}
@@ -176,6 +194,7 @@ export function EarlyAccessModal({ onClose }: Props) {
               required
             />
             {badField === "contact" ? <p className="mh-error mh-field-error" id="mh-contact-error" role="alert">{error}</p> : null}
+            {founders ? null : (<>
             <input
                   name="company"
                   aria-label="Company name (optional)"
@@ -191,25 +210,26 @@ export function EarlyAccessModal({ onClose }: Props) {
                   onChange={(event) => set("property", event.target.value)}
                   placeholder="Property name or website (optional)"
                 />
+            </>)}
                 <textarea
                   name="message"
-                  aria-label="Message (optional)"
+                  aria-label={founders ? "Your thoughts" : "Message (optional)"}
                   value={fields.message}
                   onChange={(event) => set("message", event.target.value)}
-                  placeholder="Anything you’d like us to know (optional)"
+                  placeholder={founders ? "Your thoughts, ideas or problems you face as a host" : "Anything you’d like us to know (optional)"}
                 />
             {error && !badField ? <p className="mh-error" role="alert">{error}</p> : null}
             <button className="mh-btn mh-submit" type="submit" disabled={sending}>
-              {sending ? "Registering…" : "Register for early access"}
+              {sending ? (founders ? "Sending…" : "Registering…") : founders ? "Send to founders" : "Register for early access"}
               {sending ? null : (
                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
                   <path d="M3.5 10.5L10.5 3.5M10.5 3.5H5M10.5 3.5V9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               )}
             </button>
-            <p className="mh-offer-line">
+            {founders ? null : <p className="mh-offer-line">
               <strong>15 Day Free Trial</strong> + 51% OFF on early registrations by 31st Dec 2026
-            </p>
+            </p>}
           </form>
         )}
       </div>

@@ -104,6 +104,7 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const visualRef = useCanvasScale();
+  const [write, setWrite] = useState(false);
   const [open, setOpen] = useState(startOpen || params.get("register") === "1");
 
   useEffect(() => {
@@ -148,10 +149,6 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
             <span>Before they arrive.</span>
             <span>Long after they leave.</span>
           </h1>
-          <p className="mv-lead">
-            Mehmaaan is one platform for independent stays: <b>digital check-in</b> that gets guests ready before arrival, and a{" "}
-            <b>simple guest CRM</b> that brings them back.
-          </p>
           <div className="mh-actions">
             <button className="mh-btn mv-cta-btn" type="button" onClick={() => setOpen(true)}>Early Access Registration <NudgeArrow /></button>
             <button className="mh-btn ghost" type="button" onClick={() => go("platform")}>See what’s included</button>
@@ -207,7 +204,6 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
               <p className="mh-kicker">What Mehmaaan does</p>
               <h2>One platform for the <em>whole stay, and the next one.</em></h2>
             </div>
-            <p>Check-in and guest relationships are not two products to stitch together. Every stage writes to the same guest profile, so what you learn at check-in powers what you send after checkout.</p>
           </div>
           <div className="mv-stages">
             {STAGES.map((stage) => (
@@ -225,13 +221,6 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
             ))}
           </div>
           <div className="mv-modules" aria-hidden="true"><div><span>Web check-in</span></div><div><span>Guest relationships (CRM)</span></div></div>
-          <div className="mv-hub-line" aria-hidden="true" />
-          <div className="mv-hub">
-            <div className="mv-jaali" />
-            <Khatam size={34} />
-            <h3>One guest profile</h3>
-            <p>Check-in details build the profile. Feedback and stays shape the segments. Direct bookings flow back in as new check-ins. All on one plan, with one login.</p>
-          </div>
           <div className="mv-dash" aria-label="Example Mehmaaan guest dashboard with sample data" role="img">
             <div className="mv-dtop">
               <span className="mh-brand"><span className="mh-mark">म</span><span>mehmaaan</span></span>
@@ -321,7 +310,7 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
         <p className="mv-cta-sub">Check-in and guest relationships on one plan. 15 Day Free Trial + 51% OFF on Early Registrations by 31st Dec 2026.</p>
         <div className="mh-actions">
           <button className="mh-btn mv-cta-btn" type="button" onClick={() => setOpen(true)}>Early Access Registration <NudgeArrow /></button>
-          <a className="mh-btn ghost" href="mailto:hello.mehmaaan@gmail.com">Write to us</a>
+          <button className="mh-btn ghost" type="button" onClick={() => setWrite(true)}>Write to us</button>
         </div>
       </section>
 
@@ -353,6 +342,7 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
         </div>
       </footer>
       {open ? <EarlyAccessModal onClose={closeModal} /> : null}
+      {write ? <EarlyAccessModal variant="founders" onClose={() => setWrite(false)} /> : null}
     </div>
   );
 }
