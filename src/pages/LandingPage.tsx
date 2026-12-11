@@ -50,6 +50,15 @@ function Khatam({ size = 44 }: { size?: number }) {
   );
 }
 
+/* Bold arrow that drifts up-right to nudge the click */
+function NudgeArrow() {
+  return (
+    <svg className="mv-nudge" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+      <path d="M4.5 13.5L13 5M13 5H6.5M13 5V11.5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 function Diamond() {
   return (
     <svg className="mv-diamond" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -150,10 +159,10 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
           </h1>
           <p className="mv-lead">
             Mehmaaan is one platform for independent stays: <b>digital check-in</b> that gets guests ready before arrival, and a{" "}
-            <b>simple guest CRM</b> that brings them back. Same guest, same profile, no copying between tools.
+            <b>simple guest CRM</b> that brings them back.
           </p>
           <div className="mh-actions">
-            <button className="mh-btn" type="button" onClick={() => setOpen(true)}>Early Access Registration ↗</button>
+            <button className="mh-btn mv-cta-btn" type="button" onClick={() => setOpen(true)}>Early Access Registration <NudgeArrow /></button>
             <button className="mh-btn ghost" type="button" onClick={() => go("platform")}>See what’s included</button>
           </div>
           <p className="mh-note">15 Day Free Trial + 51% OFF on Early Registrations by 31st Dec 2026</p>
@@ -333,7 +342,7 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
         <h2>Welcome them once. <em>Welcome them back.</em></h2>
         <p className="mv-cta-sub">Check-in and guest relationships on one plan. 15 Day Free Trial + 51% OFF on Early Registrations by 31st Dec 2026.</p>
         <div className="mh-actions">
-          <button className="mh-btn" type="button" onClick={() => setOpen(true)}>Early Access Registration ↗</button>
+          <button className="mh-btn mv-cta-btn" type="button" onClick={() => setOpen(true)}>Early Access Registration <NudgeArrow /></button>
           <a className="mh-btn ghost" href="mailto:hello.mehmaaan@gmail.com">Write to us</a>
         </div>
       </section>

@@ -952,3 +952,36 @@
 .mv-together h2 {
   font-size: clamp(38px, 4vw, 54px);
 }
+
+/* Primary CTA: text and arrow always on one line; the arrow nudges toward the click */
+.mv-hero .mh-actions,
+.mv-cta .mh-actions {
+  grid-auto-columns: auto;
+}
+
+.mh-btn.mv-cta-btn {
+  gap: 10px;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.mv-nudge {
+  flex: none;
+  animation: mv-nudge 1.8s ease-in-out infinite;
+  transition: transform 0.2s ease;
+}
+
+.mv-cta-btn:hover .mv-nudge {
+  animation: none;
+  transform: translate(3px, -3px);
+}
+
+@keyframes mv-nudge {
+  0%, 55%, 100% { transform: translate(0, 0); }
+  70% { transform: translate(3px, -3px); }
+  85% { transform: translate(0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mv-nudge { animation: none; }
+}
