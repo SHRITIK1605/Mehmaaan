@@ -59,14 +59,6 @@ function NudgeArrow() {
   );
 }
 
-function Diamond() {
-  return (
-    <svg className="mv-diamond" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path d="M8 1 L15 8 L8 15 L1 8Z" stroke="#B86F52" strokeWidth="1.3" />
-      <circle cx="8" cy="8" r="2.2" fill="#233F35" />
-    </svg>
-  );
-}
 
 const STAGES = [
   {
@@ -136,7 +128,6 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
           <div className="mh-links">
             <button type="button" onClick={() => go("experience")}>The experience</button>
             <button type="button" onClick={() => go("platform")}>Platform</button>
-            <button type="button" onClick={() => go("together")}>See it together</button>
             <a href={`${SITE}/blog`}>Guides</a>
             {loggedIn ? <Link to="/app/bookings">For hosts</Link> : <button type="button" onClick={() => go("platform")}>For hosts</button>}
           </div>
@@ -241,67 +232,54 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
             <h3>One guest profile</h3>
             <p>Check-in details build the profile. Feedback and stays shape the segments. Direct bookings flow back in as new check-ins. All on one plan, with one login.</p>
           </div>
-        </div>
-      </section>
-
-      <section className="mv-together" id="together">
-        <div className="mv-tcopy">
-          <p className="mh-kicker">See it work together</p>
-          <h2>Manage relationships, <em>not just records.</em></h2>
-          <p>Because check-in already knows who your guests are, the CRM needs no setup. Your guest list is ready on day one.</p>
-          <ul>
-            <li><Diamond /><div><b>Segments fill themselves</b><span>Every completed check-in lands in the right groups.</span></div></li>
-            <li><Diamond /><div><b>Checkout starts the follow-up</b><span>Feedback requests go out automatically after each stay.</span></div></li>
-            <li><Diamond /><div><b>Campaigns end in a booking</b><span>Each offer carries your direct link, and you see what it earned.</span></div></li>
-          </ul>
-        </div>
-        <div className="mv-dash" aria-label="Example Mehmaaan guest dashboard with sample data" role="img">
-          <div className="mv-dtop">
-            <span className="mh-brand"><span className="mh-mark">म</span><span>mehmaaan</span></span>
-            <div className="mv-dtabs"><span>Bookings</span><span>Check-ins</span><span className="on">Guests</span><span>Campaigns</span><span>Feedback</span></div>
-            <span className="mv-prop">Aarya Stays ▾</span>
-          </div>
-          <div className="mv-dbody">
-            <div className="mv-dside">
-              <h4>Segments</h4>
-              <div className="on"><span>Returning guests</span><b>38</b></div>
-              <div><span>Families with kids</span><b>61</b></div>
-              <div><span>Weekend · from Pune</span><b>112</b></div>
-              <div><span>Left 5★ feedback</span><b>87</b></div>
-              <div><span>No stay in 12 months</span><b>49</b></div>
-              <h4>Automations</h4>
-              <div><span>Post-stay feedback</span><b className="ok">On</b></div>
-              <div><span>Stay anniversary</span><b className="ok">On</b></div>
-              <div><span>Diwali offer</span><b>Draft</b></div>
+          <div className="mv-dash" aria-label="Example Mehmaaan guest dashboard with sample data" role="img">
+            <div className="mv-dtop">
+              <span className="mh-brand"><span className="mh-mark">म</span><span>mehmaaan</span></span>
+              <div className="mv-dtabs"><span>Bookings</span><span>Check-ins</span><span className="on">Guests</span><span>Campaigns</span><span>Feedback</span></div>
+              <span className="mv-prop">Aarya Stays ▾</span>
             </div>
-            <div className="mv-dmain">
-              <h5>New Year return offer</h5>
-              <p className="meta">Campaign · Returning guests · WhatsApp + email · sent 2 Dec</p>
-              <div className="mv-kpis">
-                <div><span>Sent</span><b>38</b></div>
-                <div><span>Opened</span><b>81%</b></div>
-                <div><span>Link clicks</span><b>19</b></div>
-                <div><span>Booked direct</span><b>7</b><i>₹1.4L</i></div>
+            <div className="mv-dbody">
+              <div className="mv-dside">
+                <h4>Segments</h4>
+                <div className="on"><span>Returning guests</span><b>38</b></div>
+                <div><span>Families with kids</span><b>61</b></div>
+                <div><span>Weekend · from Pune</span><b>112</b></div>
+                <div><span>Left 5★ feedback</span><b>87</b></div>
+                <div><span>No stay in 12 months</span><b>49</b></div>
+                <h4>Automations</h4>
+                <div><span>Post-stay feedback</span><b className="ok">On</b></div>
+                <div><span>Stay anniversary</span><b className="ok">On</b></div>
+                <div><span>Diwali offer</span><b>Draft</b></div>
               </div>
-              <div className="mv-box">
-                <div className="ct">Automation · After every stay<span className="ok">● Running</span></div>
-                <div className="mv-flow">
-                  <div className="ci"><b>Check-in</b>Guest checks out</div><em>→</em>
-                  <div><b>Day 1</b>“How was your stay?”</div><em>→</em>
-                  <div><b>If 4–5★</b>Invite a review</div><em>→</em>
-                  <div><b>Day 300</b>Return offer + link</div>
+              <div className="mv-dmain">
+                <h5>New Year return offer</h5>
+                <p className="meta">Campaign · Returning guests · WhatsApp + email · sent 2 Dec</p>
+                <div className="mv-kpis">
+                  <div><span>Sent</span><b>38</b></div>
+                  <div><span>Opened</span><b>81%</b></div>
+                  <div><span>Link clicks</span><b>19</b></div>
+                  <div><span>Booked direct</span><b>7</b><i>₹1.4L</i></div>
                 </div>
-              </div>
-              <div className="mv-box">
-                <div className="ct">Next arrivals<span>Check-in status</span></div>
-                <div className="mv-arrivals">
-                  <span>Rohan &amp; Kavya · 22 Dec <b className="ok">Ready ✓</b></span>
-                  <span>Meera J. · 24 Dec <b className="warn">ID missing · nudge</b></span>
+                <div className="mv-box">
+                  <div className="ct">Automation · After every stay<span className="ok">● Running</span></div>
+                  <div className="mv-flow">
+                    <div className="ci"><b>Check-in</b>Guest checks out</div><em>→</em>
+                    <div><b>Day 1</b>“How was your stay?”</div><em>→</em>
+                    <div><b>If 4–5★</b>Invite a review</div><em>→</em>
+                    <div><b>Day 300</b>Return offer + link</div>
+                  </div>
+                </div>
+                <div className="mv-box">
+                  <div className="ct">Next arrivals<span>Check-in status</span></div>
+                  <div className="mv-arrivals">
+                    <span>Rohan &amp; Kavya · 22 Dec <b className="ok">Ready ✓</b></span>
+                    <span>Meera J. · 24 Dec <b className="warn">ID missing · nudge</b></span>
+                  </div>
                 </div>
               </div>
             </div>
+            <span className="mv-sample">Sample data</span>
           </div>
-          <span className="mv-sample">Sample data</span>
         </div>
       </section>
 

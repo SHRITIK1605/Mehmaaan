@@ -991,3 +991,9 @@
 @media (prefers-reduced-motion: reduce) {
   .mv-nudge { animation: none; }
 }
+
+/* Product mockup now sits under the platform map */
+.mv-platform .mv-dash {
+  max-width: 960px;
+  margin: 64px auto 0;
+}
