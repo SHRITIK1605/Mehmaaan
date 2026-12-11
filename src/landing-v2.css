@@ -1022,3 +1022,17 @@
 .mv-faq-more{margin:40px 0 0;display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:15px;color:#5d6b64}
 .mv-faq-more .mh-btn{padding:0 24px}
 @media (min-width: 861px){ .mv-hero-copy{align-self:start;padding-top:20px} }
+
+/* Stages as soft cards with motif bullets (no table lines) */
+.mv-stages{gap:18px}
+.mv-stage, .mv-stage:first-child, .mv-stage:nth-child(3){
+  border:0;padding:26px 24px 22px;border-radius:20px;
+  background:#f8f5ef;box-shadow:0 1px 0 rgba(35,63,53,.06),0 14px 30px -22px rgba(35,63,53,.35);
+}
+.mv-stage:nth-child(n+3){background:#f7ede6}
+.mv-shead{padding-bottom:14px;margin-bottom:6px;align-items:flex-start;flex-direction:column;gap:14px}
+.mv-stage li{border-top:0;padding:10px 0 10px 20px;position:relative}
+.mv-stage li::before{content:"";position:absolute;left:2px;top:17px;width:7px;height:7px;border:1.3px solid #b86f52;transform:rotate(45deg)}
+.mv-stage li b{font-size:19px}
+.mv-modules{margin-top:14px}
+@media (max-width: 860px){ .mv-stage, .mv-stage:first-child, .mv-stage:nth-child(3){padding:22px 20px 18px} }
