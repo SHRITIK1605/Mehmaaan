@@ -196,7 +196,7 @@ function shell({ headHtml, body }) {
       <div class="foot-grid">
         <div><a class="brand small" href="/"><span class="mark">म</span><span>mehmaaan</span></a>
           <p>Web check-in and guest CRM for homestays, villas and small hotels in India.</p></div>
-        <div><h3>Guides</h3>${posts.map((p) => `<a href="${p.path}">${esc(p.title.split(":")[0])}</a>`).join("")}</div>
+        <div><h3>Guides</h3>${posts.map((p) => `<a href="${p.path}">${esc(p.title.split(/[:?]/)[0])}</a>`).join("")}</div>
         <div><h3>Mehmaaan</h3><a href="/">Home</a><a href="/your-data">Your data</a><a href="/early-access">Early access</a><a href="mailto:${CONTACT}">${CONTACT}</a></div>
       </div>
       <p class="copy">© ${new Date().getFullYear()} Mehmaaan. Thoughtfully made for hospitality.</p>
