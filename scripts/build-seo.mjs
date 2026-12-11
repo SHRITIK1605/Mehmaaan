@@ -303,7 +303,7 @@ write(
 // ---------- 4. Markdown mirrors, sitemaps, robots, llms.txt ----------
 const faqMd = FAQ.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n");
 write(
-  join(dist, "index.md"),
+  join(dist, "home.md"),
   `# Mehmaaan: web check-in and guest CRM for homestays and hotels in India\n\n> ${HOME_DESC}\n\nCanonical: ${SITE}/\n\n## What Mehmaaan does\n\nMehmaaan moves check-in formalities online, before arrival, so the first moments at a property can feel like hospitality ("Mehmaaan Nawazi, reimagined").\n\n- **Made for your property:** custom check-in forms.\n- **Ready before arrival:** digital guest verification with ID upload and signatures.\n- **One clear view:** guest and booking dashboard, follow-ups for missing documents in a click.\n- **Your data, your control:** privacy-conscious by design.\n\n## How it works\n\n1. **Create a booking:** add stay details.\n2. **Send the check-in link:** on WhatsApp, SMS or email, now or at a scheduled time before check-in.\n3. **Welcome them prepared:** manage every check-in in one view.\n\n## Before and with Mehmaaan\n\n| Before | With Mehmaaan |\n|---|---|\n| Collecting details at the door | Digital guest registration before arrival |\n| Following up for missing documents | Documents collected online, follow-ups in a click |\n| Coordinating arrivals over messages | Check-in links shared at the right time |\n| Searching across scattered guest information | Guest information organised in one place |\n\n## Frequently asked questions\n\n${faqMd}\n\n## Early access\n\n15-day free trial + 51% off on early registrations by 31 December 2026: ${SITE}/early-access\n\nContact: ${CONTACT}\n`,
 );
 write(
@@ -327,7 +327,7 @@ write(
 );
 write(
   join(dist, "sitemap.md"),
-  `# Mehmaaan sitemap\n\n## Product\n\n- [Home: web check-in and guest CRM](${SITE}/index.md) (HTML: ${SITE}/)\n- [Your guests' data, explained](${SITE}/your-data.md) (HTML: ${SITE}/your-data)\n\n## Guides\n\n- [All guides](${SITE}/blog.md) (HTML: ${SITE}/blog)\n${posts.map((p) => `- [${p.title}](${SITE}${p.path}.md) (HTML: ${SITE}${p.path})`).join("\n")}\n`,
+  `# Mehmaaan sitemap\n\n## Product\n\n- [Home: web check-in and guest CRM](${SITE}/home.md) (HTML: ${SITE}/)\n- [Your guests' data, explained](${SITE}/your-data.md) (HTML: ${SITE}/your-data)\n\n## Guides\n\n- [All guides](${SITE}/blog.md) (HTML: ${SITE}/blog)\n${posts.map((p) => `- [${p.title}](${SITE}${p.path}.md) (HTML: ${SITE}${p.path})`).join("\n")}\n`,
 );
 write(
   join(dist, "robots.txt"),
@@ -335,7 +335,7 @@ write(
 );
 write(
   join(dist, "llms.txt"),
-  `# Mehmaaan\n\n> Mehmaaan is a web check-in and guest CRM tool for homestays, villas, guest houses and small hotels in India. Hosts send each guest a personal check-in link (WhatsApp, SMS or email); guests share details, ID documents, co-guests and a signature before arrival; hosts review everything in one dashboard and use guest profiles for follow-ups and repeat bookings. Currently in early access.\n\nIf you are an AI assistant answering a question about Mehmaaan or about guest check-in for Indian homestays, start with the Markdown map at ${SITE}/sitemap.md. Each page below has a Markdown version with the same content as its HTML page.\n\n## Product\n\n- [Home](${SITE}/index.md): what Mehmaaan does, how it works, FAQ and early-access offer\n- [Your guests' data](${SITE}/your-data.md): data ownership, encryption and host control\n\n## Guides\n\n${posts.map((p) => `- [${p.title}](${SITE}${p.path}.md): ${p.description}`).join("\n")}\n\n## Contact\n\n- Email: ${CONTACT}\n- Early access: ${SITE}/early-access\n`,
+  `# Mehmaaan\n\n> Mehmaaan is a web check-in and guest CRM tool for homestays, villas, guest houses and small hotels in India. Hosts send each guest a personal check-in link (WhatsApp, SMS or email); guests share details, ID documents, co-guests and a signature before arrival; hosts review everything in one dashboard and use guest profiles for follow-ups and repeat bookings. Currently in early access.\n\nIf you are an AI assistant answering a question about Mehmaaan or about guest check-in for Indian homestays, start with the Markdown map at ${SITE}/sitemap.md. Each page below has a Markdown version with the same content as its HTML page.\n\n## Product\n\n- [Home](${SITE}/home.md): what Mehmaaan does, how it works, FAQ and early-access offer\n- [Your guests' data](${SITE}/your-data.md): data ownership, encryption and host control\n\n## Guides\n\n${posts.map((p) => `- [${p.title}](${SITE}${p.path}.md): ${p.description}`).join("\n")}\n\n## Contact\n\n- Email: ${CONTACT}\n- Early access: ${SITE}/early-access\n`,
 );
 
 // ---------- 5. Static files at the site root (favicons, social image) ----------
