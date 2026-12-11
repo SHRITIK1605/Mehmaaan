@@ -4,6 +4,15 @@ import { useStore } from "../store";
 import { EarlyAccessModal } from "./EarlyAccessModal";
 import "../landing.css";
 import { asset } from "../lib";
+import { FAQ } from "../faq";
+
+const SITE = "https://mehmaaan.in";
+const GUIDES = [
+  { href: `${SITE}/blog/web-check-in-for-homestays`, label: "Web check-in guide" },
+  { href: `${SITE}/blog/form-c-foreign-guests-homestay-india`, label: "Form C for foreign guests" },
+  { href: `${SITE}/blog/homestay-crm-repeat-guests`, label: "Homestay CRM" },
+  { href: `${SITE}/blog`, label: "All guides" },
+];
 
 function Brand({ small = false }: { small?: boolean }) {
   return (
@@ -74,6 +83,7 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
             <button type="button" onClick={() => go("experience")}>The experience</button>
             <button type="button" onClick={() => go("how")}>How it works</button>
             <button type="button" onClick={() => go("platform")}>Platform</button>
+            <a href={`${SITE}/blog`}>Guides</a>
             {loggedIn ? <Link to="/app/bookings">For hosts</Link> : <button type="button" onClick={() => go("how")}>For hosts</button>}
           </div>
           <button className="mh-btn mh-btn-head" type="button" onClick={() => setOpen(true)}>
@@ -87,7 +97,7 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
 
       <section className="mh-hero" ref={heroRef}>
         <div>
-          <p className="mh-kicker">Thoughtful check-in for modern stays</p>
+          <p className="mh-kicker">Web check-in &amp; guest CRM for homestays and hotels</p>
           <h1>
             Make Hospitality feel personal.
             <span>Digital checkins</span>
@@ -261,6 +271,19 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
         </svg>
       </section>
 
+      <section className="mh-faq" id="faq" aria-labelledby="faq-title">
+        <p className="mh-kicker">Questions hosts ask</p>
+        <h2 id="faq-title">Good to know</h2>
+        <div className="mh-faq-list">
+          {FAQ.map((item) => (
+            <details key={item.q}>
+              <summary>{item.q}</summary>
+              <p>{item.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
       <footer className="mh-footer">
         <div className="mh-footer-grid">
           <div>
@@ -272,6 +295,10 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
             <h3>For hosts</h3>
             <Link to="/your-data">Your data</Link>
             <button type="button" onClick={() => setOpen(true)}>Early access</button>
+          </div>
+          <div>
+            <h3>Guides</h3>
+            {GUIDES.map((g) => <a key={g.href} href={g.href}>{g.label}</a>)}
           </div>
           <div>
             <h3>Say hello</h3>

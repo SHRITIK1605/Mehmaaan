@@ -1,12 +1,40 @@
 {
   "outputDirectory": "dist",
+  "cleanUrls": true,
+  "redirects": [
+    { "source": "/privacy", "destination": "/your-data", "permanent": true },
+    { "source": "/blog/", "destination": "/blog", "permanent": true }
+  ],
+  "headers": [
+    {
+      "source": "/(app|sign-in|checkin)(.*)",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
+      "source": "/(.*)\\.md",
+      "headers": [{ "key": "Content-Type", "value": "text/markdown; charset=utf-8" }]
+    },
+    {
+      "source": "/llms.txt",
+      "headers": [{ "key": "Content-Type", "value": "text/plain; charset=utf-8" }]
+    }
+  ],
   "rewrites": [
     { "source": "/mehmaaan/api/:path*", "destination": "/api/:path*" },
-    { "source": "/robots.txt", "destination": "/mehmaaan/robots.txt" },
-    { "source": "/sitemap.xml", "destination": "/mehmaaan/sitemap.xml" },
-    { "source": "/mehmaaan", "destination": "/mehmaaan/index.html" },
-    { "source": "/mehmaaan/:path*", "destination": "/mehmaaan/index.html" },
     { "source": "/", "destination": "/mehmaaan/index.html" },
-    { "source": "/:path*", "destination": "/mehmaaan/index.html" }
+    { "source": "/early-access", "destination": "/mehmaaan/index.html" },
+    { "source": "/your-data", "destination": "/mehmaaan/your-data.html" },
+    { "source": "/sign-in", "destination": "/mehmaaan/app.html" },
+    { "source": "/app", "destination": "/mehmaaan/app.html" },
+    { "source": "/app/:path*", "destination": "/mehmaaan/app.html" },
+    { "source": "/checkin/:path*", "destination": "/mehmaaan/app.html" },
+    { "source": "/mehmaaan", "destination": "/mehmaaan/index.html" },
+    { "source": "/mehmaaan/early-access", "destination": "/mehmaaan/index.html" },
+    { "source": "/mehmaaan/your-data", "destination": "/mehmaaan/your-data.html" },
+    { "source": "/mehmaaan/privacy", "destination": "/mehmaaan/your-data.html" },
+    { "source": "/mehmaaan/sign-in", "destination": "/mehmaaan/app.html" },
+    { "source": "/mehmaaan/app/:path*", "destination": "/mehmaaan/app.html" },
+    { "source": "/mehmaaan/app", "destination": "/mehmaaan/app.html" },
+    { "source": "/mehmaaan/checkin/:path*", "destination": "/mehmaaan/app.html" }
   ]
 }

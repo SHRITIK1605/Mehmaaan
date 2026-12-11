@@ -85,6 +85,11 @@
   color: #233f35;
 }
 
+.mh-links a {
+  color: inherit;
+  text-decoration: none;
+}
+
 .mh-links a:hover,
 .mh-links button:hover {
   color: #b86f52;
@@ -925,7 +930,7 @@
   width: min(1180px, calc(100% - 48px));
   margin: 0 auto;
   display: grid;
-  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
   gap: 35px;
 }
 
@@ -1590,4 +1595,59 @@
     line-height: 1.45;
     color: #3f5a4e;
   }
+}
+
+/* FAQ: plain disclosure list, readable without JavaScript */
+.mh-faq {
+  width: min(820px, calc(100% - 48px));
+  margin: 88px auto 96px;
+}
+
+.mh-faq h2 {
+  font-family: "Instrument Serif", serif;
+  font-weight: 400;
+  font-size: clamp(34px, 5vw, 48px);
+  line-height: 1.05;
+  margin: 8px 0 28px;
+}
+
+.mh-faq-list details {
+  border-top: 1px solid #d4d0c6;
+  padding: 18px 0;
+}
+
+.mh-faq-list details:last-child {
+  border-bottom: 1px solid #d4d0c6;
+}
+
+.mh-faq-list summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-weight: 600;
+  font-size: 17px;
+}
+
+.mh-faq-list summary::-webkit-details-marker {
+  display: none;
+}
+
+.mh-faq-list summary::after {
+  content: "+";
+  color: #b86f52;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.mh-faq-list details[open] summary::after {
+  content: "−";
+}
+
+.mh-faq-list p {
+  margin: 12px 0 0;
+  color: #4f5a52;
+  line-height: 1.6;
+  max-width: 680px;
 }
