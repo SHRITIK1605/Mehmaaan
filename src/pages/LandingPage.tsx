@@ -5,7 +5,6 @@ import { EarlyAccessModal } from "./EarlyAccessModal";
 import "../landing.css";
 import "../landing-v2.css";
 import { asset } from "../lib";
-import { FAQ } from "../faq";
 
 const SITE = "https://mehmaaan.in";
 const GUIDES = [
@@ -289,18 +288,6 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
         </svg>
       </section>
 
-      <section className="mh-faq" id="faq" aria-labelledby="faq-title">
-        <p className="mh-kicker">Questions hosts ask</p>
-        <h2 id="faq-title">Good to know</h2>
-        <div className="mh-faq-list">
-          {FAQ.map((item) => (
-            <details key={item.q}>
-              <summary>{item.q}</summary>
-              <p>{item.a}</p>
-            </details>
-          ))}
-        </div>
-      </section>
 
       <section className="mv-cta">
         <img className="mv-orn l" src={asset("/landing/usp-left.svg")} alt="" />
@@ -324,6 +311,7 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
           </div>
           <div>
             <h3>For hosts</h3>
+            <Link to="/faq">FAQ</Link>
             <Link to="/your-data">Your data</Link>
             <button type="button" onClick={() => setOpen(true)}>Early access</button>
           </div>

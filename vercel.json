@@ -72,6 +72,14 @@
       "destination": "/mehmaaan/your-data.html"
     },
     {
+      "source": "/faq",
+      "destination": "/mehmaaan/faq.html"
+    },
+    {
+      "source": "/mehmaaan/faq",
+      "destination": "/mehmaaan/faq.html"
+    },
+    {
       "source": "/sign-in",
       "destination": "/mehmaaan/app.html"
     },

@@ -11,6 +11,7 @@ import { FormBuilderPage } from "./pages/FormBuilderPage";
 import { GuestCheckinPage } from "./pages/GuestCheckinPage";
 import { LandingPage } from "./pages/LandingPage";
 import { DataPolicyPage } from "./pages/DataPolicyPage";
+import { FaqPage } from "./pages/FaqPage";
 
 function PropertyRoute() {
   const { id } = useParams();
@@ -34,6 +35,7 @@ export function App() {
       <Route path="/" element={<LandingPage />} />
       <Route path="/early-access" element={<LandingPage startOpen />} />
       <Route path="/your-data" element={<DataPolicyPage />} />
+      <Route path="/faq" element={<FaqPage />} />
       <Route path="/privacy" element={<Navigate to="/your-data" replace />} />
       <Route path="/sign-in" element={<LoginPage />} />
       <Route path="/checkin/:token" element={<GuestCheckinPage />} />
