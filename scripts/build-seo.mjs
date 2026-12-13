@@ -27,7 +27,7 @@ const ORG = {
   "@type": "Organization",
   "@id": `${SITE}/#organization`,
   name: "Mehmaaan",
-  alternateName: "mehmaaan",
+  alternateName: ["mehmaaan", "Mehmaaan web check-in"],
   url: `${SITE}/`,
   logo: `${SITE}/apple-touch-icon.png`,
   email: CONTACT,
@@ -71,9 +71,9 @@ write(
   withHead(template, `<title>Mehmaaan</title>\n    <meta name="robots" content="noindex, nofollow" />`).replace("<!--app-->", ""),
 );
 
-const HOME_TITLE = "Mehmaaan: Web Check-in & Guest CRM for Homestays and Hotels in India";
+const HOME_TITLE = "Hotel & Homestay Web Check-in Software in India | Mehmaaan";
 const HOME_DESC =
-  "Online guest check-in for homestays, villas and small hotels in India. Collect guest details, ID and signatures before arrival, and turn every stay into a guest profile for repeat bookings.";
+  "Mehmaaan is affordable web check-in software for hotels, homestays and villas in India. Guests share ID, details and signature online before arrival, with guest CRM built in. 15-day free trial.";
 
 const pages = [
   {
@@ -99,7 +99,8 @@ const pages = [
             name: "Mehmaaan",
             url: `${SITE}/`,
             applicationCategory: "BusinessApplication",
-            applicationSubCategory: "Hotel guest check-in and CRM",
+            applicationSubCategory: "Hotel and homestay web check-in software with guest CRM",
+            keywords: "hotel web check-in, homestay web check-in, online check-in software, digital guest registration, guest CRM, India",
             operatingSystem: "Web browser",
             description: HOME_DESC,
             publisher: { "@id": `${SITE}/#organization` },
@@ -199,7 +200,7 @@ function shell({ headHtml, body }) {
     <header class="top">
       <nav>
         <a class="brand" href="/" aria-label="Mehmaaan home"><span class="mark">म</span><span>mehmaaan</span></a>
-        <span class="links"><a href="/blog">Guides</a><a class="btn" href="/early-access">Early Access ↗</a></span>
+        <span class="links"><a href="/">Web check-in software</a><a href="/blog">Guides</a><a class="btn" href="/early-access">Early Access ↗</a></span>
       </nav>
     </header>
     ${body}
@@ -261,7 +262,7 @@ for (const post of posts) {
       <aside class="cta">
         <h2>Welcome guests, not paperwork.</h2>
         <p>Mehmaaan collects guest details, IDs and signatures before arrival. 15-day free trial + 51% off on early registrations by 31 Dec 2026.</p>
-        <a class="btn" href="/early-access">Register for early access ↗</a>
+        <a class="btn" href="/">See Mehmaaan web check-in ↗</a>
       </aside>
       <section class="more"><h2>More guides</h2>
         ${others.map((p) => `<a class="card" href="${p.path}"><strong>${esc(p.title)}</strong><span>${esc(p.description)}</span></a>`).join("\n        ")}

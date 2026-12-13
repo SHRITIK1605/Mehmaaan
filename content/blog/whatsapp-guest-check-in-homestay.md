@@ -7,6 +7,8 @@ keywords: WhatsApp check-in homestay, collect guest details WhatsApp, guest ID W
 
 For most homestays in India, WhatsApp is the front desk. Enquiries arrive there, directions go out there, and guest IDs come in as a stream of photos: an Aadhaar front, a blurry back, a passport page sent at midnight. It works until it doesn't. Here's why, and how to keep WhatsApp for what it does well.
 
+> **Looking for a tool?** [Mehmaaan](https://mehmaaan.in/) is web check-in software for hotels, homestays and villas in India, with a guest CRM built in.
+
 ## The problems with collecting details on WhatsApp
 
 **Missing documents.** You ask for "IDs of all guests" and receive two out of four. You follow up, and the guest is already driving.
@@ -46,4 +48,4 @@ Send it right after booking for near-term stays, or three to five days before ar
 
 ## How Mehmaaan helps
 
-[Mehmaaan](https://mehmaaan.in/) gives every booking a personal check-in link that you share on WhatsApp, SMS or email, now or at a scheduled time. Guests complete details, IDs and signatures before arrival; you review them in one dashboard and follow up in a click. [Register for early access](https://mehmaaan.in/early-access).
+[Mehmaaan's web check-in for homestays and hotels](https://mehmaaan.in/) gives every booking a personal check-in link that you share on WhatsApp, SMS or email, now or at a scheduled time. Guests complete details, IDs and signatures before arrival; you review them in one dashboard and follow up in a click. [Register for early access](https://mehmaaan.in/early-access).

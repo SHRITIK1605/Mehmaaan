@@ -7,6 +7,8 @@ keywords: homestay CRM, hotel CRM India, guest CRM small hotel, repeat guests ho
 
 Every guest who has stayed with you once is the easiest booking you will ever win again. They know the property, they trust you, and they do not need an online travel agency (OTA) to find you. Yet most small homestays lose touch the moment the guest checks out. Their details sit in an OTA inbox, a paper register and a WhatsApp chat that scrolls away.
 
+> **Looking for a tool?** [Mehmaaan](https://mehmaaan.in/) is web check-in software for hotels, homestays and villas in India, with a guest CRM built in.
+
 A guest CRM (customer relationship management) fixes that. This guide explains what a CRM means for a property with one to twenty rooms, and a simple system you can start with this month.
 
 ## What is a homestay CRM?
@@ -77,4 +79,4 @@ Not necessarily. When check-in and guest profiles live in one system, profiles s
 
 ## How Mehmaaan helps
 
-[Mehmaaan](https://mehmaaan.in/) combines web check-in with a guest CRM in one guest profile: details collected at check-in build the profile, and you can segment guests, send follow-ups and feedback requests, and share direct booking links with returning guests. [Register for early access](https://mehmaaan.in/early-access) for a 15-day free trial and 51% off on registrations made by 31 December 2026.
+[Mehmaaan's web check-in and guest CRM](https://mehmaaan.in/) keeps both in one guest profile: details collected at check-in build the profile, and you can segment guests, send follow-ups and feedback requests, and share direct booking links with returning guests. [Register for early access](https://mehmaaan.in/early-access) for a 15-day free trial and 51% off on registrations made by 31 December 2026.

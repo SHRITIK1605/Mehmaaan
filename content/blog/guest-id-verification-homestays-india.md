@@ -7,6 +7,8 @@ keywords: guest ID verification homestay, hotel guest ID rules India, Aadhaar ho
 
 Every homestay and hotel in India asks guests for identification. Local police expect it, and it protects you if something goes wrong. But ID collection has become more sensitive: guests are wary of handing over Aadhaar photocopies, India's data protection law now applies, and UIDAI has signalled a move away from paper copies. Here is a practical approach for small properties.
 
+> **Looking for a tool?** [Mehmaaan](https://mehmaaan.in/) is web check-in software for hotels, homestays and villas in India, with a guest CRM built in.
+
 This is general information, not legal advice. Requirements differ by state and district, so check with your local police station or tourism department.
 
 ## Which IDs can guests show?
@@ -65,7 +67,7 @@ Many states still expect a guest register. A digital record does not always repl
 
 ## How Mehmaaan helps
 
-[Mehmaaan](https://mehmaaan.in/) lets guests upload their ID and their co-guests' IDs through a personal check-in link before arrival, with required fields so no adult is missed. You review and request corrections from one dashboard. Guest data belongs to the host: Mehmaaan has no access to it and never sells or shares it. Read [your data, explained](https://mehmaaan.in/your-data), or [register for early access](https://mehmaaan.in/early-access).
+[Mehmaaan's web check-in software](https://mehmaaan.in/) lets guests upload their ID and their co-guests' IDs through a personal check-in link before arrival, with required fields so no adult is missed. You review and request corrections from one dashboard. Guest data belongs to the host: Mehmaaan has no access to it and never sells or shares it. Read [your data, explained](https://mehmaaan.in/your-data), or [register for early access](https://mehmaaan.in/early-access).
 
 ## Sources
 

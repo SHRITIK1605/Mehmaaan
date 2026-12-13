@@ -7,6 +7,8 @@ keywords: Form C homestay, Form C foreigners India, report foreign guest 24 hour
 
 If you host a guest who is not an Indian citizen, Indian law expects you to report their stay to the immigration authorities. This report is called **Form C**, and it applies to homestays, villas, guest houses and private homes just as it does to hotels. Since the Immigration and Foreigners Act, 2025 came into force on 1 September 2025, several states and districts have reminded accommodation providers about the rule and the penalties for missing it.
 
+> **Looking for a tool?** [Mehmaaan](https://mehmaaan.in/) is web check-in software for hotels, homestays and villas in India, with a guest CRM built in.
+
 This guide explains who must file, when, what you need, and how to make it routine. It is general information, not legal advice. Rules and enforcement vary by state and district, so confirm the details with your local FRRO or police.
 
 ## What is Form C?
@@ -63,7 +65,7 @@ Form C records an actual arrival, so file it once the guest has checked in, with
 
 ## How Mehmaaan helps
 
-[Mehmaaan](https://mehmaaan.in/) does not file Form C for you, but it removes the slow part. Guests upload passport and visa pages through your check-in link before they arrive, so on arrival day you have complete, readable details ready to enter on the FRRO portal. [Register for early access](https://mehmaaan.in/early-access).
+[Mehmaaan's hotel and homestay web check-in](https://mehmaaan.in/) does not file Form C for you, but it removes the slow part. Guests upload passport and visa pages through your check-in link before they arrive, so on arrival day you have complete, readable details ready to enter on the FRRO portal. [Register for early access](https://mehmaaan.in/early-access).
 
 ## Sources
 

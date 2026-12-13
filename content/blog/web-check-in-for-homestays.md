@@ -1,11 +1,13 @@
 ---
-title: "Web check-in for homestays: a step-by-step setup guide"
-description: "How small homestays and guest houses in India can collect guest details, ID and signatures online before arrival, without an app or a front desk."
+title: "How to set up pre-arrival check-in at your homestay: a step-by-step guide"
+description: "A practical checklist for homestay and guest house hosts: what to collect from guests before arrival, when to send the link and how to review it."
 date: 2026-12-11
 keywords: web check-in for homestays, online check-in homestay, digital guest registration, pre-arrival check-in India
 ---
 
 Most small homestays in India still check guests in the same way: a tired family arrives after a long drive, someone hunts for a pen, and the host copies names and ID numbers into a register while everyone waits at the door. Web check-in moves that work to before arrival. The guest opens a link on their phone, fills in their details, uploads ID and signs your house rules. You see everything in one place before they reach the gate.
+
+> **Looking for a tool?** [Mehmaaan](https://mehmaaan.in/) is web check-in software for hotels, homestays and villas in India, with a guest CRM built in.
 
 This guide explains what web check-in is, what to collect, and how to set it up for a property with one to twenty rooms.
 
@@ -68,6 +70,6 @@ Send one reminder the day before arrival. If it is still incomplete, collect the
 
 ## How Mehmaaan helps
 
-[Mehmaaan](https://mehmaaan.in/) is a web check-in portal built for Indian homestays and small hotels. You create a booking, send a personal link on WhatsApp, SMS or email (now or at a scheduled time), and the guest fills in details, uploads ID, adds co-guests and signs before arrival. You review everything in one dashboard and follow up on missing documents in a click. Your guests' data stays yours: read [how we handle it](https://mehmaaan.in/your-data).
+[Mehmaaan's web check-in for hotels and homestays](https://mehmaaan.in/) is built for Indian homestays and small hotels. You create a booking, send a personal link on WhatsApp, SMS or email (now or at a scheduled time), and the guest fills in details, uploads ID, adds co-guests and signs before arrival. You review everything in one dashboard and follow up on missing documents in a click. Your guests' data stays yours: read [how we handle it](https://mehmaaan.in/your-data).
 
 Mehmaaan is in early access. [Register here](https://mehmaaan.in/early-access) for a 15-day free trial and 51% off on registrations made by 31 December 2026.
