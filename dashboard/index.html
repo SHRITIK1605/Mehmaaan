@@ -339,6 +339,16 @@ html{overflow-anchor:none}
 .upl.done{border-style:solid;border-color:var(--ok);padding:8px}
 .upl img,.upl svg.prev{width:100%;max-height:180px;object-fit:contain;border-radius:8px}
 .upl input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.upe{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;padding:10px 12px;border:1px solid #e7c3b5;background:#fbf1ec;border-radius:8px;color:#8a3b22}
+.upe svg{width:18px;height:18px;flex:none;color:#b4532f}
+.logorow+.upe{margin:-6px 0 16px}
+.czb{margin-top:14px;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:12px;background:#fafafa}
+.czb img{max-width:100%;max-height:260px;border-radius:6px;object-fit:contain}
+.czr{width:100%;justify-content:space-between}
+.spin{width:22px;height:22px;border:3px solid #dfe6e2;border-top-color:var(--pea);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:2.4s}}
+
 .sig{border:1px solid var(--line);border-radius:14px;background:var(--card);touch-action:none;width:100%;height:170px;display:block;cursor:crosshair}
 .gseg{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:8px}
 .gseg button{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer;font-weight:600}
@@ -1388,8 +1398,9 @@ const PLANS=[['starter','Starter','Free','For trying it on a few bookings',['1 p
  ['business','Business','Custom','For hotels and property managers',['Unlimited properties','Team roles by property','Police reporting exports','Priority support']]];
 V.workspace=()=>{const w=S.ws,tabs=[['profile','Business'],['msgs','Check-in messages'],['notif','Notifications'],['export','Export'],['privacy','Data & privacy'],['plan','Plan & billing']];
  const body={profile:()=>`<div class="panel" style="max-width:760px">
-  <div class="logorow">${w.logo?`<img src="${w.logo}" alt="Business logo" class="logobox">`:`<span class="logobox ph">${ini(w.brand)}</span>`}<div style="flex:1;min-width:0"><b>Logo</b><p class="small mute">Shown to guests at the top of the check-in. Square PNG or JPG works best.</p></div>
-   <label class="btn ghost sm">${ic('upload')}${w.logo?'Replace':'Upload'}<input type="file" accept="image/*" id="w-logo" class="hide"></label>${w.logo?`<button class="btn quiet sm" style="color:var(--bad)" data-a="wlogorm">Remove</button>`:''}</div>
+  <div class="logorow">${w.logo?`<img src="${w.logo}" alt="Business logo" class="logobox">`:`<span class="logobox ph">${ini(w.brand)}</span>`}<div style="flex:1;min-width:0"><b>Logo</b><p class="small mute">Shown to guests at the top of the check-in. Square PNG or JPG under 500 KB works best.</p></div>
+   <label class="btn ghost sm">${ic('upload')}${w.logo?'Replace':'Upload'}<input type="file" accept="image/jpeg,image/png,image/webp" id="w-logo" class="hide"></label>${w.logo?`<button class="btn quiet sm" style="color:var(--bad)" data-a="wlogorm">Remove</button>`:''}</div>
+  ${U.bigLogo?upErr('logo',U.bigLogo.size,'logocompress'):''}
   <div class="grid g2">
   <label class="field"><span>Business name</span><input type="text" id="w-brand" value="${esc(w.brand)}"></label>
   <label class="field"><span>Type</span><select id="w-type">${['Homestay','Villa','Boutique hotel','Hostel','Serviced apartment','Guesthouse'].map(t=>`<option ${w.type===t?'selected':''}>${t}</option>`).join('')}</select></label>
@@ -1412,7 +1423,10 @@ V.workspace=()=>{const w=S.ws,tabs=[['profile','Business'],['msgs','Check-in mes
  <button class="btn quiet mo" style="margin-top:24px;color:var(--bad)" data-a="signout">${ic('out')}Sign out</button>`};
 A.stab=el=>{U.stab=el.dataset.t;render()};
 A.wlogorm=()=>{const old=S.ws.logo;delete S.ws.logo;save();render();toast('Logo removed',()=>{S.ws.logo=old;save();render()})};
-document.addEventListener('change',e=>{if(e.target.id!=='w-logo')return;const f=e.target.files[0];if(!f)return;if(!/^image\//.test(f.type)){toast('Choose an image file');return}const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,256/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);S.ws.logo=c.toDataURL('image/png');save();render();toast('Logo added')};im.src=r.result};r.readAsDataURL(f)});
+const setLogo=f=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,256/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);S.ws.logo=c.toDataURL('image/png');U.bigLogo=null;save();render();toast('Logo added')};im.onerror=()=>toast('That image couldn’t be read. Try another.');im.src=r.result};r.readAsDataURL(f)};
+document.addEventListener('change',e=>{if(e.target.id!=='w-logo')return;const f=e.target.files[0];e.target.value='';if(!f)return;if(!/^image\/(jpeg|png|webp)$/.test(f.type)){toast('Choose a JPG, PNG or WebP image');return}
+ if(f.size>MAXUP){U.bigLogo=f;render();return}setLogo(f)});
+A.logocompress=()=>{const f=U.bigLogo;if(!f)return;compressModal(f,async(u,sz)=>{const b=await (await fetch(u)).blob();setLogo(b);toast('Compressed to '+fsz(sz))})};
 A.wsave=()=>{const w=S.ws;w.brand=$('#w-brand').value.trim()||w.brand;w.type=$('#w-type').value;w.owner=$('#w-owner').value.trim()||w.owner;w.phone=$('#w-phone').value;w.email=$('#w-email').value;w.gst=$('#w-gst').value;save();render();toast('Business details saved')};
 C.wn=el=>{S.ws.notif[el.dataset.k]=el.checked;save();toast('Saved')};
 // ---------- notifications ----------
@@ -1559,6 +1573,29 @@ A.exgo=()=>{const e=U.ex,L=exRows(),rows=[];
  const fname=name.replace(/\.(xlsx|pdf)$/,'.csv'),fallback=()=>{modal('Export ready',`<p><b>${esc(fname)}</b> · ${rows.length-1} rows</p><p class="small mute" style="margin-top:6px">${e.fmt!=='csv'?'Excel and PDF register come in the live app. ':''}This preview couldn’t save the file, so here is the data to copy.</p><textarea readonly style="margin-top:12px;min-height:180px;font-size:13px">${esc(csv)}</textarea>`,`<button class="btn" data-a="exdone">Done</button>`)};
  (async()=>{try{const dl=window.claude?.use?await window.claude.use('downloads'):null;if(!dl){const u=URL.createObjectURL(new Blob([csv],{type:'text/csv'})),a=document.createElement('a');a.href=u;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);render();toast(`${fname} downloaded`);return}await dl.save({filename:fname,data:csv});render();toast(`${fname} saved`)}catch(x){fallback()}})()};
 A.exdone=()=>{closeModal();render()};
+// ---------- upload size limit + in-browser compressor ----------
+const MAXUP=500*1024;
+const fsz=n=>n<1048576?Math.max(1,Math.round(n/1024))+' KB':(n/1048576).toFixed(1)+' MB';
+const readURL=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)});
+async function shrinkImg(file,maxB=MAXUP){
+ const url=URL.createObjectURL(file);
+ const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url}).finally(()=>URL.revokeObjectURL(url));
+ let sc=Math.min(1,2000/Math.max(img.width,img.height)),q=.85,blob=null;const c=document.createElement('canvas');
+ for(let i=0;i<16;i++){c.width=Math.max(1,Math.round(img.width*sc));c.height=Math.max(1,Math.round(img.height*sc));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+  blob=await new Promise(r=>c.toBlob(r,'image/jpeg',q));if(blob&&blob.size<=maxB*.96)break;if(q>.6)q=Math.round((q-.1)*100)/100;else sc*=.8}
+ if(!blob||blob.size>maxB)throw new Error('too_big');
+ return {blob,w:c.width,h:c.height};
+}
+function compressModal(file,onUse){
+ modal('Compress image',`<p class="small">Your image is <b>${fsz(file.size)}</b>. Uploads must be under 500 KB, so we’ll make a smaller copy right here in your browser. The image doesn’t go anywhere until you use it.</p><div id="czb" class="czb"><span class="spin" aria-hidden="true"></span><span class="small mute">Compressing…</span></div>`,
+  `<button class="btn ghost" data-a="close">Cancel</button><button class="btn" id="czok" disabled>${ic('check')}Use compressed image</button>`);
+ shrinkImg(file).then(async r=>{const u=await readURL(r.blob);const box=$('#czb');if(!box)return;
+  box.innerHTML=`<img src="${u}" alt="Compressed preview"><div class="row czr"><span class="small"><s class="mute">${fsz(file.size)}</s> → <b style="color:var(--ok)">${fsz(r.blob.size)}</b></span><span class="xs mute">${r.w} × ${r.h} px</span></div>`;
+  const ok=$('#czok');ok.disabled=false;ok.onclick=()=>{closeModal();onUse(u,r.blob.size)}})
+ .catch(()=>{const box=$('#czb');if(box)box.innerHTML=`<p class="small" style="color:var(--bad)">This image couldn’t be compressed. Try a different photo, or take a new one.</p>`});
+}
+const upErr=(k,size,act)=>`<div class="upe" role="alert">${ic('alert')}<span class="small" style="flex:1">Upload file should be less than 500 KB. This one is ${fsz(size)}.</span><button type="button" class="btn sm" data-a="${act}" data-k="${k}">Compress file</button></div>`;
+
 // ---------- guest web check-in ----------
 let GU={};
 const gpForm=b=>S.F.find(f=>f.id===prop(b.p).form)||S.F[0];
@@ -1613,13 +1650,16 @@ function stepBody(b,s){
   <div class="panel" style="padding:14px 16px"><div class="row"><b style="flex:1">Documents</b><button class="btn quiet sm" data-a="ggo" data-s="id">Edit</button></div><div class="docs" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:10px">${['front','back','photo','sign'].filter(k=>d[k]).map(k=>`<div class="doc" style="cursor:default"><span class="im">${d[k+'Url']?`<img src="${d[k+'Url']}" alt="">`:k==='photo'?faceSvg(d.name||'Guest'):k==='sign'?sigSvg(d.name):idSvg(d.name||'Guest',k,d.doc)}</span><span>${{front:d.doc,back:d.doc+' back',photo:'Photo',sign:'Signature'}[k]}</span></div>`).join('')}</div></div>
   <p class="xs mute">By submitting, you confirm these details are correct. ${esc(p.brand||S.ws.brand)} will review them before you arrive.</p>`}
 }
-function upl(k,l,hint,cap='environment'){const d=GU.d,has=d[k];return `<div class="field" data-f="${k}"><span>${l}</span><label class="upl ${has?'done':''}">${has?(d[k+'Url']?`<img src="${d[k+'Url']}" alt="${esc(l)} preview">`:(k==='photo'?faceSvg(d.name||'Guest'):idSvg(d.name||'Guest',k,d.doc)).replace('<svg','<svg class="prev"')):`${ic(k==='photo'?'cam':'upload')}<b>${hint}</b><span class="xs mute">JPG or PNG, clear and uncropped</span>`}<input type="file" accept="image/*" capture="${cap}" data-up="${k}" aria-label="${esc(l)}"></label>
+function upl(k,l,hint,cap='environment'){const d=GU.d,has=d[k];return `<div class="field" data-f="${k}"><span>${l}</span><label class="upl ${has?'done':''}">${has?(d[k+'Url']?`<img src="${d[k+'Url']}" alt="${esc(l)} preview">`:(k==='photo'?faceSvg(d.name||'Guest'):idSvg(d.name||'Guest',k,d.doc)).replace('<svg','<svg class="prev"')):`${ic(k==='photo'?'cam':'upload')}<b>${hint}</b><span class="xs mute">JPG or PNG, under 500 KB, clear and uncropped</span>`}<input type="file" accept="image/*" capture="${cap}" data-up="${k}" aria-label="${esc(l)}"></label>
+ ${GU.big?.[k]?upErr(k,GU.big[k].size,'gcompress'):''}
  <div class="row">${has?`<span class="xs" style="color:var(--ok);font-weight:700;flex:1">${ic('check')} Added</span><button type="button" class="btn quiet sm" data-a="gclrup" data-k="${k}">Retake</button>`:`<span class="sp"></span><button type="button" class="btn quiet sm" data-a="gsample" data-k="${k}">Use a sample image</button>`}</div></div>`}
 function gRender(){const b=S.B.find(x=>x.code===GU.code);$('#gw').innerHTML=gScreen(b);gBind(b);$('#gw').scrollTop=0;window.scrollTo(0,0)}
 function gBind(b){
  $$('[data-gf]').forEach(e=>e.oninput=e.onchange=()=>{GU.d[e.dataset.gf]=e.value;const f=gpForm(b).fields.find(x=>x.id===e.dataset.gf);if(f?.t==='name')GU.d.name=e.value;if(f?.t==='nationality')GU.d.nat=e.value;e.closest('.field').classList.remove('err');e.closest('.field').querySelector('.em')?.remove()});
- $$('[data-up]').forEach(e=>e.onchange=()=>{const f=e.files[0];if(!f)return;if(!f.type.startsWith('image/')){toast('Choose a photo (JPG or PNG)');return}
-  const img=new Image(),url=URL.createObjectURL(f);img.onload=()=>{const s=Math.min(1,900/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);GU.d[e.dataset.up]=true;GU.d[e.dataset.up+'Url']=c.toDataURL('image/jpeg',.72);URL.revokeObjectURL(url);gRender()};img.onerror=()=>toast('That image couldn’t be read. Try another.');img.src=url});
+ $$('[data-up]').forEach(e=>e.onchange=async()=>{const f=e.files[0],k=e.dataset.up;e.value='';if(!f)return;if(!/^image\/(jpeg|png|webp)$/.test(f.type)){toast('Choose a JPG, PNG or WebP photo');return}
+  GU.big=GU.big||{};
+  if(f.size>MAXUP){GU.big[k]=f;GU.d[k]=false;GU.d[k+'Url']='';gRender();$(`[data-f="${k}"] .upe`)?.scrollIntoView({block:'center',behavior:'smooth'});return}
+  delete GU.big[k];try{GU.d[k+'Url']=await readURL(f);GU.d[k]=true;GU.d[k+'Size']=f.size;gRender()}catch(x){toast('That image couldn’t be read. Try another.')}});
  const cv=$('#sig');if(cv){const r=cv.getBoundingClientRect();cv.width=r.width*devicePixelRatio;cv.height=r.height*devicePixelRatio;const x=cv.getContext('2d');x.scale(devicePixelRatio,devicePixelRatio);x.lineWidth=2.4;x.lineCap='round';x.lineJoin='round';x.strokeStyle=getComputedStyle(document.body).color;
   if(GU.d.signUrl){const im=new Image();im.onload=()=>x.drawImage(im,0,0,r.width,r.height);im.src=GU.d.signUrl}
   let dr=false,n=0;const pt=e=>{const q=cv.getBoundingClientRect();return [e.clientX-q.left,e.clientY-q.top]};
@@ -1632,21 +1672,23 @@ V.after.checkin=r=>{const b=S.B.find(x=>x.code===r.slice(8));if(b)gBind(b)};
 A.greset=()=>{GU={code:GU.code,scr:'welcome',fresh:true};gRender()};
 A.gstart=()=>{const b=S.B.find(x=>x.code===GU.code),lead=!b.party.length,g=guest(b.g);
  if(b.party.length>=b.n){toast('All '+b.n+' guests have already checked in');GU.scr='welcome';GU.fresh=false;gRender();return}
- GU={...GU,lead,scr:'about',fixIdx:null,d:{doc:'Aadhaar',nat:'Indian'}};
+ GU={...GU,lead,scr:'about',fixIdx:null,big:{},d:{doc:'Aadhaar',nat:'Indian'}};
  if(lead)gpForm(b).fields.forEach(x=>{if(x.t==='name')GU.d[x.id]=GU.d.name=g.name;if(x.t==='phone')GU.d[x.id]=g.phone;if(x.t==='email')GU.d[x.id]=g.email;if(x.t==='nationality')GU.d[x.id]='Indian'});
  else gpForm(b).fields.forEach(x=>{if(x.t==='nationality')GU.d[x.id]='Indian'});
  gRender()};
 A.gopt=el=>{GU.d[el.dataset.f]=el.dataset.v;$$(`[data-a=gopt][data-f="${el.dataset.f}"]`).forEach(x=>x.setAttribute('aria-pressed',x===el));el.closest('.field').classList.remove('err');el.closest('.field').querySelector('.em')?.remove()};
 A.gdoc=el=>{GU.d.doc=el.dataset.v;if(el.dataset.v==='Passport'&&GU.d.nat==='Indian'){GU.d.back=false;GU.d.backUrl=''}gRender()};
-A.gsample=el=>{GU.d[el.dataset.k]=true;GU.d[el.dataset.k+'Url']='';gRender()};
-A.gclrup=el=>{GU.d[el.dataset.k]=false;GU.d[el.dataset.k+'Url']='';gRender()};
+A.gcompress=el=>{const k=el.dataset.k,f=GU.big?.[k];if(!f)return;compressModal(f,(u,sz)=>{delete GU.big[k];GU.d[k]=true;GU.d[k+'Url']=u;GU.d[k+'Size']=sz;gRender();toast('Compressed to '+fsz(sz))})};
+A.gsample=el=>{if(GU.big)delete GU.big[el.dataset.k];GU.d[el.dataset.k]=true;GU.d[el.dataset.k+'Url']='';gRender()};
+A.gclrup=el=>{if(GU.big)delete GU.big[el.dataset.k];GU.d[el.dataset.k]=false;GU.d[el.dataset.k+'Url']='';gRender()};
 A.sigclr=()=>{GU.d.sign=false;GU.d.signUrl='';gRender()};
 A.ggo=el=>{GU.scr=el.dataset.s;gRender()};
 A.gback=()=>{const b=S.B.find(x=>x.code===GU.code),st=gSteps(b,GU.lead),i=st.indexOf(GU.scr);if(GU.fixIdx!=null){GU.scr='fix';GU.fixIdx=null;gRender();return}GU.scr=i>0?st[i-1]:'welcome';gRender()};
 A.gnext=()=>{const b=S.B.find(x=>x.code===GU.code),s=GU.scr,d=GU.d,errs=[];
  const err=(f,m)=>{const el=$(`[data-f="${f}"]`);if(el&&!el.classList.contains('err')){el.classList.add('err');el.insertAdjacentHTML('beforeend',`<span class="em">${m}</span>`)}errs.push(el)};
  if(s==='about')fieldsFor(b,'about').forEach(x=>{const v=(d[x.id]||'').trim?.()??d[x.id];if(x.req&&!v)err(x.id,'This is required');else if(v&&x.t==='email'&&!/^\S+@\S+\.\S+$/.test(v))err(x.id,'Check the email address');else if(v&&x.t==='phone'&&v.replace(/\D/g,'').length<10)err(x.id,'Enter a full phone number')});
- if(s==='id'){const need=fieldsFor(b,'id').some(x=>x.req);if(need){if(!d.front)err('front','Add this side of your ID');if($('[data-f=back]')&&!d.back)err('back','Add this page too')}}
+ if(s==='id'){const need=fieldsFor(b,'id').some(x=>x.req);if(need){if(!d.front&&!GU.big?.front)err('front','Add this side of your ID');if($('[data-f=back]')&&!d.back&&!GU.big?.back)err('back','Add this page too')}}
+ if(['front','back','photo'].some(k=>GU.big?.[k]&&$(`[data-f="${k}"]`))){toast('Compress the large image first');errs.push(1)}
  if(s==='photo'&&fieldsFor(b,'photo').some(x=>x.req)&&!d.photo)err('photo','Take a quick selfie');
  if(s==='sign'){const sg=fieldsFor(b,'sign').find(x=>x.t==='sign'),tn=fieldsFor(b,'sign').find(x=>x.t==='tnc');if(sg?.req&&!d.sign){toast('Sign in the box to continue');errs.push(1)}if(tn?.req&&!d.tnc){toast('Tick the box to agree to the house rules');errs.push(1)}}
  if(errs.length){errs.find(e=>e&&e.scrollIntoView)?.scrollIntoView({block:'center',behavior:'smooth'});return}
@@ -1689,7 +1731,7 @@ function fixScreen(b){return `<div class="gtop"><button class="btn quiet icon" d
  <div class="gb"><div class="msgp small" style="background:var(--warn-soft)"><b>Your host asked for:</b><br>${esc(b.chg||'')}</div>
  ${b.party.map((x,i)=>`<div class="gcard"><div class="row"><span class="av">${ini(x.name)}</span><b style="flex:1">${esc(x.name)}</b>${missingOf(x).length?`<span class="bd warn">${missingOf(x).length} missing</span>`:'<span class="bd ok">Complete</span>'}</div><div class="row"><button class="btn sm ghost" data-a="gfixgo" data-x="${i}" data-s="id">${ic('id')}Update ID</button><button class="btn sm ghost" data-a="gfixgo" data-x="${i}" data-s="photo">${ic('cam')}Update photo</button></div></div>`).join('')}
  </div><div class="gfoot"><button class="btn" data-a="gfixdone">Send updates to host</button></div>`}
-A.gfixgo=el=>{const b=S.B.find(x=>x.code===GU.code),x=b.party[+el.dataset.x];GU.fixIdx=+el.dataset.x;GU.lead=x.lead;GU.d={doc:x.doc,nat:x.nat,name:x.name,front:false,back:false,photo:false};GU.scr=el.dataset.s;gRender()};
+A.gfixgo=el=>{const b=S.B.find(x=>x.code===GU.code),x=b.party[+el.dataset.x];GU.fixIdx=+el.dataset.x;GU.lead=x.lead;GU.big={};GU.d={doc:x.doc,nat:x.nat,name:x.name,front:false,back:false,photo:false};GU.scr=el.dataset.s;gRender()};
 A.gfixdone=()=>{const b=S.B.find(x=>x.code===GU.code);b.st=b.party.length>=b.n?'submitted':'partial';logB(b,'Guest updated documents after change request');GU.scr='welcome';GU.fresh=false;gRender();toast('Updates sent. Your host will review them.')};
 render();
 }</script>
