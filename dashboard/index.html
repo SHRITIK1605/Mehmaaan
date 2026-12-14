@@ -259,7 +259,7 @@ html{overflow-anchor:none}
 .cal button:disabled{color:var(--line);cursor:default;background:none}
 
 /* form builder */
-.fb{display:grid;grid-template-columns:220px minmax(0,1fr) 300px;gap:16px;align-items:start}
+.fb{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
 .pal{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pal button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer;font-size:13px;font-weight:600;text-align:left;min-height:64px}
 .pal button:hover{border-color:var(--pea);color:var(--pea)}
@@ -360,7 +360,7 @@ html{overflow-anchor:none}
 .tick svg{width:44px;height:44px;stroke-width:2.4}
 
 /* responsive */
-@media (max-width:1100px){.fb{grid-template-columns:200px minmax(0,1fr)}.bd2,.pe{grid-template-columns:minmax(0,1fr)}.ov{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:1100px){.bd2,.pe{grid-template-columns:minmax(0,1fr)}.ov{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:900px){
 .shell{display:block}
 .side{display:none}
