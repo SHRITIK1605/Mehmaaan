@@ -13,6 +13,14 @@ const GUIDES = [
   { href: `${SITE}/blog/homestay-crm-repeat-guests`, label: "Homestay CRM" },
   { href: `${SITE}/blog`, label: "All guides" },
 ];
+const SOLUTIONS = [
+  { href: `${SITE}/hotel-web-check-in`, label: "Hotel web check-in" },
+  { href: `${SITE}/homestay-web-check-in`, label: "Homestay online check-in" },
+  { href: `${SITE}/villa-web-check-in`, label: "Villa digital check-in" },
+  { href: `${SITE}/guest-crm`, label: "Hotel & homestay CRM" },
+  { href: `${SITE}/guest-feedback`, label: "Guest feedback collection" },
+  { href: `${SITE}/best-web-check-in-software`, label: "Best check-in software" },
+];
 
 function Brand({ small = false }: { small?: boolean }) {
   return (
@@ -142,7 +150,7 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
 
       <section className="mv-hero">
         <div className="mv-hero-copy">
-          <p className="mh-kicker">Web check-in &amp; guest CRM for homestays and hotels</p>
+          <p className="mh-kicker">Web check-in &amp; guest CRM for hotels, homestays and villas</p>
           <h1>
             Make Hospitality feel personal.
             <span>Before they arrive.</span>
@@ -311,6 +319,7 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
           </div>
           <div>
             <h3>For hosts</h3>
+            {SOLUTIONS.map((g) => <a key={g.href} href={g.href}>{g.label}</a>)}
             <Link to="/faq">FAQ</Link>
             <Link to="/your-data">Your data</Link>
             <button type="button" onClick={() => setOpen(true)}>Early access</button>

@@ -15,6 +15,16 @@
       "source": "/blog/:slug.html",
       "destination": "/blog/:slug",
       "permanent": true
+    },
+    {
+      "source": "/webcheckin",
+      "destination": "/web-check-in",
+      "permanent": true
+    },
+    {
+      "source": "/online-check-in",
+      "destination": "/web-check-in",
+      "permanent": true
     }
   ],
   "headers": [
@@ -47,6 +57,34 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/web-check-in",
+      "destination": "/web-check-in.html"
+    },
+    {
+      "source": "/hotel-web-check-in",
+      "destination": "/hotel-web-check-in.html"
+    },
+    {
+      "source": "/homestay-web-check-in",
+      "destination": "/homestay-web-check-in.html"
+    },
+    {
+      "source": "/villa-web-check-in",
+      "destination": "/villa-web-check-in.html"
+    },
+    {
+      "source": "/best-web-check-in-software",
+      "destination": "/best-web-check-in-software.html"
+    },
+    {
+      "source": "/guest-crm",
+      "destination": "/guest-crm.html"
+    },
+    {
+      "source": "/guest-feedback",
+      "destination": "/guest-feedback.html"
+    },
     {
       "source": "/mehmaaan/api/:path*",
       "destination": "/api/:path*"

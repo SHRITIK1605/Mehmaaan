@@ -17,6 +17,14 @@ export const FAQ: { q: string; a: string }[] = [
     a: "Mehmaaan collects passport and visa pages before arrival, so you have complete details ready to file Form C on the FRRO portal within 24 hours of check-in. Filing on the portal is still done by the host.",
   },
   {
+    q: "Is Mehmaaan web check-in software for hotels, homestays and villas?",
+    a: "Yes. Mehmaaan is online check-in software for small and boutique hotels, homestays, villas, guest houses and serviced apartments in India. The same digital check-in link works for every kind of stay.",
+  },
+  {
+    q: "Can I collect guest feedback after checkout?",
+    a: "Yes. After checkout Mehmaaan can send a short feedback message on WhatsApp, SMS or email. Concerns reach you privately, happy guests are invited to review you, and every rating is saved on the guest's profile in the guest CRM.",
+  },
+  {
     q: "Who can see my guests' data?",
     a: "Only you, the host who sent the check-in link. Mehmaaan has no access to guest check-in data and never sells, rents or shares it. Data is encrypted in transit and at rest.",
   },

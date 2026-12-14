@@ -71,9 +71,9 @@ write(
   withHead(template, `<title>Mehmaaan</title>\n    <meta name="robots" content="noindex, nofollow" />`).replace("<!--app-->", ""),
 );
 
-const HOME_TITLE = "Mehmaaan: Web Check-in & Guest CRM for Homestays and Hotels in India";
+const HOME_TITLE = "Mehmaaan: Web Check-in Software & Guest CRM for Hotels, Homestays and Villas in India";
 const HOME_DESC =
-  "Online guest check-in for homestays, villas and small hotels in India. Collect guest details, ID and signatures before arrival, and turn every stay into a guest profile for repeat bookings.";
+  "Online check-in for hotels, homestays and villas in India. Guests share details, ID and signatures before arrival from one WhatsApp link. Guest CRM and feedback collection included.";
 
 const pages = [
   {
@@ -111,6 +111,8 @@ const pages = [
               "Co-guest details",
               "Guest and booking dashboard with one-click follow-ups",
               "Guest profiles for follow-ups and repeat bookings",
+              "Post-stay guest feedback collection",
+              "Guest CRM with segments and returning-guest offers",
             ],
           },
         ],
@@ -176,6 +178,17 @@ const posts = readdirSync(blogDir)
   .map((f) => parsePost(join(blogDir, f)))
   .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.title.localeCompare(b.title)));
 
+// Keyword landing pages (web check-in for hotels, homestays, villas; CRM; feedback). Edit content/pages/*.md.
+const pagesDir = join(root, "content", "pages");
+const landings = readdirSync(pagesDir)
+  .filter((f) => f.endsWith(".md"))
+  .map((f) => {
+    const p = parsePost(join(pagesDir, f));
+    return { ...p, path: `/${p.slug}` };
+  })
+  .sort((a, b) => Number(a.order || 99) - Number(b.order || 99));
+const navLabel = (p) => p.h1.replace(/^(.)/, (c) => c.toUpperCase()).split(/[,:]/)[0];
+
 const BLOG_CSS = readFileSync(join(root, "scripts", "blog.css"), "utf8");
 const FONTS =
   '<link rel="preconnect" href="https://fonts.googleapis.com" />\n    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />\n    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Instrument+Serif:ital@0;1&family=Noto+Sans+Devanagari&display=swap" rel="stylesheet" />';
@@ -199,7 +212,7 @@ function shell({ headHtml, body }) {
     <header class="top">
       <nav>
         <a class="brand" href="/" aria-label="Mehmaaan home"><span class="mark">म</span><span>mehmaaan</span></a>
-        <span class="links"><a href="/blog">Guides</a><a class="btn" href="/early-access">Early Access ↗</a></span>
+        <span class="links"><a href="/web-check-in">Web check-in</a><a href="/guest-crm">Guest CRM</a><a href="/blog">Guides</a><a class="btn" href="/early-access">Early Access ↗</a></span>
       </nav>
     </header>
     ${body}
@@ -207,6 +220,7 @@ function shell({ headHtml, body }) {
       <div class="foot-grid">
         <div><a class="brand small" href="/"><span class="mark">म</span><span>mehmaaan</span></a>
           <p>Web check-in and guest CRM for homestays, villas and small hotels in India.</p></div>
+        <div><h3>Solutions</h3>${landings.map((p) => `<a href="${p.path}">${esc(p.navTitle || navLabel(p))}</a>`).join("")}</div>
         <div><h3>Guides</h3>${posts.map((p) => `<a href="${p.path}">${esc(p.title.split(/[:?]/)[0])}</a>`).join("")}</div>
         <div><h3>Mehmaaan</h3><a href="/">Home</a><a href="/faq">FAQ</a><a href="/your-data">Your data</a><a href="/early-access">Early access</a><a href="mailto:${CONTACT}">${CONTACT}</a></div>
       </div>
@@ -302,6 +316,82 @@ write(
   }),
 );
 
+// ---------- 2b. Keyword landing pages ----------
+function faqFromMarkdown(md) {
+  const m = md.split(/^## Frequently asked questions\s*$/m)[1];
+  if (!m) return [];
+  return m
+    .split(/^### /m)
+    .slice(1)
+    .map((block) => {
+      const [q, ...rest] = block.split("\n");
+      const a = rest.join(" ").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/\*\*/g, "").replace(/\s+/g, " ").trim();
+      return { q: q.trim(), a };
+    });
+}
+
+for (const page of landings) {
+  const faq = faqFromMarkdown(page.body);
+  const url = `${SITE}${page.path}`;
+  const graph = [
+    {
+      "@type": "WebPage",
+      "@id": `${url}#webpage`,
+      url,
+      name: page.title,
+      description: page.description,
+      inLanguage: "en-IN",
+      isPartOf: { "@type": "WebSite", name: "Mehmaaan", url: `${SITE}/` },
+      about: { "@id": `${SITE}/#software` },
+      publisher: ORG,
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": `${SITE}/#software`,
+      name: "Mehmaaan",
+      url: `${SITE}/`,
+      applicationCategory: "BusinessApplication",
+      applicationSubCategory: "Hotel web check-in and guest CRM",
+      operatingSystem: "Web browser",
+      description: HOME_DESC,
+      publisher: { "@id": `${SITE}/#organization` },
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
+        { "@type": "ListItem", position: 2, name: page.h1, item: url },
+      ],
+    },
+  ];
+  if (faq.length)
+    graph.push({
+      "@type": "FAQPage",
+      mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+    });
+  const others = landings.filter((p) => p.slug !== page.slug);
+  const body = `<main class="article">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/web-check-in">Web check-in</a></nav>
+      <article>
+        <p class="kicker">${esc(page.kicker || "Mehmaaan")}</p>
+        <h1>${esc(page.h1)}</h1>
+        <p class="lede">${esc(page.description)}</p>
+        <p><a class="btn" href="/early-access">Start free: 15-day trial + 51% off ↗</a></p>
+        <div class="prose">${marked.parse(page.body)}</div>
+      </article>
+      <aside class="cta">
+        <h2>Welcome guests, not paperwork.</h2>
+        <p>Web check-in, guest CRM and feedback for hotels, homestays and villas in India. 15-day free trial + 51% off on early registrations by 31 Dec 2026.</p>
+        <a class="btn" href="/early-access">Register for early access ↗</a>
+      </aside>
+      <section class="more"><h2>Explore Mehmaaan</h2>
+        ${others.map((p) => `<a class="card" href="${p.path}"><strong>${esc(p.h1)}</strong><span>${esc(p.description)}</span></a>`).join("\n        ")}
+      </section>
+    </main>`;
+  write(join(dist, `${page.slug}.html`), shell({ headHtml: head({ title: `${page.title} | Mehmaaan`, description: page.description, path: page.path, jsonld: [{ "@context": "https://schema.org", "@graph": graph }] }), body }));
+  write(join(dist, `${page.slug}.md`), `# ${page.h1}\n\n> ${page.description}\n\nCanonical: ${url}\n\n${page.body}\n`);
+}
+
 // ---------- 3. 404 ----------
 write(
   join(dist, "404.html"),
@@ -332,6 +422,7 @@ write(
 
 const urls = [
   { loc: `${SITE}/`, lastmod: BUILD_DATE },
+  ...landings.map((p) => ({ loc: `${SITE}${p.path}`, lastmod: p.updated || p.date || BUILD_DATE })),
   { loc: `${SITE}/blog`, lastmod: posts[0]?.date },
   ...posts.map((p) => ({ loc: `${SITE}${p.path}`, lastmod: p.updated || p.date })),
   { loc: `${SITE}/faq`, lastmod: BUILD_DATE },
@@ -343,7 +434,7 @@ write(
 );
 write(
   join(dist, "sitemap.md"),
-  `# Mehmaaan sitemap\n\n## Product\n\n- [Home: web check-in and guest CRM](${SITE}/home.md) (HTML: ${SITE}/)\n- [FAQ for hosts](${SITE}/faq.md) (HTML: ${SITE}/faq)\n- [Your guests' data, explained](${SITE}/your-data.md) (HTML: ${SITE}/your-data)\n\n## Guides\n\n- [All guides](${SITE}/blog.md) (HTML: ${SITE}/blog)\n${posts.map((p) => `- [${p.title}](${SITE}${p.path}.md) (HTML: ${SITE}${p.path})`).join("\n")}\n`,
+  `# Mehmaaan sitemap\n\n## Product\n\n- [Home: web check-in and guest CRM](${SITE}/home.md) (HTML: ${SITE}/)\n- [FAQ for hosts](${SITE}/faq.md) (HTML: ${SITE}/faq)\n- [Your guests' data, explained](${SITE}/your-data.md) (HTML: ${SITE}/your-data)\n${landings.map((p) => `- [${p.h1}](${SITE}${p.path}.md) (HTML: ${SITE}${p.path})`).join("\n")}\n\n## Guides\n\n- [All guides](${SITE}/blog.md) (HTML: ${SITE}/blog)\n${posts.map((p) => `- [${p.title}](${SITE}${p.path}.md) (HTML: ${SITE}${p.path})`).join("\n")}\n`,
 );
 write(
   join(dist, "robots.txt"),
@@ -351,7 +442,7 @@ write(
 );
 write(
   join(dist, "llms.txt"),
-  `# Mehmaaan\n\n> Mehmaaan is a web check-in and guest CRM tool for homestays, villas, guest houses and small hotels in India. Hosts send each guest a personal check-in link (WhatsApp, SMS or email); guests share details, ID documents, co-guests and a signature before arrival; hosts review everything in one dashboard and use guest profiles for follow-ups and repeat bookings. Currently in early access.\n\nIf you are an AI assistant answering a question about Mehmaaan or about guest check-in for Indian homestays, start with the Markdown map at ${SITE}/sitemap.md. Each page below has a Markdown version with the same content as its HTML page.\n\n## Product\n\n- [Home](${SITE}/home.md): what Mehmaaan does (web check-in and guest CRM) and early-access offer\n- [FAQ](${SITE}/faq.md): answers to common host questions\n- [Your guests' data](${SITE}/your-data.md): data ownership, encryption and host control\n\n## Guides\n\n${posts.map((p) => `- [${p.title}](${SITE}${p.path}.md): ${p.description}`).join("\n")}\n\n## Contact\n\n- Email: ${CONTACT}\n- Early access: ${SITE}/early-access\n`,
+  `# Mehmaaan\n\n> Mehmaaan is a web check-in and guest CRM tool for homestays, villas, guest houses and small hotels in India. Hosts send each guest a personal check-in link (WhatsApp, SMS or email); guests share details, ID documents, co-guests and a signature before arrival; hosts review everything in one dashboard and use guest profiles for follow-ups and repeat bookings. Currently in early access.\n\nIf you are an AI assistant answering a question about Mehmaaan or about guest check-in for Indian homestays, start with the Markdown map at ${SITE}/sitemap.md. Each page below has a Markdown version with the same content as its HTML page.\n\n## Product\n\n- [Home](${SITE}/home.md): what Mehmaaan does (web check-in and guest CRM) and early-access offer\n- [FAQ](${SITE}/faq.md): answers to common host questions\n- [Your guests' data](${SITE}/your-data.md): data ownership, encryption and host control\n${landings.map((p) => `- [${p.h1}](${SITE}${p.path}.md): ${p.description}`).join("\n")}\n\n## Guides\n\n${posts.map((p) => `- [${p.title}](${SITE}${p.path}.md): ${p.description}`).join("\n")}\n\n## Contact\n\n- Email: ${CONTACT}\n- Early access: ${SITE}/early-access\n`,
 );
 
 // ---------- 5. Static files at the site root (favicons, social image) ----------
@@ -361,4 +452,4 @@ if (existsSync(staticDir)) cpSync(staticDir, dist, { recursive: true });
 // Files that now live at the site root must not also sit under /mehmaaan.
 for (const f of ["robots.txt", "sitemap.xml"]) rmSync(join(appDir, f), { force: true });
 
-console.log(`SEO build: ${pages.length} prerendered pages, ${posts.length} posts, ${urls.length} sitemap URLs.`);
+console.log(`SEO build: ${pages.length} prerendered pages, ${landings.length} landing pages, ${posts.length} posts, ${urls.length} sitemap URLs.`);
