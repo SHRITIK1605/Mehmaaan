@@ -1906,7 +1906,7 @@ function afBar(ctx){
 // cfg: {id, cats:[{k,name,kind:'one'|'many'|'date',opts:D=>[[v,l,n,col]],from,to,dflt}], get:()=>D, lab:(k,D)=>'', count:D=>n, noun, apply:D=>{}}
 const FLT={};
 function fltBtnHtml(id){const c=FLT[id](),D=c.get(),on=c.cats.filter(x=>c.lab(x.k,D));
- return `<button class="dd ${on.length?'set':''}" id="flt-${id}" data-a="fltopen" data-f="${id}" aria-haspopup="dialog" aria-expanded="false">${ic('filter')}<span class="ddl">Filters${on.length?` · ${on.length}`:''}</span><svg class="i ddc" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>`}
+ return `<button class="dd ${on.length?'set':''}" id="flt-${id}" data-a="fltopen" data-f="${id}" aria-haspopup="dialog" aria-expanded="false">${ic('filter')}<span class="ddl">Filters${on.length?` · ${on.length}`:''}</span><svg class="i ddc" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>${on.map(x=>`<span class="fchip" title="${x.name}">${esc(c.lab(x.k,D))}<button data-a="fltrm" data-f="${id}" data-k="${x.k}" aria-label="Remove ${x.name} filter">${ic('x')}</button></span>`).join('')}`}
 const fltReset=(x,D)=>{D[x.k]=Array.isArray(x.dflt)?[...x.dflt]:x.dflt};
 /* Saved filters: kept per user. Prototype: localStorage. With the database: public.user_preferences.filters (jsonb, one row per user and workspace). Relative presets (e.g. next 3 days) are stored as keys, so they stay relative. */
 const PREFK=()=>'mehmaaan-prefs:'+(S.ws.owner||'me');
