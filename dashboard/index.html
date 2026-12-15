@@ -608,6 +608,8 @@ textarea.snote{min-height:60px;font-size:15px}
 .cfbar .dd{padding:0 10px 0 12px;gap:6px}.cfbar .dd .ddc{margin-left:0}
 .kv dd{overflow-wrap:anywhere}
 .fbstats .btn{align-self:flex-start}
+.runb{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 14px;margin-bottom:12px;border-radius:6px;background:var(--pea-soft);color:var(--pea)}.runb span{color:var(--ink)}
+.tpl-l{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow:auto}.tpl-o{display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);cursor:pointer;font:inherit;color:inherit}.tpl-o[aria-pressed=true]{border-color:var(--pea);box-shadow:0 0 0 1px var(--pea)}.tpl-o .pck{width:18px;flex:none;color:var(--pea)}.tpl-new{color:var(--pea);border-style:dashed}.trunc1{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cme{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
 .cme>div>.panel+.panel{margin-top:16px}
 .cmpv{position:sticky;top:20px}
@@ -1894,8 +1896,8 @@ function afBar(ctx){
  const f=getF(ctx),on=U.gso||f.q;
  const srch=ctx!=='crm'?'':`<div class="fsr ${on?'on':''}">${on?`<div class="search">${ic('search')}<input type="search" id="gq" placeholder="Name, phone, city or note" value="${esc(f.q)}" data-i="gq" aria-label="Search guests"></div>`:`<button class="btn ghost icon" data-a="gsopen" aria-label="Search guests" title="Search guests">${ic('search')}</button>`}</div>`;
  return `<div class="fbar cfbar" id="afbar-${ctx}">${srch}
-  <div class="cfgrp">${['w','props','gender','age','ch','more'].map(k=>afBtn(ctx,k)).join('')}${afActive(f)?`<button class="btn quiet sm" data-a="afclear" data-ctx="${ctx}">Clear filters</button>`:''}</div>
-  ${ctx==='crm'?`<button class="btn fnew" data-a="cmfrom">${ic('mega')}<span class="nbl">Create campaign</span></button>`:''}</div>`;
+  <div class="cfgrp">${['w','props','gender','age','ch'].map(k=>afBtn(ctx,k)).join('')}${afActive(f)?`<button class="btn quiet sm" data-a="afclear" data-ctx="${ctx}">Clear filters</button>`:''}</div>
+  ${ctx==='crm'?`<button class="btn fnew" data-a="cmrun">${ic('mega')}<span class="nbl">Run campaign${U.gsel.length?' · '+U.gsel.length:''}</span></button>`:''}</div>`;
 }
 function afRefresh(ctx){
  const open=U.popA;const bar=$('#afbar-'+ctx);if(bar)bar.outerHTML=afBar(ctx);
@@ -1929,7 +1931,8 @@ A.afclear=el=>{const ctx=el.dataset.ctx,f=getF(ctx);Object.assign(f,AF0(),ctx===
 
 // ---------- Guests (CRM) ----------
 U.gf=AF0();U.gsel=[];
-V.guests=()=>`<h1 class="hide">Guests</h1>${afBar('crm')}<div id="glist">${gListHtml()}</div>`;
+const runBanner=()=>{const c=S.CMP?.find(x=>x.id===U.runTpl);return c?`<div class="runb">${ic('mega')}<span style="flex:1;min-width:0">Choose guests for <b>${esc(c.name)}</b>. Filter or tick guests, then press Run campaign.</span><button class="btn sm" data-a="cmrun">Run campaign</button><button class="btn quiet sm icon" data-a="runx" aria-label="Dismiss">${ic('x')}</button></div>`:''};
+V.guests=()=>`<h1 class="hide">Guests</h1>${runBanner()}${afBar('crm')}<div id="glist">${gListHtml()}</div>`;
 A.gsopen=()=>{U.gso=true;$('#afbar-crm').outerHTML=afBar('crm');$('#gq').focus()};
 document.addEventListener('focusout',e=>{if(e.target.id!=='gq')return;setTimeout(()=>{const q=$('#gq');if(q&&!q.value&&document.activeElement!==q&&U.gso){U.gso=false;const b=$('#afbar-crm');if(b)b.outerHTML=afBar('crm')}},120)});
 I.gq=el=>{U.gf.q=el.value;$('#glist').innerHTML=gListHtml()};
@@ -1947,14 +1950,15 @@ function gListHtml(){
   <td>${I.rating?starsHtml(I.rating):'<span class="mute">—</span>'}</td>
   <td class="trunc nt">${I.notes.length?esc(I.notes[0].t):'<span class="mute">—</span>'}</td></tr>`};
  const card=([g,I])=>{const b=I.last||I.next;return `<a class="bc" href="#g-${g.id}"><div class="r1"><span class="av">${ini(g.name)}</span><span style="flex:1"><b>${esc(g.name)}</b><br><span class="small mute">${esc([g.gender,g.age,g.city].filter(Boolean).join(' · '))}</span></span>${chIcons(g)}</div><div class="r2"><span>${b?esc(prop(b.p).name)+' · '+fd(b.a):'No stays yet'} · ${I.st.length} stay${I.st.length===1?'':'s'}</span>${I.rating?starsHtml(I.rating):''}</div>${I.notes.length?`<p class="small" style="margin-top:8px;color:var(--ink)">${ic('note')} ${esc(I.notes[0].t)}</p>`:''}</a>`};
- return `<div class="row selbar"><span class="small mute">${L.length} guest${L.length>1?'s':''}</span>${n?`<span class="sp"></span><b class="small">${n} selected</b><button class="btn sm" data-a="cmsel">${ic('mega')}Campaign to selected</button><button class="btn quiet sm" data-a="gselclr">Clear</button>`:''}</div>
+ return `<div class="row selbar"><span class="small mute">${L.length} guest${L.length>1?'s':''}</span>${n?`<span class="sp"></span><b class="small">${n} selected</b><button class="btn sm" data-a="cmrun">${ic('mega')}Run campaign</button><button class="btn quiet sm" data-a="gselclr">Clear</button>`:''}</div>
  <div class="tw resp"><div class="scroll"><table class="gtab cmp"><thead><tr><th class="ck"><input type="checkbox" data-c="gselall" ${all?'checked':''} aria-label="Select all shown guests"></th><th>Guest</th><th>City</th><th>Channels</th><th>Gender</th><th>Age</th><th>Last stay</th><th>Dates</th><th>Stays</th><th>Spent</th><th>Rating</th><th>Notes</th></tr></thead><tbody>${L.map(row).join('')}</tbody></table></div></div>
  <div class="cards">${L.map(card).join('')}</div>`;
 }
 A.gopen=(el,e)=>{if(e.target.closest('input,label,button,a'))return;go('g-'+el.dataset.g)};
-C.gsel=el=>{U.gsel=el.checked?[...new Set([...U.gsel,el.value])]:U.gsel.filter(x=>x!==el.value);$('#glist').innerHTML=gListHtml()};
-C.gselall=el=>{const ids=S.G.filter(g=>gMatch(g,U.gf)).map(g=>g.id);U.gsel=el.checked?[...new Set([...U.gsel,...ids])]:U.gsel.filter(x=>!ids.includes(x));$('#glist').innerHTML=gListHtml()};
-A.gselclr=()=>{U.gsel=[];$('#glist').innerHTML=gListHtml()};
+C.gsel=el=>{U.gsel=el.checked?[...new Set([...U.gsel,el.value])]:U.gsel.filter(x=>x!==el.value);$('#glist').innerHTML=gListHtml();afRefreshBar()};
+const afRefreshBar=()=>{const b=$('#afbar-crm');if(b)b.outerHTML=afBar('crm')};
+C.gselall=el=>{const ids=S.G.filter(g=>gMatch(g,U.gf)).map(g=>g.id);U.gsel=el.checked?[...new Set([...U.gsel,...ids])]:U.gsel.filter(x=>!ids.includes(x));$('#glist').innerHTML=gListHtml();afRefreshBar()};
+A.gselclr=()=>{U.gsel=[];$('#glist').innerHTML=gListHtml();afRefreshBar()};
 
 V.gprof=id=>{
  const g=S.G.find(x=>x.id===id);if(!g)return `<div class="empty"><h3>Guest not found</h3><a class="btn" href="#guests">Back to guests</a></div>`;
@@ -1964,7 +1968,7 @@ V.gprof=id=>{
   <label class="field" style="margin-top:10px"><span class="xs mute" style="font-weight:600">Notes${ended?' · stay ended':''}</span><textarea class="snote" data-c="bnote" data-b="${b.id}" placeholder="${ended?'How did the stay go? Anything to remember next time?':'Preferences, requests, occasions'}">${esc(b.note||'')}</textarea></label></div>`};
  const dd=(l,v)=>`<div><dt>${l}</dt><dd>${v?esc(v):'<span class="mute" style="font-weight:400">—</span>'}</dd></div>`;
  return `<a class="back" href="#guests">${ic('left')}Guests</a>
- <div class="phead"><div class="row" style="gap:14px;flex-wrap:nowrap"><span class="av lg">${ini(g.name)}</span><div><h1 class="bidh">${esc(g.name)}</h1><p style="margin-top:2px">${esc([g.city,g.nat].filter(Boolean).join(' · '))}${g.created?' · Guest since '+MON[new Date(g.created).getMonth()]+' '+new Date(g.created).getFullYear():''}</p>${(g.tags||[]).length?`<div class="row" style="gap:6px;margin-top:8px">${g.tags.map(x=>`<span class="tag ${x==='VIP'?'vip':''}">${esc(x)}</span>`).join('')}</div>`:''}</div></div><span class="sp"></span><a class="btn ghost" href="#new-${g.id}">${ic('plus')}New booking</a><button class="btn" data-a="gcmp" data-g="${g.id}">${ic('mega')}Add to campaign</button></div>
+ <div class="phead"><div class="row" style="gap:14px;flex-wrap:nowrap"><span class="av lg">${ini(g.name)}</span><div><h1 class="bidh">${esc(g.name)}</h1><p style="margin-top:2px">${esc([g.city,g.nat].filter(Boolean).join(' · '))}${g.created?' · Guest since '+MON[new Date(g.created).getMonth()]+' '+new Date(g.created).getFullYear():''}</p>${(g.tags||[]).length?`<div class="row" style="gap:6px;margin-top:8px">${g.tags.map(x=>`<span class="tag ${x==='VIP'?'vip':''}">${esc(x)}</span>`).join('')}</div>`:''}</div></div><span class="sp"></span><a class="btn ghost" href="#new-${g.id}">${ic('plus')}New booking</a><button class="btn" data-a="gcmp" data-g="${g.id}">${ic('mega')}Run campaign</button></div>
  <div class="gstats"><div><b>${I.st.length}</b><span>Stays</span></div><div><b>${I.nights}</b><span>Nights</span></div><div><b>${I.spend?inr(I.spend):'—'}</b><span>Spent</span></div><div><b>${I.rating?I.rating.toFixed(1):'—'}</b><span>Avg rating</span></div></div>
  <div class="bd2"><div>
   <section class="panel"><h2>Stays and notes</h2><div class="list" style="margin-top:8px">${I.st.map(stayRow).join('')||'<p class="mute" style="padding:12px 0">No stays yet.</p>'}</div></section>
@@ -1978,7 +1982,6 @@ V.gprof=id=>{
 C.bnote=el=>{const b=bk(el.dataset.b);if(!b)return;b.note=el.value.trim();save();toast('Note saved')};
 C.gch=el=>{const g=guest(el.dataset.g);g.ch={...(g.ch||{}),[el.dataset.k]:el.checked};save();toast(`${CH[el.dataset.k][0]} ${el.checked?'ticked':'unticked'}`)};
 C.gabout=el=>{const g=guest(el.dataset.g);g.about=el.value.trim();save();toast('Saved')};
-A.gcmp=el=>cmNew({...AF0(),ids:[el.dataset.g]});
 A.gedit=el=>{const g=guest(el.dataset.g),opt=(a,v)=>a.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('');
  modal('Edit guest',`<div class="grid g2"><label class="field"><span>Full name</span><input type="text" id="ge-name" value="${esc(g.name)}"></label><label class="field"><span>City</span><input type="text" id="ge-city" value="${esc(g.city||'')}"></label>
   <label class="field"><span>Phone</span><input type="tel" id="ge-phone" value="${esc(g.phone)}"></label><label class="field"><span>Email</span><input type="email" id="ge-email" value="${esc(g.email||'')}"></label>
@@ -2147,68 +2150,61 @@ A.fgagain=()=>{FG={code:FG.code,ans:{}};fgRender()};
 
 // ---------- Campaigns ----------
 const CMS={draft:['Draft',''],scheduled:['Scheduled','pea'],sent:['Sent','ok']};
+// ---------- Campaigns: reusable templates, run from Guests ----------
 const curCmp=()=>S.CMP.find(c=>c.id===route().slice(4))||S.CMP[0];
-const cmAud=c=>S.G.filter(g=>gMatch(g,c.aud));
-const cmReach=(c,L=cmAud(c))=>{const r={};c.ch.forEach(k=>r[k]=L.filter(g=>g.ch?.[k]).length);r.none=L.filter(g=>!c.ch.some(k=>g.ch?.[k])).length;r.total=c.ch.reduce((s,k)=>s+r[k],0);return r};
+const cmAud=()=>S.G;
+const cmReach=(c,L=S.G)=>{const r={};c.ch.forEach(k=>r[k]=L.filter(g=>g.ch?.[k]).length);r.none=L.filter(g=>!c.ch.some(k=>g.ch?.[k])).length;r.total=c.ch.reduce((s,k)=>s+r[k],0);return r};
 const cfill=(t,g)=>{const I=gInfo(g),L=I.last||I.st[0];const v={first_name:g.name.split(' ')[0],full_name:g.name,last_property:L?prop(L.p).name:'our homes',last_stay:L?MONL[pd(L.a).getMonth()]+' '+pd(L.a).getFullYear():'',brand:S.ws.brand,host_name:S.ws.owner};return t.replace(/\{\{(\w+)\}\}/g,(m,k)=>v[k]??m)};
 const CVARS=['first_name','full_name','last_property','last_stay','brand','host_name'];
-function cmNew(aud){const c={id:uid('c'),name:'Untitled campaign',st:'draft',created:Date.now(),ch:['whatsapp'],aud:aud||AF0(),subj:'',body:'Hi {{first_name}}, '};S.CMP.unshift(c);save();U.cmpc=null;U.cmpi=0;go('cmp-'+c.id)}
+const lastRun=c=>(c.runs||[]).slice().sort((a,b)=>b.at-a.at)[0];
+const runTxt=r=>!r?'<span class="mute">Not run yet</span>':r.st==='scheduled'?`<span class="bd pea">Scheduled</span> <span class="small mute">${ft(r.at)}</span>`:`Sent ${fd(ds(new Date(r.at)))} <span class="small mute">· ${r.n} guest${r.n===1?'':'s'}</span>`;
+function cmNew(){const c={id:uid('c'),name:'Untitled template',created:Date.now(),ch:['whatsapp'],subj:'',body:'Hi {{first_name}}, ',runs:[],fresh:true};S.CMP.unshift(c);save();U.cmpc=null;U.cmpi=0;go('cmp-'+c.id)}
 A.cmnew=()=>cmNew();
-A.cmfrom=()=>cmNew(U.gsel.length?{...AF0(),ids:[...U.gsel]}:JSON.parse(JSON.stringify(U.gf)));
-A.cmsel=()=>cmNew({...AF0(),ids:[...U.gsel]});
 V.campaigns=()=>{
- const L=S.CMP,row=c=>{const n=c.st==='sent'?c.n:cmAud(c).length,r=c.res,tot=r?Object.values(r).reduce((s,x)=>s+x.n,0):0,read=r?Object.values(r).reduce((s,x)=>s+x.read,0):0;
-  return `<tr class="click" data-a="cmopen" data-c="${c.id}"><td><b style="font-weight:600">${esc(c.name)}</b><br><span class="small mute">${c.aud.ids?'Hand-picked guests':afActive(c.aud)?'Filtered audience':'All guests'}</span></td><td>${n} guest${n===1?'':'s'}</td><td><span class="chi">${c.ch.map(k=>`<span class="on" title="${CH[k][0]}">${ic(CH[k][1])}</span>`).join('')}</span></td><td><span class="bd ${CMS[c.st][1]}">${CMS[c.st][0]}</span></td><td>${c.st==='sent'?ft(c.at):c.st==='scheduled'?'Goes out '+ft(c.at):'Edited '+ago(c.upd||c.created)}</td><td>${r?`${tot} sent<br><span class="small mute">${tot?Math.round(read/tot*100):0}% read</span>`:'<span class="mute">—</span>'}</td></tr>`};
- const card=c=>`<a class="bc" href="#cmp-${c.id}"><div class="r1"><span class="av">${ic('mega')}</span><span style="flex:1"><b>${esc(c.name)}</b><br><span class="small mute">${c.st==='sent'?c.n:cmAud(c).length} guests · ${c.ch.map(k=>CH[k][0]).join(', ')}</span></span><span class="bd ${CMS[c.st][1]}">${CMS[c.st][0]}</span></div><div class="r2"><span>${c.st==='sent'?'Sent '+ft(c.at):c.st==='scheduled'?'Goes out '+ft(c.at):'Draft'}</span></div></a>`;
- return `<h1 class="hide">Campaigns</h1><div class="fbar"><p class="small mute" style="flex:1;max-width:60ch">Send offers and updates to past guests on WhatsApp, SMS or email. Start here, or filter guests first under <a href="#guests">Guests</a>.</p><button class="btn fnew" data-a="cmnew">${ic('plus')}<span class="nbl">New campaign</span></button></div>
- ${L.length?`<div class="tw resp"><div class="scroll"><table><thead><tr><th>Campaign</th><th>Audience</th><th>Channels</th><th>Status</th><th>When</th><th>Results</th></tr></thead><tbody>${L.map(row).join('')}</tbody></table></div></div><div class="cards">${L.map(card).join('')}</div>`
- :`<div class="panel empty">${ic('mega')}<h3>No campaigns yet</h3><p>Bring past guests back with an offer or a seasonal update.</p><button class="btn" data-a="cmnew">${ic('plus')}New campaign</button></div>`}`;
+ const L=S.CMP,row=c=>`<tr class="click" data-a="cmopen" data-c="${c.id}"><td class="trunc"><b style="font-weight:600">${esc(c.name)}</b></td><td><span class="chi">${c.ch.map(k=>`<span class="on" title="${CH[k][0]}">${ic(CH[k][1])}</span>`).join('')}</span></td><td class="trunc nt mute">${esc(cfill(c.body,S.G[0]).replace(/\s+/g,' '))}</td><td>${runTxt(lastRun(c))}</td><td>${(c.runs||[]).filter(r=>r.st==='sent').length}</td><td class="small mute">${ago(c.upd||c.created)}</td><td style="text-align:right"><button class="btn ghost sm" data-a="cmgo" data-c="${c.id}">${ic('send')}Run</button></td></tr>`;
+ const card=c=>`<a class="bc" href="#cmp-${c.id}"><div class="r1"><span class="av">${ic('mega')}</span><span style="flex:1;min-width:0"><b>${esc(c.name)}</b><br><span class="small mute">${c.ch.map(k=>CH[k][0]).join(', ')}</span></span></div><div class="r2"><span class="small">${runTxt(lastRun(c))}</span></div></a>`;
+ return `<h1 class="hide">Campaigns</h1><div class="fbar"><p class="small mute" style="flex:1;max-width:62ch">Write a campaign once and reuse it. To send one, pick the guests under <a href="#guests">Guests</a> and press Run campaign.</p><button class="btn fnew" data-a="cmnew">${ic('plus')}<span class="nbl">New template</span></button></div>
+ ${L.length?`<div class="tw resp"><div class="scroll"><table class="cmp"><thead><tr><th>Template</th><th>Channels</th><th>Message</th><th>Last run</th><th>Runs</th><th>Edited</th><th><span class="hide">Run</span></th></tr></thead><tbody>${L.map(row).join('')}</tbody></table></div></div><div class="cards">${L.map(card).join('')}</div>`
+ :`<div class="panel empty">${ic('mega')}<h3>No campaign templates yet</h3><p>Write an offer or a seasonal update once, then send it to any group of guests.</p><button class="btn" data-a="cmnew">${ic('plus')}New template</button></div>`}`;
 };
-A.cmopen=el=>go('cmp-'+el.dataset.c);
+A.cmopen=(el,e)=>{if(e?.target.closest('button'))return;go('cmp-'+el.dataset.c)};
+A.cmgo=el=>{U.runTpl=el.dataset.c;go('guests')};
 V.cmp=id=>{
  if(id==='new'){cmNew();return ''}
- const c=S.CMP.find(x=>x.id===id);if(!c)return `<div class="empty"><h3>Campaign not found</h3><a class="btn" href="#campaigns">Back to campaigns</a></div>`;
- const ro=c.st==='sent',dis=ro?'disabled':'';
+ const c=S.CMP.find(x=>x.id===id);if(!c)return `<div class="empty"><h3>Template not found</h3><a class="btn" href="#campaigns">Back to campaigns</a></div>`;
+ const runs=(c.runs||[]).slice().sort((a,b)=>b.at-a.at);
  return `<a class="back" href="#campaigns">${ic('left')}Campaigns</a>
- <div class="ftitle cmh"><div class="ftw"><input type="text" class="ftin" data-i="cmname" value="${esc(c.name)}" aria-label="Campaign name" placeholder="Campaign name" ${dis}></div><span class="bd ${CMS[c.st][1]}" style="justify-self:start">${CMS[c.st][0]}${c.st==='scheduled'?' · '+ft(c.at):''}</span>
-  <span class="row" style="gap:4px">${ro?`<button class="btn ghost sm" data-a="cmdup">${ic('copy')}Duplicate</button>`:''}<button class="btn quiet sm icon" style="color:var(--bad)" data-a="cmdel" aria-label="Delete campaign" title="Delete campaign">${ic('trash')}</button></span></div>
- ${ro?cmResults(c):''}
+ <div class="ftitle cmh"><div class="ftw"><input type="text" class="ftin" data-i="cmname" value="${esc(c.name)}" aria-label="Template name" placeholder="Template name"></div><span></span>
+  <span class="row" style="gap:4px"><button class="btn ghost sm" data-a="cmdup">${ic('copy')}Duplicate</button><button class="btn quiet sm icon" style="color:var(--bad)" data-a="cmdel" aria-label="Delete template" title="Delete template">${ic('trash')}</button></span></div>
  <div class="cme"><div>
-  <section class="panel"><div class="row"><span class="stepn">1</span><h2 style="flex:1">Audience</h2></div>
-   <div style="margin-top:12px">${c.aud.ids?`<div class="msgp small row" style="padding:10px 14px">${c.aud.ids.length} hand-picked guest${c.aud.ids.length>1?'s':''} from Guests.<span class="sp"></span>${ro?'':'<button class="btn quiet sm" data-a="cmuf">Use filters instead</button>'}</div>`:ro?`<p class="small mute">${esc(cmAudTxt(c.aud))}</p>`:afBar('cmp')}</div>
-   <div id="cmaud">${cmAudHtml(c)}</div></section>
-  <section class="panel"><div class="row"><span class="stepn">2</span><h2>Channels</h2></div><p class="small mute" style="margin-top:4px">Each guest only gets messages on the channels they’ve ticked.</p><div id="cmchs">${cmChs(c)}</div></section>
-  <section class="panel"><div class="row"><span class="stepn">3</span><h2>Message</h2></div>
-   <label class="field ${c.ch.includes('email')?'':'hide'}" id="cmsubjw" style="margin-top:14px"><span>Email subject</span><input type="text" data-i="cmsubj" value="${esc(c.subj||'')}" placeholder="For example, 20% off your next stay" ${dis}></label>
-   <label class="field" style="margin-top:14px"><span>Message</span><textarea id="cmbody" data-i="cmbody" style="min-height:190px" ${dis}>${esc(c.body)}</textarea><small id="cmlen">${cmLen(c)}</small></label>
-   ${ro?'':`<div style="margin-top:8px"><span class="small mute">Insert a detail</span><div class="chips" style="margin-top:6px">${CVARS.map(v=>`<button type="button" class="chip" style="min-height:32px;font-size:13px" data-a="cmvar" data-v="${v}">${v.replace(/_/g,' ')}</button>`).join('')}</div></div>`}</section>
+  <section class="panel"><div class="row"><span class="stepn">1</span><h2>Channels</h2></div><p class="small mute" style="margin-top:4px">Each guest only gets messages on the channels they’ve ticked.</p><div id="cmchs">${cmChs(c)}</div></section>
+  <section class="panel"><div class="row"><span class="stepn">2</span><h2>Message</h2></div>
+   <label class="field ${c.ch.includes('email')?'':'hide'}" id="cmsubjw" style="margin-top:14px"><span>Email subject</span><input type="text" data-i="cmsubj" value="${esc(c.subj||'')}" placeholder="For example, 20% off your next stay"></label>
+   <label class="field" style="margin-top:14px"><span>Message</span><textarea id="cmbody" data-i="cmbody" style="min-height:190px">${esc(c.body)}</textarea><small id="cmlen">${cmLen(c)}</small></label>
+   <div style="margin-top:8px"><span class="small mute">Insert a detail</span><div class="chips" style="margin-top:6px">${CVARS.map(v=>`<button type="button" class="chip" style="min-height:32px;font-size:13px" data-a="cmvar" data-v="${v}">${v.replace(/_/g,' ')}</button>`).join('')}</div></div></section>
+  ${runs.length?`<section class="panel"><h2>Runs</h2><div class="list" style="margin-top:6px">${runs.map(r=>{const tot=r.res?Object.values(r.res).reduce((s,x)=>s+x.n,0):0,read=r.res?Object.values(r.res).reduce((s,x)=>s+x.read,0):0;return `<div class="row" style="padding:10px 0;flex-wrap:nowrap;gap:12px"><span style="flex:1;min-width:0"><b style="font-weight:600">${r.st==='scheduled'?'Scheduled for '+ft(r.at):'Sent '+ft(r.at)}</b><br><span class="small mute">${r.n} guest${r.n===1?'':'s'} · ${esc(r.audTxt||'')}</span></span>${r.st==='sent'?`<span class="small" style="text-align:right">${tot} message${tot===1?'':'s'}<br><span class="mute">${tot?Math.round(read/tot*100):0}% read</span></span>`:`<button class="btn quiet sm" data-a="cmunrun" data-r="${r.id}">Cancel</button>`}</div>`}).join('')}</div><p class="xs mute" style="margin-top:6px">Sample numbers. Nothing is really sent in this prototype.</p></section>`:''}
  </div><div class="cmpv"><div id="cmpvh">${cmPvHead(c)}</div><div class="phone"><div class="pi" id="cmpv">${cmPreview(c)}</div></div></div></div>
- ${ro?'':`<div class="reviewbar" id="cmbar">${cmBar(c)}</div>`}`;
+ <div class="reviewbar" id="cmbar">${cmBar(c)}</div>`;
 };
-const cmAudTxt=f=>{const parts=Object.keys(afLab).map(k=>afLab[k](f)).filter(Boolean);return parts.length?'Guests matching: '+parts.join(', '):'All guests'};
-function cmAudHtml(c){const L=cmAud(c);
- return `<div class="row cmcount"><b style="font-size:17px">${L.length} guest${L.length===1?'':'s'}</b><span class="sp"></span>${L.length?`<button class="btn quiet sm" data-a="cmlist">See list</button>`:''}</div>
- ${L.length?`<div class="avs">${L.slice(0,8).map(g=>`<span class="av" title="${esc(g.name)}">${ini(g.name)}</span>`).join('')}${L.length>8?`<span class="small mute">+${L.length-8} more</span>`:''}</div>`:'<p class="small mute">No guests match these filters.</p>'}`}
-function cmChs(c){const r=cmReach(c),ro=c.st==='sent';
- return `<div class="chs" style="margin-top:12px" role="group" aria-label="Channels">${Object.entries(CH).map(([k,[l,i]])=>{const on=c.ch.includes(k),n=cmAud(c).filter(g=>g.ch?.[k]).length;return `<button type="button" class="ch" data-a="cmch" data-k="${k}" aria-pressed="${on}" ${ro?'disabled':''}>${ic(i)}${l}<span class="xs mute" style="font-weight:500">${n} can receive</span></button>`}).join('')}</div>
- ${c.ch.length&&r.none?`<p class="xs mute" style="margin-top:10px">${r.none} guest${r.none>1?'s have':' has'} none of these channels ticked and will be skipped.</p>`:''}`}
+const cmAudTxt=f=>{const parts=Object.keys(afLab).map(k=>afLab[k](f)).filter(Boolean);return parts.length?parts.join(', '):'All guests'};
+function cmChs(c){
+ return `<div class="chs" style="margin-top:12px" role="group" aria-label="Channels">${Object.entries(CH).map(([k,[l,i]])=>{const on=c.ch.includes(k),n=S.G.filter(g=>g.ch?.[k]).length;return `<button type="button" class="ch" data-a="cmch" data-k="${k}" aria-pressed="${on}">${ic(i)}${l}<span class="xs mute" style="font-weight:500">${n} guests ticked</span></button>`}).join('')}</div>`}
 const cmLen=c=>{const n=(c.body||'').length;return `${n} characters${c.ch.includes('sms')?` · ${n<=160?1:Math.ceil(n/153)} SMS per guest`:''}`};
-function cmBar(c){const r=cmReach(c);
- return `<div style="flex:1;min-width:200px"><b>${r.total} message${r.total===1?'':'s'} to ${cmAud(c).length-r.none} guest${cmAud(c).length-r.none===1?'':'s'}</b><br><span class="small mute">${c.ch.length?c.ch.map(k=>`${r[k]} on ${CH[k][0]}`).join(' · '):'Pick at least one channel'}</span></div>
- <button class="btn ghost" data-a="cmsave">Save draft</button><button class="btn ghost" data-a="cmsched">${ic('clock')}${c.st==='scheduled'?'Reschedule':'Schedule'}</button><button class="btn" data-a="cmsend">${ic('send')}Send now</button>`}
-function cmPvHead(c){const ch=c.ch.includes(U.cmpc)?U.cmpc:c.ch[0],R=cmAud(c).filter(g=>ch&&g.ch?.[ch]),i=R.length?((U.cmpi||0)%R.length+R.length)%R.length:0;
+function cmBar(c){return `<div style="flex:1;min-width:200px"><b>${c.fresh?'New template':'Template'}</b><br><span class="small mute">${c.ch.length?c.ch.map(k=>CH[k][0]).join(', '):'Pick at least one channel'}</span></div>
+ <button class="btn ghost" data-a="cmsave">Save</button><button class="btn" data-a="cmsaverun">${ic('send')}Save and pick guests</button>`}
+function cmPvHead(c){const ch=c.ch.includes(U.cmpc)?U.cmpc:c.ch[0],R=S.G.filter(g=>ch&&g.ch?.[ch]),i=R.length?((U.cmpi||0)%R.length+R.length)%R.length:0;
  return `<div class="row" style="margin-bottom:8px"><b style="flex:1">Preview</b>${c.ch.length>1?`<div class="seg">${c.ch.map(k=>`<button data-a="cmpc" data-k="${k}" aria-pressed="${k===ch}">${CH[k][0]}</button>`).join('')}</div>`:''}</div>
- ${R.length?`<div class="row small mute" style="margin-bottom:8px;flex-wrap:nowrap"><span style="flex:1">As ${esc(R[i].name)} sees it · ${i+1} of ${R.length}</span><button class="btn quiet sm icon" data-a="cmpi" data-d="-1" aria-label="Previous guest">${ic('left')}</button><button class="btn quiet sm icon" data-a="cmpi" data-d="1" aria-label="Next guest">${ic('right')}</button></div>`:''}`}
-function cmPreview(c){
- const ch=c.ch.includes(U.cmpc)?U.cmpc:c.ch[0];if(!ch)return `<div class="gb mute small" style="justify-content:center;text-align:center">Pick a channel to see a preview.</div>`;
- const R=cmAud(c).filter(g=>g.ch?.[ch]),g=R.length?R[((U.cmpi||0)%R.length+R.length)%R.length]:(cmAud(c)[0]||S.G[0]);
+ ${R.length?`<div class="row small mute" style="margin-bottom:8px;flex-wrap:nowrap"><span style="flex:1">As ${esc(R[i].name)} sees it</span><button class="btn quiet sm icon" data-a="cmpi" data-d="-1" aria-label="Previous guest">${ic('left')}</button><button class="btn quiet sm icon" data-a="cmpi" data-d="1" aria-label="Next guest">${ic('right')}</button></div>`:''}`}
+function cmPreview(c,g0,ch0){
+ const ch=ch0||(c.ch.includes(U.cmpc)?U.cmpc:c.ch[0]);if(!ch)return `<div class="gb mute small" style="justify-content:center;text-align:center">Pick a channel to see a preview.</div>`;
+ const R=S.G.filter(g=>g.ch?.[ch]),g=g0||(R.length?R[((U.cmpi||0)%R.length+R.length)%R.length]:S.G[0]);
  const txt=c.body.trim()?esc(cfill(c.body,g)).replace(/\n/g,'<br>'):'<span class="mute">Your message appears here.</span>',br=S.ws.brand;
  if(ch==='whatsapp')return `<div class="wap"><div class="wah"><span class="av">${ini(br)}</span><span><b>${esc(br)}</b><small>Business account</small></span></div><div class="wab"><div class="wam">${txt}<small>10:30 AM</small></div></div></div>`;
  if(ch==='sms')return `<div class="smp"><div class="smh"><span class="av">${ic('sms')}</span><b>${esc(br.replace(/[^a-z]/gi,'').toUpperCase().slice(0,6))}</b><small>Text message</small></div><div class="smb"><div class="smm">${txt}</div><small class="xs mute">Today 10:30 AM</small></div></div>`;
  return `<div class="emp"><div class="emh"><b class="ems">${esc(cfill(c.subj||'',g))||'<span class="mute">No subject yet</span>'}</b><div class="row" style="gap:10px;margin-top:10px;flex-wrap:nowrap">${S.ws.logo?`<img class="emav" src="${S.ws.logo}" alt="">`:`<span class="emav">${ini(br)}</span>`}<span class="small" style="min-width:0"><b>${esc(br)}</b><br><span class="mute">to ${esc(g.email||'guest')}</span></span></div></div><div class="emb">${txt}</div><div class="emf">You’re getting this because you stayed with ${esc(br)}. <u>Unsubscribe</u></div></div>`;
 }
 function cmRefresh(){const c=curCmp();const set=(s,h)=>{const e=$(s);if(e)e.innerHTML=h};
- set('#cmaud',cmAudHtml(c));set('#cmchs',cmChs(c));set('#cmpvh',cmPvHead(c));set('#cmpv',cmPreview(c));set('#cmbar',cmBar(c));set('#cmlen',cmLen(c));$('#cmsubjw')?.classList.toggle('hide',!c.ch.includes('email'))}
+ set('#cmchs',cmChs(c));set('#cmpvh',cmPvHead(c));set('#cmpv',cmPreview(c));set('#cmbar',cmBar(c));set('#cmlen',cmLen(c));$('#cmsubjw')?.classList.toggle('hide',!c.ch.includes('email'))}
 const cmTouch=c=>{c.upd=Date.now();save()};
 I.cmname=el=>{const c=curCmp();c.name=el.value;cmTouch(c)};
 I.cmbody=el=>{const c=curCmp();c.body=el.value;cmTouch(c);$('#cmpv').innerHTML=cmPreview(c);$('#cmlen').innerHTML=cmLen(c)};
@@ -2217,24 +2213,49 @@ A.cmvar=el=>{const ta=$('#cmbody'),s=ta.selectionStart,e=ta.selectionEnd,ins=`{{
 A.cmch=el=>{const c=curCmp(),k=el.dataset.k;c.ch=c.ch.includes(k)?c.ch.filter(x=>x!==k):[...c.ch,k].sort((a,b)=>Object.keys(CH).indexOf(a)-Object.keys(CH).indexOf(b));if(c.ch.includes(k))U.cmpc=k;cmTouch(c);cmRefresh()};
 A.cmpc=el=>{U.cmpc=el.dataset.k;U.cmpi=0;cmRefresh()};
 A.cmpi=el=>{U.cmpi=(U.cmpi||0)+ +el.dataset.d;cmRefresh()};
-A.cmuf=()=>{const c=curCmp();c.aud=AF0();cmTouch(c);render()};
-A.cmlist=()=>{const c=curCmp(),L=cmAud(c);modal(`${L.length} guests in this campaign`,`<div class="list">${L.map(g=>`<div class="row" style="padding:10px 0;flex-wrap:nowrap"><span class="av">${ini(g.name)}</span><span style="flex:1;min-width:0"><a href="#g-${g.id}"><b>${esc(g.name)}</b></a><br><span class="small mute">${esc([g.gender,g.age,g.city].filter(Boolean).join(' · '))}</span></span>${chIcons(g)}${c.aud.ids&&c.st!=='sent'?`<button class="btn quiet sm icon" data-cmrm="${g.id}" aria-label="Remove ${esc(g.name)}">${ic('x')}</button>`:''}</div>`).join('')}</div>`);
- $$('[data-cmrm]').forEach(b=>b.onclick=()=>{c.aud.ids=c.aud.ids.filter(x=>x!==b.dataset.cmrm);cmTouch(c);b.closest('.row').remove();cmRefresh();if(!c.aud.ids.length){closeModal();A.cmuf()}})};
-const cmCheck=c=>{if(!c.ch.length)return 'Pick at least one channel';if(!c.body.trim()||c.body.trim()==='Hi {{first_name}},')return 'Write the message first';if(c.ch.includes('email')&&!(c.subj||'').trim())return 'Add an email subject';if(!cmReach(c).total)return 'Nobody in this audience can receive these channels';return ''};
-A.cmsave=()=>{const c=curCmp();if(!c.name.trim())c.name='Untitled campaign';cmTouch(c);go('campaigns');toast('Draft saved')};
-A.cmsend=()=>{const c=curCmp(),err=cmCheck(c);if(err){toast(err);return}const r=cmReach(c);
- confirmBox(`Send “${c.name||'Untitled campaign'}” now?`,`${c.ch.map(k=>`<b>${r[k]}</b> on ${CH[k][0]}`).join(', ')}. This can’t be undone once it goes out.`,'Send now',()=>{
-  c.st='sent';c.at=Date.now();c.n=cmAud(c).length-r.none;c.res={};c.ch.forEach((k,i)=>c.res[k]={n:r[k],read:Math.round(r[k]*[.9,.75,.45][Object.keys(CH).indexOf(k)])});
-  if(c.aud.ids==null)c.audTxt=cmAudTxt(c.aud);cmTouch(c);render();toast(`Sent to ${c.n} guest${c.n===1?'':'s'}`)},false)};
-A.cmsched=()=>{const c=curCmp(),err=cmCheck(c);if(err){toast(err);return}const d0=c.st==='scheduled'?new Date(c.at):new Date(Date.now()+24*H);
- modal('Schedule campaign',`<div class="grid g2"><label class="field"><span>Date</span><input type="date" id="csd" min="${ds(TODAY)}" value="${ds(d0)}"></label><label class="field"><span>Time</span><select id="cst">${Array.from({length:30},(_,i)=>{const h=7+Math.floor(i/2),mm=i%2?'30':'00',v=`${pad(h)}:${mm}`;return `<option value="${v}" ${v==='10:00'?'selected':''}>${h%12||12}:${mm} ${h<12?'AM':'PM'}</option>`}).join('')}</select></label></div><p class="xs mute" style="margin-top:12px">Messages go out in your time zone. Mornings between 10 and 11 get read the most.</p>`,
-  `${c.st==='scheduled'?'<button class="btn quiet" id="csun" style="margin-right:auto">Unschedule</button>':''}<button class="btn ghost" data-a="close">Cancel</button><button class="btn" id="csok">${ic('clock')}Schedule</button>`);
- $('#csok').onclick=()=>{const [hh,mm]=$('#cst').value.split(':'),d=pd($('#csd').value||ds(TODAY));d.setHours(+hh,+mm);if(d.getTime()<Date.now()){toast('Pick a time in the future');return}c.st='scheduled';c.at=d.getTime();cmTouch(c);closeModal();render();toast('Scheduled for '+ft(c.at))};
- $('#csun')&&($('#csun').onclick=()=>{c.st='draft';delete c.at;cmTouch(c);closeModal();render();toast('Back to draft')})};
-A.cmdel=()=>{const c=curCmp();confirmBox('Delete this campaign?',c.st==='sent'?'Its results are removed too. Guests keep the messages they got.':'The draft and its audience are removed.','Delete campaign',()=>{const i=S.CMP.indexOf(c);S.CMP.splice(i,1);save();go('campaigns');toast('Campaign deleted',()=>{S.CMP.splice(i,0,c);save();render()})})};
-A.cmdup=()=>{const c=curCmp(),n={...JSON.parse(JSON.stringify(c)),id:uid('c'),name:'Copy of '+c.name,st:'draft',created:Date.now()};delete n.at;delete n.res;delete n.n;delete n.audTxt;S.CMP.unshift(n);save();go('cmp-'+n.id);toast('Copied as a draft')};
-function cmResults(c){const r=c.res||{},tot=Object.values(r).reduce((s,x)=>s+x.n,0);
- return `<div class="fbstats" style="margin-bottom:16px"><div><span class="small mute">Sent</span><b>${tot}</b><span class="small mute">${ft(c.at)}</span></div>${Object.entries(r).map(([k,x])=>`<div><span class="small mute">${CH[k][0]}</span><b>${x.n?Math.round(x.read/x.n*100):0}%</b><span class="small mute">${k==='email'?'opened':'read'} · ${x.read} of ${x.n}</span></div>`).join('')}</div><p class="xs mute" style="margin:-6px 0 16px">Sample numbers. Nothing is really sent in this prototype.</p>`}
+const cmCheck=c=>{if(!c.ch.length)return 'Pick at least one channel';if(!c.body.trim()||c.body.trim()==='Hi {{first_name}},')return 'Write the message first';if(c.ch.includes('email')&&!(c.subj||'').trim())return 'Add an email subject';return ''};
+function cmSaveT(c){const err=cmCheck(c);if(err){toast(err);return false}if(!c.name.trim()||c.name==='Untitled template')c.name=c.body.replace(/\{\{\w+\}\}/g,'').replace(/^[\s,]*hi[\s,]*/i,'').trim().split(/[.!:\n]/)[0].split(' ').reduce((a,w)=>(a+' '+w).length<=40?(a?a+' '+w:w):a,'')||'Untitled template';delete c.fresh;cmTouch(c);return true}
+A.cmsave=()=>{const c=curCmp();if(!cmSaveT(c))return;
+ modal('Template saved',`<p>“${esc(c.name)}” is ready. Choose who gets it: filter or tick guests, then run it now or schedule it.</p>`,`<button class="btn ghost" id="cmlater">Later</button><button class="btn" id="cmpick">${ic('users')}Choose guests</button>`);
+ $('#cmlater').onclick=()=>{closeModal();go('campaigns')};$('#cmpick').onclick=()=>{closeModal();U.runTpl=c.id;go('guests')}};
+A.cmsaverun=()=>{const c=curCmp();if(!cmSaveT(c))return;U.runTpl=c.id;go('guests');toast('Template saved. Now pick the guests.')};
+A.cmunrun=el=>{const c=curCmp(),i=c.runs.findIndex(r=>r.id===el.dataset.r);if(i<0)return;const r=c.runs.splice(i,1)[0];cmTouch(c);render();toast('Scheduled run cancelled',()=>{c.runs.splice(i,0,r);save();render()})};
+A.cmdel=()=>{const c=curCmp();confirmBox('Delete this template?','Its run history is removed too. Guests keep the messages they got.','Delete template',()=>{const i=S.CMP.indexOf(c);S.CMP.splice(i,1);save();go('campaigns');toast('Template deleted',()=>{S.CMP.splice(i,0,c);save();render()})})};
+A.cmdup=()=>{const c=curCmp(),n={...JSON.parse(JSON.stringify(c)),id:uid('c'),name:'Copy of '+c.name,created:Date.now(),runs:[]};delete n.upd;S.CMP.unshift(n);save();go('cmp-'+n.id);toast('Template copied')};
+
+// run a campaign from Guests
+function runAudience(){const sel=U.gsel.length;const L=sel?S.G.filter(g=>U.gsel.includes(g.id)):S.G.filter(g=>gMatch(g,U.gf));return {L,txt:sel?'Hand-picked':cmAudTxt(U.gf)}}
+function runModal(L,txt){
+ if(!L.length){toast('No guests to send to. Change the filters first.');return}
+ let tid=S.CMP.some(c=>c.id===U.runTpl)?U.runTpl:null,chs=null,when='now';
+ const d0=new Date(Date.now()+24*H);
+ const body=()=>{const c=S.CMP.find(x=>x.id===tid);if(c&&!chs)chs=[...c.ch];
+  const r=c?cmReach({ch:chs},L):null,g=c?(L.find(g=>chs.some(k=>g.ch?.[k]))||L[0]):null,pch=c?chs.find(k=>g.ch?.[k])||chs[0]:null;
+  return `<div class="msgp small row" style="padding:10px 14px;flex-wrap:nowrap"><span>${ic('users')}</span><span style="flex:1;min-width:0"><b>${L.length} guest${L.length>1?'s':''}</b> · ${esc(txt)}</span></div>
+  <div class="field" style="margin-top:16px"><span>Template</span><div class="tpl-l">${S.CMP.map(t=>`<button type="button" class="tpl-o" data-t="${t.id}" aria-pressed="${t.id===tid}"><span class="pck ms">${t.id===tid?ic('check'):''}</span><span style="flex:1;min-width:0"><b>${esc(t.name)}</b><br><span class="small mute trunc1">${esc(cfill(t.body,L[0]).replace(/\s+/g,' '))}</span></span><span class="chi">${t.ch.map(k=>`<span class="on">${ic(CH[k][1])}</span>`).join('')}</span></button>`).join('')}<button type="button" class="tpl-o tpl-new" data-new>${ic('plus')}<b>New template</b></button></div></div>
+  ${c?`<div class="field" style="margin-top:16px"><span>Send with</span><div class="chs" role="group" aria-label="Channels">${c.ch.map(k=>`<button type="button" class="ch" data-rch="${k}" aria-pressed="${chs.includes(k)}">${ic(CH[k][1])}${CH[k][0]}<span class="xs mute" style="font-weight:500">${L.filter(g=>g.ch?.[k]).length} of ${L.length} can receive</span></button>`).join('')}</div>${chs.length&&r.none?`<small>${r.none} guest${r.none>1?'s have':' has'} none of these channels ticked and will be skipped.</small>`:''}</div>
+  ${pch?`<div class="field" style="margin-top:16px"><span>Preview for ${esc(g.name)} on ${CH[pch][0]}</span><div class="msgp small" style="max-height:150px;overflow:auto;white-space:pre-wrap">${esc((pch==='email'&&c.subj?cfill(c.subj,g)+'\n\n':'')+cfill(c.body,g))}</div></div>`:''}
+  <div class="field" style="margin-top:16px"><span>When</span><div class="seg" role="group"><button type="button" data-when="now" aria-pressed="${when==='now'}">Send now</button><button type="button" data-when="later" aria-pressed="${when==='later'}">Schedule</button></div>
+  ${when==='later'?`<div class="grid g2" style="margin-top:10px"><label class="field"><span>Date</span><input type="date" id="rsd" min="${ds(TODAY)}" value="${ds(d0)}"></label><label class="field"><span>Time</span><select id="rst">${Array.from({length:30},(_,i)=>{const h=7+Math.floor(i/2),mm=i%2?'30':'00',v=`${pad(h)}:${mm}`;return `<option value="${v}" ${v==='10:00'?'selected':''}>${h%12||12}:${mm} ${h<12?'AM':'PM'}</option>`}).join('')}</select></label></div>`:''}</div>`:''}`};
+ const foot=()=>{const c=S.CMP.find(x=>x.id===tid),r=c?cmReach({ch:chs},L):null;return `<span class="small mute" style="margin-right:auto">${c?`${r.total} message${r.total===1?'':'s'}`:'Pick a template'}</span><button class="btn ghost" data-a="close">Cancel</button><button class="btn" id="rgo" ${c&&r.total?'':'disabled'}>${when==='now'?ic('send')+'Send now':ic('clock')+'Schedule'}</button>`};
+ const d=modal('Run campaign','<div id="rmb"></div>','<div id="rmf" class="row" style="flex:1;gap:8px"></div>');
+ const draw=()=>{const sd=$('#rsd')?.value,st=$('#rst')?.value;$('#rmb').innerHTML=body();$('#rmf').innerHTML=foot();if(sd&&$('#rsd')){$('#rsd').value=sd;$('#rst').value=st}};
+ draw();
+ d.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.t){tid=t.dataset.t;chs=null;U.runTpl=tid;draw();return}
+  if(t.hasAttribute('data-new')){closeModal();cmNew();return}
+  if(t.dataset.rch){const k=t.dataset.rch;chs=chs.includes(k)?chs.filter(x=>x!==k):[...chs,k];draw();return}
+  if(t.dataset.when){when=t.dataset.when;draw();return}
+  if(t.id==='rgo'){const c=S.CMP.find(x=>x.id===tid),r=cmReach({ch:chs},L);let at=Date.now();
+   if(when==='later'){const [hh,mm]=$('#rst').value.split(':'),dd=pd($('#rsd').value||ds(TODAY));dd.setHours(+hh,+mm);at=dd.getTime();if(at<Date.now()){toast('Pick a time in the future');return}}
+   const run={id:uid('r'),st:when==='now'?'sent':'scheduled',at,n:L.length-r.none,ids:L.map(g=>g.id),ch:[...chs],audTxt:txt};
+   if(when==='now'){run.res={};chs.forEach(k=>run.res[k]={n:r[k],read:Math.round(r[k]*[.9,.75,.45][Object.keys(CH).indexOf(k)])})}
+   (c.runs=c.runs||[]).push(run);cmTouch(c);closeModal();U.gsel=[];U.runTpl=null;render();
+   toast(when==='now'?`“${c.name}” sent to ${run.n} guest${run.n===1?'':'s'}`:`“${c.name}” scheduled for ${ft(at)}`)}});
+}
+A.cmrun=()=>{const {L,txt}=runAudience();runModal(L,txt)};
+A.gcmp=el=>{const g=guest(el.dataset.g);runModal([g],g.name)};
+A.runx=()=>{U.runTpl=null;render()};
 
 // ---------- mobile "More" menu ----------
 A.more=el=>{if(U.popA===el.id&&$('.pop')){closePop();return}const r=navKey(route()),P=pop(el,'More','');
@@ -2267,10 +2288,12 @@ function crmInit(){
   R('hb2044',2780,[['Aarav Mehta',3,3,4,'Good location, but the AC in the second bedroom was noisy.',2700]]);
  }
  if(!S.CMP){
-  S.CMP=[{id:'c1',name:'Monsoon weekends at Palm Grove',st:'sent',created:Date.now()-14*24*H,ch:['whatsapp','email'],aud:{...AF0(),props:['p3']},subj:'Monsoon weekends at Palm Grove, 20% off',body:'Hi {{first_name}}, the monsoon has turned Alibaug green again. Stay any weekend this month at Palm Grove Villa and get 20% off when you book direct.\n\nJust reply to this message to book.\n{{host_name}}, {{brand}}'},
-   {id:'c2',name:'New Year in Goa for our regulars',st:'draft',created:Date.now()-2*24*H,upd:Date.now()-5*H,ch:['whatsapp'],aud:{...AF0(),visits:'repeat'},subj:'',body:'Hi {{first_name}}, we’d love to have you back for New Year. Bohemian 3BHK in Assagao has a few nights left between 29 Dec and 2 Jan, and returning guests get a late checkout on us.\n\n{{host_name}}'}];
-  const c=S.CMP[0],r=cmReach(c);c.at=Date.now()-12*24*H;c.n=cmAud(c).length-r.none;c.res={whatsapp:{n:r.whatsapp,read:Math.max(0,r.whatsapp-1)},email:{n:r.email,read:Math.floor(r.email/2)}};
+  S.CMP=[{id:'c1',name:'Monsoon weekends at Palm Grove',created:Date.now()-14*24*H,ch:['whatsapp','email'],subj:'Monsoon weekends at Palm Grove, 20% off',body:'Hi {{first_name}}, the monsoon has turned Alibaug green again. Stay any weekend this month at Palm Grove Villa and get 20% off when you book direct.\n\nJust reply to this message to book.\n{{host_name}}, {{brand}}',runs:[]},
+   {id:'c2',name:'New Year for our regulars',created:Date.now()-2*24*H,upd:Date.now()-5*H,ch:['whatsapp'],subj:'',body:'Hi {{first_name}}, we’d love to have you back for New Year. Bohemian 3BHK in Assagao has a few nights left between 29 Dec and 2 Jan, and returning guests get a late checkout on us.\n\n{{host_name}}',runs:[]}];
+  const c=S.CMP[0],L=S.G.filter(g=>stays(g.id).some(b=>b.p==='p3')),r=cmReach(c,L);
+  c.runs.push({id:'r1',st:'sent',at:Date.now()-12*24*H,n:L.length-r.none,ids:L.map(g=>g.id),ch:[...c.ch],audTxt:'Stayed at Palm Grove Villa',res:{whatsapp:{n:r.whatsapp,read:Math.max(0,r.whatsapp-1)},email:{n:r.email,read:Math.floor(r.email/2)}}});
  }
+ S.CMP.forEach(c=>{if(c.runs)return;c.runs=[];if(c.st==='sent'||c.st==='scheduled')c.runs.push({id:uid('r'),st:c.st,at:c.at||Date.now(),n:c.n||0,ch:[...c.ch],audTxt:c.audTxt||cmAudTxt(c.aud||AF0()),res:c.res});['st','at','n','res','aud','audTxt'].forEach(k=>delete c[k])});
 }
 crmInit();save();
 
