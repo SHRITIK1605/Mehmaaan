@@ -1901,7 +1901,7 @@ function afBar(ctx){
  const srch=ctx!=='crm'?'':`<div class="fsr ${on?'on':''}">${on?`<div class="search">${ic('search')}<input type="search" id="gq" placeholder="Name, phone, city or note" value="${esc(f.q)}" data-i="gq" aria-label="Search guests"></div>`:`<button class="btn ghost icon" data-a="gsopen" aria-label="Search guests" title="Search guests">${ic('search')}</button>`}</div>`;
  return `<div class="fbar cfbar" id="afbar-${ctx}">${srch}
   <div class="cfgrp">${ctx==='crm'?fltBtn():['w','props','gender','age','ch'].map(k=>afBtn(ctx,k)).join('')}${ctx!=='crm'&&afActive(f)?`<button class="btn quiet sm" data-a="afclear" data-ctx="${ctx}">Clear filters</button>`:''}</div>
-  ${ctx==='crm'?`<button class="btn fnew" data-a="cmrun">${ic('mega')}<span class="nbl">Run campaign${U.gsel.length?' · '+U.gsel.length:''}</span></button>`:''}</div>`;
+  ${ctx==='crm'?`<button class="btn fnew" data-a="cmrun">${ic('mega')}<span class="nbl">Run campaign</span></button>`:''}</div>`;
 }
 // ---------- shared filter panel: one Filters button, categories left, options right, apply ----------
 // cfg: {id, cats:[{k,name,kind:'one'|'many'|'date',opts:D=>[[v,l,n,col]],from,to,dflt}], get:()=>D, lab:(k,D)=>'', count:D=>n, noun, apply:D=>{}}
@@ -2014,7 +2014,7 @@ function gListHtml(){
   <td>${I.rating?starsHtml(I.rating):'<span class="mute">—</span>'}</td>
   <td class="trunc nt">${I.notes.length?esc(I.notes[0].t):'<span class="mute">—</span>'}</td></tr>`};
  const card=([g,I])=>{const b=I.last||I.next;return `<a class="bc" href="#g-${g.id}"><div class="r1"><span class="av">${ini(g.name)}</span><span style="flex:1"><b>${esc(g.name)}</b><br><span class="small mute">${esc([g.gender,g.age,g.city].filter(Boolean).join(' · '))}</span></span>${chIcons(g)}</div><div class="r2"><span>${b?esc(prop(b.p).name)+' · '+fd(b.a):'No stays yet'} · ${I.st.length} stay${I.st.length===1?'':'s'}</span>${I.rating?starsHtml(I.rating):''}</div>${I.notes.length?`<p class="small" style="margin-top:8px;color:var(--ink)">${ic('note')} ${esc(I.notes[0].t)}</p>`:''}</a>`};
- return `<div class="row selbar"><span class="small mute">${L.length} guest${L.length>1?'s':''}</span>${n?`<span class="sp"></span><b class="small">${n} selected</b><button class="btn sm" data-a="cmrun">${ic('mega')}Run campaign</button><button class="btn quiet sm" data-a="gselclr">Clear</button>`:''}</div>
+ return `<div class="row selbar"><span class="small mute">${L.length} guest${L.length>1?'s':''}</span>${n?`<span class="sp"></span><b class="small">${n} selected</b><button class="btn quiet sm" data-a="gselclr">Clear</button>`:''}</div>
  <div class="tw resp"><div class="scroll"><table class="gtab cmp"><thead><tr><th class="ck"><input type="checkbox" data-c="gselall" ${all?'checked':''} aria-label="Select all shown guests"></th><th>Guest</th><th>City</th><th>Channels</th><th>Gender</th><th>Age</th><th>Last stay</th><th>Dates</th><th>Stays</th><th>Spent</th><th>Rating</th><th>Notes</th></tr></thead><tbody>${L.map(row).join('')}</tbody></table></div></div>
  <div class="cards">${L.map(card).join('')}</div>`;
 }
