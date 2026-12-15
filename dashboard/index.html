@@ -414,7 +414,7 @@ main{padding:18px 16px calc(96px + env(safe-area-inset-bottom))}
 .plist [aria-selected=true]{font-weight:600;color:var(--pea)}
 .pdot{width:10px;height:10px;border-radius:50%;flex:none}
 .dpw{display:flex;gap:6px}
-.dpre{display:flex;flex-direction:column;gap:2px;width:150px;padding-right:6px;border-right:1px solid var(--line)}
+.dpre{display:flex;flex-direction:column;gap:2px;width:176px;padding-right:6px;border-right:1px solid var(--line)}
 .drop .dpre button{justify-content:space-between;font-size:14px}
 .drop .dpre button[aria-pressed=true]{background:var(--pea-soft);color:var(--pea);font-weight:600}
 .dcal{width:304px;padding:4px 6px}
@@ -534,6 +534,116 @@ input.ftin:focus{border-color:var(--pea)}
 @media (max-width:900px){.fb.withp{grid-template-columns:minmax(0,1fr)}.fb.withp .prevcol{position:static;order:-1}}
 @media (min-width:901px){.mo{display:none!important}}
 @media (max-width:480px){.nbl{display:none}}
+
+/* CRM: guests, feedback, campaigns */
+.ngl{display:block;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--field-mute);opacity:.75;padding:16px 12px 6px}
+.plist a.cur{color:var(--pea);font-weight:600}
+.fchip{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 4px 0 10px;border:1px solid var(--line);border-radius:16px;font-size:13px;font-weight:600;white-space:nowrap;max-width:260px;overflow:hidden}.fchip button{border:0;background:none;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;cursor:pointer;color:var(--mute)}.fchip button:hover{background:var(--sub)}.fchip svg{width:14px;height:14px}
+.fpw{display:grid;grid-template-columns:180px minmax(0,1fr);min-height:250px}.fcat{border-right:1px solid var(--line);padding-right:6px;display:flex;flex-direction:column;gap:2px}.fcat button{display:flex;align-items:center;gap:8px;text-align:left;padding:8px 10px;border:0;background:none;border-radius:6px;font:inherit;color:inherit;cursor:pointer}.fcat button:hover{background:var(--sub)}.fcat button[aria-selected=true]{background:var(--pea-soft);color:var(--pea)}.fcat .pl{flex:1;min-width:0;display:flex;flex-direction:column}.fcat b{font-weight:600;font-size:14px}.fcat .xs{color:var(--pea);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fcat svg{width:14px;height:14px;opacity:.5;flex:none}.fopt{padding-left:6px;max-height:340px;overflow:auto}
+.sheet .fpw{grid-template-columns:132px minmax(0,1fr)}.sheet .fopt .g2{grid-template-columns:1fr}.sheet .fopt{max-height:none}
+.cfbar .cfgrp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:1;min-width:0}
+.cfbar .fnew{margin-left:auto}
+.plist .pck.ms{width:18px;height:18px;border:1.5px solid #c3cdc7;border-radius:3px;flex:none}
+.plist [aria-selected=true] .pck.ms{background:var(--pea);border-color:var(--pea);color:#fff}
+.plist .pck.ms svg{width:14px;height:14px;stroke-width:2.6}
+.mfg{padding:2px 8px 10px}.mfg h4{font-size:13px;font-weight:600;color:var(--mute);margin:8px 0 8px}
+.drop .mfg .pchip{display:inline-flex;width:auto;min-height:34px;padding:0 12px;border:1px solid var(--line);border-radius:4px;font-size:14px;font-weight:600;color:var(--ink);background:var(--card)}
+.drop .mfg .pchip:hover{border-color:var(--pea);background:var(--card)}
+.drop .mfg .pchip[aria-pressed=true]{border-color:var(--pea);color:var(--pea);background:var(--pea-soft)}
+.emav{width:32px;height:32px;border-radius:6px;display:grid;place-items:center;background:var(--pea);color:#fff;font-size:12px;font-weight:700;flex:none}
+.selbar{min-height:36px;margin:-4px 0 10px;gap:10px}
+td.ck,th.ck{width:44px;padding-right:0}
+td.ck input,th.ck input{width:18px;height:18px;accent-color:var(--pea);cursor:pointer;margin:0;display:block}
+table.cmp th{padding:8px}table.cmp td{padding:6px 8px;white-space:nowrap;font-size:14px;height:44px}
+table.cmp td.ck,table.cmp th.ck{width:36px;padding-right:0}
+table.cmp td.trunc{max-width:150px;overflow:hidden;text-overflow:ellipsis}table.cmp td.nt{max-width:170px}table.cmp td .rq{display:inline-flex;align-items:center;gap:6px}table.cmp td .rq svg{width:16px;height:16px;color:var(--pea)}
+table.cmp .bd{font-size:12px;padding:2px 8px}table.cmp .chi>span{width:24px;height:24px}table.cmp .chi>span svg{width:13px;height:13px}table.cmp .chi{gap:4px}
+table.cmp .btn.sm.icon{min-height:32px;width:32px}
+.tw table.cmp{min-width:900px}
+.fbflt{display:flex;gap:8px;flex-wrap:wrap}
+.chi{display:inline-flex;gap:6px;align-items:center}
+.chi>span{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--sub);color:#b4bdb8}
+.chi>span svg{width:15px;height:15px}
+.chi>span.on{background:var(--pea-soft);color:var(--pea)}
+.stars{display:inline-flex;gap:1px;vertical-align:middle;flex:none}
+.stars svg{width:15px;height:15px;fill:var(--line);stroke:none}
+.stars svg.on{fill:#d99a2b}
+.gstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.gstats>div,.fbstats>div{border:1px solid var(--line);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:2px;background:var(--card)}
+.gstats b{font:400 30px/1.1 "Instrument Serif",serif;color:var(--head)}
+.gstats span{font-size:13px;color:var(--mute)}
+.gstay{padding:16px 0}
+.gstay a{text-decoration:none}.gstay a b{color:var(--head)}
+.gfb{margin:10px 0 0 22px;padding:10px 12px;background:var(--sub);border-radius:6px;display:grid;gap:10px}
+.gstay .field{margin-left:22px}
+textarea.snote{min-height:60px;font-size:15px}
+.chk{display:grid;gap:12px}
+.fbstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.fbstats b{font:700 28px/1.15 "DM Sans",sans-serif;color:var(--head);letter-spacing:-.01em;margin:4px 0 2px}
+.fbstats>div{min-height:112px;justify-content:flex-start}.fbstats .fsl{font-size:13px;color:var(--mute);min-height:20px;display:flex;align-items:center}
+.fbstats .fsl .btn{min-height:20px;padding:0;font-size:13px}
+.sortb{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:4px}.sortb svg{width:15px;height:15px}
+.fbres{padding:12px 16px 16px;display:grid;gap:12px}
+.fbr{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px 14px}
+.fbr dl{margin:10px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px 20px}
+.fbr dt{font-size:13px;color:var(--mute)}.fbr dd{margin:2px 0 0;font-size:15px}
+.fbr dl>div:has(dd>:not(.stars)),.fbr dl>div:not(:has(.stars)){grid-column:1/-1}
+.cards .bc[data-a]{cursor:pointer}
+.fbed .fbtitle{font-size:20px;font-weight:700;color:var(--head)}
+.fbq{padding:0}
+.fbqh{display:flex;align-items:center;gap:10px;padding:12px 14px 6px}
+.fbqh input{border-color:transparent;font-weight:600;padding-left:8px}
+.fbqh input:hover{border-color:var(--line)}
+.fbqn{width:26px;height:26px;border-radius:50%;background:var(--pea-soft);color:var(--pea);display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
+.fbqf{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:4px 14px 12px 50px}
+.fbqf .seg button{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px;font-size:13px}
+.fbqf .seg svg{width:16px;height:16px}
+.fbh{font:400 32px/1.1 "Instrument Serif",serif;color:var(--head)}
+.starin{display:flex;gap:4px}
+.starin button{width:48px;height:48px;border:0;background:none;padding:4px;cursor:pointer;border-radius:6px;display:grid;place-items:center}
+.starin svg{width:36px;height:36px;fill:none;stroke:#c3cdc7;stroke-width:1.5;stroke-linejoin:round;transition:transform .1s}
+.starin button.on svg{fill:#d99a2b;stroke:#d99a2b}
+.starin button:hover svg{transform:scale(1.08)}
+.field.err .starin svg{stroke:var(--bad)}
+.field.err textarea{border-color:var(--bad)}
+.cmh{grid-template-columns:auto minmax(0,1fr) auto}
+.cmh .ftw{grid-column:1}
+.cfbar .dd{padding:0 10px 0 12px;gap:6px}.cfbar .dd .ddc{margin-left:0}
+.kv dd{overflow-wrap:anywhere}
+.fbstats .btn{align-self:flex-start}
+.runb{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 14px;margin-bottom:12px;border-radius:6px;background:var(--pea-soft);color:var(--pea)}.runb span{color:var(--ink)}
+@media(max-width:700px){.runb{flex-wrap:wrap}.runb>span{flex-basis:calc(100% - 30px)!important}.runb>.btn{margin-left:28px}}
+.tpl-l{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow:auto}.tpl-o{display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);cursor:pointer;font:inherit;color:inherit}.tpl-o[aria-pressed=true]{border-color:var(--pea);box-shadow:0 0 0 1px var(--pea)}.tpl-o .pck{width:18px;flex:none;color:var(--pea)}.tpl-new{color:var(--pea);border-style:dashed}.trunc1{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cme{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.cme>div>.panel+.panel{margin-top:16px}
+.cmpv{position:sticky;top:20px}
+.cmpv .phone{max-width:none;height:600px}
+.stepn{width:26px;height:26px;border-radius:50%;background:var(--pea);color:var(--on-pea);display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
+.cmcount{margin-top:14px}
+.avs{display:flex;align-items:center;margin-top:10px;gap:4px;flex-wrap:wrap}
+.avs .av{width:32px;height:32px;font-size:12px;box-shadow:0 0 0 2px var(--card)}
+.ch:disabled{cursor:default;opacity:.7}
+.wap{min-height:100%;display:flex;flex-direction:column;background:#efe7dc}
+.wah{display:flex;gap:10px;align-items:center;background:#1f5c4a;color:#fff;padding:12px 14px}
+.wah .av{width:34px;height:34px;background:#ffffff30;color:#fff;font-size:13px}
+.wah small{display:block;font-size:12px;opacity:.75}.wah b{font-size:15px}
+.wab{padding:16px 12px;flex:1}
+.wam{background:#fff;border-radius:2px 10px 10px 10px;padding:9px 11px 6px;font-size:14px;line-height:1.45;max-width:92%;box-shadow:0 1px 1px #0000001a;color:#1f2a25;overflow-wrap:anywhere}
+.wam small{display:block;text-align:right;font-size:11px;color:#8a948f;margin-top:4px}
+.smp{min-height:100%;display:flex;flex-direction:column;background:var(--card)}
+.smh{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 12px 12px;border-bottom:1px solid var(--line)}
+.smh .av{width:40px;height:40px}.smh .av svg{width:18px;height:18px}
+.smh b{font-size:14px;letter-spacing:.04em}.smh small{font-size:12px;color:var(--mute)}
+.smb{padding:16px 12px;display:flex;flex-direction:column;gap:6px}
+.smm{background:#e9ecea;border-radius:16px 16px 16px 4px;padding:10px 13px;font-size:14px;line-height:1.45;max-width:90%;color:#1f2a25;overflow-wrap:anywhere}
+.emp{min-height:100%;background:var(--card);font-size:14px}
+.emh{padding:16px;border-bottom:1px solid var(--line)}
+.ems{font-size:16px;color:var(--head);display:block;line-height:1.3}
+.emb{padding:16px;line-height:1.55;overflow-wrap:anywhere}
+.emf{padding:12px 16px 18px;font-size:12px;color:var(--mute);border-top:1px solid var(--line)}
+@media (max-width:1100px){.cme{grid-template-columns:minmax(0,1fr)}.cmpv{position:static}.cmpv .phone{max-width:340px;height:520px}}
+@media (max-width:900px){.gstats,.fbstats{grid-template-columns:repeat(2,minmax(0,1fr))}.cards .bc .chi>span{width:24px;height:24px}#cmbar{bottom:calc(64px + env(safe-area-inset-bottom))}}
+@media (max-width:640px){.fbqf{padding-left:14px}.fbqf .seg span{display:none}.cmh{grid-template-columns:minmax(0,1fr) auto}.cmh .bd{grid-column:1;grid-row:2;justify-self:start}.cfbar .cfgrp{order:3;flex:1 0 100%}.fbstats{gap:8px}.fbstats>div{padding:10px 12px}.fbstats b{font-size:22px}.fbstats>div{min-height:96px}.fbstats .small{font-size:12px}.fbflt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;flex:1 0 100%}.fbflt .dd{max-width:none;padding:0 8px;font-size:14px}.fbflt.cfgrp{display:flex;flex-wrap:wrap;gap:8px}.fbflt.cfgrp .dd{padding:0 10px 0 12px}[data-a=fbselall]{display:none}#cmbar{padding:10px 12px;gap:8px}#cmbar>div{flex:1 0 100%}#cmbar .small{display:none}#cmbar [data-a=cmsave]{display:none}#cmbar .btn{flex:1;min-height:40px}.cfbar .dd{max-width:none}.starin button{width:44px;height:44px}}
 </style>
 </head>
 <body>
@@ -763,10 +873,11 @@ const stays=gid=>S.B.filter(b=>b.g===gid&&b.st!=='cancelled').sort((a,b)=>b.a.lo
 // ---------- shell, router, overlays ----------
 const U={bq:'',bs:'all',bp:'all',bw:'upcoming',page:1,open:{},gq:'',gs:'all',mt:'outbox',stab:'profile',form:'f1',fsel:null,dirty:false};
 const A={},I={},C={};// click, input, change handlers
-const NAV=[['overview','Overview','home'],['bookings','Bookings','cal'],['properties','Properties','bld'],['forms','Check-in forms','form'],['workspace','Workspace','gear']];
+const NAV=[['overview','Overview','home'],['bookings','Bookings','cal'],['guests','Guests','users','CRM'],['feedback','Feedback','star','CRM'],['campaigns','Campaigns','mega','CRM'],['properties','Properties','bld','Setup'],['forms','Check-in forms','form','Setup'],['workspace','Workspace','gear','Setup']];
+const TABS=['overview','bookings','guests','campaigns'];
 const route=()=>decodeURIComponent(location.hash.slice(1))||'overview';
 const go=h=>{if('#'+h===location.hash)render();else location.hash=h};
-const navKey=r=>r.startsWith('b-')||r==='new'||r.startsWith('edit-')||r.startsWith('new-')?'bookings':r.startsWith('p-')?'properties':r;
+const navKey=r=>r.startsWith('b-')||r==='new'||r.startsWith('edit-')||r.startsWith('new-')?'bookings':r.startsWith('p-')?'properties':r.startsWith('g-')?'guests':r.startsWith('cmp-')?'campaigns':r;
 
 function notifs(){
  const out=[];
@@ -781,7 +892,7 @@ function shell(body){
  return `<div class="shell">
  <aside class="side" aria-label="Main">
   <a class="brand" href="#overview">${archMark(34)}<span><b>mehmaaan</b><small>${esc(S.ws.brand)}</small></span></a>
-  <nav class="nav">${NAV.map(([k,l,i])=>`<a href="#${k}" ${r===k?'aria-current="page"':''}>${ic(i)}${l}${k==='bookings'&&rc?`<span class="ct" title="${rc} to review">${rc}</span>`:''}</a>`).join('')}</nav>
+  <nav class="nav">${NAV.map(([k,l,i,gr],n)=>`${gr&&gr!==(NAV[n-1]||[])[3]?`<span class="ngl">${gr}</span>`:''}<a href="#${k}" ${r===k?'aria-current="page"':''}>${ic(i)}${l}${k==='bookings'&&rc?`<span class="ct" title="${rc} to review">${rc}</span>`:''}</a>`).join('')}</nav>
   <div class="foot">
    <div class="toran" style="margin:0 6px 6px;filter:brightness(1.5)"></div>
    <button class="who" data-a="acct"><span class="av">${ini(S.ws.owner)}</span><span><b>${esc(S.ws.owner)}</b><small>Owner · ${S.ws.trial?'Growth trial':'Growth'}</small></span></button>
@@ -793,7 +904,7 @@ function shell(body){
   <button class="btn icon" data-a="acct" aria-label="Account">${ic('person')}</button>
  </header>
  <main id="main">${body}</main>
- <nav class="tabbar" aria-label="Main">${NAV.map(([k,l,i])=>`<a href="#${k}" ${r===k?'aria-current="page"':''}>${ic(i)}${l==='Check-in forms'?'Forms':l}</a>`).join('')}</nav></div>`;
+ <nav class="tabbar" aria-label="Main">${NAV.filter(([k])=>TABS.includes(k)).map(([k,l,i])=>`<a href="#${k}" ${r===k?'aria-current="page"':''}>${ic(i)}${l}</a>`).join('')}<button id="tbmore" data-a="more" aria-haspopup="dialog" aria-expanded="false" ${TABS.includes(r)?'':'aria-current="page"'}>${ic('menu')}More</button></nav></div>`;
 }
 
 // overlays
@@ -828,7 +939,7 @@ function dropdown(anchor,items){
 }
 async function copy(text,msg='Link copied'){try{await navigator.clipboard.writeText(text);toast(msg)}catch(e){modal('Copy this',`<p class="small mute" style="margin-bottom:8px">Your browser blocked the clipboard. Select and copy it here.</p><textarea readonly style="min-height:120px">${esc(text)}</textarea>`)}}
 
-A.acct=el=>dropdown(el,[{l:'Workspace settings',i:'gear',f:()=>go('workspace')},{l:'Plan & billing',i:'rupee',f:()=>{U.stab='plan';go('workspace')}},{l:'Export bookings',i:'upload',f:()=>{U.stab='export';go('workspace')}},{l:'Reset sample data',i:'undo',f:()=>confirmBox('Reset sample data?','This puts every booking, guest and setting back to the starting sample.','Reset data',()=>{S=seed();save();render();toast('Sample data reset')})},null,{l:'Sign out',i:'out',danger:true,f:A.signout}]);
+A.acct=el=>dropdown(el,[{l:'Workspace settings',i:'gear',f:()=>go('workspace')},{l:'Plan & billing',i:'rupee',f:()=>{U.stab='plan';go('workspace')}},{l:'Export bookings',i:'upload',f:()=>{U.stab='export';go('workspace')}},{l:'Reset sample data',i:'undo',f:()=>confirmBox('Reset sample data?','This puts every booking, guest and setting back to the starting sample.','Reset data',()=>{S=seed();crmInit();save();render();toast('Sample data reset')})},null,{l:'Sign out',i:'out',danger:true,f:A.signout}]);
 A.signout=()=>{S.signedIn=false;save();closeModal();go('signin')};
 A.close=()=>closeModal();
 A.nav=el=>go(el.dataset.h);
@@ -843,16 +954,17 @@ const V={};// views
 let lastRoute='';
 function render(){
  const r=route();
- if(!S.signedIn&&!/^(signin|signup|checkin-)/.test(r)){location.replace('#signin');return}
+ if(!S.signedIn&&!/^(signin|signup|checkin-|feedback-)/.test(r)){location.replace('#signin');return}
  closeModal();
  let html;
  if(r.startsWith('checkin-'))html=V.guest(r.slice(8));
+ else if(r.startsWith('feedback-'))html=V.fbguest(r.slice(9));
  else if(r==='signin'||r==='signup')html=V[r]();
  else{
   const [k,...rest]=r.split('-');const arg=rest.join('-');
-  if(['guests','g','messages'].includes(k)){location.replace('#bookings');return}
+  if(k==='messages'){location.replace('#bookings');return}
   if(k==='b'&&lastRoute!==r&&!/^(b-|edit-|checkin-)/.test(lastRoute||''))U.bfrom=/^(overview|bookings|p-)/.test(lastRoute||'')?lastRoute:'bookings';
-  const fn={overview:V.overview,bookings:V.bookings,b:()=>V.booking(arg),new:()=>V.bform(null,arg),edit:()=>V.bform(arg),properties:V.properties,p:()=>V.propp(arg),forms:V.forms,workspace:V.workspace}[k];
+  const fn={overview:V.overview,bookings:V.bookings,b:()=>V.booking(arg),new:()=>V.bform(null,arg),edit:()=>V.bform(arg),properties:V.properties,p:()=>V.propp(arg),forms:V.forms,workspace:V.workspace,guests:V.guests,g:()=>V.gprof(arg),feedback:V.feedback,campaigns:V.campaigns,cmp:()=>V.cmp(arg)}[k];
   html=shell(fn?fn():`<div class="empty"><h3>That page doesn’t exist</h3><a class="btn" href="#overview">Go to overview</a></div>`);
  }
  $('#app').innerHTML=html;
@@ -871,7 +983,7 @@ V.overview=()=>{
  const arow=b=>{const g=guest(b.g),act=b.st==='submitted'?`<button class="btn sm" data-a="nav" data-h="b-${b.id}">Review</button>`:['sent','partial','changes'].includes(b.st)?`<button class="btn sm ghost" data-a="remind" data-b="${b.id}">Nudge</button>`:b.st==='draft'?`<button class="btn sm ghost" data-a="share" data-b="${b.id}">Send link</button>`:'';
   return `<a class="arow" href="#b-${b.id}"><span class="av">${ini(g.name)}</span><span><b>${esc(g.name)}</b><span class="small mute">${esc(prop(b.p).name)} · ${done(b)} of ${b.n} checked in</span><br>${dotsFor(b)}</span><span class="row" style="justify-content:flex-end">${act||`<span class="small" style="color:#cfe3c9">${STATUS[b.st][0]}</span>`}</span></a>`};
  const in3=b=>b.a>=t&&b.a<=day(2),att=[['submitted',live.filter(b=>in3(b)&&b.st==='submitted').length,'Review pending'],['draft',live.filter(b=>in3(b)&&b.st==='draft').length,'Link not sent']];
- return `<h1 class="hide">Overview</h1>
+ return `<h1 class="hide">Overview</h1>${fbDueBanner()}
  <div class="ov">
   <section class="arr" aria-label="Arrivals in the next three days">
    <svg class="arch-bg" viewBox="0 0 32 32"><path d="M5 29V14c0-6 5-11 11-11s11 5 11 11v15M11 29v-9a5 5 0 0 1 10 0v9" fill="none" stroke="#fff" stroke-width="1.2"/></svg>
@@ -881,7 +993,7 @@ V.overview=()=>{
    <div class="row" style="margin-top:16px"><a class="btn sm" style="background:#fff;color:#233f35" href="#new">${ic('plus')}New booking</a><a class="btn sm ghost" style="background:transparent;color:#fff;border-color:#ffffff40" href="#bookings" data-a="bfilter" data-s="all" data-w="upcoming">All upcoming</a></div>
   </section>
   <section class="panel att" aria-label="Needs your attention"><h2>Needs your attention</h2>
-   <div class="list" style="margin-top:6px">${att.map(([s,n,lab])=>`<a href="#bookings" data-a="bfilter" data-s="${s}" data-w="d3"><span class="big" style="${n?'color:var(--rani)':''}">${n}</span><span style="flex:1"><b>${lab}</b></span>${ic('right')}</a>`).join('')}</div>
+   <div class="list" style="margin-top:6px">${att.map(([s,n,lab])=>`<a href="#bookings" data-a="bfilter" data-s="${s}" data-w="d3"><span class="big" style="${n?'color:var(--rani)':''}">${n}</span><span style="flex:1"><b>${lab}</b></span>${ic('right')}</a>`).join('')}${(n=>`<a href="#feedback" data-a="fbduego"><span class="big" style="${n?'color:var(--rani)':''}">${n}</span><span style="flex:1"><b>Feedback not requested</b><br><span class="small mute">Checked out in the last 3 days</span></span>${ic('right')}</a>`)(fbDue().length)}</div>
   </section>
  </div>`;
 };
@@ -913,9 +1025,9 @@ const ddName={w:'Arrival dates',s:'Status',p:'Property'};
 const ddBtn=k=>`<button class="dd ${ddSet[k]()?'set':''}" id="dd-${k}" data-a="dd" data-k="${k}" aria-haspopup="dialog" aria-expanded="false" aria-label="${ddName[k]}: ${esc(ddLabel[k]())}">${k==='w'?ic('cal'):''}<span class="ddl">${ddShort[k]()?`<span class="lg">${esc(ddLabel[k]())}</span><span class="sh">${ddShort[k]()}</span>`:esc(ddLabel[k]())}</span><svg class="i ddc" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>`;
 function fbar(){
  const on=U.sopen||U.bq;
- return `<div class="fbar" id="fbar">
+ return `<div class="fbar cfbar" id="fbar">
   <div class="fsr ${on?'on':''}">${on?`<div class="search">${ic('search')}<input type="search" id="bq" placeholder="Guest, phone, booking ID or ref" value="${esc(U.bq)}" data-i="bq" aria-label="Search bookings"></div>`:`<button class="btn ghost icon" data-a="sopen" aria-label="Search bookings" title="Search bookings">${ic('search')}</button>`}</div>
-  <div class="fgrp">${ddBtn('w')}${ddBtn('s')}${ddBtn('p')}</div>
+  <div class="cfgrp">${fltBtnHtml('bk')}</div>
   <a class="btn fnew" href="#new" aria-label="New booking">${ic('plus')}<span class="nbl">New booking</span></a>
  </div>`;
 }
@@ -933,7 +1045,7 @@ function pop(anchor,title,body){
  d.innerHTML=(sheet?`<div class="shd"><b>${title}</b><button class="btn quiet icon" data-pc aria-label="Close">${ic('x')}</button></div>`:'')+'<div class="pb"></div>';
  if(sheet){const sc=document.createElement('div');sc.className='pscrim';document.body.appendChild(sc)}
  document.body.appendChild(d);
- const pb=d.querySelector('.pb'),place=()=>{if(sheet)return;d.style.maxHeight='';const r=anchor.getBoundingClientRect(),w=d.offsetWidth,h=d.scrollHeight+2,below=innerHeight-r.bottom-14,above=r.top-14;let top;if(h>below&&r.top-(h-below)>=64){top=r.bottom+6;d.style.top=(top+scrollY)+'px';d.style.left=(Math.max(8,Math.min(r.left,innerWidth-w-8))+scrollX)+'px';scrollBy({top:h-below,behavior:'instant'});return}if(h<=below||below>=above){top=r.bottom+6;if(h>below)d.style.maxHeight=Math.max(160,below)+'px'}else{const hh=Math.min(h,above);if(h>above)d.style.maxHeight=above+'px';top=r.top-6-hh}d.style.top=(top+scrollY)+'px';d.style.left=(Math.max(8,Math.min(r.left,innerWidth-w-8))+scrollX)+'px'};
+ const pb=d.querySelector('.pb'),place=()=>{if(sheet)return;d.style.maxHeight='';const r=anchor.getBoundingClientRect(),w=d.offsetWidth,h=d.scrollHeight+2,below=innerHeight-r.bottom-14,above=r.top-14;let top;if(h<=below||below>=above){top=r.bottom+6;if(h>below)d.style.maxHeight=Math.max(160,below)+'px'}else{const hh=Math.min(h,above);if(h>above)d.style.maxHeight=above+'px';top=r.top-6-hh}d.style.top=(top+scrollY)+'px';d.style.left=(Math.max(8,Math.min(r.left,innerWidth-w-8))+scrollX)+'px'};
  const set=h=>{pb.innerHTML=h;place()};
  anchor.setAttribute('aria-expanded','true');U.popA=anchor.id;
  d.querySelector('[data-pc]')?.addEventListener('click',closePop);
@@ -968,7 +1080,7 @@ function rangePop(el,o){
    if(v===t0)c.push('tdy');if(v===s||v===e)c.push('se');if(s&&e&&v>s&&v<e)c.push('in');if(s&&e&&s!==e){if(v===s)c.push('rs');if(v===e)c.push('re')}
    return `<button data-d="${v}" class="${c.join(' ')}" aria-label="${fdy(v)}" aria-pressed="${v===s||v===e}">${i+1}</button>`}).join('')};
  const draw=()=>{const nn=s&&e?diff(s,e)+1:0;P.set(`<div class="dpw">
-  <div class="dpre" role="group" aria-label="Quick ranges">${o.presets.map(([k,l])=>`<button data-w="${k}" aria-pressed="${o.cur===k}">${l}${o.cur===k?ic('check'):''}</button>`).join('')}</div>
+  ${o.presets.length?`<div class="dpre" role="group" aria-label="Quick ranges">${o.presets.map(([k,l])=>`<button data-w="${k}" aria-pressed="${o.cur===k}">${l}${o.cur===k?ic('check'):''}</button>`).join('')}</div>`:''}
   <div class="dcal">
    <div class="dfs"><span class="dfld ${!s||e?'act':''}"><span>From</span><b>${s?fd(s):'Pick a date'}</b></span><span class="dfld ${s&&!e?'act':''}"><span>To</span><b>${e?fd(e):s?'Pick end date':'—'}</b></span></div>
    <div class="dch"><button class="btn quiet icon" data-m="-1" aria-label="Previous month">${ic('left')}</button><select data-ms aria-label="Month">${MONL.map((m,i)=>`<option value="${i}" ${i===vm.getMonth()?'selected':''}>${m}</option>`).join('')}</select><select data-ys aria-label="Year">${yrs()}</select><button class="btn quiet icon" data-m="1" aria-label="Next month">${ic('right')}</button></div>
@@ -1020,7 +1132,7 @@ A.zoom=el=>{const b=bk(el.dataset.b),i=+el.dataset.x,x=b.party[i],ks=['front','b
 I.bq=el=>{U.bq=el.value;U.page=1;$('#blist').innerHTML=bListHtml()};
 C.bp=el=>{U.bp=el.value;U.page=1;$('#blist').innerHTML=bListHtml()};
 A.bs=el=>{U.bs=el.dataset.s;U.page=1;$('#blist').innerHTML=bListHtml()};
-A.bclear=()=>{U.bs='all';U.bq='';U.sopen=false;U.bp='all';U.bw='upcoming';render()};
+A.bclear=()=>{U.bs='all';U.bq='';U.sopen=false;U.bp='all';U.bw='upcoming';savePrefs();render()};
 A.pg=el=>{U.page=+el.dataset.p;$('#blist').innerHTML=bListHtml()};
 A.bopen=(el,e)=>{if(e.target.closest('button'))return;go('b-'+el.dataset.b)};
 A.bexp=el=>{const id=el.dataset.b,row=el.closest('tr'),top=row.getBoundingClientRect().top,sc=row.closest('.scroll'),left=sc?sc.scrollLeft:0;
@@ -1055,6 +1167,7 @@ V.booking=id=>{
    <div><dt>Check-in</dt><dd>${fdy(b.a)}, ${p.cin}</dd></div><div><dt>Check-out</dt><dd>${fdy(b.d)}, ${p.cout}</dd></div>
    <div><dt>Guests</dt><dd>${b.n}</dd></div><div><dt>Source</dt><dd>${esc(b.src)}</dd></div>
    <div><dt>Reference</dt><dd>${esc(b.ref||'—')}</dd></div><div><dt>Amount</dt><dd>${b.amt?inr(b.amt):'—'}</dd></div></dl></section>
+  <section class="panel"><div class="row" style="flex-wrap:nowrap"><h2>Notes</h2><span class="sp"></span><a class="small" href="#g-${g.id}">Guest profile</a></div><textarea class="snote" style="margin-top:12px" data-c="bnote" data-b="${b.id}" placeholder="${b.d<ds(TODAY)?'How did the stay go? Anything to remember next time?':'Preferences, requests, occasions'}">${esc(b.note||'')}</textarea><p class="xs mute" style="margin-top:6px">${b.d<ds(TODAY)?'Stay ended. Notes stay on '+esc(g.name.split(' ')[0])+'’s guest profile.':'Only your team sees this. Editable after checkout too.'}</p></section>
   ${b.st!=='cancelled'?`<section class="panel"><h2>Check-in link</h2><div class="linkbox" style="margin-top:12px"><code>${link(b)}</code><button class="btn quiet sm icon" data-a="copylink" data-b="${b.id}" aria-label="Copy link" title="Copy link">${ic('copy')}</button><button class="btn quiet sm icon" data-a="share" data-b="${b.id}" aria-label="Share check-in link" title="Share on WhatsApp, SMS or email">${ic('send')}</button></div>
    <a class="btn ghost wide" style="margin-top:10px" href="#checkin-${b.code}">${ic('eye')}Open as guest</a></section>`:''}
   <section class="panel"><h2>Activity</h2><ul class="tl" style="margin-top:14px">${[...b.log].reverse().map(l=>`<li>${esc(l.t)}<br><span class="xs mute">${ft(l.at)}</span></li>`).join('')}</ul></section>
@@ -1183,6 +1296,10 @@ V.bform=(id,gid)=>{
    <label class="field" id="ffphone"><span>Phone (WhatsApp)</span><input type="tel" id="fphone" data-i="gmatch" value="${esc(pre?.phone||'')}" placeholder="+91 98765 43210"></label>
    <label class="field" id="ffemail"><span>Email</span><input type="email" id="femail" value="${esc(pre?.email||'')}" placeholder="Optional"></label>
   </div>
+  <div class="grid g2" style="margin-top:16px">
+   <div class="field"><span>Guest is happy to get messages on</span><div class="row" style="gap:18px;min-height:44px">${Object.entries(CH).map(([k,[l]])=>`<label class="cb"><input type="checkbox" id="fch-${k}" ${(pre?.ch?pre.ch[k]:true)?'checked':''}><span>${l}</span></label>`).join('')}</div><small>Campaigns only go out on the channels ticked here.</small></div>
+   <label class="field"><span>Notes <span class="mute" style="font-weight:400">(only your team sees these)</span></span><textarea id="fnote" style="min-height:72px" placeholder="Preferences, special requests, occasions">${esc(b?.note||'')}</textarea><small>You can edit these later, also after the guest checks out.</small></label>
+  </div>
   <p class="xs mute" style="margin-top:10px">${ic('shield')} Contact details are encrypted and only used to send this guest the messages you choose.</p>
   <div class="row" style="margin-top:24px;justify-content:flex-end">
    ${b?`<a class="btn ghost" href="#b-${b.id}">Cancel</a><button class="btn" id="fsave">Save changes</button>`:`<button class="btn ghost" type="button" id="fdraft">Save without sending</button><button class="btn" id="fsave">${ic('link')}Save and get check-in link</button>`}
@@ -1196,7 +1313,7 @@ I.gmatch=el=>{const q=el.value.trim().toLowerCase(),box=$('#gm');if(U.fg||q.leng
  const hits=S.G.filter(g=>g.name.toLowerCase().includes(q)||g.phone.replace(/\D/g,'').includes(q.replace(/\D/g,'')||'§')).slice(0,4);
  box.classList.toggle('hide',!hits.length);box.innerHTML=hits.map(g=>`<a href="#" data-a="gpick" data-g="${g.id}"><span class="av" style="width:28px;height:28px;font-size:12px">${ini(g.name)}</span><span><b>${esc(g.name)}</b><br><small class="mute">${esc(g.phone)} · ${stays(g.id).length} stays</small></span></a>`).join('');
 };
-A.gpick=el=>{const g=guest(el.dataset.g);U.fg=g.id;$('#fname').value=g.name;$('#fphone').value=g.phone;$('#femail').value=g.email;$('#gm').classList.add('hide');if($('#fsrc').value==='Direct')$('#fsrc').value='Repeat guest';gChip()};
+A.gpick=el=>{const g=guest(el.dataset.g);U.fg=g.id;Object.keys(CH).forEach(k=>{const c=$('#fch-'+k);if(c&&g.ch)c.checked=!!g.ch[k]});$('#fname').value=g.name;$('#fphone').value=g.phone;$('#femail').value=g.email;$('#gm').classList.add('hide');if($('#fsrc').value==='Direct')$('#fsrc').value='Repeat guest';gChip()};
 A.gunlink=()=>{U.fg=null;gChip()};
 A.nstep=el=>{const o=$('#fn');o.value=o.textContent=Math.max(1,Math.min(20,+o.textContent+ +el.dataset.d))};
 function bindBF(id){
@@ -1213,9 +1330,10 @@ function bindBF(id){
   if(b&&+$('#fn').textContent<done(b))e.push('n'),toast(`${done(b)} guests have already checked in`);
   if(e.length)$('#'+e[0])?.querySelector('input')?.focus();return !e.length};
  const commit=()=>{let gid=U.fg;const name=$('#fname').value.trim(),phone=$('#fphone').value.trim(),email=$('#femail').value.trim();
-  if(!gid){const m=S.G.find(g=>phone&&g.phone.replace(/\D/g,'').endsWith(phone.replace(/\D/g,'').slice(-10)));if(m)gid=m.id;else{gid=uid('g');S.G.unshift({id:gid,name,phone:phone&&!phone.startsWith('+')?'+91 '+phone:phone,email,city:'',nat:'Indian',tags:[],pref:'',notes:[],created:Date.now()})}}
+  if(!gid){const m=S.G.find(g=>phone&&g.phone.replace(/\D/g,'').endsWith(phone.replace(/\D/g,'').slice(-10)));if(m)gid=m.id;else{gid=uid('g');S.G.unshift({id:gid,name,phone:phone&&!phone.startsWith('+')?'+91 '+phone:phone,email,city:'',nat:'Indian',gender:'',age:'',tags:[],pref:'',notes:[],created:Date.now()})}}
   else{const g=guest(gid);g.name=name;g.phone=phone;g.email=email}
-  const vals={p:$('#fp').value,a:$('#fa').value,d:$('#fd').value,n:+$('#fn').textContent,src:$('#fsrc').value,ref:$('#fref').value.trim(),amt:+$('#famt').value||0,g:gid};
+  {const g=guest(gid);g.ch={};Object.keys(CH).forEach(k=>g.ch[k]=$('#fch-'+k).checked&&!!(k==='email'?g.email:g.phone));if(g.tags==null)g.tags=[]}
+  const vals={p:$('#fp').value,a:$('#fa').value,d:$('#fd').value,n:+$('#fn').textContent,src:$('#fsrc').value,ref:$('#fref').value.trim(),amt:+$('#famt').value||0,g:gid,note:$('#fnote').value.trim()};
   if(b){Object.assign(b,vals);if(b.st==='submitted'&&done(b)<b.n)b.st='partial';logB(b,'Booking edited');return b}
   const nb={id:'hb'+(S.seq++),...vals,st:'draft',party:[],notes:[],log:[{at:Date.now(),t:'Booking created'}]};nb.code=(+nb.id.slice(2)*7919).toString(36).toUpperCase().slice(-6);S.B.unshift(nb);save();return nb};
  $('#bf').onsubmit=e=>{e.preventDefault();if(!val())return;const x=commit();if(b){go('b-'+x.id);toast('Booking updated')}else{U.created=x.id;render()}};
@@ -1701,7 +1819,7 @@ A.gsubmit=()=>{const b=S.B.find(x=>x.code===GU.code),d=GU.d,F=gpForm(b).fields,g
  const person={name:val('name')||'Guest',gender:val('gender')||'—',age:val('age')||'—',nat:val('nationality')||'Indian',purpose:val('purpose')||(GU.lead?'Leisure':'—'),phone:GU.lead?val('phone'):val('phone')||'',doc:d.doc||'Aadhaar',front:!!d.front,back:pass&&!$('[data-f=back]')?true:!!d.back,photo:!!d.photo,sign:GU.lead?!!d.sign:false,lead:GU.lead,hue:Math.floor(Math.random()*360),at:Date.now(),frontUrl:d.frontUrl||'',backUrl:d.backUrl||'',photoUrl:d.photoUrl||'',signUrl:d.signUrl||'',...(Object.keys(extra).length?{extra}:{})};
  if(pass&&!d.backUrl&&!$('[data-f=back]')){person.back=true;person.backUrl=d.frontUrl||''}
  b.party.push(person);
- if(GU.lead){if(person.nat)g.nat=person.nat;if(val('email'))g.email=val('email')}
+ if(GU.lead){if(person.nat)g.nat=person.nat;if(person.gender&&person.gender!=='—')g.gender=person.gender;if(person.age&&person.age!=='—')g.age=person.age;if(val('email'))g.email=val('email')}
  b.st=b.party.length>=b.n?'submitted':'partial';if(b.st==='submitted'&&b.prevChg)delete b.prevChg;
  logB(b,`${person.name} completed check-in`);
  GU.scr='done';GU.fresh=false;gRender()};
@@ -1733,6 +1851,531 @@ function fixScreen(b){return `<div class="gtop"><button class="btn quiet icon" d
  </div><div class="gfoot"><button class="btn" data-a="gfixdone">Send updates to host</button></div>`}
 A.gfixgo=el=>{const b=S.B.find(x=>x.code===GU.code),x=b.party[+el.dataset.x];GU.fixIdx=+el.dataset.x;GU.lead=x.lead;GU.big={};GU.d={doc:x.doc,nat:x.nat,name:x.name,front:false,back:false,photo:false};GU.scr=el.dataset.s;gRender()};
 A.gfixdone=()=>{const b=S.B.find(x=>x.code===GU.code);b.st=b.party.length>=b.n?'submitted':'partial';logB(b,'Guest updated documents after change request');GU.scr='welcome';GU.fresh=false;gRender();toast('Updates sent. Your host will review them.')};
+// ---------- CRM: shared helpers ----------
+IP.mega='<path d="M3 10v4a1 1 0 0 0 1 1h2l6 4V5L6 9H4a1 1 0 0 0-1 1z"/><path d="M16 8.5a4 4 0 0 1 0 7M19 6a7.5 7.5 0 0 1 0 12"/>';
+const STARP='m12 3 2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4l-5.6 2.9 1-6.2L3 9.7l6.2-.9z';
+const starsHtml=v=>{const r=Math.round(v||0);return `<span class="stars" role="img" aria-label="${v?(+v).toFixed(1):'No'} out of 5 stars">${[1,2,3,4,5].map(n=>`<svg viewBox="0 0 24 24" class="${n<=r?'on':''}" aria-hidden="true"><path d="${STARP}"/></svg>`).join('')}</span>`};
+const chIcons=g=>`<span class="chi">${Object.entries(CH).map(([k,[l,i]])=>`<span class="${g.ch?.[k]?'on':''}" title="${l}: ${g.ch?.[k]?'yes':'not ticked'}">${ic(i)}<span class="hide">${l} ${g.ch?.[k]?'yes':'no'}</span></span>`).join('')}</span>`;
+const ovId=()=>(S.FBF.fields.find(x=>x.t==='stars')||{}).id;
+const fblink=b=>`mehmaaan.in/f/${b.code}`;
+function gInfo(g){
+ const st=stays(g.id),t=ds(TODAY),past=st.filter(b=>b.a<=t),next=st.filter(b=>b.a>t).pop()||null,ov=ovId();
+ const rs=st.flatMap(b=>(b.fb||[]).map(r=>+r.ans[ov]).filter(Boolean));
+ const notes=st.filter(b=>(b.note||'').trim()).map(b=>({b,t:b.note}));if((g.about||'').trim())notes.unshift({b:null,t:g.about});
+ return {st,last:past[0]||null,next,spend:st.reduce((s,b)=>s+(b.amt||0),0),nights:st.filter(b=>b.a<=t).reduce((s,b)=>s+diff(b.a,b.d),0),rating:rs.length?rs.reduce((a,b)=>a+b,0)/rs.length:null,notes,props:[...new Set(st.map(b=>b.p))],srcs:[...new Set(st.map(b=>b.src))]};
+}
+// audience filters (used by Guests and Campaigns)
+const AF0=()=>({q:'',w:'any',from:'',to:'',props:[],gender:[],age:[],ch:[],src:[],nat:[],tags:[],rating:'',visits:'',notes:''});
+const WINS={any:'Any time',past30:'Last 30 days',past90:'Last 90 days',year:'Last 12 months',upcoming:'Upcoming stays'};
+const winRange=f=>({past30:[day(-30),day(0)],past90:[day(-90),day(0)],year:[day(-365),day(0)],upcoming:[day(0),'9999-12-31'],custom:[f.from,f.to]})[f.w]||null;
+function gMatch(g,f,I=gInfo(g)){
+ if(f.ids)return f.ids.includes(g.id);
+ const q=(f.q||'').trim().toLowerCase();
+ if(q&&!(g.name+' '+g.phone+' '+g.email+' '+g.city+' '+I.notes.map(n=>n.t).join(' ')).toLowerCase().includes(q))return false;
+ const wr=winRange(f);
+ if(wr||f.props?.length){if(!I.st.some(b=>(!wr||(b.a<=wr[1]&&b.d>=wr[0]))&&(!f.props?.length||f.props.includes(b.p))))return false}
+ if(f.gender?.length&&!f.gender.includes(g.gender))return false;
+ if(f.age?.length&&!f.age.includes(g.age))return false;
+ if(f.ch?.length&&!f.ch.some(c=>g.ch?.[c]))return false;
+ if(f.src?.length&&!I.srcs.some(s=>f.src.includes(s)))return false;
+ if(f.nat?.length&&!f.nat.includes(g.nat))return false;
+ if(f.tags?.length&&!f.tags.some(t=>(g.tags||[]).includes(t)))return false;
+ if(f.rating==='4'&&!(I.rating>=4))return false;
+ if(f.rating==='low'&&!(I.rating!=null&&I.rating<4))return false;
+ if(f.rating==='none'&&I.rating!=null)return false;
+ if(f.visits==='first'&&I.st.length>1)return false;
+ if(f.visits==='repeat'&&I.st.length<2)return false;
+ if(f.notes==='with'&&!I.notes.length)return false;
+ if(f.notes==='without'&&I.notes.length)return false;
+ return true;
+}
+const multiLab=(a,fn,pl)=>!a?.length?'':a.length===1?fn(a[0]):a.length===2&&!pl?a.map(fn).join(', '):a.length+' '+(pl||'selected');
+const AFN={w:'Stay dates',props:'Property',gender:'Gender',age:'Age',ch:'Channel',more:'More filters'};
+const afLab={w:f=>f.w==='custom'?rangeLbl(f.from,f.to):f.w&&f.w!=='any'?WINS[f.w]:'',props:f=>multiLab(f.props,v=>prop(v).name,'properties'),gender:f=>multiLab(f.gender,v=>v),age:f=>multiLab(f.age,v=>v),ch:f=>multiLab(f.ch,v=>CH[v][0]),
+ more:f=>{const n=['src','nat','tags'].reduce((s,k)=>s+(f[k]?.length||0),0)+['rating','visits','notes'].filter(k=>f[k]).length;return n?`More filters · ${n}`:''}};
+const afActive=f=>Object.keys(afLab).some(k=>afLab[k](f));
+const getF=ctx=>ctx==='crm'?U.gf:curCmp().aud;
+const afBtn=(ctx,k)=>{const l=afLab[k](getF(ctx));return `<button class="dd ${l?'set':''}" id="af-${ctx}-${k}" data-a="af" data-ctx="${ctx}" data-k="${k}" aria-haspopup="dialog" aria-expanded="false" aria-label="${AFN[k]}${l?': '+esc(l):''}">${k==='w'?ic('cal'):k==='more'?ic('filter'):''}<span class="ddl">${esc(l||AFN[k])}</span><svg class="i ddc" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>`};
+function afBar(ctx){
+ const f=getF(ctx),on=U.gso||f.q;
+ const srch=ctx!=='crm'?'':`<div class="fsr ${on?'on':''}">${on?`<div class="search">${ic('search')}<input type="search" id="gq" placeholder="Name, phone, city or note" value="${esc(f.q)}" data-i="gq" aria-label="Search guests"></div>`:`<button class="btn ghost icon" data-a="gsopen" aria-label="Search guests" title="Search guests">${ic('search')}</button>`}</div>`;
+ return `<div class="fbar cfbar" id="afbar-${ctx}">${srch}
+  <div class="cfgrp">${ctx==='crm'?fltBtn():['w','props','gender','age','ch'].map(k=>afBtn(ctx,k)).join('')}${ctx!=='crm'&&afActive(f)?`<button class="btn quiet sm" data-a="afclear" data-ctx="${ctx}">Clear filters</button>`:''}</div>
+  ${ctx==='crm'?`<button class="btn fnew" data-a="cmrun">${ic('mega')}<span class="nbl">Run campaign</span></button>`:''}</div>`;
+}
+// ---------- shared filter panel: one Filters button, categories left, options right, apply ----------
+// cfg: {id, cats:[{k,name,kind:'one'|'many'|'date',opts:D=>[[v,l,n,col]],from,to,dflt}], get:()=>D, lab:(k,D)=>'', count:D=>n, noun, apply:D=>{}}
+const FLT={};
+function fltBtnHtml(id){const c=FLT[id](),D=c.get(),on=c.cats.filter(x=>c.lab(x.k,D));
+ return `<button class="dd ${on.length?'set':''}" id="flt-${id}" data-a="fltopen" data-f="${id}" aria-haspopup="dialog" aria-expanded="false">${ic('filter')}<span class="ddl">Filters${on.length?` · ${on.length}`:''}</span><svg class="i ddc" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>${on.map(x=>`<span class="fchip" title="${x.name}">${esc(c.lab(x.k,D))}<button data-a="fltrm" data-f="${id}" data-k="${x.k}" aria-label="Remove ${x.name} filter">${ic('x')}</button></span>`).join('')}`}
+const fltReset=(x,D)=>{D[x.k]=Array.isArray(x.dflt)?[...x.dflt]:x.dflt};
+/* Saved filters: kept per user. Prototype: localStorage. With the database: public.user_preferences.filters (jsonb, one row per user and workspace). Relative presets (e.g. next 3 days) are stored as keys, so they stay relative. */
+const PREFK=()=>'mehmaaan-prefs:'+(S.ws.owner||'me');
+function savePrefs(){const{q,...crm}=U.gf;try{localStorage.setItem(PREFK(),JSON.stringify({bk:{bw:U.bw,cf:U.cf,ct:U.ct,bs:U.bs,bp:U.bp},fb:{fbw:U.fbw,fbdf:U.fbdf,fbdt:U.fbdt,fbf:U.fbf,fbp:U.fbp},crm}))}catch(e){}}
+function loadPrefs(){try{const P=JSON.parse(localStorage.getItem(PREFK())||'null');if(!P)return;const okP=v=>v==='all'||S.P.some(p=>p.id===v);
+ if(P.bk&&WIN[P.bk.bw]&&BFILT[P.bk.bs]&&okP(P.bk.bp))Object.assign(U,P.bk);
+ if(P.fb&&FBW[P.fb.fbw]&&(P.fb.fbf==='all'||FBS[P.fb.fbf])&&okP(P.fb.fbp))Object.assign(U,P.fb);
+ if(P.crm){Object.assign(U.gf,P.crm);U.gf.props=(U.gf.props||[]).filter(okP)}}catch(e){}}
+A.fltrm=el=>{const c=FLT[el.dataset.f](),D=c.get(),x=c.cats.find(y=>y.k===el.dataset.k);fltReset(x,D);c.apply(D)};
+A.fltopen=el=>{
+ if(U.popA===el.id&&$('.pop')){closePop();return}
+ const c=FLT[el.dataset.f](),D=JSON.parse(JSON.stringify(c.get()));let cat=(c.cats.find(x=>c.lab(x.k,D))||c.cats[0]).k;
+ const P=pop(el,'Filters','');if(!P.d.classList.contains('sheet'))P.d.style.width='520px';
+ const pane=()=>{const x=c.cats.find(y=>y.k===cat),cur=D[cat],O=x.opts(D);
+  if(x.kind==='many')return `<div class="plist" role="listbox" aria-multiselectable="true" aria-label="${x.name}">${O.map(([v,l,n,col])=>`<button role="option" aria-selected="${cur.includes(v)}" data-v="${esc(v)}"><span class="pck ms">${cur.includes(v)?ic('check'):''}</span>${col?`<i class="pdot" style="background:${col}"></i>`:''}<span class="pl">${esc(l)}</span>${n!=null?`<span class="pn">${n}</span>`:''}</button>`).join('')}</div>`;
+  return `<div class="plist" role="listbox" aria-label="${x.name}">${O.map(([v,l,n,col])=>`<button role="option" aria-selected="${cur===v}" data-v="${esc(v)}">${col?`<i class="pdot" style="background:${col}"></i>`:''}<span class="pl">${esc(l)}</span>${n!=null?`<span class="pn">${n}</span>`:''}<span class="pck">${cur===v?ic('check'):''}</span></button>`).join('')}${x.kind==='date'?`<button role="option" aria-selected="${cur==='custom'}" data-v="custom"><span class="pl">Custom dates</span><span class="pck">${cur==='custom'?ic('check'):''}</span></button>`:''}</div>
+  ${x.kind==='date'&&cur==='custom'?`<div class="grid g2" style="gap:8px;padding:6px 8px 4px"><label class="field"><span>From</span><input type="date" data-fd="${x.from}" value="${D[x.from]||''}"></label><label class="field"><span>To</span><input type="date" data-fd="${x.to}" value="${D[x.to]||''}"></label></div>`:''}`};
+ const draw=()=>{const n=c.count(D);P.set(`<div class="fpw"><div class="fcat" role="tablist" aria-label="Filter by">${c.cats.map(x=>{const l=c.lab(x.k,D);return `<button role="tab" aria-selected="${x.k===cat}" data-cat="${x.k}"><span class="pl"><b>${x.name}</b>${l?`<span class="xs">${esc(l)}</span>`:''}</span>${ic('right')}</button>`}).join('')}</div><div class="fopt">${pane()}</div></div><div class="dft"><button class="btn quiet sm" data-fclr>Clear all</button><span class="sp"></span><button class="btn sm" data-fok>Show ${n} ${c.noun}${n===1?'':'s'}</button></div>`)};
+ draw();
+ P.pb.onclick=e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.cat){cat=t.dataset.cat;draw();return}
+  if(t.dataset.v!=null){const x=c.cats.find(y=>y.k===cat),v=t.dataset.v;
+   if(x.kind==='many'){const a=D[cat];D[cat]=a.includes(v)?a.filter(z=>z!==v):[...a,v]}
+   else{D[cat]=v;if(v==='custom'&&x.kind==='date'){D[x.from]=D[x.from]||day(-7);D[x.to]=D[x.to]||day(0)}}
+   draw();return}
+  if(t.hasAttribute('data-fclr')){c.cats.forEach(x=>fltReset(x,D));draw();return}
+  if(t.hasAttribute('data-fok')){closePop();c.apply(D)}};
+ P.pb.onchange=e=>{const k=e.target.dataset.fd;if(!k)return;D[k]=e.target.value;const x=c.cats.find(y=>y.k===cat);if(D[x.from]&&D[x.to]&&D[x.from]>D[x.to])[D[x.from],D[x.to]]=[D[x.to],D[x.from]];draw()};
+};
+// Guests
+const FK=['w','props','gender','age','ch'];
+FLT.crm=()=>{const cnt=fn=>S.G.filter(fn).length;return {noun:'guest',
+ cats:[{k:'w',name:'Stay dates',kind:'date',from:'from',to:'to',dflt:'any',opts:()=>Object.entries(WINS).map(([v,l])=>[v,l])},
+  {k:'props',name:'Property',kind:'many',dflt:[],opts:()=>S.P.map(p=>[p.id,p.name,cnt(g=>stays(g.id).some(b=>b.p===p.id)),p.col])},
+  {k:'gender',name:'Gender',kind:'many',dflt:[],opts:()=>['Male','Female','Other'].map(v=>[v,v,cnt(g=>g.gender===v)])},
+  {k:'age',name:'Age',kind:'many',dflt:[],opts:()=>FIELD_TYPES.age.o.map(v=>[v,v,cnt(g=>g.age===v)])},
+  {k:'ch',name:'Channel',kind:'many',dflt:[],opts:()=>Object.entries(CH).map(([v,[l]])=>[v,'Ticked '+l,cnt(g=>g.ch?.[v])])}],
+ get:()=>U.gf,lab:(k,D)=>afLab[k](D),count:D=>S.G.filter(g=>gMatch(g,D)).length,apply:D=>{Object.assign(U.gf,D);savePrefs();afRefresh('crm')}}};
+const fltBtn=()=>fltBtnHtml('crm');
+// Bookings
+FLT.bk=()=>{const D0={bw:U.bw,cf:U.cf,ct:U.ct,bs:U.bs,bp:U.bp};const base=D=>S.B.filter(b=>(D.bw==='custom'?b.a>=D.cf&&b.a<=D.ct:WIN[D.bw][1](b)));return {noun:'booking',
+ cats:[{k:'bw',name:'Arrival dates',kind:'date',from:'cf',to:'ct',dflt:'d3',opts:()=>['d3','upcoming','past'].map(k=>[k,WIN[k][0]])},
+  {k:'bs',name:'Status',kind:'one',dflt:'all',opts:D=>{const B=base(D).filter(b=>D.bp==='all'||b.p===D.bp);return Object.entries(BFILT).map(([v,[l,f]])=>[v,l,B.filter(f).length])}},
+  {k:'bp',name:'Property',kind:'one',dflt:'all',opts:D=>{const B=base(D).filter(BFILT[D.bs][1]);return [['all','All properties',B.length],...S.P.map(p=>[p.id,p.name,B.filter(b=>b.p===p.id).length,p.col])]}}],
+ get:()=>D0,lab:(k,D)=>k==='bw'?(D.bw==='d3'?'':D.bw==='custom'?rangeLbl(D.cf,D.ct):WIN[D.bw][0]):k==='bs'?(D.bs==='all'?'':BFILT[D.bs][0]):(D.bp==='all'?'':prop(D.bp).name),
+ count:D=>base(D).filter(b=>(D.bp==='all'||b.p===D.bp)&&BFILT[D.bs][1](b)).length,
+ apply:D=>{Object.assign(U,D);U.page=1;savePrefs();bRefresh()}}};
+// Feedback
+FLT.fb=()=>{const D0={fbw:U.fbw,fbdf:U.fbdf,fbdt:U.fbdt,fbf:U.fbf,fbp:U.fbp};const dep=(D,b)=>D.fbw==='custom'?b.d>=D.fbdf&&b.d<=D.fbdt:FBW[D.fbw][1](b);return {noun:'stay',
+ cats:[{k:'fbf',name:'Feedback',kind:'one',dflt:'all',opts:D=>{const B=fbList().filter(b=>(D.fbp==='all'||b.p===D.fbp)&&dep(D,b));return [['all','All feedback',B.length],...Object.entries(FBS).map(([k,[l]])=>[k,l,B.filter(b=>fbState(b)===k).length])]}},
+  {k:'fbw',name:'Checked out',kind:'date',from:'fbdf',to:'fbdt',dflt:'td',opts:D=>{const B=fbList().filter(b=>(D.fbp==='all'||b.p===D.fbp)&&(D.fbf==='all'||fbState(b)===D.fbf));return ['td','week','lastweek','month','any'].map(k=>[k,FBW[k][0],B.filter(FBW[k][1]).length])}},
+  {k:'fbp',name:'Property',kind:'one',dflt:'all',opts:D=>{const B=fbList().filter(b=>dep(D,b)&&(D.fbf==='all'||fbState(b)===D.fbf));return [['all','All properties',B.length],...S.P.map(p=>[p.id,p.name,B.filter(b=>b.p===p.id).length,p.col])]}}],
+ get:()=>D0,lab:(k,D)=>k==='fbf'?(D.fbf==='all'?'':FBS[D.fbf][0]):k==='fbw'?(D.fbw==='td'?'':D.fbw==='custom'?rangeLbl(D.fbdf,D.fbdt):FBW[D.fbw][0]):(D.fbp==='all'?'':prop(D.fbp).name),
+ count:D=>fbList().filter(b=>dep(D,b)&&(D.fbp==='all'||b.p===D.fbp)&&(D.fbf==='all'||fbState(b)===D.fbf)).length,
+ apply:D=>{Object.assign(U,D);U.fbsel=[];savePrefs();render()}}};
+function afRefresh(ctx){
+ const open=U.popA;const bar=$('#afbar-'+ctx);if(bar)bar.outerHTML=afBar(ctx);
+ if(open&&$('.pop'))document.getElementById(open)?.setAttribute('aria-expanded','true');
+ if(ctx==='crm'){const l=$('#glist');if(l)l.innerHTML=gListHtml()}else{save();cmRefresh()}
+}
+function msPop(el,title,items,cur,onChange){
+ if(U.popA===el.id&&$('.pop')){closePop();return}
+ let sel=[...cur];const P=pop(el,title,'');if(!P.d.classList.contains('sheet'))P.d.style.minWidth=Math.max(240,el.offsetWidth)+'px';
+ const draw=()=>P.set(`<div class="plist" role="listbox" aria-multiselectable="true" aria-label="${esc(title)}">${items.map(([v,l,n,col])=>`<button role="option" aria-selected="${sel.includes(v)}" data-v="${esc(v)}"><span class="pck ms">${sel.includes(v)?ic('check'):''}</span>${col?`<i class="pdot" style="background:${col}"></i>`:''}<span class="pl">${esc(l)}</span>${n!=null?`<span class="pn">${n}</span>`:''}</button>`).join('')}</div>${sel.length?`<div class="dft"><button class="btn quiet sm" data-clr>Clear</button><span class="sp"></span><button class="btn sm" data-done>Done</button></div>`:''}`);
+ draw();
+ P.pb.onclick=e=>{if(e.target.closest('[data-done]')){closePop();return}if(e.target.closest('[data-clr]')){sel=[];draw();onChange(sel);return}const b=e.target.closest('[data-v]');if(!b)return;const v=b.dataset.v;sel=sel.includes(v)?sel.filter(x=>x!==v):[...sel,v];draw();onChange(sel)};
+}
+function morePop(el,ctx){
+ if(U.popA===el.id&&$('.pop')){closePop();return}
+ const f=getF(ctx),P=pop(el,'More filters','');if(!P.d.classList.contains('sheet'))P.d.style.width='360px';
+ const uniq=a=>[...new Set(a)].filter(Boolean).sort().map(v=>[v,v]);
+ const grp=(k,title,opts,multi)=>opts.length?`<div class="mfg"><h4>${title}</h4><div class="fused">${opts.map(([v,l])=>`<button type="button" class="pchip" data-k="${k}" data-v="${esc(v)}" data-m="${multi?1:''}" aria-pressed="${multi?(f[k]||[]).includes(v):f[k]===v}">${esc(l)}</button>`).join('')}</div></div>`:'';
+ const draw=()=>P.set(grp('src','Booked via',uniq(S.B.map(b=>b.src)),1)+grp('nat','Nationality',uniq(S.G.map(g=>g.nat)),1)+grp('tags','Tags',uniq(S.G.flatMap(g=>g.tags||[])),1)
+  +grp('rating','Feedback rating',[['4','4 stars and up'],['low','Below 4 stars'],['none','No feedback yet']])+grp('visits','Visits',[['first','First stay'],['repeat','Returning guest']])+grp('notes','Notes',[['with','Has notes'],['without','No notes']]));
+ draw();
+ P.pb.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,v=b.dataset.v;if(b.dataset.m){const a=f[k]||[];f[k]=a.includes(v)?a.filter(x=>x!==v):[...a,v]}else f[k]=f[k]===v?'':v;draw();afRefresh(ctx)};
+}
+A.af=el=>{const ctx=el.dataset.ctx,k=el.dataset.k,f=getF(ctx),cnt=fn=>S.G.filter(fn).length;
+ if(k==='w')return rangePop(el,{title:'Stayed between',presets:Object.entries(WINS),cur:f.w,s:f.w==='custom'?f.from:null,e:f.w==='custom'?f.to:null,pick:w=>{f.w=w;afRefresh(ctx)},apply:(a,b)=>{f.w='custom';f.from=a;f.to=b;afRefresh(ctx)}});
+ if(k==='more')return morePop(el,ctx);
+ const items={props:S.P.map(p=>[p.id,p.name,cnt(g=>stays(g.id).some(b=>b.p===p.id)),p.col]),gender:['Male','Female','Other'].map(v=>[v,v,cnt(g=>g.gender===v)]),age:FIELD_TYPES.age.o.map(v=>[v,v,cnt(g=>g.age===v)]),ch:Object.entries(CH).map(([v,[l]])=>[v,'Ticked '+l,cnt(g=>g.ch?.[v])])}[k];
+ msPop(el,AFN[k],items,f[k]||[],v=>{f[k]=v;afRefresh(ctx)});
+};
+A.afclear=el=>{const ctx=el.dataset.ctx,f=getF(ctx);Object.assign(f,AF0(),ctx==='crm'?{q:f.q}:{});if(ctx==='crm')savePrefs();afRefresh(ctx)};
+
+// ---------- Guests (CRM) ----------
+U.gf=AF0();U.gsel=[];
+const runBanner=()=>{const c=S.CMP?.find(x=>x.id===U.runTpl);return c?`<div class="runb">${ic('mega')}<span style="flex:1;min-width:0">Choose guests for <b>${esc(c.name)}</b>. Filter or tick guests, then press Run campaign.</span><button class="btn sm" data-a="cmrun">Run campaign</button><button class="btn quiet sm icon" data-a="runx" aria-label="Dismiss">${ic('x')}</button></div>`:''};
+V.guests=()=>`<h1 class="hide">Guests</h1>${runBanner()}${afBar('crm')}<div id="glist">${gListHtml()}</div>`;
+A.gsopen=()=>{U.gso=true;$('#afbar-crm').outerHTML=afBar('crm');$('#gq').focus()};
+document.addEventListener('focusout',e=>{if(e.target.id!=='gq')return;setTimeout(()=>{const q=$('#gq');if(q&&!q.value&&document.activeElement!==q&&U.gso){U.gso=false;const b=$('#afbar-crm');if(b)b.outerHTML=afBar('crm')}},120)});
+I.gq=el=>{U.gf.q=el.value;$('#glist').innerHTML=gListHtml()};
+function gListHtml(){
+ const L=S.G.map(g=>[g,gInfo(g)]).filter(([g,I])=>gMatch(g,U.gf,I)).sort((x,y)=>((y[1].last||y[1].next||{}).a||'').localeCompare((x[1].last||x[1].next||{}).a||''));
+ U.gsel=U.gsel.filter(id=>S.G.some(g=>g.id===id));
+ if(!L.length)return `<div class="panel empty">${archMark(56,'var(--pea)')}<h3>No guests match</h3><p>Try fewer filters, or a different search.</p><button class="btn ghost" data-a="afclear" data-ctx="crm">Clear filters</button></div>`;
+ const n=U.gsel.length,all=L.every(([g])=>U.gsel.includes(g.id));
+ const row=([g,I])=>{const b=I.last||I.next;return `<tr class="click" data-a="gopen" data-g="${g.id}">
+  <td class="ck"><input type="checkbox" data-c="gsel" value="${g.id}" ${U.gsel.includes(g.id)?'checked':''} aria-label="Select ${esc(g.name)}"></td>
+  <td class="trunc"><b style="font-weight:600">${esc(g.name)}</b>${(g.tags||[]).includes('VIP')?' <span class="tag vip">VIP</span>':''}</td>
+  <td class="trunc">${esc(g.city||'—')}</td><td>${chIcons(g)}</td><td>${esc(gLb(g.gender)||'—')}</td><td>${esc(g.age||'—')}</td>
+  <td class="trunc">${b?esc(prop(b.p).name):'<span class="mute">—</span>'}</td><td>${b?`${fd(b.a)} – ${fd(b.d)}${b===I.next?' <span class="small mute">· next</span>':''}`:''}</td>
+  <td>${I.st.length}</td><td>${I.spend?inr(I.spend):'—'}</td>
+  <td>${I.rating?starsHtml(I.rating):'<span class="mute">—</span>'}</td>
+  <td class="trunc nt">${I.notes.length?esc(I.notes[0].t):'<span class="mute">—</span>'}</td></tr>`};
+ const card=([g,I])=>{const b=I.last||I.next;return `<a class="bc" href="#g-${g.id}"><div class="r1"><span class="av">${ini(g.name)}</span><span style="flex:1"><b>${esc(g.name)}</b><br><span class="small mute">${esc([g.gender,g.age,g.city].filter(Boolean).join(' · '))}</span></span>${chIcons(g)}</div><div class="r2"><span>${b?esc(prop(b.p).name)+' · '+fd(b.a):'No stays yet'} · ${I.st.length} stay${I.st.length===1?'':'s'}</span>${I.rating?starsHtml(I.rating):''}</div>${I.notes.length?`<p class="small" style="margin-top:8px;color:var(--ink)">${ic('note')} ${esc(I.notes[0].t)}</p>`:''}</a>`};
+ return `<div class="row selbar"><span class="small mute">${L.length} guest${L.length>1?'s':''}</span>${n?`<span class="sp"></span><b class="small">${n} selected</b><button class="btn quiet sm" data-a="gselclr">Clear</button>`:''}</div>
+ <div class="tw resp"><div class="scroll"><table class="gtab cmp"><thead><tr><th class="ck"><input type="checkbox" data-c="gselall" ${all?'checked':''} aria-label="Select all shown guests"></th><th>Guest</th><th>City</th><th>Channels</th><th>Gender</th><th>Age</th><th>Last stay</th><th>Dates</th><th>Stays</th><th>Spent</th><th>Rating</th><th>Notes</th></tr></thead><tbody>${L.map(row).join('')}</tbody></table></div></div>
+ <div class="cards">${L.map(card).join('')}</div>`;
+}
+A.gopen=(el,e)=>{if(e.target.closest('input,label,button,a'))return;go('g-'+el.dataset.g)};
+C.gsel=el=>{U.gsel=el.checked?[...new Set([...U.gsel,el.value])]:U.gsel.filter(x=>x!==el.value);$('#glist').innerHTML=gListHtml();afRefreshBar()};
+const afRefreshBar=()=>{const b=$('#afbar-crm');if(b)b.outerHTML=afBar('crm')};
+C.gselall=el=>{const ids=S.G.filter(g=>gMatch(g,U.gf)).map(g=>g.id);U.gsel=el.checked?[...new Set([...U.gsel,...ids])]:U.gsel.filter(x=>!ids.includes(x));$('#glist').innerHTML=gListHtml();afRefreshBar()};
+A.gselclr=()=>{U.gsel=[];$('#glist').innerHTML=gListHtml();afRefreshBar()};
+
+V.gprof=id=>{
+ const g=S.G.find(x=>x.id===id);if(!g)return `<div class="empty"><h3>Guest not found</h3><a class="btn" href="#guests">Back to guests</a></div>`;
+ const I=gInfo(g),ov=ovId(),t=ds(TODAY);
+ const stayRow=b=>{const fb=(b.fb||[]),ended=b.d<t;return `<div class="gstay"><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><i class="pdot" style="background:${prop(b.p).col};margin-top:7px"></i><div style="flex:1;min-width:0"><a href="#b-${b.id}"><b>${esc(prop(b.p).name)}</b></a> <span class="small mute">${bno(b.id)}</span><br><span class="small mute">${fdy(b.a)} – ${fdy(b.d)} · ${diff(b.a,b.d)} night${diff(b.a,b.d)>1?'s':''} · ${b.n} guest${b.n>1?'s':''} · ${esc(b.src)}${b.amt?' · '+inr(b.amt):''}</span></div>${b.a>t?'<span class="bd pea">Upcoming</span>':b.d>=t?'<span class="bd rani">Staying now</span>':''}</div>
+  ${fb.length?`<div class="gfb">${fb.map(r=>`<div><div class="row" style="gap:8px">${starsHtml(+r.ans[ov])}<span class="xs mute">${esc(r.name)} · ${ago(r.at)}</span></div>${Object.entries(r.ans).filter(([k,v])=>typeof v==='string'&&v.trim()).map(([,v])=>`<p class="small" style="margin-top:4px">“${esc(v)}”</p>`).join('')}</div>`).join('')}</div>`:''}
+  <label class="field" style="margin-top:10px"><span class="xs mute" style="font-weight:600">Notes${ended?' · stay ended':''}</span><textarea class="snote" data-c="bnote" data-b="${b.id}" placeholder="${ended?'How did the stay go? Anything to remember next time?':'Preferences, requests, occasions'}">${esc(b.note||'')}</textarea></label></div>`};
+ const dd=(l,v)=>`<div><dt>${l}</dt><dd>${v?esc(v):'<span class="mute" style="font-weight:400">—</span>'}</dd></div>`;
+ return `<a class="back" href="#guests">${ic('left')}Guests</a>
+ <div class="phead"><div class="row" style="gap:14px;flex-wrap:nowrap"><span class="av lg">${ini(g.name)}</span><div><h1 class="bidh">${esc(g.name)}</h1><p style="margin-top:2px">${esc([g.city,g.nat].filter(Boolean).join(' · '))}${g.created?' · Guest since '+MON[new Date(g.created).getMonth()]+' '+new Date(g.created).getFullYear():''}</p>${(g.tags||[]).length?`<div class="row" style="gap:6px;margin-top:8px">${g.tags.map(x=>`<span class="tag ${x==='VIP'?'vip':''}">${esc(x)}</span>`).join('')}</div>`:''}</div></div><span class="sp"></span><a class="btn ghost" href="#new-${g.id}">${ic('plus')}New booking</a><button class="btn" data-a="gcmp" data-g="${g.id}">${ic('mega')}Run campaign</button></div>
+ <div class="gstats"><div><b>${I.st.length}</b><span>Stays</span></div><div><b>${I.nights}</b><span>Nights</span></div><div><b>${I.spend?inr(I.spend):'—'}</b><span>Spent</span></div><div><b>${I.rating?I.rating.toFixed(1):'—'}</b><span>Avg rating</span></div></div>
+ <div class="bd2"><div>
+  <section class="panel"><h2>Stays and notes</h2><div class="list" style="margin-top:8px">${I.st.map(stayRow).join('')||'<p class="mute" style="padding:12px 0">No stays yet.</p>'}</div></section>
+ </div><div>
+  <section class="panel"><div class="row" style="flex-wrap:nowrap"><h2>Details</h2><span class="sp"></span><button class="btn quiet sm icon" data-a="gedit" data-g="${g.id}" aria-label="Edit guest details" title="Edit details">${ic('edit')}</button></div><dl class="kv" style="margin-top:12px;grid-template-columns:repeat(2,minmax(0,1fr))">
+   ${dd('Phone',g.phone)}${dd('Email',g.email)}${dd('Gender',g.gender)}${dd('Age group',g.age)}${dd('Nationality',g.nat)}${dd('City',g.city)}${dd('Booked via',I.srcs.join(', '))}${dd('Next stay',I.next?fd(I.next.a)+' · '+prop(I.next.p).name:'')}</dl></section>
+  <section class="panel"><h2>Contact channels</h2><p class="small mute" style="margin-top:4px">Campaigns only go out on the channels ticked here.</p><div class="chk" style="margin-top:12px">${Object.entries(CH).map(([k,[l,i]])=>`<label class="cb"><input type="checkbox" data-c="gch" data-g="${g.id}" data-k="${k}" ${g.ch?.[k]?'checked':''} ${(k==='email'?g.email:g.phone)?'':'disabled'}><span>${l}<br><span class="xs mute">${esc((k==='email'?g.email:g.phone)||'Not added')}</span></span></label>`).join('')}</div></section>
+  <section class="panel"><h2>About this guest</h2><textarea style="margin-top:12px;min-height:80px" data-c="gabout" data-g="${g.id}" placeholder="Allergies, celebrations, how they like their room">${esc(g.about||'')}</textarea></section>
+ </div></div>`;
+};
+C.bnote=el=>{const b=bk(el.dataset.b);if(!b)return;b.note=el.value.trim();save();toast('Note saved')};
+C.gch=el=>{const g=guest(el.dataset.g);g.ch={...(g.ch||{}),[el.dataset.k]:el.checked};save();toast(`${CH[el.dataset.k][0]} ${el.checked?'ticked':'unticked'}`)};
+C.gabout=el=>{const g=guest(el.dataset.g);g.about=el.value.trim();save();toast('Saved')};
+A.gedit=el=>{const g=guest(el.dataset.g),opt=(a,v)=>a.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('');
+ modal('Edit guest',`<div class="grid g2"><label class="field"><span>Full name</span><input type="text" id="ge-name" value="${esc(g.name)}"></label><label class="field"><span>City</span><input type="text" id="ge-city" value="${esc(g.city||'')}"></label>
+  <label class="field"><span>Phone</span><input type="tel" id="ge-phone" value="${esc(g.phone)}"></label><label class="field"><span>Email</span><input type="email" id="ge-email" value="${esc(g.email||'')}"></label>
+  <label class="field"><span>Gender</span><select id="ge-gender"><option value="">Not set</option>${opt(['Male','Female','Other'],g.gender)}</select></label><label class="field"><span>Age group</span><select id="ge-age"><option value="">Not set</option>${opt(FIELD_TYPES.age.o,g.age)}</select></label>
+  <label class="field"><span>Nationality</span><select id="ge-nat">${opt(NATS,g.nat)}</select></label><label class="field"><span>Tags</span><input type="text" id="ge-tags" value="${esc((g.tags||[]).join(', '))}" placeholder="VIP, Corporate"><small>Separate with commas</small></label></div>`,
+  `<button class="btn ghost" data-a="close">Cancel</button><button class="btn" id="geok">Save</button>`);
+ $('#geok').onclick=()=>{const v=k=>$('#ge-'+k).value.trim();if(!v('name')){toast('Enter a name');return}Object.assign(g,{name:v('name'),city:v('city'),phone:v('phone'),email:v('email'),gender:v('gender'),age:v('age'),nat:v('nat'),tags:v('tags').split(',').map(s=>s.trim()).filter(Boolean)});if(!g.email)g.ch.email=false;if(!g.phone){g.ch.whatsapp=false;g.ch.sms=false}save();closeModal();render();toast('Guest saved')}};
+
+// ---------- Feedback ----------
+const FBS={got:['Received','ok'],req:['Requested','warn'],none:['Not requested','']};
+const fbState=b=>(b.fb||[]).length?'got':b.fbReq?'req':'none';
+const fbDue=()=>fbList().filter(b=>b.d>=day(-2)&&b.d<=day(0)&&fbState(b)==='none');
+const fbDueBanner=()=>{const due=fbDue();return due.length?`<div class="runb">${ic('star')}<span style="flex:1;min-width:0"><b>${due.length} stay${due.length>1?'s':''}</b> checked out in the last 3 days ${due.length>1?'haven’t':'hasn’t'} been asked for feedback: ${esc(due.map(b=>guest(b.g).name.split(' ')[0]).join(', '))}.</span><button class="btn sm" data-a="fbdue">${ic('send')}Request feedback</button></div>`:''};
+// best channel per guest: workspace default first, then any the guest can be reached on
+const fbCh=b=>{const g=guest(b.g),ok=k=>k==='email'?!!g.email:!!g.phone,d=S.FBF.auto.ch||'whatsapp';return ok(d)?d:['whatsapp','sms','email'].find(ok)||null};
+function fbSendDefault(L){let n=0;L.forEach(b=>{const ch=fbCh(b);if(!ch)return;const re=!!b.fbReq;b.fbReq={at:Date.now(),ch};logB(b,`Feedback ${re?'reminder':'request'} sent on ${CH[ch][0]}`);n++});return n}
+A.fbdue=()=>{const L=fbDue();if(!L.length)return;
+ modal('Request feedback',`<p class="small mute">These stays checked out in the last 3 days. Untick anyone you don’t want to ask.</p>
+  <div class="list fbdl" style="margin-top:8px">${L.map(b=>{const g=guest(b.g),ch=fbCh(b);return `<label class="cb" style="padding:10px 0;align-items:flex-start"><input type="checkbox" name="fbd" value="${b.id}" ${ch?'checked':'disabled'}><span style="flex:1;min-width:0"><b>${esc(g.name)}</b><br><span class="small mute">${esc(prop(b.p).name)} · out ${fd(b.d)} · ${ch?'via '+CH[ch][0]:'no phone or email'}</span></span></label>`}).join('')}</div>
+  <p class="xs mute" style="margin-top:10px">“Send as it is” uses your default message from Feedback › Sending. Choose “View details” to check the message, change the channel or preview the form first.</p>`,
+  `<button class="btn ghost" id="fbdv">${ic('eye')}View details</button><span class="sp"></span><button class="btn" id="fbds">${ic('send')}Send as it is</button>`);
+ const sel=()=>$$('[name=fbd]:checked').map(i=>i.value),upd=()=>{const n=sel().length;$('#fbds').disabled=$('#fbdv').disabled=!n;$('#fbds').innerHTML=`${ic('send')}Send as it is${n>1?' to '+n:''}`};
+ $$('[name=fbd]').forEach(i=>i.onchange=upd);upd();
+ $('#fbdv').onclick=()=>{const ids=sel();closeModal();fbReqModal(ids)};
+ $('#fbds').onclick=()=>{const n=fbSendDefault(sel().map(bk));save();closeModal();U.fbsel=[];render();toast(`Feedback request sent to ${n} guest${n===1?'':'s'}`)}};
+A.fbduego=()=>{Object.assign(U,{fbt:'resp',fbf:'none',fbw:'custom',fbdf:day(-2),fbdt:day(0),fbp:'all',fbsel:[]});go('feedback')};
+const fbList=()=>S.B.filter(b=>b.st!=='cancelled'&&b.d<=ds(TODAY)).sort((a,b)=>b.d.localeCompare(a.d));
+U.fbt='resp';U.fbf='all';U.fbp='all';U.fbsel=[];
+V.feedback=()=>{const tabs=[['resp','Responses'],['form','Feedback form'],['send','Sending']];
+ return `<h1 class="hide">Feedback</h1><div class="stabs scroll" role="tablist">${tabs.map(([k,l])=>`<button role="tab" aria-pressed="${U.fbt===k}" data-a="fbtab" data-t="${k}">${l}</button>`).join('')}</div>${U.fbt==='form'?fbForm():U.fbt==='send'?fbSend():fbResp()}`};
+A.fbtab=el=>{U.fbt=el.dataset.t;render()};
+function fbResp(){
+ const all=fbList(),ov=ovId(),resp=all.flatMap(b=>b.fb||[]),rs=resp.map(r=>+r.ans[ov]).filter(Boolean),avg=rs.length?rs.reduce((a,b)=>a+b,0)/rs.length:0;
+ const asked=all.filter(b=>b.fbReq||(b.fb||[]).length).length,got=all.filter(b=>(b.fb||[]).length).length,none=all.filter(b=>fbState(b)==='none').length;
+ const base=all.filter(b=>(U.fbp==='all'||b.p===U.fbp)&&fbDep(b)),L=base.filter(b=>U.fbf==='all'||fbState(b)===U.fbf).sort((x,y)=>x.d.localeCompare(y.d)*(U.fbsd||-1));
+ U.fbsel=U.fbsel.filter(id=>L.some(b=>b.id===id&&fbState(b)!=='got'));
+ const sel=U.fbsel.length,canSel=L.filter(b=>fbState(b)!=='got');
+ const avgOf=b=>{const v=(b.fb||[]).map(r=>+r.ans[ov]).filter(Boolean);return v.length?v.reduce((a,c)=>a+c,0)/v.length:null};
+ const outS=b=>{const n=diff(b.d,ds(TODAY));return n===0?'today':n===1?'yesterday':`${n} days ago`};
+ const row=b=>{const s=fbState(b),g=guest(b.g),fb=b.fb||[];return `<tr class="click" data-a="fbrow" data-b="${b.id}">
+  <td class="ck">${s!=='got'?`<input type="checkbox" data-c="fbsel" value="${b.id}" ${U.fbsel.includes(b.id)?'checked':''} aria-label="Select ${bno(b.id)}">`:''}</td>
+  <td class="trunc">${esc(prop(b.p).name)}</td><td class="trunc"><b style="font-weight:600">${esc(g.name)}</b> <span class="small mute">· ${b.n}</span></td>
+  <td>${fd(b.d)} <span class="small mute">· ${outS(b)}</span></td>
+  <td>${b.fbReq?`<span class="rq" title="Sent on ${CH[b.fbReq.ch][0]}">${ic(CH[b.fbReq.ch][1])}${ago(b.fbReq.at)}</span>`:'<span class="mute">—</span>'}</td>
+  <td>${fb.length?`${fb.length} of ${b.n}`:'<span class="mute">—</span>'}</td>
+  <td>${fb.length?starsHtml(avgOf(b)):'<span class="mute">—</span>'}</td>
+  <td><span class="bd ${FBS[s][1]}">${FBS[s][0]}</span></td>
+  <td style="text-align:right;padding:2px 8px">${s==='got'?'':`<button class="btn quiet sm icon" data-a="fbreq" data-b="${b.id}" aria-label="${s==='req'?'Remind':'Request feedback'}" title="${s==='req'?'Send a reminder':'Request feedback'}">${ic('send')}</button>`}</td></tr>`};
+ const card=b=>{const s=fbState(b);return `<div class="bc" data-a="fbrow" data-b="${b.id}"><div class="r1"><span style="flex:1;min-width:0"><b>${esc(guest(b.g).name)}</b> <span class="small mute">${esc(prop(b.p).name)}</span></span><span class="bd ${FBS[s][1]}">${FBS[s][0]}</span></div><div class="r2" style="margin-top:6px"><span>Out ${fd(b.d)}${(b.fb||[]).length?` · ${b.fb.length} of ${b.n} replied`:''}</span>${(b.fb||[]).length?starsHtml(avgOf(b)):''}</div></div>`};
+ return `${fbDueBanner()}<div class="fbstats"><div><span class="small mute">Average rating</span><b>${avg?avg.toFixed(1):'—'}</b><span class="fsl">${avg?starsHtml(avg):'No ratings yet'}</span></div><div><span class="small mute">Stays with feedback</span><b>${got}</b><span class="fsl">${asked?Math.round(got/asked*100)+'% of requests answered':'No requests yet'}</span></div><div><span class="small mute">Responses</span><b>${resp.length}</b><span class="fsl">from ${got} booking${got===1?'':'s'}</span></div><div><span class="small mute">Not requested yet</span><b>${none}</b><span class="fsl">${none?`<button class="btn quiet sm" data-a="fbf" data-f="none">Show them</button>`:'All caught up'}</span></div></div>
+ <div class="fbar" style="margin-top:18px"><div class="fbflt cfgrp">${fltBtnHtml('fb')}</div>
+  <span class="sp"></span>${sel?`<b class="small">${sel} selected</b><button class="btn quiet sm" data-a="fbselclr">Clear</button><button class="btn" data-a="fbreqsel">${ic('send')}Request feedback</button>`:''}</div>
+ ${L.length?`<div class="tw resp"><div class="scroll"><table class="cmp"><thead><tr><th class="ck"></th><th>Property</th><th>Lead guest</th><th aria-sort="${(U.fbsd||-1)>0?'ascending':'descending'}"><button class="sortb" data-a="fbsort" title="Sort by departure" aria-label="Departure, ${(U.fbsd||-1)>0?'oldest':'newest'} first. Click to reverse.">Departure ${sortIc2(U.fbsd||-1)}</button></th><th>Requested</th><th>Responses</th><th>Rating</th><th>Feedback</th><th><span class="hide">Actions</span></th></tr></thead><tbody>${L.map(row).join('')}</tbody></table></div></div><div class="cards">${L.map(card).join('')}</div>`
+ :`<div class="panel empty">${archMark(56,'var(--pea)')}<h3>Nothing here</h3><p>No checked-out stays match these filters.</p></div>`}
+ <p class="xs mute" style="margin-top:10px">A booking counts as received as soon as one person from the party fills in the form.</p>`;
+}
+function fbDetail(b){const F=S.FBF,fb=b.fb||[];
+ if(!fb.length)return `<div class="row" style="padding:16px 20px"><span class="mute">${b.fbReq?`Requested on ${CH[b.fbReq.ch][0]} ${ago(b.fbReq.at)}. No reply yet.`:'Feedback not requested yet.'}</span><span class="sp"></span><a class="btn sm quiet" href="#feedback-${b.code}">${ic('eye')}Open form as guest</a><button class="btn sm ${b.fbReq?'ghost':''}" data-a="fbreq" data-b="${b.id}">${ic('send')}${b.fbReq?'Send reminder':'Request feedback'}</button></div>`;
+ return `<div class="fbres">${fb.map(r=>`<div class="fbr"><div class="row"><span class="av" style="width:30px;height:30px;font-size:12px">${ini(r.name)}</span><b>${esc(r.name)}</b><span class="xs mute">${ft(r.at)}</span></div><dl>${F.fields.map(x=>{const v=r.ans[x.id];return v==null||v===''?'':`<div><dt>${esc(x.l)}</dt><dd>${x.t==='stars'?starsHtml(+v):esc(v)}</dd></div>`}).join('')}</dl></div>`).join('')}
+ ${fb.length<b.n?`<p class="xs mute">${b.n-fb.length} more guest${b.n-fb.length>1?'s':''} can still reply with the same link.</p>`:''}</div>`;
+}
+A.fbrow=(el,e)=>{if(e.target.closest('input,button,a,label'))return;const b=bk(el.dataset.b),fb=b.fb||[];modal(`${guest(b.g).name}`,`<p class="small mute" style="margin-bottom:10px">${esc(prop(b.p).name)} · ${fd(b.a)} to ${fd(b.d)} · ${fb.length?`${fb.length} of ${b.n} guests replied`:b.n+' guest'+(b.n>1?'s':'')}</p>${fbDetail(b)}`,fb.length&&fb.length<b.n?`<a class="btn ghost" href="#feedback-${b.code}">${ic('eye')}Open form as guest</a><button class="btn" data-a="fbreq" data-b="${b.id}">${ic('send')}Remind the others</button>`:'','wide')};
+const FBW={td:['Today & yesterday',b=>b.d>=day(-1)&&b.d<=day(0)],week:['This week',b=>b.d>=wkStart(0)&&b.d<=day(0)],lastweek:['Past week',b=>b.d>=wkStart(-1)&&b.d<wkStart(0)],month:['This month',b=>b.d>=day(0).slice(0,8)+'01'&&b.d<=day(0)],any:['All',()=>true],custom:['Custom dates',b=>b.d>=U.fbdf&&b.d<=U.fbdt]};
+function wkStart(off){const d=new Date(TODAY);d.setDate(d.getDate()-((d.getDay()+6)%7)+7*off);return ds(d)}
+U.fbw='td';U.fbdf=day(-7);U.fbdt=day(0);
+const fbDep=b=>FBW[U.fbw][1](b);
+const fbDd=(k,name,l,set,cal)=>`<button class="dd ${set?'set':''}" id="dd-${k}" data-a="${k}" aria-haspopup="dialog" aria-expanded="false" aria-label="${name}: ${esc(l)}">${cal?ic('cal'):''}<span class="ddl">${esc(l)}</span><svg class="i ddc" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>`;
+const sortIc2=d=>`<svg class="i sorti" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9l4-4 4 4" opacity="${d>0?1:.35}"/><path d="M8 15l4 4 4-4" opacity="${d<0?1:.35}"/></svg>`;
+A.fbsort=()=>{U.fbsd=-(U.fbsd||-1);render()};
+A.fbs=el=>{const base=fbList().filter(b=>(U.fbp==='all'||b.p===U.fbp)&&fbDep(b));listPop(el,'Feedback',[['all','All feedback',base.length],...Object.entries(FBS).map(([k,[l]])=>[k,l,base.filter(b=>fbState(b)===k).length])],U.fbf,v=>{U.fbf=v;U.fbsel=[];render()})};
+A.fbw=el=>{const base=fbList().filter(b=>(U.fbp==='all'||b.p===U.fbp)&&(U.fbf==='all'||fbState(b)===U.fbf));listPop(el,'Checked out',[...['td','week','lastweek','month','any'].map(k=>[k,FBW[k][0],base.filter(FBW[k][1]).length]),['custom',U.fbw==='custom'?'Custom: '+rangeLbl(U.fbdf,U.fbdt):'Custom dates…']],U.fbw,v=>{if(v!=='custom'){U.fbw=v;U.fbsel=[];render();return}rangePop(el,{title:'Custom dates',presets:[],cur:'custom',s:U.fbw==='custom'?U.fbdf:null,e:U.fbw==='custom'?U.fbdt:null,pick:()=>{},apply:(a,b)=>{U.fbw='custom';U.fbdf=a;U.fbdt=b;U.fbsel=[];render()}})})};
+A.fbf=el=>{U.fbf=el.dataset.f;U.fbsel=[];savePrefs();render()};
+A.fbp=el=>listPop(el,'Property',[['all','All properties',fbList().length],...S.P.map(p=>[p.id,p.name,fbList().filter(b=>b.p===p.id).length,p.col])],U.fbp,v=>{U.fbp=v;render()});
+C.fbsel=el=>{U.fbsel=el.checked?[...U.fbsel,el.value]:U.fbsel.filter(x=>x!==el.value);render()};
+A.fbselall=()=>{U.fbsel=fbList().filter(b=>(U.fbp==='all'||b.p===U.fbp)&&fbDep(b)&&(U.fbf==='all'||fbState(b)===U.fbf)&&fbState(b)!=='got').map(b=>b.id);render()};
+A.fbselclr=()=>{U.fbsel=[];render()};
+A.fbreq=el=>fbReqModal([el.dataset.b]);
+A.fbreqsel=()=>fbReqModal(U.fbsel);
+function fbReqModal(ids){
+ const L=ids.map(bk).filter(Boolean);if(!L.length)return;const one=L.length===1?L[0]:null;let ch=S.FBF.auto.ch||'whatsapp';
+ const reach=k=>L.filter(b=>{const g=guest(b.g);return k==='email'?g.email:g.phone}).length;
+ const allRe=L.every(b=>b.fbReq),someRe=L.some(b=>b.fbReq),tpl=allRe?S.FBF.rmsg:S.FBF.msg;
+ modal(one?(one.fbReq?'Remind about feedback':'Request feedback'):allRe?`Remind ${L.length} stays about feedback`:`Request feedback from ${L.length} stays`,`
+  ${one?`<div class="linkbox"><code>${fblink(one)}</code><a class="btn quiet sm" href="#feedback-${one.code}">${ic('eye')}Preview</a></div><small class="xs mute" style="display:block;margin-top:6px">One link per booking. ${esc(guest(one.g).name.split(' ')[0])} can forward it to everyone in the party.</small>`:`<p class="small mute">Each lead guest gets their own booking’s link. They can forward it to their party.</p><div class="msgp small" style="margin-top:10px;max-height:120px;overflow:auto">${L.map(b=>`${esc(guest(b.g).name)} · ${esc(prop(b.p).name)}, out ${fd(b.d)}`).join('<br>')}</div>`}
+  <div class="field" style="margin-top:16px"><span>Send with</span><div class="chs" role="group" aria-label="Channel">${Object.entries(CH).map(([k,[l,i]])=>`<button type="button" class="ch" data-fch="${k}" aria-pressed="${k===ch}">${ic(i)}${l}<span class="xs mute" style="font-weight:500">${one?esc(k==='email'?(guest(one.g).email||'No email'):(guest(one.g).phone||'No phone')):reach(k)+' of '+L.length+' reachable'}</span></button>`).join('')}</div></div>
+  <label class="field" style="margin-top:16px"><span>Message</span><textarea id="fbmt" style="min-height:150px" ${one?'':'readonly'}>${esc(fill(tpl,L[0],{feedback_link:'https://'+fblink(L[0])}))}</textarea>${one?`<small>${one.fbReq?'Reminder message':'First request message'}. Edit the default in Feedback › Sending.</small>`:`<small>Shown for ${esc(guest(L[0].g).name)}. Names and links change for each guest.${someRe&&!allRe?' Guests who were already asked get the reminder message instead.':''}</small>`}</label>`,
+  `${one?`<a id="fbwa" class="btn quiet" href="#" target="_blank" rel="noopener">${ic('wa')}Open in WhatsApp</a>`:''}<span class="sp"></span><button class="btn ghost" data-a="close">Cancel</button><button class="btn" id="fbgo">${ic('send')}Send${L.length>1?' to '+L.length:''}</button>`);
+ const wa=()=>{const a=$('#fbwa');if(!a)return;a.href=`https://wa.me/${guest(one.g).phone.replace(/\D/g,'')}?text=${encodeURIComponent($('#fbmt').value)}`;a.classList.toggle('hide',ch!=='whatsapp')};wa();$('#fbmt').oninput=wa;
+ $$('[data-fch]').forEach(x=>x.onclick=()=>{ch=x.dataset.fch;$$('[data-fch]').forEach(y=>y.setAttribute('aria-pressed',y===x));wa()});
+ $('#fbgo').onclick=()=>{if(!$('#fbmt').value.trim()){toast('Write a message first');return}const custom=one?$('#fbmt').value:null;let n=0;
+  L.forEach(b=>{const g=guest(b.g);if(!(ch==='email'?g.email:g.phone))return;const re=!!b.fbReq;b.fbReq={at:Date.now(),ch,...(custom?{msg:custom}:{})};logB(b,`Feedback ${re?'reminder':'request'} sent on ${CH[ch][0]}`);n++});
+  save();closeModal();U.fbsel=[];render();toast(n?`Feedback request sent to ${n} guest${n>1?'s':''} on ${CH[ch][0]}`:'Nobody has that channel. Pick another.')}};
+
+// feedback form builder
+const FQT={stars:['Star rating','star'],short:['Short answer','text'],para:['Long answer','para']};
+function fbForm(){const F=S.FBF,pv=U.fbpv??!isMob(),ov=ovId();
+ return `<div class="fb ${pv?'withp':''}"><div>
+ <div class="panel fbed"><label class="field"><span>Form title</span><input type="text" class="fbtitle" data-i="fbf" data-k="title" value="${esc(F.title)}" placeholder="How was your stay?"></label>
+  <label class="field" style="margin-top:12px"><span>Intro <span class="mute" style="font-weight:400">(optional)</span></span><textarea data-i="fbf" data-k="intro" style="min-height:64px" placeholder="A line to thank them and say why it matters">${esc(F.intro)}</textarea></label></div>
+ <div class="row" style="margin:22px 0 10px"><h2 style="font-size:17px;flex:1">Questions</h2><button class="btn ghost sm icon ${pv?'on':''}" data-a="fbpv" aria-pressed="${pv}" aria-label="${pv?'Hide':'Show'} preview" title="${pv?'Hide':'Show'} preview">${ic('eye')}</button></div>
+ <div class="fl">${F.fields.map((x,i)=>`<div class="fcard fbq"><div class="fbqh"><span class="fbqn">${i+1}</span><input type="text" data-i="fbql" data-q="${x.id}" value="${esc(x.l)}" aria-label="Question ${i+1}" placeholder="Type your question"></div>
+  <div class="fbqf"><div class="seg" role="group" aria-label="Answer type">${Object.entries(FQT).map(([k,[l,ico]])=>`<button type="button" data-a="fbqt" data-q="${x.id}" data-t="${k}" aria-pressed="${x.t===k}">${ic(ico)}<span>${l}</span></button>`).join('')}</div>
+  <span class="sp"></span><label class="row small" style="gap:8px;cursor:pointer;flex-wrap:nowrap"><input type="checkbox" class="tog" data-c="fbqreq" data-q="${x.id}" ${x.req?'checked':''}>Required</label>
+  <button class="btn quiet sm icon" data-a="fbqmv" data-q="${x.id}" data-d="-1" ${i?'':'disabled'} aria-label="Move up">${ic('up')}</button><button class="btn quiet sm icon" data-a="fbqmv" data-q="${x.id}" data-d="1" ${i<F.fields.length-1?'':'disabled'} aria-label="Move down">${ic('down')}</button><button class="btn quiet sm icon" style="color:var(--bad)" data-a="fbqdel" data-q="${x.id}" aria-label="Remove question">${ic('trash')}</button></div>
+  ${x.id===ov?'<p class="xs mute" style="padding:0 14px 12px">This is the overall score used for ratings in Feedback and Guests.</p>':''}</div>`).join('')}</div>
+ <div class="row" style="margin-top:12px;gap:8px">${Object.entries(FQT).map(([k,[l,ico]])=>`<button class="btn line sm" data-a="fbqadd" data-t="${k}">${ic('plus')}${l}</button>`).join('')}</div>
+ <h2 style="font-size:17px;margin:26px 0 10px">After they submit</h2>
+ <div class="panel"><label class="field"><span>Thank-you message</span><textarea data-i="fbf" data-k="thanks" style="min-height:64px">${esc(F.thanks)}</textarea></label>
+  <div class="setrow" style="margin-top:14px;padding-bottom:4px"><div><b>Ask happy guests for a public review</b><p class="small mute" style="margin-top:2px">Guests who rate you highly see a button to post a review.</p></div><input type="checkbox" class="tog" data-c="fbrev" ${F.review.on?'checked':''} aria-label="Ask for a public review"></div>
+  ${F.review.on?`<div class="grid g2" style="margin-top:8px"><label class="field"><span>Show it when the overall rating is</span><select data-c="fbrmin">${[5,4,3].map(n=>`<option value="${n}" ${F.review.min===n?'selected':''}>${n===5?'5 stars':n+' stars or more'}</option>`).join('')}</select></label><label class="field"><span>Review link</span><input type="text" data-i="fbrurl" value="${esc(F.review.url)}" placeholder="Google, TripAdvisor or Airbnb review link"></label></div>`:''}</div>
+ </div>${pv?`<div class="prevcol"><div class="phone"><div class="pi" id="fbpvw">${fbScreen(null,true)}</div></div></div>`:''}</div>`;
+}
+const fbPv=()=>{const p=$('#fbpvw');if(p)p.innerHTML=fbScreen(null,true)};
+A.fbpv=()=>{U.fbpv=!(U.fbpv??!isMob());render()};
+I.fbf=el=>{S.FBF[el.dataset.k]=el.value;save();fbPv()};
+I.fbql=el=>{const x=S.FBF.fields.find(f=>f.id===el.dataset.q);x.l=el.value;save();fbPv()};
+I.fbrurl=el=>{S.FBF.review.url=el.value.trim();save()};
+A.fbqt=el=>{S.FBF.fields.find(f=>f.id===el.dataset.q).t=el.dataset.t;save();render()};
+C.fbqreq=el=>{S.FBF.fields.find(f=>f.id===el.dataset.q).req=el.checked;save();fbPv()};
+C.fbrev=el=>{S.FBF.review.on=el.checked;save();render()};
+C.fbrmin=el=>{S.FBF.review.min=+el.value;save()};
+A.fbqmv=el=>{const L=S.FBF.fields,i=L.findIndex(f=>f.id===el.dataset.q),j=i+ +el.dataset.d;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];save();render()};
+A.fbqdel=el=>{const L=S.FBF.fields;if(L.length<2){toast('Keep at least one question');return}const i=L.findIndex(f=>f.id===el.dataset.q),x=L.splice(i,1)[0];save();render();toast('Question removed',()=>{L.splice(i,0,x);save();render()})};
+A.fbqadd=el=>{const t=el.dataset.t,x={id:uid('q'),t,l:t==='stars'?'How would you rate…':t==='short'?'':'Anything else you’d like to tell us?',req:false};S.FBF.fields.push(x);save();render();setTimeout(()=>{const i=$(`[data-i=fbql][data-q="${x.id}"]`);i?.focus();i?.select()},30)};
+// feedback sending settings
+function fbSend(){const F=S.FBF,a=F.auto,sb=fbList()[0]||S.B[0],mk=U.fbmk||'msg';
+ return `<div class="grid exw"><div class="panel"><div class="row" style="gap:12px;flex-wrap:wrap"><h2 style="flex:1">Messages</h2><div class="seg" role="group" aria-label="Which message"><button aria-pressed="${mk==='msg'}" data-a="fbmk" data-k="msg">First request</button><button aria-pressed="${mk==='rmsg'}" data-a="fbmk" data-k="rmsg">Reminder</button></div></div><p class="small mute" style="margin-top:4px">${mk==='msg'?'Sent with the feedback link the first time you ask a guest.':'Sent when you ask again a guest who already got the link.'}</p>
+  <textarea id="fbmsg" data-i="fbmsg" style="margin-top:12px;min-height:170px">${esc(F[mk])}</textarea>
+  <div style="margin-top:8px"><span class="small mute">Insert a detail</span><div class="chips" style="margin-top:6px">${['guest_name','property','feedback_link','host_name','brand'].map(v=>`<button type="button" class="chip" style="min-height:32px;font-size:13px" data-a="fbvar" data-v="${v}">${v.replace(/_/g,' ')}</button>`).join('')}</div></div>
+  <h2 style="margin-top:26px">Automatic requests</h2>
+  <div class="setrow" style="padding-bottom:0"><div><b>Send after checkout</b><p class="small mute" style="margin-top:2px">Every completed stay gets the request automatically.</p>
+   <div class="row" style="margin-top:8px"><select data-c="fbahrs" style="width:auto;min-height:36px;padding:4px 8px" aria-label="When">${[2,4,12,24,48].map(h=>`<option value="${h}" ${a.hrs===h?'selected':''}>${h<24?h+' hours':h/24+' day'+(h>24?'s':'')} after checkout</option>`).join('')}</select><select data-c="fbach" style="width:auto;min-height:36px;padding:4px 8px" aria-label="Channel">${Object.entries(CH).map(([k,[l]])=>`<option value="${k}" ${a.ch===k?'selected':''}>on ${l}</option>`).join('')}</select></div></div>
+   <input type="checkbox" class="tog" data-c="fbaon" ${a.on?'checked':''} aria-label="Send feedback requests automatically"></div></div>
+ <div><p class="small mute" style="margin-bottom:6px">Preview with ${esc(guest(sb.g).name)}’s stay</p><div class="msgp small" id="fbmpv">${esc(fill(F[mk],sb,{feedback_link:'https://'+fblink(sb)}))}</div></div></div>`;
+}
+A.fbmk=el=>{U.fbmk=el.dataset.k;render()};
+I.fbmsg=el=>{S.FBF[U.fbmk||'msg']=el.value;save();const sb=fbList()[0]||S.B[0];$('#fbmpv').textContent=fill(el.value,sb,{feedback_link:'https://'+fblink(sb)})};
+A.fbvar=el=>{const ta=$('#fbmsg'),s=ta.selectionStart,e=ta.selectionEnd,ins=`{{${el.dataset.v}}}`;ta.value=ta.value.slice(0,s)+ins+ta.value.slice(e);ta.focus();ta.selectionStart=ta.selectionEnd=s+ins.length;I.fbmsg(ta)};
+C.fbaon=el=>{S.FBF.auto.on=el.checked;save();toast(el.checked?'Automatic requests on':'Automatic requests off')};
+C.fbahrs=el=>{S.FBF.auto.hrs=+el.value;save();toast('Saved')};
+C.fbach=el=>{S.FBF.auto.ch=el.value;save();toast('Saved')};
+// guest-facing feedback form
+let FG={};
+function fbScreen(b,preview){
+ const F=S.FBF,p=b?prop(b.p):S.P[0],st=preview?{ans:{}}:FG,na=preview?'noop':'';
+ const wrap=h=>`<div style="--bc:${p.col};display:flex;flex-direction:column;min-height:100%">${h}</div>`;
+ const head=`<div class="gtop gbrand">${brandMark(p,'bm')}<b>${esc(p.brand||S.ws.brand)}</b></div>`;
+ if(!preview&&FG.done){const rv=F.review,show=rv.on&&rv.url&&FG.score>=rv.min;
+  return `${head}<div class="gb" style="text-align:center"><div class="tick">${ic('check')}</div><h1 class="fbh">Thank you${FG.name?', '+esc(FG.name.split(' ')[0]):''}</h1><p class="mute">${esc(F.thanks)}</p>
+  ${show?`<div class="panel" style="text-align:left;margin-top:4px"><b>Glad you enjoyed it</b><p class="small mute" style="margin-top:4px">A short public review helps other travellers find ${esc(p.brand||S.ws.brand)}.</p><a class="btn wide" style="margin-top:12px" href="${esc(rv.url)}" target="_blank" rel="noopener">${ic('star')}Write a review</a></div>`:''}
+  <button class="btn quiet wide" data-a="fgagain">Someone else from your group? Add their feedback</button></div>`}
+ return wrap(fbBody());function fbBody(){
+ return `${head}<div class="gb" style="gap:20px"><div><h1 class="fbh">${esc(F.title||'How was your stay?')}</h1>${F.intro?`<p class="mute" style="margin-top:8px">${esc(F.intro)}</p>`:''}<p class="xs mute" style="margin-top:8px">${esc(p.name)}${b?` · ${fd(b.a)} to ${fd(b.d)}`:''}</p></div>
+  <label class="field"><span>Your name <span class="mute" style="font-weight:400">(optional)</span></span><input type="text" id="fgname" ${preview?'tabindex="-1"':''} value="${esc(st.name||'')}"></label>
+  ${F.fields.map(x=>{const lab=`${esc(x.l||'Untitled question')}${x.req?'':' <span class="mute" style="font-weight:400">(optional)</span>'}`,v=st.ans[x.id];
+   if(x.t==='stars')return `<div class="field" data-q="${x.id}"><span>${lab}</span><div class="starin" role="radiogroup" aria-label="${esc(x.l)}">${[1,2,3,4,5].map(n=>`<button type="button" role="radio" aria-checked="${v===n}" aria-label="${n} star${n>1?'s':''}" class="${v>=n?'on':''}" data-a="${na||'fgstar'}" data-q="${x.id}" data-n="${n}" ${preview?'tabindex="-1"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${STARP}"/></svg></button>`).join('')}</div></div>`;
+   if(x.t==='short')return `<label class="field" data-q="${x.id}"><span>${lab}</span><input type="text" data-fq="${x.id}" value="${esc(v||'')}" ${preview?'tabindex="-1"':''}></label>`;
+   return `<label class="field" data-q="${x.id}"><span>${lab}</span><textarea data-fq="${x.id}" style="min-height:96px" ${preview?'tabindex="-1"':''}>${esc(v||'')}</textarea></label>`}).join('')}
+  <p class="xs mute row" style="justify-content:center;gap:6px">${archMark(18,'var(--mute)')}Feedback by mehmaaan</p></div>
+ <div class="gfoot"><button class="btn" data-a="${na||'fgsend'}" ${preview?'tabindex="-1"':''}>Send feedback</button></div>`}
+}
+V.fbguest=code=>{
+ const b=S.B.find(x=>x.code===code);if(FG.code!==code)FG={code,ans:{}};
+ const bar=`<div class="gbar"><span>Guest view of the feedback form${b?' for '+bno(b.id):''}</span>${S.signedIn?'<a href="#feedback">Back to Feedback</a>':''}</div>`;
+ if(!b||b.st==='cancelled')return `<div class="gp">${bar}<div class="gw"><div class="gb" style="justify-content:center;text-align:center">${archMark(56,'var(--pea)')}<h1 style="font-size:26px">This feedback link isn’t valid</h1><p class="mute">Check the link in your message.</p></div></div></div>`;
+ return `<div class="gp" style="--bc:${prop(b.p).col}">${bar}<div class="gw" id="fgw">${fbScreen(b,false)}</div></div>`;
+};
+const fgRender=()=>{const b=S.B.find(x=>x.code===FG.code);$('#fgw').innerHTML=fbScreen(b,false);window.scrollTo(0,0)};
+A.fgstar=el=>{const q=el.dataset.q,n=+el.dataset.n;FG.ans[q]=n;$$(`[data-a=fgstar][data-q="${q}"]`).forEach(b=>{b.classList.toggle('on',+b.dataset.n<=n);b.setAttribute('aria-checked',+b.dataset.n===n)});el.closest('.field').classList.remove('err');el.closest('.field').querySelector('.em')?.remove()};
+A.fgsend=()=>{const b=S.B.find(x=>x.code===FG.code),F=S.FBF;FG.name=$('#fgname').value.trim();
+ $$('[data-fq]').forEach(i=>FG.ans[i.dataset.fq]=i.value.trim());
+ $$('#fgw .field.err').forEach(f=>{f.classList.remove('err');f.querySelector('.em')?.remove()});
+ const miss=F.fields.filter(x=>x.req&&!FG.ans[x.id]);
+ miss.forEach(x=>{const f=$(`#fgw [data-q="${x.id}"]`);f.classList.add('err');f.insertAdjacentHTML('beforeend',`<span class="em">${x.t==='stars'?'Pick a rating':'Please answer this'}</span>`)});
+ if(miss.length){$(`#fgw [data-q="${miss[0].id}"]`).scrollIntoView({block:'center',behavior:'smooth'});return}
+ const ans={};F.fields.forEach(x=>{if(FG.ans[x.id]!==''&&FG.ans[x.id]!=null)ans[x.id]=FG.ans[x.id]});
+ b.fb=b.fb||[];b.fb.push({id:uid('r'),name:FG.name||'Guest',at:Date.now(),ans});logB(b,`Feedback received${FG.name?' from '+FG.name:''}`);
+ FG.score=+ans[ovId()]||0;FG.done=true;fgRender()};
+A.fgagain=()=>{FG={code:FG.code,ans:{}};fgRender()};
+
+// ---------- Campaigns ----------
+const CMS={draft:['Draft',''],scheduled:['Scheduled','pea'],sent:['Sent','ok']};
+// ---------- Campaigns: reusable templates, run from Guests ----------
+const curCmp=()=>S.CMP.find(c=>c.id===route().slice(4))||S.CMP[0];
+const cmAud=()=>S.G;
+const cmReach=(c,L=S.G)=>{const r={};c.ch.forEach(k=>r[k]=L.filter(g=>g.ch?.[k]).length);r.none=L.filter(g=>!c.ch.some(k=>g.ch?.[k])).length;r.total=c.ch.reduce((s,k)=>s+r[k],0);return r};
+const cfill=(t,g)=>{const I=gInfo(g),L=I.last||I.st[0];const v={first_name:g.name.split(' ')[0],full_name:g.name,last_property:L?prop(L.p).name:'our homes',last_stay:L?MONL[pd(L.a).getMonth()]+' '+pd(L.a).getFullYear():'',brand:S.ws.brand,host_name:S.ws.owner};return t.replace(/\{\{(\w+)\}\}/g,(m,k)=>v[k]??m)};
+const CVARS=['first_name','full_name','last_property','last_stay','brand','host_name'];
+const lastRun=c=>(c.runs||[]).slice().sort((a,b)=>b.at-a.at)[0];
+const runTxt=r=>!r?'<span class="mute">Not run yet</span>':r.st==='scheduled'?`<span class="bd pea">Scheduled</span> <span class="small mute">${ft(r.at)}</span>`:`Sent ${fd(ds(new Date(r.at)))} <span class="small mute">· ${r.n} guest${r.n===1?'':'s'}</span>`;
+function cmNew(){const c={id:uid('c'),name:'Untitled template',created:Date.now(),ch:['whatsapp'],subj:'',body:'Hi {{first_name}}, ',runs:[],fresh:true};S.CMP.unshift(c);save();U.cmpc=null;U.cmpi=0;go('cmp-'+c.id)}
+A.cmnew=()=>cmNew();
+V.campaigns=()=>{
+ const L=S.CMP,row=c=>`<tr class="click" data-a="cmopen" data-c="${c.id}"><td class="trunc"><b style="font-weight:600">${esc(c.name)}</b></td><td><span class="chi">${c.ch.map(k=>`<span class="on" title="${CH[k][0]}">${ic(CH[k][1])}</span>`).join('')}</span></td><td class="trunc nt mute">${esc(cfill(c.body,S.G[0]).replace(/\s+/g,' '))}</td><td>${runTxt(lastRun(c))}</td><td>${(c.runs||[]).filter(r=>r.st==='sent').length}</td><td class="small mute">${ago(c.upd||c.created)}</td><td style="text-align:right"><button class="btn ghost sm" data-a="cmgo" data-c="${c.id}">${ic('send')}Run</button></td></tr>`;
+ const card=c=>`<a class="bc" href="#cmp-${c.id}"><div class="r1"><span class="av">${ic('mega')}</span><span style="flex:1;min-width:0"><b>${esc(c.name)}</b><br><span class="small mute">${c.ch.map(k=>CH[k][0]).join(', ')}</span></span></div><div class="r2"><span class="small">${runTxt(lastRun(c))}</span></div></a>`;
+ return `<h1 class="hide">Campaigns</h1><div class="fbar"><p class="small mute" style="flex:1;max-width:62ch">Write a campaign once and reuse it. To send one, pick the guests under <a href="#guests">Guests</a> and press Run campaign.</p><button class="btn fnew" data-a="cmnew">${ic('plus')}<span class="nbl">New template</span></button></div>
+ ${L.length?`<div class="tw resp"><div class="scroll"><table class="cmp"><thead><tr><th>Template</th><th>Channels</th><th>Message</th><th>Last run</th><th>Runs</th><th>Edited</th><th><span class="hide">Run</span></th></tr></thead><tbody>${L.map(row).join('')}</tbody></table></div></div><div class="cards">${L.map(card).join('')}</div>`
+ :`<div class="panel empty">${ic('mega')}<h3>No campaign templates yet</h3><p>Write an offer or a seasonal update once, then send it to any group of guests.</p><button class="btn" data-a="cmnew">${ic('plus')}New template</button></div>`}`;
+};
+A.cmopen=(el,e)=>{if(e?.target.closest('button'))return;go('cmp-'+el.dataset.c)};
+A.cmgo=el=>{U.runTpl=el.dataset.c;go('guests')};
+V.cmp=id=>{
+ if(id==='new'){cmNew();return ''}
+ const c=S.CMP.find(x=>x.id===id);if(!c)return `<div class="empty"><h3>Template not found</h3><a class="btn" href="#campaigns">Back to campaigns</a></div>`;
+ const runs=(c.runs||[]).slice().sort((a,b)=>b.at-a.at);
+ return `<a class="back" href="#campaigns">${ic('left')}Campaigns</a>
+ <div class="ftitle cmh"><div class="ftw"><input type="text" class="ftin" data-i="cmname" value="${esc(c.name)}" aria-label="Template name" placeholder="Template name"></div><span></span>
+  <span class="row" style="gap:4px"><button class="btn ghost sm" data-a="cmdup">${ic('copy')}Duplicate</button><button class="btn quiet sm icon" style="color:var(--bad)" data-a="cmdel" aria-label="Delete template" title="Delete template">${ic('trash')}</button></span></div>
+ <div class="cme"><div>
+  <section class="panel"><div class="row"><span class="stepn">1</span><h2>Channels</h2></div><p class="small mute" style="margin-top:4px">Each guest only gets messages on the channels they’ve ticked.</p><div id="cmchs">${cmChs(c)}</div></section>
+  <section class="panel"><div class="row"><span class="stepn">2</span><h2>Message</h2></div>
+   <label class="field ${c.ch.includes('email')?'':'hide'}" id="cmsubjw" style="margin-top:14px"><span>Email subject</span><input type="text" data-i="cmsubj" value="${esc(c.subj||'')}" placeholder="For example, 20% off your next stay"></label>
+   <label class="field" style="margin-top:14px"><span>Message</span><textarea id="cmbody" data-i="cmbody" style="min-height:190px">${esc(c.body)}</textarea><small id="cmlen">${cmLen(c)}</small></label>
+   <div style="margin-top:8px"><span class="small mute">Insert a detail</span><div class="chips" style="margin-top:6px">${CVARS.map(v=>`<button type="button" class="chip" style="min-height:32px;font-size:13px" data-a="cmvar" data-v="${v}">${v.replace(/_/g,' ')}</button>`).join('')}</div></div></section>
+  ${runs.length?`<section class="panel"><h2>Runs</h2><div class="list" style="margin-top:6px">${runs.map(r=>{const tot=r.res?Object.values(r.res).reduce((s,x)=>s+x.n,0):0,read=r.res?Object.values(r.res).reduce((s,x)=>s+x.read,0):0;return `<div class="row" style="padding:10px 0;flex-wrap:nowrap;gap:12px"><span style="flex:1;min-width:0"><b style="font-weight:600">${r.st==='scheduled'?'Scheduled for '+ft(r.at):'Sent '+ft(r.at)}</b><br><span class="small mute">${r.n} guest${r.n===1?'':'s'} · ${esc(r.audTxt||'')}</span></span>${r.st==='sent'?`<span class="small" style="text-align:right">${tot} message${tot===1?'':'s'}<br><span class="mute">${tot?Math.round(read/tot*100):0}% read</span></span>`:`<button class="btn quiet sm" data-a="cmunrun" data-r="${r.id}">Cancel</button>`}</div>`}).join('')}</div><p class="xs mute" style="margin-top:6px">Sample numbers. Nothing is really sent in this prototype.</p></section>`:''}
+ </div><div class="cmpv"><div id="cmpvh">${cmPvHead(c)}</div><div class="phone"><div class="pi" id="cmpv">${cmPreview(c)}</div></div></div></div>
+ <div class="reviewbar" id="cmbar">${cmBar(c)}</div>`;
+};
+const cmAudTxt=f=>{const parts=Object.keys(afLab).map(k=>afLab[k](f)).filter(Boolean);return parts.length?parts.join(', '):'All guests'};
+function cmChs(c){
+ return `<div class="chs" style="margin-top:12px" role="group" aria-label="Channels">${Object.entries(CH).map(([k,[l,i]])=>{const on=c.ch.includes(k),n=S.G.filter(g=>g.ch?.[k]).length;return `<button type="button" class="ch" data-a="cmch" data-k="${k}" aria-pressed="${on}">${ic(i)}${l}<span class="xs mute" style="font-weight:500">${n} guests ticked</span></button>`}).join('')}</div>`}
+const cmLen=c=>{const n=(c.body||'').length;return `${n} characters${c.ch.includes('sms')?` · ${n<=160?1:Math.ceil(n/153)} SMS per guest`:''}`};
+function cmBar(c){return `<div style="flex:1;min-width:200px"><b>${c.fresh?'New template':'Template'}</b><br><span class="small mute">${c.ch.length?c.ch.map(k=>CH[k][0]).join(', '):'Pick at least one channel'}</span></div>
+ <button class="btn ghost" data-a="cmsave">Save</button><button class="btn" data-a="cmsaverun">${ic('send')}Save and pick guests</button>`}
+function cmPvHead(c){const ch=c.ch.includes(U.cmpc)?U.cmpc:c.ch[0],R=S.G.filter(g=>ch&&g.ch?.[ch]),i=R.length?((U.cmpi||0)%R.length+R.length)%R.length:0;
+ return `<div class="row" style="margin-bottom:8px"><b style="flex:1">Preview</b>${c.ch.length>1?`<div class="seg">${c.ch.map(k=>`<button data-a="cmpc" data-k="${k}" aria-pressed="${k===ch}">${CH[k][0]}</button>`).join('')}</div>`:''}</div>
+ ${R.length?`<div class="row small mute" style="margin-bottom:8px;flex-wrap:nowrap"><span style="flex:1">As ${esc(R[i].name)} sees it</span><button class="btn quiet sm icon" data-a="cmpi" data-d="-1" aria-label="Previous guest">${ic('left')}</button><button class="btn quiet sm icon" data-a="cmpi" data-d="1" aria-label="Next guest">${ic('right')}</button></div>`:''}`}
+function cmPreview(c,g0,ch0){
+ const ch=ch0||(c.ch.includes(U.cmpc)?U.cmpc:c.ch[0]);if(!ch)return `<div class="gb mute small" style="justify-content:center;text-align:center">Pick a channel to see a preview.</div>`;
+ const R=S.G.filter(g=>g.ch?.[ch]),g=g0||(R.length?R[((U.cmpi||0)%R.length+R.length)%R.length]:S.G[0]);
+ const txt=c.body.trim()?esc(cfill(c.body,g)).replace(/\n/g,'<br>'):'<span class="mute">Your message appears here.</span>',br=S.ws.brand;
+ if(ch==='whatsapp')return `<div class="wap"><div class="wah"><span class="av">${ini(br)}</span><span><b>${esc(br)}</b><small>Business account</small></span></div><div class="wab"><div class="wam">${txt}<small>10:30 AM</small></div></div></div>`;
+ if(ch==='sms')return `<div class="smp"><div class="smh"><span class="av">${ic('sms')}</span><b>${esc(br.replace(/[^a-z]/gi,'').toUpperCase().slice(0,6))}</b><small>Text message</small></div><div class="smb"><div class="smm">${txt}</div><small class="xs mute">Today 10:30 AM</small></div></div>`;
+ return `<div class="emp"><div class="emh"><b class="ems">${esc(cfill(c.subj||'',g))||'<span class="mute">No subject yet</span>'}</b><div class="row" style="gap:10px;margin-top:10px;flex-wrap:nowrap">${S.ws.logo?`<img class="emav" src="${S.ws.logo}" alt="">`:`<span class="emav">${ini(br)}</span>`}<span class="small" style="min-width:0"><b>${esc(br)}</b><br><span class="mute">to ${esc(g.email||'guest')}</span></span></div></div><div class="emb">${txt}</div><div class="emf">You’re getting this because you stayed with ${esc(br)}. <u>Unsubscribe</u></div></div>`;
+}
+function cmRefresh(){const c=curCmp();const set=(s,h)=>{const e=$(s);if(e)e.innerHTML=h};
+ set('#cmchs',cmChs(c));set('#cmpvh',cmPvHead(c));set('#cmpv',cmPreview(c));set('#cmbar',cmBar(c));set('#cmlen',cmLen(c));$('#cmsubjw')?.classList.toggle('hide',!c.ch.includes('email'))}
+const cmTouch=c=>{c.upd=Date.now();save()};
+I.cmname=el=>{const c=curCmp();c.name=el.value;cmTouch(c)};
+I.cmbody=el=>{const c=curCmp();c.body=el.value;cmTouch(c);$('#cmpv').innerHTML=cmPreview(c);$('#cmlen').innerHTML=cmLen(c)};
+I.cmsubj=el=>{const c=curCmp();c.subj=el.value;cmTouch(c);$('#cmpv').innerHTML=cmPreview(c)};
+A.cmvar=el=>{const ta=$('#cmbody'),s=ta.selectionStart,e=ta.selectionEnd,ins=`{{${el.dataset.v}}}`;ta.value=ta.value.slice(0,s)+ins+ta.value.slice(e);ta.focus();ta.selectionStart=ta.selectionEnd=s+ins.length;I.cmbody(ta)};
+A.cmch=el=>{const c=curCmp(),k=el.dataset.k;c.ch=c.ch.includes(k)?c.ch.filter(x=>x!==k):[...c.ch,k].sort((a,b)=>Object.keys(CH).indexOf(a)-Object.keys(CH).indexOf(b));if(c.ch.includes(k))U.cmpc=k;cmTouch(c);cmRefresh()};
+A.cmpc=el=>{U.cmpc=el.dataset.k;U.cmpi=0;cmRefresh()};
+A.cmpi=el=>{U.cmpi=(U.cmpi||0)+ +el.dataset.d;cmRefresh()};
+const cmCheck=c=>{if(!c.ch.length)return 'Pick at least one channel';if(!c.body.trim()||c.body.trim()==='Hi {{first_name}},')return 'Write the message first';if(c.ch.includes('email')&&!(c.subj||'').trim())return 'Add an email subject';return ''};
+function cmSaveT(c){const err=cmCheck(c);if(err){toast(err);return false}if(!c.name.trim()||c.name==='Untitled template')c.name=c.body.replace(/\{\{\w+\}\}/g,'').replace(/^[\s,]*hi[\s,]*/i,'').trim().split(/[.!:\n]/)[0].split(' ').reduce((a,w)=>(a+' '+w).length<=40?(a?a+' '+w:w):a,'')||'Untitled template';delete c.fresh;cmTouch(c);return true}
+A.cmsave=()=>{const c=curCmp();if(!cmSaveT(c))return;
+ modal('Template saved',`<p>“${esc(c.name)}” is ready. Choose who gets it: filter or tick guests, then run it now or schedule it.</p>`,`<button class="btn ghost" id="cmlater">Later</button><button class="btn" id="cmpick">${ic('users')}Choose guests</button>`);
+ $('#cmlater').onclick=()=>{closeModal();go('campaigns')};$('#cmpick').onclick=()=>{closeModal();U.runTpl=c.id;go('guests')}};
+A.cmsaverun=()=>{const c=curCmp();if(!cmSaveT(c))return;U.runTpl=c.id;go('guests');toast('Template saved. Now pick the guests.')};
+A.cmunrun=el=>{const c=curCmp(),i=c.runs.findIndex(r=>r.id===el.dataset.r);if(i<0)return;const r=c.runs.splice(i,1)[0];cmTouch(c);render();toast('Scheduled run cancelled',()=>{c.runs.splice(i,0,r);save();render()})};
+A.cmdel=()=>{const c=curCmp();confirmBox('Delete this template?','Its run history is removed too. Guests keep the messages they got.','Delete template',()=>{const i=S.CMP.indexOf(c);S.CMP.splice(i,1);save();go('campaigns');toast('Template deleted',()=>{S.CMP.splice(i,0,c);save();render()})})};
+A.cmdup=()=>{const c=curCmp(),n={...JSON.parse(JSON.stringify(c)),id:uid('c'),name:'Copy of '+c.name,created:Date.now(),runs:[]};delete n.upd;S.CMP.unshift(n);save();go('cmp-'+n.id);toast('Template copied')};
+
+// run a campaign from Guests
+function runAudience(){const sel=U.gsel.length;const L=sel?S.G.filter(g=>U.gsel.includes(g.id)):S.G.filter(g=>gMatch(g,U.gf));return {L,txt:sel?'Hand-picked':cmAudTxt(U.gf)}}
+function runModal(L,txt){
+ if(!L.length){toast('No guests to send to. Change the filters first.');return}
+ let tid=S.CMP.some(c=>c.id===U.runTpl)?U.runTpl:null,chs=null,when='now';
+ const d0=new Date(Date.now()+24*H);
+ const body=()=>{const c=S.CMP.find(x=>x.id===tid);if(c&&!chs)chs=[...c.ch];
+  const r=c?cmReach({ch:chs},L):null,g=c?(L.find(g=>chs.some(k=>g.ch?.[k]))||L[0]):null,pch=c?chs.find(k=>g.ch?.[k])||chs[0]:null;
+  return `<div class="msgp small row" style="padding:10px 14px;flex-wrap:nowrap"><span>${ic('users')}</span><span style="flex:1;min-width:0"><b>${L.length} guest${L.length>1?'s':''}</b> · ${esc(txt)}</span></div>
+  <div class="field" style="margin-top:16px"><span>Template</span><div class="tpl-l">${S.CMP.map(t=>`<button type="button" class="tpl-o" data-t="${t.id}" aria-pressed="${t.id===tid}"><span class="pck ms">${t.id===tid?ic('check'):''}</span><span style="flex:1;min-width:0"><b>${esc(t.name)}</b><br><span class="small mute trunc1">${esc(cfill(t.body,L[0]).replace(/\s+/g,' '))}</span></span><span class="chi">${t.ch.map(k=>`<span class="on">${ic(CH[k][1])}</span>`).join('')}</span></button>`).join('')}<button type="button" class="tpl-o tpl-new" data-new>${ic('plus')}<b>New template</b></button></div></div>
+  ${c?`<div class="field" style="margin-top:16px"><span>Send with</span><div class="chs" role="group" aria-label="Channels">${c.ch.map(k=>`<button type="button" class="ch" data-rch="${k}" aria-pressed="${chs.includes(k)}">${ic(CH[k][1])}${CH[k][0]}<span class="xs mute" style="font-weight:500">${L.filter(g=>g.ch?.[k]).length} of ${L.length} can receive</span></button>`).join('')}</div>${chs.length&&r.none?`<small>${r.none} guest${r.none>1?'s have':' has'} none of these channels ticked and will be skipped.</small>`:''}</div>
+  ${pch?`<div class="field" style="margin-top:16px"><span>Preview for ${esc(g.name)} on ${CH[pch][0]}</span><div class="msgp small" style="max-height:150px;overflow:auto;white-space:pre-wrap">${esc((pch==='email'&&c.subj?cfill(c.subj,g)+'\n\n':'')+cfill(c.body,g))}</div></div>`:''}
+  <div class="field" style="margin-top:16px"><span>When</span><div class="seg" role="group"><button type="button" data-when="now" aria-pressed="${when==='now'}">Send now</button><button type="button" data-when="later" aria-pressed="${when==='later'}">Schedule</button></div>
+  ${when==='later'?`<div class="grid g2" style="margin-top:10px"><label class="field"><span>Date</span><input type="date" id="rsd" min="${ds(TODAY)}" value="${ds(d0)}"></label><label class="field"><span>Time</span><select id="rst">${Array.from({length:30},(_,i)=>{const h=7+Math.floor(i/2),mm=i%2?'30':'00',v=`${pad(h)}:${mm}`;return `<option value="${v}" ${v==='10:00'?'selected':''}>${h%12||12}:${mm} ${h<12?'AM':'PM'}</option>`}).join('')}</select></label></div>`:''}</div>`:''}`};
+ const foot=()=>{const c=S.CMP.find(x=>x.id===tid),r=c?cmReach({ch:chs},L):null;return `<span class="small mute" style="margin-right:auto">${c?`${r.total} message${r.total===1?'':'s'}`:'Pick a template'}</span><button class="btn ghost" data-a="close">Cancel</button><button class="btn" id="rgo" ${c&&r.total?'':'disabled'}>${when==='now'?ic('send')+'Send now':ic('clock')+'Schedule'}</button>`};
+ const d=modal('Run campaign','<div id="rmb"></div>','<div id="rmf" class="row" style="flex:1;gap:8px"></div>');
+ const draw=()=>{const sd=$('#rsd')?.value,st=$('#rst')?.value;$('#rmb').innerHTML=body();$('#rmf').innerHTML=foot();if(sd&&$('#rsd')){$('#rsd').value=sd;$('#rst').value=st}};
+ draw();
+ d.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.t){tid=t.dataset.t;chs=null;U.runTpl=tid;draw();return}
+  if(t.hasAttribute('data-new')){closeModal();cmNew();return}
+  if(t.dataset.rch){const k=t.dataset.rch;chs=chs.includes(k)?chs.filter(x=>x!==k):[...chs,k];draw();return}
+  if(t.dataset.when){when=t.dataset.when;draw();return}
+  if(t.id==='rgo'){const c=S.CMP.find(x=>x.id===tid),r=cmReach({ch:chs},L);let at=Date.now();
+   if(when==='later'){const [hh,mm]=$('#rst').value.split(':'),dd=pd($('#rsd').value||ds(TODAY));dd.setHours(+hh,+mm);at=dd.getTime();if(at<Date.now()){toast('Pick a time in the future');return}}
+   const run={id:uid('r'),st:when==='now'?'sent':'scheduled',at,n:L.length-r.none,ids:L.map(g=>g.id),ch:[...chs],audTxt:txt};
+   if(when==='now'){run.res={};chs.forEach(k=>run.res[k]={n:r[k],read:Math.round(r[k]*[.9,.75,.45][Object.keys(CH).indexOf(k)])})}
+   (c.runs=c.runs||[]).push(run);cmTouch(c);closeModal();U.gsel=[];U.runTpl=null;render();
+   toast(when==='now'?`“${c.name}” sent to ${run.n} guest${run.n===1?'':'s'}`:`“${c.name}” scheduled for ${ft(at)}`)}});
+}
+A.cmrun=()=>{const {L,txt}=runAudience();runModal(L,txt)};
+A.gcmp=el=>{const g=guest(el.dataset.g);runModal([g],g.name)};
+A.runx=()=>{U.runTpl=null;render()};
+
+// ---------- mobile "More" menu ----------
+A.more=el=>{if(U.popA===el.id&&$('.pop')){closePop();return}const r=navKey(route()),P=pop(el,'More','');
+ P.set(`<div class="plist">${NAV.filter(([k])=>!TABS.includes(k)).map(([k,l,i])=>`<a href="#${k}" class="${r===k?'cur':''}" style="display:flex;gap:10px;align-items:center">${ic(i)}<span class="pl">${l}</span></a>`).join('')}</div>`);
+ P.pb.onclick=e=>{if(e.target.closest('a'))closePop()}};
+
+// ---------- data for CRM (added to older saved data too) ----------
+function crmInit(){
+ const GD={g1:['Male','31–45'],g2:['Female','18–30'],g3:['Male','31–45'],g4:['Male','46–60'],g5:['Female','31–45'],g6:['Male','18–30'],g7:['Female','31–45'],g8:['Male','18–30'],g9:['Female','18–30'],g10:['Male','46–60'],g11:['Female','31–45'],g12:['Male','46–60']};
+ S.G.forEach((g,i)=>{
+  if(g.gender==null){const d=GD[g.id];const lb=S.B.find(b=>b.g===g.id&&b.party[0]?.lead);g.gender=d?d[0]:lb?.party[0].gender||'';g.age=d?d[1]:(lb&&lb.party[0].age!=='—'?lb.party[0].age:'')}
+  if(!g.ch)g.ch={whatsapp:!!g.phone,sms:!!g.phone&&i%3!==1,email:!!g.email&&i%4!==2};
+  if(!g.tags)g.tags=[];
+ });
+ S.B.forEach(b=>{if(b.note==null)b.note=''});
+ if(S.FBF&&S.FBF.rmsg==null)S.FBF.rmsg='Hi {{guest_name}}, just a gentle reminder from {{property}}. If you have 2 minutes, we would love to hear how your stay went: {{feedback_link}}\n\nThank you,\n{{host_name}}';
+ if(!S.FBF){
+  S.G.forEach(g=>{if(!g.pref)return;const st=stays(g.id),t=ds(TODAY),b=st.find(x=>x.a<=t)||st[0];if(b&&!b.note)b.note=g.pref});
+  S.FBF={title:'How was your stay?',intro:'Thank you for staying with us. Two minutes of feedback helps us host better.',
+   fields:[{id:'q1',t:'stars',l:'Overall experience',req:true},{id:'q2',t:'stars',l:'Cleanliness',req:false},{id:'q3',t:'stars',l:'Host and communication',req:false},{id:'q4',t:'para',l:'What did you love, and what could we do better?',req:false}],
+   thanks:'Thank you! We hope to host you again soon.',review:{on:true,min:4,url:'https://g.page/r/aarya-stays/review'},
+   msg:'Hi {{guest_name}}, thank you for staying at {{property}}! How was it? Tell us in under 2 minutes: {{feedback_link}}\n\nWarm regards,\n{{host_name}}',rmsg:'Hi {{guest_name}}, just a gentle reminder from {{property}}. If you have 2 minutes, we would love to hear how your stay went: {{feedback_link}}\n\nThank you,\n{{host_name}}',auto:{on:false,hrs:4,ch:'whatsapp'}};
+  const R=(id,req,list)=>{const b=bk(id);if(!b)return;b.fbReq={at:Date.now()-req*H,ch:'whatsapp'};b.log.push({at:b.fbReq.at,t:'Feedback request sent on WhatsApp'});
+   b.fb=list.map(([name,o,c,h,t,hrs])=>{b.log.push({at:Date.now()-hrs*H,t:'Feedback received from '+name});return {id:uid('r'),name,at:Date.now()-hrs*H,ans:{q1:o,q2:c,q3:h,...(t?{q4:t}:{})}}});b.log.sort((a,b)=>a.at-b.at)};
+  R('hb2049',20,[['Kabir Malhotra',5,5,5,'Gorgeous villa, and the team remembered our anniversary. The pool was spotless.',10],['Tara Malhotra',4,4,5,'',8]]);
+  R('hb2048',130,[['Sana Qureshi',4,3,5,'Lovely stay. One bathroom tap was leaking.',100]]);
+  R('hb2047',820,[]);
+  R('hb2046',1360,[['Kabir Malhotra',5,5,4,'Perfect for a work trip. Fast Wi-Fi.',1300]]);
+  R('hb2045',1700,[]);
+  R('hb2044',2780,[['Aarav Mehta',3,3,4,'Good location, but the AC in the second bedroom was noisy.',2700]]);
+ }
+ if(!S._fbdue){S._fbdue=1;const src=S.B.find(b=>b.id==='hb2048');const g=S.G.find(x=>x.id==='g5');if(src&&g&&!S.B.some(b=>b.id==='hb2041')){const b=JSON.parse(JSON.stringify(src));Object.assign(b,{id:'hb2041',p:'p4',g:'g5',n:2,a:day(-4),d:day(-2),src:'Booking.com',ref:'4417700012',amt:9600,note:'',code:'K7Q2MD'});delete b.fb;delete b.fbReq;b.party=b.party.slice(0,2);b.party[0].name=g.name;b.log=[{at:Date.now()-100*H,t:'Booking created'},{at:Date.now()-96*H,t:'Check-in link sent on WhatsApp'},{at:Date.now()-60*H,t:'Check-in accepted'}];S.B.push(b)}}
+ if(!S.CMP){
+  S.CMP=[{id:'c1',name:'Monsoon weekends at Palm Grove',created:Date.now()-14*24*H,ch:['whatsapp','email'],subj:'Monsoon weekends at Palm Grove, 20% off',body:'Hi {{first_name}}, the monsoon has turned Alibaug green again. Stay any weekend this month at Palm Grove Villa and get 20% off when you book direct.\n\nJust reply to this message to book.\n{{host_name}}, {{brand}}',runs:[]},
+   {id:'c2',name:'New Year for our regulars',created:Date.now()-2*24*H,upd:Date.now()-5*H,ch:['whatsapp'],subj:'',body:'Hi {{first_name}}, we’d love to have you back for New Year. Bohemian 3BHK in Assagao has a few nights left between 29 Dec and 2 Jan, and returning guests get a late checkout on us.\n\n{{host_name}}',runs:[]}];
+  const c=S.CMP[0],L=S.G.filter(g=>stays(g.id).some(b=>b.p==='p3')),r=cmReach(c,L);
+  c.runs.push({id:'r1',st:'sent',at:Date.now()-12*24*H,n:L.length-r.none,ids:L.map(g=>g.id),ch:[...c.ch],audTxt:'Stayed at Palm Grove Villa',res:{whatsapp:{n:r.whatsapp,read:Math.max(0,r.whatsapp-1)},email:{n:r.email,read:Math.floor(r.email/2)}}});
+ }
+ S.CMP.forEach(c=>{if(c.runs)return;c.runs=[];if(c.st==='sent'||c.st==='scheduled')c.runs.push({id:uid('r'),st:c.st,at:c.at||Date.now(),n:c.n||0,ch:[...c.ch],audTxt:c.audTxt||cmAudTxt(c.aud||AF0()),res:c.res});['st','at','n','res','aud','audTxt'].forEach(k=>delete c[k])});
+}
+crmInit();save();loadPrefs();
+
 render();
 }</script>
 </body></html>
