@@ -2046,10 +2046,11 @@ A.fbreqsel=()=>fbReqModal(U.fbsel);
 function fbReqModal(ids){
  const L=ids.map(bk).filter(Boolean);if(!L.length)return;const one=L.length===1?L[0]:null;let ch=S.FBF.auto.ch||'whatsapp';
  const reach=k=>L.filter(b=>{const g=guest(b.g);return k==='email'?g.email:g.phone}).length;
- modal(one?(one.fbReq?'Remind about feedback':'Request feedback'):`Request feedback from ${L.length} stays`,`
+ const allRe=L.every(b=>b.fbReq),someRe=L.some(b=>b.fbReq),tpl=allRe?S.FBF.rmsg:S.FBF.msg;
+ modal(one?(one.fbReq?'Remind about feedback':'Request feedback'):allRe?`Remind ${L.length} stays about feedback`:`Request feedback from ${L.length} stays`,`
   ${one?`<div class="linkbox"><code>${fblink(one)}</code><a class="btn quiet sm" href="#feedback-${one.code}">${ic('eye')}Preview</a></div><small class="xs mute" style="display:block;margin-top:6px">One link per booking. ${esc(guest(one.g).name.split(' ')[0])} can forward it to everyone in the party.</small>`:`<p class="small mute">Each lead guest gets their own booking’s link. They can forward it to their party.</p><div class="msgp small" style="margin-top:10px;max-height:120px;overflow:auto">${L.map(b=>`${esc(guest(b.g).name)} · ${esc(prop(b.p).name)}, out ${fd(b.d)}`).join('<br>')}</div>`}
   <div class="field" style="margin-top:16px"><span>Send with</span><div class="chs" role="group" aria-label="Channel">${Object.entries(CH).map(([k,[l,i]])=>`<button type="button" class="ch" data-fch="${k}" aria-pressed="${k===ch}">${ic(i)}${l}<span class="xs mute" style="font-weight:500">${one?esc(k==='email'?(guest(one.g).email||'No email'):(guest(one.g).phone||'No phone')):reach(k)+' of '+L.length+' reachable'}</span></button>`).join('')}</div></div>
-  <label class="field" style="margin-top:16px"><span>Message</span><textarea id="fbmt" style="min-height:150px">${esc(fill(S.FBF.msg,L[0],{feedback_link:'https://'+fblink(L[0])}))}</textarea>${one?'':`<small>Shown for ${esc(guest(L[0].g).name)}. Names and links change for each guest.</small>`}</label>`,
+  <label class="field" style="margin-top:16px"><span>Message</span><textarea id="fbmt" style="min-height:150px" ${one?'':'readonly'}>${esc(fill(tpl,L[0],{feedback_link:'https://'+fblink(L[0])}))}</textarea>${one?`<small>${one.fbReq?'Reminder message':'First request message'}. Edit the default in Feedback › Sending.</small>`:`<small>Shown for ${esc(guest(L[0].g).name)}. Names and links change for each guest.${someRe&&!allRe?' Guests who were already asked get the reminder message instead.':''}</small>`}</label>`,
   `${one?`<a id="fbwa" class="btn quiet" href="#" target="_blank" rel="noopener">${ic('wa')}Open in WhatsApp</a>`:''}<span class="sp"></span><button class="btn ghost" data-a="close">Cancel</button><button class="btn" id="fbgo">${ic('send')}Send${L.length>1?' to '+L.length:''}</button>`);
  const wa=()=>{const a=$('#fbwa');if(!a)return;a.href=`https://wa.me/${guest(one.g).phone.replace(/\D/g,'')}?text=${encodeURIComponent($('#fbmt').value)}`;a.classList.toggle('hide',ch!=='whatsapp')};wa();$('#fbmt').oninput=wa;
  $$('[data-fch]').forEach(x=>x.onclick=()=>{ch=x.dataset.fch;$$('[data-fch]').forEach(y=>y.setAttribute('aria-pressed',y===x));wa()});
@@ -2089,17 +2090,18 @@ A.fbqmv=el=>{const L=S.FBF.fields,i=L.findIndex(f=>f.id===el.dataset.q),j=i+ +el
 A.fbqdel=el=>{const L=S.FBF.fields;if(L.length<2){toast('Keep at least one question');return}const i=L.findIndex(f=>f.id===el.dataset.q),x=L.splice(i,1)[0];save();render();toast('Question removed',()=>{L.splice(i,0,x);save();render()})};
 A.fbqadd=el=>{const t=el.dataset.t,x={id:uid('q'),t,l:t==='stars'?'How would you rate…':t==='short'?'':'Anything else you’d like to tell us?',req:false};S.FBF.fields.push(x);save();render();setTimeout(()=>{const i=$(`[data-i=fbql][data-q="${x.id}"]`);i?.focus();i?.select()},30)};
 // feedback sending settings
-function fbSend(){const F=S.FBF,a=F.auto,sb=fbList()[0]||S.B[0];
- return `<div class="grid exw"><div class="panel"><h2>Request message</h2><p class="small mute" style="margin-top:4px">Sent with the feedback link when you request feedback.</p>
-  <textarea id="fbmsg" data-i="fbmsg" style="margin-top:12px;min-height:170px">${esc(F.msg)}</textarea>
+function fbSend(){const F=S.FBF,a=F.auto,sb=fbList()[0]||S.B[0],mk=U.fbmk||'msg';
+ return `<div class="grid exw"><div class="panel"><div class="row" style="gap:12px;flex-wrap:wrap"><h2 style="flex:1">Messages</h2><div class="seg" role="group" aria-label="Which message"><button aria-pressed="${mk==='msg'}" data-a="fbmk" data-k="msg">First request</button><button aria-pressed="${mk==='rmsg'}" data-a="fbmk" data-k="rmsg">Reminder</button></div></div><p class="small mute" style="margin-top:4px">${mk==='msg'?'Sent with the feedback link the first time you ask a guest.':'Sent when you ask again a guest who already got the link.'}</p>
+  <textarea id="fbmsg" data-i="fbmsg" style="margin-top:12px;min-height:170px">${esc(F[mk])}</textarea>
   <div style="margin-top:8px"><span class="small mute">Insert a detail</span><div class="chips" style="margin-top:6px">${['guest_name','property','feedback_link','host_name','brand'].map(v=>`<button type="button" class="chip" style="min-height:32px;font-size:13px" data-a="fbvar" data-v="${v}">${v.replace(/_/g,' ')}</button>`).join('')}</div></div>
   <h2 style="margin-top:26px">Automatic requests</h2>
   <div class="setrow" style="padding-bottom:0"><div><b>Send after checkout</b><p class="small mute" style="margin-top:2px">Every completed stay gets the request automatically.</p>
    <div class="row" style="margin-top:8px"><select data-c="fbahrs" style="width:auto;min-height:36px;padding:4px 8px" aria-label="When">${[2,4,12,24,48].map(h=>`<option value="${h}" ${a.hrs===h?'selected':''}>${h<24?h+' hours':h/24+' day'+(h>24?'s':'')} after checkout</option>`).join('')}</select><select data-c="fbach" style="width:auto;min-height:36px;padding:4px 8px" aria-label="Channel">${Object.entries(CH).map(([k,[l]])=>`<option value="${k}" ${a.ch===k?'selected':''}>on ${l}</option>`).join('')}</select></div></div>
    <input type="checkbox" class="tog" data-c="fbaon" ${a.on?'checked':''} aria-label="Send feedback requests automatically"></div></div>
- <div><p class="small mute" style="margin-bottom:6px">Preview with ${esc(guest(sb.g).name)}’s stay</p><div class="msgp small" id="fbmpv">${esc(fill(F.msg,sb,{feedback_link:'https://'+fblink(sb)}))}</div></div></div>`;
+ <div><p class="small mute" style="margin-bottom:6px">Preview with ${esc(guest(sb.g).name)}’s stay</p><div class="msgp small" id="fbmpv">${esc(fill(F[mk],sb,{feedback_link:'https://'+fblink(sb)}))}</div></div></div>`;
 }
-I.fbmsg=el=>{S.FBF.msg=el.value;save();const sb=fbList()[0]||S.B[0];$('#fbmpv').textContent=fill(el.value,sb,{feedback_link:'https://'+fblink(sb)})};
+A.fbmk=el=>{U.fbmk=el.dataset.k;render()};
+I.fbmsg=el=>{S.FBF[U.fbmk||'msg']=el.value;save();const sb=fbList()[0]||S.B[0];$('#fbmpv').textContent=fill(el.value,sb,{feedback_link:'https://'+fblink(sb)})};
 A.fbvar=el=>{const ta=$('#fbmsg'),s=ta.selectionStart,e=ta.selectionEnd,ins=`{{${el.dataset.v}}}`;ta.value=ta.value.slice(0,s)+ins+ta.value.slice(e);ta.focus();ta.selectionStart=ta.selectionEnd=s+ins.length;I.fbmsg(ta)};
 C.fbaon=el=>{S.FBF.auto.on=el.checked;save();toast(el.checked?'Automatic requests on':'Automatic requests off')};
 C.fbahrs=el=>{S.FBF.auto.hrs=+el.value;save();toast('Saved')};
@@ -2248,12 +2250,13 @@ function crmInit(){
   if(!g.tags)g.tags=[];
  });
  S.B.forEach(b=>{if(b.note==null)b.note=''});
+ if(S.FBF&&S.FBF.rmsg==null)S.FBF.rmsg='Hi {{guest_name}}, just a gentle reminder from {{property}}. If you have 2 minutes, we would love to hear how your stay went: {{feedback_link}}\n\nThank you,\n{{host_name}}';
  if(!S.FBF){
   S.G.forEach(g=>{if(!g.pref)return;const st=stays(g.id),t=ds(TODAY),b=st.find(x=>x.a<=t)||st[0];if(b&&!b.note)b.note=g.pref});
   S.FBF={title:'How was your stay?',intro:'Thank you for staying with us. Two minutes of feedback helps us host better.',
    fields:[{id:'q1',t:'stars',l:'Overall experience',req:true},{id:'q2',t:'stars',l:'Cleanliness',req:false},{id:'q3',t:'stars',l:'Host and communication',req:false},{id:'q4',t:'para',l:'What did you love, and what could we do better?',req:false}],
    thanks:'Thank you! We hope to host you again soon.',review:{on:true,min:4,url:'https://g.page/r/aarya-stays/review'},
-   msg:'Hi {{guest_name}}, thank you for staying at {{property}}! How was it? Tell us in under 2 minutes: {{feedback_link}}\n\nWarm regards,\n{{host_name}}',auto:{on:false,hrs:4,ch:'whatsapp'}};
+   msg:'Hi {{guest_name}}, thank you for staying at {{property}}! How was it? Tell us in under 2 minutes: {{feedback_link}}\n\nWarm regards,\n{{host_name}}',rmsg:'Hi {{guest_name}}, just a gentle reminder from {{property}}. If you have 2 minutes, we would love to hear how your stay went: {{feedback_link}}\n\nThank you,\n{{host_name}}',auto:{on:false,hrs:4,ch:'whatsapp'}};
   const R=(id,req,list)=>{const b=bk(id);if(!b)return;b.fbReq={at:Date.now()-req*H,ch:'whatsapp'};b.log.push({at:b.fbReq.at,t:'Feedback request sent on WhatsApp'});
    b.fb=list.map(([name,o,c,h,t,hrs])=>{b.log.push({at:Date.now()-hrs*H,t:'Feedback received from '+name});return {id:uid('r'),name,at:Date.now()-hrs*H,ans:{q1:o,q2:c,q3:h,...(t?{q4:t}:{})}}});b.log.sort((a,b)=>a.at-b.at)};
   R('hb2049',20,[['Kabir Malhotra',5,5,5,'Gorgeous villa, and the team remembered our anniversary. The pool was spotless.',10],['Tara Malhotra',4,4,5,'',8]]);
