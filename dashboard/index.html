@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mehmaaan</title>
-<meta name="claude:search" content="A clickable prototype of Mehmaaan, a mobile-first web check-in and guest CRM for homestays and small hotels. Hosts create bookings, share check-in links on WhatsApp, SMS or email, review guest IDs and signatures, manage guest profiles, message templates, properties and a form builder; guests complete check-in on their phone. Deep peacock teal with a pink accent and an arch logo, similar to hotel property management and online check-in tools.">
+<meta name="claude:search" content="A clickable prototype of Mehmaaan, a mobile-first web check-in and guest CRM for homestays and small hotels. Hosts create bookings, share check-in links on WhatsApp, SMS or email, review guest IDs and signatures, manage guest profiles, message templates, properties and a form builder, and build a guest portal in Upsell Studio; guests complete check-in on their phone, then explore the stay and book extras. Deep peacock teal with a pink accent and an arch logo, similar to hotel property management and online check-in tools.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Instrument+Serif:ital@0;1&family=Noto+Sans+Devanagari:wght@500&display=swap" rel="stylesheet">
@@ -60,6 +60,14 @@ svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .av.lg{width:64px;height:64px;font-size:22px}
 .side .av{background:#ffffff1f;color:#fff}
 main{padding:28px clamp(16px,3vw,40px) 64px;max-width:1280px;width:100%}
+main:has(.upw){max-width:none;padding:0}
+.upw iframe{display:block;width:100%;height:100vh;height:100dvh;border:0;background:#F8F7F2}
+.upm{display:none}
+@media (max-width:900px){main:has(.upw){padding:18px 16px 96px}.upw{display:none}.upm{display:block}}
+.stayw{position:fixed;inset:0;background:#F8F7F2}.stayw iframe{width:100%;height:100%;border:0;display:block}
+.stayback{position:fixed;left:12px;bottom:84px;z-index:5;display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 12px;border-radius:99px;background:#1b2a22d9;color:#fff;font-size:13px;font-weight:600;text-decoration:none}.stayback .i{width:16px;height:16px}
+.explore{margin-top:18px;text-align:left;border-radius:14px;overflow:hidden;background:var(--pea);color:var(--on-pea);padding:18px;display:grid;gap:6px}
+.explore b{font-size:17px}.explore p{opacity:.8;font-size:14px;margin:0}.explore .btn{background:var(--on-pea);color:var(--pea);justify-self:start;margin-top:6px}
 .top{display:none}
 .tabbar{display:none}
 .phead{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;margin-bottom:22px}
@@ -873,7 +881,7 @@ const stays=gid=>S.B.filter(b=>b.g===gid&&b.st!=='cancelled').sort((a,b)=>b.a.lo
 // ---------- shell, router, overlays ----------
 const U={bq:'',bs:'all',bp:'all',bw:'upcoming',page:1,open:{},gq:'',gs:'all',mt:'outbox',stab:'profile',form:'f1',fsel:null,dirty:false};
 const A={},I={},C={};// click, input, change handlers
-const NAV=[['overview','Overview','home'],['bookings','Bookings','cal'],['guests','Guests','users','CRM'],['feedback','Feedback','star','CRM'],['campaigns','Campaigns','mega','CRM'],['properties','Properties','bld','Setup'],['forms','Check-in forms','form','Setup'],['workspace','Workspace','gear','Setup']];
+const NAV=[['overview','Overview','home'],['bookings','Bookings','cal'],['upsell','Upsell','zap'],['guests','Guests','users','CRM'],['feedback','Feedback','star','CRM'],['campaigns','Campaigns','mega','CRM'],['properties','Properties','bld','Setup'],['forms','Check-in forms','form','Setup'],['workspace','Workspace','gear','Setup']];
 const TABS=['overview','bookings','guests','campaigns'];
 const route=()=>decodeURIComponent(location.hash.slice(1))||'overview';
 const go=h=>{if('#'+h===location.hash)render();else location.hash=h};
@@ -954,17 +962,18 @@ const V={};// views
 let lastRoute='';
 function render(){
  const r=route();
- if(!S.signedIn&&!/^(signin|signup|checkin-|feedback-)/.test(r)){location.replace('#signin');return}
+ if(!S.signedIn&&!/^(signin|signup|checkin-|feedback-|stay-)/.test(r)){location.replace('#signin');return}
  closeModal();
  let html;
  if(r.startsWith('checkin-'))html=V.guest(r.slice(8));
  else if(r.startsWith('feedback-'))html=V.fbguest(r.slice(9));
+ else if(r.startsWith('stay-'))html=V.stay(r.slice(5));
  else if(r==='signin'||r==='signup')html=V[r]();
  else{
   const [k,...rest]=r.split('-');const arg=rest.join('-');
   if(k==='messages'){location.replace('#bookings');return}
   if(k==='b'&&lastRoute!==r&&!/^(b-|edit-|checkin-)/.test(lastRoute||''))U.bfrom=/^(overview|bookings|p-)/.test(lastRoute||'')?lastRoute:'bookings';
-  const fn={overview:V.overview,bookings:V.bookings,b:()=>V.booking(arg),new:()=>V.bform(null,arg),edit:()=>V.bform(arg),properties:V.properties,p:()=>V.propp(arg),forms:V.forms,workspace:V.workspace,guests:V.guests,g:()=>V.gprof(arg),feedback:V.feedback,campaigns:V.campaigns,cmp:()=>V.cmp(arg)}[k];
+  const fn={overview:V.overview,bookings:V.bookings,b:()=>V.booking(arg),new:()=>V.bform(null,arg),edit:()=>V.bform(arg),properties:V.properties,p:()=>V.propp(arg),forms:V.forms,workspace:V.workspace,guests:V.guests,g:()=>V.gprof(arg),feedback:V.feedback,upsell:V.upsell,campaigns:V.campaigns,cmp:()=>V.cmp(arg)}[k];
   html=shell(fn?fn():`<div class="empty"><h3>That page doesn’t exist</h3><a class="btn" href="#overview">Go to overview</a></div>`);
  }
  $('#app').innerHTML=html;
@@ -1169,7 +1178,7 @@ V.booking=id=>{
    <div><dt>Reference</dt><dd>${esc(b.ref||'—')}</dd></div><div><dt>Amount</dt><dd>${b.amt?inr(b.amt):'—'}</dd></div></dl></section>
   <section class="panel"><div class="row" style="flex-wrap:nowrap"><h2>Notes</h2><span class="sp"></span><a class="small" href="#g-${g.id}">Guest profile</a></div><textarea class="snote" style="margin-top:12px" data-c="bnote" data-b="${b.id}" placeholder="${b.d<ds(TODAY)?'How did the stay go? Anything to remember next time?':'Preferences, requests, occasions'}">${esc(b.note||'')}</textarea><p class="xs mute" style="margin-top:6px">${b.d<ds(TODAY)?'Stay ended. Notes stay on '+esc(g.name.split(' ')[0])+'’s guest profile.':'Only your team sees this. Editable after checkout too.'}</p></section>
   ${b.st!=='cancelled'?`<section class="panel"><h2>Check-in link</h2><div class="linkbox" style="margin-top:12px"><code>${link(b)}</code><button class="btn quiet sm icon" data-a="copylink" data-b="${b.id}" aria-label="Copy link" title="Copy link">${ic('copy')}</button><button class="btn quiet sm icon" data-a="share" data-b="${b.id}" aria-label="Share check-in link" title="Share on WhatsApp, SMS or email">${ic('send')}</button></div>
-   <a class="btn ghost wide" style="margin-top:10px" href="#checkin-${b.code}">${ic('eye')}Open as guest</a></section>`:''}
+   <a class="btn ghost wide" style="margin-top:10px" href="#checkin-${b.code}">${ic('eye')}Open as guest</a><a class="btn ghost wide" style="margin-top:8px" href="#stay-${b.code}">${ic('zap')}Open stay portal</a></section>`:''}
   <section class="panel"><h2>Activity</h2><ul class="tl" style="margin-top:14px">${[...b.log].reverse().map(l=>`<li>${esc(l.t)}<br><span class="xs mute">${ft(l.at)}</span></li>`).join('')}</ul></section>
  </div></div>`;
 };
@@ -1832,7 +1841,8 @@ function doneScreen(b){const p=prop(b.p),left=b.n-b.party.length,last=b.party[b.
   <button class="btn wide" data-a="gstart">${ic('plus')}Add a co-guest now</button>
   <a class="btn ghost wide" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${ic('wa')}Send the link to co-guests</a>
   <button class="btn ghost wide" data-a="gcopy">${ic('copy')}Copy link</button>
-  <button class="btn quiet wide" data-a="glater">They’ll do it later</button></div>`:`<button class="btn ghost wide" data-a="glater">See my booking</button>`}</div>`}
+  <button class="btn quiet wide" data-a="glater">They’ll do it later</button></div>`:`<button class="btn ghost wide" data-a="glater">See my booking</button>`}
+ <div class="explore"><b>While you wait, explore your stay</b><p>Breakfast timings, room upgrades, spa and trek bookings, airport pickups and in-room dining, all on this link.</p><a class="btn" href="#stay-${b.code}">Explore your stay ${ic('right')}</a></div></div>`}
 A.gcopy=()=>{const b=S.B.find(x=>x.code===GU.code);copy('https://'+link(b))};
 A.glater=()=>{GU.scr='welcome';GU.fresh=false;gRender()};
 function statusScreen(b){const p=prop(b.p),left=b.n-b.party.length;
@@ -2207,6 +2217,18 @@ function fbScreen(b,preview){
   <p class="xs mute row" style="justify-content:center;gap:6px">${archMark(18,'var(--mute)')}Feedback by mehmaaan</p></div>
  <div class="gfoot"><button class="btn" data-a="${na||'fgsend'}" ${preview?'tabindex="-1"':''}>Send feedback</button></div>`}
 }
+/* ---------- upsell: Mehmaaan Studio (guest portal builder, studio.html) ---------- */
+V.upsell=()=>`<h1 class="hide">Upsell</h1><div class="upw"><iframe src="studio.html#home" title="Mehmaaan Studio, guest portal builder"></iframe></div>
+ <div class="upm panel empty">${ic('zap')}<h3>Studio needs a bigger screen</h3><p>Build your guest portal on a laptop or desktop. You can still see what guests get on their phone.</p><a class="btn" href="#stay-demo">Open guest portal</a></div>`;
+function stayHandoff(b){
+ try{
+  if(!b){localStorage.removeItem('mehmaaan-studio-guest');return}
+  const g=guest(b.g),t=ds(TODAY);
+  localStorage.setItem('mehmaaan-studio-guest',JSON.stringify({guest:g.name.split(' ')[0],fullName:g.name,checkIn:b.a,checkOut:b.d,guests:b.n,code:b.code,checkedIn:b.party.length>0,stage:b.a>t?'before_arrival':b.d===t?'before_checkout':b.d<t?'after_checkout':'during_stay'}));
+ }catch(e){}
+}
+V.stay=code=>{const b=S.B.find(x=>x.code===code);stayHandoff(b);
+ return `<div class="stayw"><iframe src="studio.html#guest" title="Your stay"></iframe></div>${S.signedIn?`<a class="stayback" href="${b?'#b-'+b.id:'#upsell'}">${ic('left')}Host view</a>`:''}`};
 V.fbguest=code=>{
  const b=S.B.find(x=>x.code===code);if(FG.code!==code)FG={code,ans:{}};
  const bar=`<div class="gbar"><span>Guest view of the feedback form${b?' for '+bno(b.id):''}</span>${S.signedIn?'<a href="#feedback">Back to Feedback</a>':''}</div>`;

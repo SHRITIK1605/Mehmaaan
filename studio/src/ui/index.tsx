@@ -1,0 +1,186 @@
+import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { X, Upload, ImageIcon, Link2 } from 'lucide-react'
+import { cx, readImage } from '../lib'
+
+type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'ghost' | 'quiet' | 'danger' | 'soft'; size?: 'sm' | 'md'; icon?: ReactNode }
+export function Button({ variant = 'primary', size = 'md', icon, className, children, ...rest }: BtnProps) {
+  return (
+    <button
+      {...rest}
+      className={cx(
+        'inline-flex items-center justify-center gap-1.5 rounded-[10px] font-medium transition disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest cursor-pointer',
+        size === 'sm' ? 'h-8 px-3 text-[13px]' : 'h-10 px-4 text-sm',
+        variant === 'primary' && 'bg-forest text-white hover:bg-forest-700 shadow-sm',
+        variant === 'ghost' && 'bg-white text-ink border border-line hover:border-sage hover:bg-cream',
+        variant === 'quiet' && 'text-mute hover:text-ink hover:bg-black/5',
+        variant === 'soft' && 'bg-forest-50 text-forest hover:bg-forest-100',
+        variant === 'danger' && 'bg-white text-red-700 border border-red-200 hover:bg-red-50',
+        className,
+      )}
+    >{icon}{children}</button>
+  )
+}
+
+export function IconBtn({ label, children, className, active, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { label: string; active?: boolean }) {
+  return (
+    <button aria-label={label} title={label} {...rest}
+      className={cx('grid place-items-center size-8 rounded-lg text-mute hover:text-ink hover:bg-black/5 transition cursor-pointer disabled:opacity-40', active && 'bg-forest-50 text-forest', className)}>
+      {children}
+    </button>
+  )
+}
+
+export function Toggle({ on, onChange, label, size = 'md' }: { on: boolean; onChange: (v: boolean) => void; label: string; size?: 'sm' | 'md' }) {
+  return (
+    <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={e => { e.stopPropagation(); onChange(!on) }}
+      className={cx('relative shrink-0 rounded-full transition cursor-pointer', size === 'sm' ? 'h-5 w-9' : 'h-6 w-11', on ? 'bg-forest' : 'bg-[#d9ddd6]')}>
+      <span className={cx('absolute top-0.5 left-0.5 rounded-full bg-white shadow transition', size === 'sm' ? 'size-4' : 'size-5', on && (size === 'sm' ? 'translate-x-4' : 'translate-x-5'))} />
+    </button>
+  )
+}
+
+export function Field({ label, hint, children, error }: { label: string; hint?: string; children: ReactNode; error?: string }) {
+  return (
+    <label className="block">
+      <span className="block text-[12.5px] font-medium text-ink/80 mb-1.5">{label}</span>
+      {children}
+      {error ? <span className="block text-xs text-red-700 mt-1">{error}</span> : hint && <span className="block text-xs text-mute mt-1">{hint}</span>}
+    </label>
+  )
+}
+
+export const inputCls = 'w-full h-9 rounded-[9px] border border-line bg-white px-3 text-sm text-ink placeholder:text-mute/70 focus:border-forest focus:ring-2 focus:ring-forest/15 outline-none transition'
+export function Input(props: React.InputHTMLAttributes<HTMLInputElement>) { return <input {...props} className={cx(inputCls, props.className)} /> }
+export function Textarea(props: React.TextareaHTMLAttributes<HTMLTextAreaElement>) { return <textarea rows={3} {...props} className={cx(inputCls, 'h-auto py-2 resize-y leading-relaxed', props.className)} /> }
+export function Select({ value, onChange, options, className }: { value: string; onChange: (v: string) => void; options: [string, string][]; className?: string }) {
+  return (
+    <select value={value} onChange={e => onChange(e.target.value)} className={cx(inputCls, 'pr-8 appearance-none bg-[url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%2712%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%236b7280%27 stroke-width=%272%27%3E%3Cpath d=%27M6 9l6 6 6-6%27/%3E%3C/svg%3E")] bg-no-repeat bg-[right_10px_center] cursor-pointer', className)}>
+      {options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+    </select>
+  )
+}
+
+export function Segmented<T extends string>({ value, onChange, options, full }: { value: T; onChange: (v: T) => void; options: [T, ReactNode][]; full?: boolean }) {
+  return (
+    <div className={cx('inline-flex rounded-[10px] bg-[#EEEDE6] p-0.5 gap-0.5', full && 'flex w-full')}>
+      {options.map(([v, l]) => (
+        <button key={v} type="button" onClick={() => onChange(v)} aria-pressed={value === v}
+          className={cx('h-8 px-3 rounded-[8px] text-[13px] font-medium inline-flex items-center justify-center gap-1.5 transition cursor-pointer', full && 'flex-1', value === v ? 'bg-white text-ink shadow-sm' : 'text-mute hover:text-ink')}>{l}</button>
+      ))}
+    </div>
+  )
+}
+
+export function Modal({ title, onClose, children, footer, wide }: { title: string; onClose: () => void; children: ReactNode; footer?: ReactNode; wide?: boolean }) {
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h)
+  }, [onClose])
+  return (
+    <div className="fixed inset-0 z-50 grid place-items-center bg-[#1b2a22]/40 backdrop-blur-[2px] p-4 anim-fade" onMouseDown={e => e.target === e.currentTarget && onClose()}>
+      <div role="dialog" aria-modal="true" aria-label={title} className={cx('w-full bg-white rounded-2xl shadow-2xl max-h-[90vh] flex flex-col anim-pop', wide ? 'max-w-2xl' : 'max-w-md')}>
+        <header className="flex items-center gap-3 px-6 pt-5 pb-3"><h2 className="text-lg font-semibold text-ink flex-1">{title}</h2><IconBtn label="Close" onClick={onClose}><X size={18} /></IconBtn></header>
+        <div className="px-6 pb-5 overflow-y-auto">{children}</div>
+        {footer && <footer className="px-6 py-4 border-t border-line flex justify-end gap-2">{footer}</footer>}
+      </div>
+    </div>
+  )
+}
+
+/** Small anchored menu; closes on outside click. */
+export function Menu({ trigger, children, align = 'left', width = 240 }: { trigger: (open: boolean, toggle: () => void) => ReactNode; children: (close: () => void) => ReactNode; align?: 'left' | 'right'; width?: number }) {
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const h = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false) }
+    const k = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    document.addEventListener('mousedown', h); document.addEventListener('keydown', k)
+    return () => { document.removeEventListener('mousedown', h); document.removeEventListener('keydown', k) }
+  }, [open])
+  return (
+    <div className="relative" ref={ref}>
+      {trigger(open, () => setOpen(o => !o))}
+      {open && (
+        <div style={{ width }} className={cx('absolute z-40 mt-1.5 rounded-xl bg-white border border-line shadow-xl p-1.5 anim-pop', align === 'right' ? 'right-0' : 'left-0')}>
+          {children(() => setOpen(false))}
+        </div>
+      )}
+    </div>
+  )
+}
+export function MenuItem({ icon, children, onClick, danger, active }: { icon?: ReactNode; children: ReactNode; onClick: () => void; danger?: boolean; active?: boolean }) {
+  return (
+    <button onClick={onClick} className={cx('w-full flex items-center gap-2.5 px-2.5 h-9 rounded-lg text-sm text-left cursor-pointer', danger ? 'text-red-700 hover:bg-red-50' : 'text-ink hover:bg-cream', active && 'bg-forest-50 text-forest font-medium')}>
+      {icon}<span className="flex-1 truncate">{children}</span>
+    </button>
+  )
+}
+
+export function ImageField({ value, onChange, label = 'Image' }: { value?: string; onChange: (v: string) => void; label?: string }) {
+  const [url, setUrl] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const file = useRef<HTMLInputElement>(null)
+  return (
+    <div>
+      <span className="block text-[12.5px] font-medium text-ink/80 mb-1.5">{label}</span>
+      <div className="flex gap-3 items-start">
+        <div className="size-16 rounded-[10px] bg-cream border border-line overflow-hidden shrink-0 grid place-items-center">
+          {value ? <img src={value} alt="" className="size-full object-cover" onError={e => (e.currentTarget.style.opacity = '0')} /> : <ImageIcon size={18} className="text-mute" />}
+        </div>
+        <div className="flex-1 min-w-0 space-y-1.5">
+          <div className="flex gap-1.5 flex-wrap">
+            <Button size="sm" variant="ghost" type="button" icon={<Upload size={14} />} onClick={() => file.current?.click()}>{busy ? 'Uploading…' : 'Upload'}</Button>
+            <Button size="sm" variant="quiet" type="button" icon={<Link2 size={14} />} onClick={() => setUrl(u => !u)}>URL</Button>
+            {value && <Button size="sm" variant="quiet" type="button" onClick={() => onChange('')}>Remove</Button>}
+          </div>
+          {url && <Input placeholder="https://images.unsplash.com/…" defaultValue={value?.startsWith('data:') ? '' : value} onBlur={e => e.target.value && onChange(e.target.value)} />}
+        </div>
+      </div>
+      <input ref={file} type="file" accept="image/*" hidden onChange={async e => {
+        const f = e.target.files?.[0]; if (!f) return
+        setBusy(true)
+        try { onChange(await readImage(f)) } finally { setBusy(false); e.target.value = '' }
+      }} />
+    </div>
+  )
+}
+
+export function ColorField({ label, value, onChange, swatches, allowDefault }: { label: string; value: string; onChange: (v: string) => void; swatches?: string[]; allowDefault?: boolean }) {
+  return (
+    <div>
+      <span className="block text-[12.5px] font-medium text-ink/80 mb-1.5">{label}</span>
+      <div className="flex items-center gap-2 flex-wrap">
+        <label className="relative size-9 rounded-[9px] border border-line overflow-hidden cursor-pointer shrink-0" style={{ background: value || 'repeating-conic-gradient(#eee 0 25%, #fff 0 50%) 0 0/10px 10px' }}>
+          <input type="color" value={value || '#ffffff'} onChange={e => onChange(e.target.value)} className="absolute inset-0 opacity-0 cursor-pointer" aria-label={label} />
+        </label>
+        <Input value={value} placeholder={allowDefault ? 'Default' : ''} onChange={e => onChange(e.target.value)} className="w-24 font-mono text-[13px] uppercase" />
+        {swatches?.map(s => <button key={s} type="button" onClick={() => onChange(s)} aria-label={'Use ' + s} className={cx('size-6 rounded-full border border-black/10 cursor-pointer', value.toLowerCase() === s.toLowerCase() && 'ring-2 ring-offset-1 ring-forest')} style={{ background: s }} />)}
+        {allowDefault && value && <button type="button" onClick={() => onChange('')} className="text-xs text-mute hover:text-ink underline cursor-pointer">Reset</button>}
+      </div>
+    </div>
+  )
+}
+
+let toastFn: (m: string) => void = () => {}
+export const toast = (m: string) => toastFn(m)
+export function Toaster() {
+  const [list, setList] = useState<{ id: number; m: string }[]>([])
+  useEffect(() => { toastFn = m => { const id = Date.now() + Math.random(); setList(l => [...l.slice(-2), { id, m }]); setTimeout(() => setList(l => l.filter(t => t.id !== id)), 2800) } }, [])
+  return (
+    <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] flex flex-col gap-2 items-center pointer-events-none" aria-live="polite">
+      {list.map(t => <div key={t.id} className="anim-pop bg-[#18251f] text-white text-sm px-4 py-2.5 rounded-xl shadow-lg">{t.m}</div>)}
+    </div>
+  )
+}
+
+export function Empty({ icon, title, text, action }: { icon: ReactNode; title: string; text: string; action?: ReactNode }) {
+  return (
+    <div className="text-center py-10 px-6">
+      <div className="size-12 rounded-2xl bg-forest-50 text-forest grid place-items-center mx-auto mb-3">{icon}</div>
+      <h3 className="font-semibold text-ink">{title}</h3>
+      <p className="text-sm text-mute mt-1 max-w-xs mx-auto">{text}</p>
+      {action && <div className="mt-4">{action}</div>}
+    </div>
+  )
+}

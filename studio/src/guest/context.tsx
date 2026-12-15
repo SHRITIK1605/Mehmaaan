@@ -1,0 +1,99 @@
+import { createContext, useContext, useState, type CSSProperties, type ReactNode } from 'react'
+import type { Block, BuffetSession, FoodItem, Item, Portal, Theme } from '../types'
+import { iconFor } from '../data/icons'
+import { cx } from '../lib'
+
+export type Sheet =
+  | { kind: 'request'; item: Item; block: Block }
+  | { kind: 'info'; item: Item }
+  | { kind: 'buffet'; session: BuffetSession }
+  | { kind: 'food'; item: FoodItem }
+  | { kind: 'cart' }
+  | { kind: 'dining'; view: 'buffet' | 'menu'; block: Block }
+  | { kind: 'upgrades'; block: Block }
+  | { kind: 'more' }
+
+export interface CartLine { key: string; item: FoodItem; addOns: string[]; qty: number }
+
+interface Api {
+  portal: Portal
+  mode: 'builder' | 'guest'
+  desktop: boolean
+  pageId: string
+  go: (pageId: string) => void
+  sheet: Sheet | null
+  open: (s: Sheet | null) => void
+  cart: CartLine[]
+  setCart: (fn: (c: CartLine[]) => CartLine[]) => void
+  /** Run a CTA or item link. */
+  act: (link: string | undefined, block?: Block, item?: Item) => void
+}
+const Ctx = createContext<Api>(null!)
+export const useGuest = () => useContext(Ctx)
+
+export function GuestProvider({ portal, mode, desktop, pageId, go, children }: { portal: Portal; mode: Api['mode']; desktop: boolean; pageId: string; go: (id: string) => void; children: ReactNode }) {
+  const [sheet, open] = useState<Sheet | null>(null)
+  const [cart, setCartState] = useState<CartLine[]>([])
+  const act: Api['act'] = (link, block, item) => {
+    if (!link || link === 'none') return
+    if (link.startsWith('page:')) { const id = link.slice(5); if (portal.pages.some(p => p.id === id)) { open(null); go(id) } return }
+    if (link === 'request' && block) open({ kind: 'request', block, item: item || { id: block.id, title: block.content.title || '', desc: block.content.description, image: block.content.image } })
+    if (link === 'call' || link === 'whatsapp') open({ kind: 'info', item: { id: 'c', title: link === 'call' ? 'Call reception' : 'WhatsApp us', desc: portal.phone, icon: 'phone' } })
+  }
+  return <Ctx.Provider value={{ portal, mode, desktop, pageId, go, sheet, open, cart, setCart: fn => setCartState(fn), act }}>{children}</Ctx.Provider>
+}
+
+const FONTS: Record<Theme['font'], [string, number]> = {
+  classic: ['"Playfair Display", Georgia, serif', 600],
+  warm: ['Lora, Georgia, serif', 600],
+  modern: ['Inter, sans-serif', 650],
+  clean: ['"DM Sans", Inter, sans-serif', 700],
+}
+export const FONT_LABEL: Record<Theme['font'], string> = { classic: 'Classic · Playfair Display', warm: 'Warm · Lora', modern: 'Modern · Inter', clean: 'Clean · DM Sans' }
+
+export function themeVars(t: Theme): CSSProperties {
+  const [f, w] = FONTS[t.font]
+  return {
+    ['--g-brand' as string]: t.brand, ['--g-sec' as string]: t.secondary, ['--g-bg' as string]: t.bg,
+    ['--g-r' as string]: t.radius + 'px', ['--g-br' as string]: t.button === 'pill' ? '999px' : t.button === 'square' ? '4px' : Math.max(8, t.radius * 0.75) + 'px',
+    ['--g-hfont' as string]: f, ['--g-hw' as string]: w,
+  }
+}
+
+/** Photo with a calm illustrated fallback when the image can't load (offline, blocked host). */
+export function Photo({ src, alt = '', className, icon, children }: { src?: string; alt?: string; className?: string; icon?: string; children?: ReactNode }) {
+  const [bad, setBad] = useState(false)
+  const Icon = iconFor(icon)
+  return (
+    <div className={cx('relative overflow-hidden bg-[color-mix(in_srgb,var(--g-sec,#91A88F)_35%,white)]', className)}>
+      {src && !bad
+        ? <img src={src} alt={alt} loading="lazy" onError={() => setBad(true)} className="absolute inset-0 size-full object-cover" />
+        : (
+          <div className="absolute inset-0" style={{ background: 'linear-gradient(160deg, color-mix(in srgb, var(--g-sec,#91A88F) 55%, white) 0%, color-mix(in srgb, var(--g-brand,#244D39) 70%, var(--g-sec,#91A88F)) 100%)' }}>
+            <svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 size-full opacity-40" aria-hidden="true">
+              <path d="M0 95 L40 60 L70 80 L110 40 L150 75 L175 58 L200 72 L200 120 L0 120Z" fill="#fff" fillOpacity=".35" />
+              <path d="M0 105 L50 82 L95 98 L140 76 L200 95 L200 120 L0 120Z" fill="#fff" fillOpacity=".45" />
+              <circle cx="158" cy="28" r="10" fill="#fff" fillOpacity=".6" />
+            </svg>
+            <Icon className="absolute left-1/2 top-[42%] -translate-x-1/2 -translate-y-1/2 text-white/85" size={26} strokeWidth={1.6} />
+          </div>
+        )}
+      {children}
+    </div>
+  )
+}
+
+export function VegMark({ veg }: { veg: boolean }) {
+  return <span title={veg ? 'Vegetarian' : 'Non-vegetarian'} className={cx('inline-grid place-items-center size-3.5 border-[1.5px] rounded-[3px] shrink-0', veg ? 'border-green-700' : 'border-red-700')}><span className={cx('size-1.5 rounded-full', veg ? 'bg-green-700' : 'bg-red-700')} /></span>
+}
+
+export const logoInitials = (name: string) => name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase()
+export function Logo({ size = 40, light }: { size?: number; light?: boolean }) {
+  const { portal } = useGuest()
+  if (portal.theme.logo) return <img src={portal.theme.logo} alt={portal.name} style={{ height: size }} className="w-auto max-w-[140px] object-contain" />
+  return (
+    <span style={{ width: size, height: size, fontSize: size * 0.36 }} className={cx('g-h grid place-items-center rounded-full shrink-0', light ? 'bg-white/20 text-white ring-1 ring-white/40 backdrop-blur' : 'g-bgbrand')}>
+      {logoInitials(portal.name)}
+    </span>
+  )
+}

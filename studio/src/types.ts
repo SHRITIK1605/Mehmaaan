@@ -1,0 +1,174 @@
+export type BlockType =
+  | 'hero' | 'quicknav' | 'promo' | 'gallery' | 'services'
+  | 'booking' | 'directory' | 'facilities'
+  | 'dining' | 'upgrade' | 'experiences' | 'transport' | 'assistance'
+  | 'announcement' | 'feedback'
+
+export type Timing = 'always' | 'before_arrival' | 'during_stay' | 'before_checkout' | 'after_checkout'
+export type Stage = Exclude<Timing, 'always'>
+export type Condition = 'none' | 'breakfast_included' | 'breakfast_not_included' | 'upgrade_available' | 'service_enabled' | 'checked_in'
+
+/** One entry in a list-based component (services, experiences, nav shortcuts...). */
+export interface Item {
+  id: string
+  title: string
+  desc?: string
+  price?: number
+  unit?: string
+  image?: string
+  icon?: string
+  /** 'page:<id>' opens a page, 'request' opens a booking sheet, '' does nothing */
+  link?: string
+  tag?: string
+  available?: boolean
+  extra?: string
+}
+
+export interface Content {
+  title?: string
+  subtitle?: string
+  description?: string
+  image?: string
+  showLogo?: boolean
+  cta?: string
+  /** 'page:<id>' | 'request' | 'call' | 'whatsapp' | 'none' */
+  ctaAction?: string
+  align?: 'left' | 'center'
+  columns?: 2 | 3
+  items?: Item[]
+  confirm?: 'instant' | 'host'
+  currentRoom?: string
+  question?: string
+}
+
+export interface Visibility { hidden: boolean; timing: Timing; condition: Condition }
+
+export interface Block {
+  id: string
+  type: BlockType
+  layout: 0 | 1 | 2
+  content: Content
+  design: { bg: string; text: string }
+  vis: Visibility
+}
+
+export interface Page {
+  id: string
+  name: string
+  icon: string
+  inNav: boolean
+  blocks: Block[]
+}
+
+export interface Theme {
+  preset: 'forest' | 'coastal' | 'minimal' | 'custom'
+  logo: string
+  brand: string
+  secondary: string
+  bg: string
+  font: 'classic' | 'modern' | 'warm' | 'clean'
+  button: 'rounded' | 'pill' | 'square'
+  radius: number
+  header: 'solid' | 'transparent' | 'minimal'
+}
+
+export type Meal = 'Breakfast' | 'Lunch' | 'Dinner' | 'Hi-tea'
+export type Plan = 'Room only' | 'Bed & breakfast' | 'Half board' | 'Full board'
+
+export interface BuffetSession {
+  id: string
+  name: string
+  meal: Meal
+  days: string[]
+  start: string
+  end: string
+  location: string
+  description: string
+  images: string[]
+  mode: 'included' | 'paid'
+  priceAdult: number
+  priceChild: number
+  plans: Plan[]
+  reservation: boolean
+  capacity: number
+  contact: string
+}
+
+export interface AddOn { id: string; name: string; price: number }
+export interface FoodItem {
+  id: string
+  name: string
+  desc: string
+  price: number
+  image: string
+  veg: boolean
+  available: boolean
+  prep: number
+  maxQty: number
+  addOns: AddOn[]
+}
+export interface MenuCategory { id: string; name: string; items: FoodItem[] }
+
+export interface Dining {
+  buffet: { enabled: boolean; sessions: BuffetSession[] }
+  ordering: {
+    enabled: boolean
+    name: string
+    description: string
+    open: string
+    close: string
+    inRoom: boolean
+    pickup: boolean
+    minOrder: number
+    instructions: string
+    categories: MenuCategory[]
+  }
+}
+
+export interface SampleBooking {
+  guest: string
+  fullName: string
+  room: string
+  roomType: string
+  checkIn: string
+  checkOut: string
+  guests: number
+  code: string
+  stage: Stage
+  breakfast: boolean
+  upgrade: boolean
+  checkedIn: boolean
+}
+
+export interface Portal {
+  id: string
+  name: string
+  location: string
+  phone: string
+  template: string
+  theme: Theme
+  pages: Page[]
+  dining: Dining
+  booking: SampleBooking
+  published: { at: number; version: number } | null
+  changedSincePublish: boolean
+}
+
+export interface GuestRequest {
+  id: string
+  portalId: string
+  at: number
+  guest: string
+  room: string
+  kind: 'Experience' | 'Transport' | 'Room upgrade' | 'Assistance' | 'Food order' | 'Buffet' | 'Service' | 'Feedback'
+  title: string
+  detail: string
+  amount: number
+  status: 'New' | 'Confirmed' | 'Declined'
+}
+
+export interface AppState {
+  portals: Portal[]
+  currentId: string
+  requests: GuestRequest[]
+}

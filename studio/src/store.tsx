@@ -1,0 +1,72 @@
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import type { AppState, Portal } from './types'
+import { seed } from './data/seed'
+import { clone } from './lib'
+
+const KEY = 'mehmaaan-studio-v1'
+
+function load(): AppState {
+  try {
+    const raw = localStorage.getItem(KEY)
+    if (raw) {
+      const s = JSON.parse(raw) as AppState
+      if (s.portals?.length) return s
+    }
+  } catch { /* storage blocked */ }
+  return seed()
+}
+
+interface Ctx {
+  state: AppState
+  portal: Portal
+  saving: 'saved' | 'saving'
+  savedAt: number
+  /** Mutate a copy of the whole state. */
+  set: (fn: (s: AppState) => void) => void
+  /** Mutate a copy of the current portal; marks it changed since publish. */
+  edit: (fn: (p: Portal) => void) => void
+  reset: () => void
+}
+const StoreCtx = createContext<Ctx>(null!)
+
+export function StoreProvider({ children }: { children: ReactNode }) {
+  const [state, setState] = useState<AppState>(load)
+  const [saving, setSaving] = useState<'saved' | 'saving'>('saved')
+  const [savedAt, setSavedAt] = useState(Date.now())
+  const first = useRef(true)
+
+  useEffect(() => {
+    if (first.current) { first.current = false; return }
+    setSaving('saving')
+    const t = setTimeout(() => {
+      try { localStorage.setItem(KEY, JSON.stringify(state)) } catch { /* quota or blocked */ }
+      setSaving('saved'); setSavedAt(Date.now())
+    }, 450)
+    return () => clearTimeout(t)
+  }, [state])
+
+  // Keep tabs (and the guest portal window) in step.
+  useEffect(() => {
+    const h = (e: StorageEvent) => { if (e.key === KEY && e.newValue) try { setState(JSON.parse(e.newValue)) } catch { /* ignore */ } }
+    window.addEventListener('storage', h)
+    return () => window.removeEventListener('storage', h)
+  }, [])
+
+  const set = useCallback((fn: (s: AppState) => void) => setState(s => { const n = clone(s); fn(n); return n }), [])
+  const edit = useCallback((fn: (p: Portal) => void) => set(s => {
+    const p = s.portals.find(x => x.id === s.currentId) || s.portals[0]
+    fn(p); p.changedSincePublish = true
+  }), [set])
+  const reset = useCallback(() => setState(seed()), [])
+  const portal = state.portals.find(p => p.id === state.currentId) || state.portals[0]
+
+  return <StoreCtx.Provider value={{ state, portal, saving, savedAt, set, edit, reset }}>{children}</StoreCtx.Provider>
+}
+
+export const useStore = () => useContext(StoreCtx)
+
+/** Guest details handed over by the web check-in flow (same browser, prototype only). */
+export const HANDOFF_KEY = 'mehmaaan-studio-guest'
+export function readHandoff(): Partial<Portal['booking']> | null {
+  try { return JSON.parse(localStorage.getItem(HANDOFF_KEY) || 'null') } catch { return null }
+}

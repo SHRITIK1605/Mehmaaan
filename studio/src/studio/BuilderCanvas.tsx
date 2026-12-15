@@ -1,0 +1,210 @@
+import { useEffect, useMemo, useState } from 'react'
+import { DndContext, PointerSensor, KeyboardSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
+import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
+import { GripVertical, ArrowUp, ArrowDown, Copy, Eye, EyeOff, Trash2, Plus, Smartphone, Monitor, ChevronDown, UserRound, FilePlus2, Search, CalendarClock } from 'lucide-react'
+import type { Block, BlockType, Page, Stage } from '../types'
+import { CATEGORIES, DEFS, DEF } from '../data/registry'
+import { iconFor } from '../data/icons'
+import { STAGES, TIMING, cx, ruleLabel, shows, uid, clone } from '../lib'
+import { useStore } from '../store'
+import { GuestShell } from '../guest/GuestShell'
+import { BlockView } from '../guest/sections'
+import { Menu, MenuItem, Toggle, Segmented, Input, toast } from '../ui'
+import { makeBlock } from '../data/seed'
+
+export type Device = 'mobile' | 'desktop'
+
+export function canAdd(page: Page, type: BlockType) { return DEF[type].multi || !page.blocks.some(b => b.type === type) }
+
+/** Insert a component; returns the new block id (or null if it would duplicate). */
+export function useAddBlock() {
+  const { edit } = useStore()
+  return (page: Page, type: BlockType, at?: number) => {
+    if (!canAdd(page, type)) { toast(`${DEF[type].name} is already on this page`); return null }
+    const b = makeBlock(type)
+    edit(p => { const pg = p.pages.find(x => x.id === page.id)!; pg.blocks.splice(at ?? pg.blocks.length, 0, b) })
+    toast(`${DEF[type].name} added`)
+    return b.id
+  }
+}
+
+function QuickAdd({ page, at, onAdded, trigger }: { page: Page; at: number; onAdded: (id: string) => void; trigger: (open: boolean, t: () => void) => React.ReactNode }) {
+  const add = useAddBlock()
+  const [q, setQ] = useState('')
+  const list = DEFS.filter(d => (d.name + d.desc + d.category).toLowerCase().includes(q.toLowerCase()))
+  return (
+    <Menu width={300} trigger={trigger}>
+      {close => (
+        <div>
+          <div className="relative mb-1.5"><Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-mute" /><Input autoFocus value={q} onChange={e => setQ(e.target.value)} placeholder="Search components" className="pl-8 h-8" /></div>
+          <div className="max-h-72 overflow-y-auto scroll-thin">
+            {CATEGORIES.map(c => { const ds = list.filter(d => d.category === c); if (!ds.length) return null; return (
+              <div key={c}><p className="text-[11px] font-semibold text-mute uppercase tracking-wide px-2 pt-2 pb-1">{c}</p>
+                {ds.map(d => { const ok = canAdd(page, d.type), I = d.icon; return (
+                  <button key={d.type} disabled={!ok} onClick={() => { const id = add(page, d.type, at); if (id) onAdded(id); close() }} className="w-full flex items-center gap-2.5 px-2 h-9 rounded-lg text-sm text-left hover:bg-cream disabled:opacity-40 disabled:hover:bg-transparent cursor-pointer disabled:cursor-not-allowed">
+                    <I size={15} className="text-forest" /><span className="flex-1">{d.name}</span>{!ok && <span className="text-[11px] text-mute">On page</span>}
+                  </button>) })}
+              </div>) })}
+          </div>
+        </div>
+      )}
+    </Menu>
+  )
+}
+
+function Inserter({ page, at, onAdded }: { page: Page; at: number; onAdded: (id: string) => void }) {
+  return (
+    <div className="relative h-0 z-20 group/ins">
+      <div className="absolute inset-x-0 -top-2.5 h-5 flex items-center justify-center opacity-0 group-hover/ins:opacity-100 focus-within:opacity-100 transition" data-chrome>
+        <div className="absolute inset-x-3 h-0.5 bg-[#2f6fe4] rounded" />
+        <QuickAdd page={page} at={at} onAdded={onAdded} trigger={(_, t) => <button aria-label="Add component here" onClick={t} className="relative size-6 rounded-full bg-[#2f6fe4] text-white grid place-items-center shadow cursor-pointer"><Plus size={14} /></button>} />
+      </div>
+    </div>
+  )
+}
+
+function SortableBlock({ block, page, index, selected, onSelect }: { block: Block; page: Page; index: number; selected: boolean; onSelect: (id: string | null) => void }) {
+  const { portal, edit } = useStore()
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: block.id })
+  const def = DEF[block.type]
+  const vis = shows(block, portal), rule = ruleLabel(block)
+  const ch = (fn: (blocks: Block[]) => void) => edit(p => fn(p.pages.find(x => x.id === page.id)!.blocks))
+  return (
+    <div ref={setNodeRef} data-block-id={block.id} style={{ transform: CSS.Translate.toString(transform), transition, zIndex: isDragging ? 30 : undefined }}
+      className={cx('relative group/blk', isDragging && 'opacity-80 shadow-2xl')}
+      {...attributes} {...listeners} tabIndex={-1}
+      onClickCapture={e => { if ((e.target as HTMLElement).closest('[data-chrome]')) return; e.preventDefault(); e.stopPropagation(); onSelect(block.id) }}>
+      <div className={cx('transition', !vis && 'opacity-35 saturate-50')}><BlockView block={block} /></div>
+      <div className={cx('pointer-events-none absolute inset-0 transition', selected ? 'ring-2 ring-inset ring-[#2f6fe4]' : 'group-hover/blk:ring-1 group-hover/blk:ring-inset group-hover/blk:ring-[#2f6fe4]/60')} />
+      {(rule || !vis) && (
+        <span className="absolute left-2 top-2 z-10 inline-flex items-center gap-1 h-6 px-2 rounded-md text-[11px] font-semibold bg-white/95 text-ink shadow-sm pointer-events-none">
+          {block.vis.hidden ? <EyeOff size={12} /> : <CalendarClock size={12} className="text-forest" />}{rule || 'Hidden'}{!vis && !block.vis.hidden && <span className="text-amber-700">· not shown now</span>}
+        </span>
+      )}
+      <span className={cx('absolute left-2 bottom-2 z-10 h-6 px-2 rounded-md text-[11px] font-semibold bg-[#2f6fe4] text-white items-center pointer-events-none', selected ? 'inline-flex' : 'hidden group-hover/blk:inline-flex')}>{def.name} · {'ABC'[block.layout]}</span>
+      {selected && (
+        <div data-chrome className="absolute right-2 top-2 z-20 flex items-center gap-0.5 bg-white rounded-lg shadow-lg border border-line p-0.5 anim-pop" onPointerDown={e => e.stopPropagation()}>
+          <span className="size-7 grid place-items-center text-mute cursor-grab" title="Drag to reorder" {...listeners}><GripVertical size={15} /></span>
+          <TB label="Move up" disabled={index === 0} onClick={() => ch(b => { [b[index - 1], b[index]] = [b[index], b[index - 1]] })}><ArrowUp size={14} /></TB>
+          <TB label="Move down" disabled={index === page.blocks.length - 1} onClick={() => ch(b => { [b[index + 1], b[index]] = [b[index], b[index + 1]] })}><ArrowDown size={14} /></TB>
+          {def.multi && <TB label="Duplicate" onClick={() => { const c = clone(block); c.id = uid('b'); ch(b => { b.splice(index + 1, 0, c) }); onSelect(c.id); toast('Component duplicated') }}><Copy size={14} /></TB>}
+          <TB label={block.vis.hidden ? 'Show' : 'Hide'} onClick={() => ch(b => { b[index].vis.hidden = !b[index].vis.hidden })}>{block.vis.hidden ? <Eye size={14} /> : <EyeOff size={14} />}</TB>
+          <TB label="Remove" danger onClick={() => { ch(b => { b.splice(index, 1) }); onSelect(null); toast(`${def.name} removed`) }}><Trash2 size={14} /></TB>
+        </div>
+      )}
+    </div>
+  )
+}
+function TB({ label, children, onClick, disabled, danger }: { label: string; children: React.ReactNode; onClick: () => void; disabled?: boolean; danger?: boolean }) {
+  return <button aria-label={label} title={label} disabled={disabled} onClick={e => { e.stopPropagation(); onClick() }} className={cx('size-7 grid place-items-center rounded-md cursor-pointer disabled:opacity-30', danger ? 'text-red-700 hover:bg-red-50' : 'text-ink/75 hover:bg-cream')}>{children}</button>
+}
+
+function BuilderBody({ page, selected, onSelect }: { page: Page; selected: string | null; onSelect: (id: string | null) => void }) {
+  const { edit } = useStore()
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }))
+  const end = (e: DragEndEvent) => {
+    if (!e.over || e.active.id === e.over.id) return
+    edit(p => { const pg = p.pages.find(x => x.id === page.id)!; const from = pg.blocks.findIndex(b => b.id === e.active.id), to = pg.blocks.findIndex(b => b.id === e.over!.id); pg.blocks = arrayMove(pg.blocks, from, to) })
+  }
+  useEffect(() => { if (selected) document.querySelector(`[data-block-id="${selected}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }, [selected])
+  if (!page.blocks.length) return (
+    <div className="p-8 text-center">
+      <div className="mx-auto size-14 rounded-2xl g-soft grid place-items-center"><FilePlus2 size={24} /></div>
+      <h3 className="g-h text-[20px] mt-3">This page is empty</h3>
+      <p className="text-[13px] g-mute mt-1">Add components from the library on the left, or start here.</p>
+      <div className="mt-4 inline-block" data-chrome><QuickAdd page={page} at={0} onAdded={onSelect} trigger={(_, t) => <button onClick={t} className="g-btn sm"><Plus size={15} />Add component</button>} /></div>
+    </div>
+  )
+  return (
+    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={end}>
+      <SortableContext items={page.blocks.map(b => b.id)} strategy={verticalListSortingStrategy}>
+        {page.blocks.map((b, i) => (
+          <div key={b.id}>
+            <Inserter page={page} at={i} onAdded={onSelect} />
+            <SortableBlock block={b} page={page} index={i} selected={selected === b.id} onSelect={onSelect} />
+          </div>
+        ))}
+        <Inserter page={page} at={page.blocks.length} onAdded={onSelect} />
+        <div className="p-4 flex justify-center" data-chrome><QuickAdd page={page} at={page.blocks.length} onAdded={onSelect} trigger={(_, t) => <button onClick={t} className="h-9 px-4 rounded-full border-2 border-dashed border-black/15 text-[13px] font-medium g-mute hover:border-[#2f6fe4] hover:text-[#2f6fe4] inline-flex items-center gap-1.5 cursor-pointer"><Plus size={15} />Add component</button>} /></div>
+      </SortableContext>
+    </DndContext>
+  )
+}
+
+export function SimControls() {
+  const { portal, edit } = useStore()
+  const b = portal.booking
+  return (
+    <Menu align="right" width={290} trigger={(open, t) => (
+      <button onClick={t} aria-expanded={open} className="h-8 pl-2 pr-2.5 rounded-[9px] bg-white border border-line text-[13px] inline-flex items-center gap-1.5 hover:border-sage cursor-pointer">
+        <UserRound size={14} className="text-forest" /><span className="text-mute">Viewing as</span><b className="font-medium">{b.guest} · {TIMING[b.stage]}</b><ChevronDown size={14} className="text-mute" />
+      </button>
+    )}>
+      {() => (
+        <div className="p-2 space-y-3">
+          <div><p className="text-[12px] font-medium text-mute mb-1.5">Stay stage</p>
+            <div className="grid grid-cols-2 gap-1">{STAGES.map((s: Stage) => <button key={s} onClick={() => edit(p => { p.booking.stage = s })} className={cx('h-8 rounded-lg text-[12.5px] font-medium cursor-pointer', b.stage === s ? 'bg-forest text-white' : 'bg-cream hover:bg-forest-50')}>{TIMING[s]}</button>)}</div></div>
+          <div className="space-y-2">
+            {([['breakfast', 'Breakfast included'], ['upgrade', 'Room upgrade available'], ['checkedIn', 'Guest has checked in']] as const).map(([k, l]) => (
+              <label key={k} className="flex items-center justify-between text-[13px]">{l}<Toggle size="sm" on={b[k]} onChange={v => edit(p => { p.booking[k] = v })} label={l} /></label>
+            ))}
+          </div>
+          <p className="text-[11.5px] text-mute">Components with display rules show or hide as you change this.</p>
+        </div>
+      )}
+    </Menu>
+  )
+}
+
+export function PageSelect({ pageId, setPage, onNew }: { pageId: string; setPage: (id: string) => void; onNew?: () => void }) {
+  const { portal } = useStore()
+  const page = portal.pages.find(p => p.id === pageId) || portal.pages[0]
+  const I = iconFor(page.icon)
+  return (
+    <Menu width={240} trigger={(open, t) => (
+      <button onClick={t} aria-expanded={open} className="h-8 pl-2.5 pr-2 rounded-[9px] bg-white border border-line text-[13px] font-medium inline-flex items-center gap-1.5 hover:border-sage cursor-pointer">
+        <I size={14} className="text-forest" />{page.name}<ChevronDown size={14} className="text-mute" />
+      </button>
+    )}>
+      {close => <>
+        {portal.pages.map(p => { const PI = iconFor(p.icon); return <MenuItem key={p.id} active={p.id === page.id} icon={<PI size={15} />} onClick={() => { setPage(p.id); close() }}>{p.name}{!p.inNav && <span className="text-[11px] text-mute ml-1.5">not in nav</span>}</MenuItem> })}
+        {onNew && <><div className="h-px bg-line my-1" /><MenuItem icon={<Plus size={15} />} onClick={() => { onNew(); close() }}>New page</MenuItem></>}
+      </>}
+    </Menu>
+  )
+}
+
+export function DeviceFrame({ device, children }: { device: Device; children: React.ReactNode }) {
+  return device === 'mobile'
+    ? <div className="w-[390px] max-w-full h-full max-h-[844px] rounded-[44px] bg-[#151816] p-[10px] shadow-[0_30px_60px_-20px_#1d262155] shrink-0"><div className="h-full rounded-[34px] overflow-hidden bg-white relative">{children}</div></div>
+    : (
+      <div className="w-full max-w-[1180px] h-full rounded-xl bg-white shadow-[0_30px_60px_-24px_#1d262140] border border-line overflow-hidden flex flex-col">
+        <div className="h-9 shrink-0 bg-[#f1f0ea] flex items-center gap-1.5 px-3 border-b border-line"><i className="size-2.5 rounded-full bg-[#e2786c]" /><i className="size-2.5 rounded-full bg-[#e8c062]" /><i className="size-2.5 rounded-full bg-[#7fbf73]" /><span className="ml-3 h-6 flex-1 max-w-sm rounded-md bg-white text-[11.5px] text-mute grid place-items-center">mehmaaan.in/c/7KQ2MX</span></div>
+        <div className="flex-1 min-h-0">{children}</div>
+      </div>
+    )
+}
+
+export function BuilderCanvas({ pageId, setPage, selected, onSelect, device, setDevice, onNewPage }: { pageId: string; setPage: (id: string) => void; selected: string | null; onSelect: (id: string | null) => void; device: Device; setDevice: (d: Device) => void; onNewPage: () => void }) {
+  const { portal } = useStore()
+  const page = useMemo(() => portal.pages.find(p => p.id === pageId) || portal.pages[0], [portal, pageId])
+  return (
+    <div className="flex flex-col h-full min-h-0">
+      <div className="h-12 shrink-0 flex items-center gap-2 px-4 border-b border-line bg-cream/80">
+        <PageSelect pageId={page.id} setPage={id => { setPage(id); onSelect(null) }} onNew={onNewPage} />
+        <span className="text-xs text-mute hidden xl:inline">{page.blocks.length} component{page.blocks.length === 1 ? '' : 's'}</span>
+        <span className="flex-1" />
+        <SimControls />
+        <Segmented value={device} onChange={setDevice} options={[['mobile', <><Smartphone size={14} /><span className="sr-only">Mobile</span></>], ['desktop', <><Monitor size={14} /><span className="sr-only">Desktop</span></>]]} />
+      </div>
+      <div className="flex-1 min-h-0 flex justify-center items-start p-5 overflow-auto" onClick={e => { if (e.target === e.currentTarget) onSelect(null) }}>
+        <DeviceFrame device={device}>
+          <GuestShell portal={portal} pageId={page.id} go={id => { setPage(id); onSelect(null) }} mode="builder" desktop={device === 'desktop'}>
+            <BuilderBody page={page} selected={selected} onSelect={onSelect} />
+          </GuestShell>
+        </DeviceFrame>
+      </div>
+    </div>
+  )
+}

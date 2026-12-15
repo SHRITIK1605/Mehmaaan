@@ -1,0 +1,88 @@
+import { useState } from 'react'
+import { ChevronDown, ChevronUp, Copy, Plus, Trash2, GripVertical } from 'lucide-react'
+import type { Block, Item } from '../types'
+import type { Def } from '../data/registry'
+import { ICON_KEYS, iconFor } from '../data/icons'
+import { cx, inr, uid } from '../lib'
+import { useStore } from '../store'
+import { Button, Field, IconBtn, ImageField, Input, Menu, Select, Textarea, Toggle } from '../ui'
+
+export function IconPicker({ value, onChange }: { value?: string; onChange: (k: string) => void }) {
+  const I = iconFor(value)
+  return (
+    <Menu width={268} trigger={(_, t) => <button type="button" onClick={t} className="h-9 px-3 rounded-[9px] border border-line bg-white flex items-center gap-2 text-sm hover:border-sage cursor-pointer"><I size={16} className="text-forest" />Change icon<ChevronDown size={14} className="text-mute" /></button>}>
+      {close => <div className="grid grid-cols-7 gap-1 max-h-56 overflow-y-auto scroll-thin">{ICON_KEYS.map(k => { const K = iconFor(k); return (
+        <button key={k} type="button" aria-label={k} title={k} onClick={() => { onChange(k); close() }} className={cx('size-8 grid place-items-center rounded-lg cursor-pointer', value === k ? 'bg-forest text-white' : 'hover:bg-cream text-ink/75')}><K size={16} /></button>) })}</div>}
+    </Menu>
+  )
+}
+
+export function LinkSelect({ value, onChange, allowRequest = true }: { value?: string; onChange: (v: string) => void; allowRequest?: boolean }) {
+  const { portal } = useStore()
+  const opts: [string, string][] = [['none', 'Does nothing'], ...(allowRequest ? [['request', 'Opens booking / request sheet']] as [string, string][] : []),
+    ...portal.pages.map(p => ['page:' + p.id, 'Opens page: ' + p.name] as [string, string]), ['call', 'Calls reception'], ['whatsapp', 'WhatsApp reception']]
+  return <Select value={value || 'none'} onChange={onChange} options={opts} />
+}
+
+export function ItemsEditor({ block, def, onChange }: { block: Block; def: Def; onChange: (fn: (b: Block) => void) => void }) {
+  const cfg = def.items!
+  const items = block.content.items || []
+  const [open, setOpen] = useState<string | null>(null)
+  const has = (f: string) => cfg.fields.includes(f as never)
+  const upd = (id: string, fn: (i: Item) => void) => onChange(b => { const it = b.content.items!.find(x => x.id === id); if (it) fn(it) })
+  const move = (i: number, d: number) => onChange(b => { const a = b.content.items!; const j = i + d; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]] })
+
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-2">
+        <span className="text-[12.5px] font-medium text-ink/80">{cfg.label} <span className="text-mute">· {items.length}</span></span>
+        <Button size="sm" variant="soft" icon={<Plus size={14} />} onClick={() => { const n = cfg.add(); onChange(b => { (b.content.items ||= []).push(n) }); setOpen(n.id) }}>Add</Button>
+      </div>
+      {!items.length && <p className="text-[13px] text-mute rounded-xl border border-dashed border-line p-4 text-center">No {cfg.label.toLowerCase()} yet.</p>}
+      <div className="space-y-1.5">
+        {items.map((it, i) => {
+          const I = iconFor(it.icon), on = open === it.id, bad = !it.title.trim()
+          return (
+            <div key={it.id} className={cx('rounded-xl border bg-white transition', on ? 'border-sage shadow-sm' : 'border-line', bad && 'border-red-300')}>
+              <div className="flex items-center gap-2 pl-1.5 pr-1.5 h-12">
+                <GripVertical size={14} className="text-mute/50 shrink-0" />
+                {has('image') ? <span className="size-8 rounded-md bg-cream overflow-hidden shrink-0">{it.image && <img src={it.image} alt="" className="size-full object-cover" onError={e => (e.currentTarget.style.display = 'none')} />}</span>
+                  : <span className="size-8 rounded-md bg-forest-50 text-forest grid place-items-center shrink-0"><I size={15} /></span>}
+                <button type="button" onClick={() => setOpen(on ? null : it.id)} className="flex-1 text-left min-w-0 cursor-pointer">
+                  <span className={cx('block text-[13px] font-medium truncate', it.available === false && 'text-mute line-through')}>{it.title || 'Untitled'}</span>
+                  {has('price') && <span className="block text-[11.5px] text-mute">{it.price ? inr(it.price) + (it.unit ? ' ' + it.unit : '') : it.unit || 'Free'}</span>}
+                </button>
+                {has('available') && <Toggle size="sm" on={it.available !== false} onChange={v => upd(it.id, x => { x.available = v })} label={'Available: ' + it.title} />}
+                <IconBtn label={on ? 'Collapse' : 'Edit'} onClick={() => setOpen(on ? null : it.id)}><ChevronDown size={15} className={cx('transition', on && 'rotate-180')} /></IconBtn>
+              </div>
+              {on && (
+                <div className="px-3 pb-3 pt-1 space-y-3 border-t border-line">
+                  {has('title') && <Field label={block.type === 'gallery' ? 'Caption' : 'Name'} error={bad ? 'Add a name so guests know what this is' : undefined}><Input value={it.title} onChange={e => upd(it.id, x => { x.title = e.target.value })} /></Field>}
+                  {has('desc') && <Field label="Description"><Textarea rows={2} value={it.desc || ''} onChange={e => upd(it.id, x => { x.desc = e.target.value })} /></Field>}
+                  {has('price') && (
+                    <div className="grid grid-cols-2 gap-2">
+                      <Field label={cfg.priceLabel || 'Price (₹)'}><Input type="number" min={0} value={it.price ?? 0} onChange={e => upd(it.id, x => { x.price = Math.max(0, +e.target.value) })} /></Field>
+                      {has('unit') && <Field label="Unit"><Input value={it.unit || ''} placeholder="per person" onChange={e => upd(it.id, x => { x.unit = e.target.value })} /></Field>}
+                    </div>
+                  )}
+                  {has('tag') && <Field label="Tag" hint="Short label such as a time or duration"><Input value={it.tag || ''} onChange={e => upd(it.id, x => { x.tag = e.target.value })} /></Field>}
+                  {has('extra') && <Field label={cfg.extraLabel || 'Extra'}><Input value={it.extra || ''} onChange={e => upd(it.id, x => { x.extra = e.target.value })} /></Field>}
+                  {has('image') && <ImageField value={it.image} onChange={v => upd(it.id, x => { x.image = v })} />}
+                  {has('icon') && <div><span className="block text-[12.5px] font-medium text-ink/80 mb-1.5">Icon</span><IconPicker value={it.icon} onChange={k => upd(it.id, x => { x.icon = k })} /></div>}
+                  {has('link') && <Field label="When tapped"><LinkSelect value={it.link} onChange={v => upd(it.id, x => { x.link = v })} allowRequest={block.type !== 'quicknav'} /></Field>}
+                  <div className="flex items-center gap-1 pt-1">
+                    <IconBtn label="Move up" disabled={i === 0} onClick={() => move(i, -1)}><ChevronUp size={15} /></IconBtn>
+                    <IconBtn label="Move down" disabled={i === items.length - 1} onClick={() => move(i, 1)}><ChevronDown size={15} /></IconBtn>
+                    <IconBtn label="Duplicate" onClick={() => onChange(b => { b.content.items!.splice(i + 1, 0, { ...it, id: uid('i'), title: it.title + ' copy' }) })}><Copy size={14} /></IconBtn>
+                    <span className="flex-1" />
+                    <Button size="sm" variant="quiet" className="!text-red-700" icon={<Trash2 size={14} />} onClick={() => onChange(b => { b.content.items = b.content.items!.filter(x => x.id !== it.id) })}>Remove</Button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
