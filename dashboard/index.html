@@ -538,6 +538,9 @@ input.ftin:focus{border-color:var(--pea)}
 /* CRM: guests, feedback, campaigns */
 .ngl{display:block;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--field-mute);opacity:.75;padding:16px 12px 6px}
 .plist a.cur{color:var(--pea);font-weight:600}
+.fchip{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 4px 0 10px;border:1px solid var(--line);border-radius:16px;font-size:13px;font-weight:600;white-space:nowrap;max-width:260px;overflow:hidden}.fchip button{border:0;background:none;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;cursor:pointer;color:var(--mute)}.fchip button:hover{background:var(--sub)}.fchip svg{width:14px;height:14px}
+.fpw{display:grid;grid-template-columns:180px minmax(0,1fr);min-height:250px}.fcat{border-right:1px solid var(--line);padding-right:6px;display:flex;flex-direction:column;gap:2px}.fcat button{display:flex;align-items:center;gap:8px;text-align:left;padding:8px 10px;border:0;background:none;border-radius:6px;font:inherit;color:inherit;cursor:pointer}.fcat button:hover{background:var(--sub)}.fcat button[aria-selected=true]{background:var(--pea-soft);color:var(--pea)}.fcat .pl{flex:1;min-width:0;display:flex;flex-direction:column}.fcat b{font-weight:600;font-size:14px}.fcat .xs{color:var(--pea);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fcat svg{width:14px;height:14px;opacity:.5;flex:none}.fopt{padding-left:6px;max-height:340px;overflow:auto}
+.sheet .fpw{grid-template-columns:132px minmax(0,1fr)}.sheet .fopt .g2{grid-template-columns:1fr}.sheet .fopt{max-height:none}
 .cfbar .cfgrp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:1;min-width:0}
 .cfbar .fnew{margin-left:auto}
 .plist .pck.ms{width:18px;height:18px;border:1.5px solid #c3cdc7;border-radius:3px;flex:none}
@@ -1896,9 +1899,31 @@ function afBar(ctx){
  const f=getF(ctx),on=U.gso||f.q;
  const srch=ctx!=='crm'?'':`<div class="fsr ${on?'on':''}">${on?`<div class="search">${ic('search')}<input type="search" id="gq" placeholder="Name, phone, city or note" value="${esc(f.q)}" data-i="gq" aria-label="Search guests"></div>`:`<button class="btn ghost icon" data-a="gsopen" aria-label="Search guests" title="Search guests">${ic('search')}</button>`}</div>`;
  return `<div class="fbar cfbar" id="afbar-${ctx}">${srch}
-  <div class="cfgrp">${['w','props','gender','age','ch'].map(k=>afBtn(ctx,k)).join('')}${afActive(f)?`<button class="btn quiet sm" data-a="afclear" data-ctx="${ctx}">Clear filters</button>`:''}</div>
+  <div class="cfgrp">${ctx==='crm'?fltBtn(f):['w','props','gender','age','ch'].map(k=>afBtn(ctx,k)).join('')}${ctx!=='crm'&&afActive(f)?`<button class="btn quiet sm" data-a="afclear" data-ctx="${ctx}">Clear filters</button>`:''}</div>
   ${ctx==='crm'?`<button class="btn fnew" data-a="cmrun">${ic('mega')}<span class="nbl">Run campaign${U.gsel.length?' · '+U.gsel.length:''}</span></button>`:''}</div>`;
 }
+const FK=['w','props','gender','age','ch'];
+const fltBtn=f=>{const on=FK.filter(k=>afLab[k](f));return `<button class="dd ${on.length?'set':''}" id="af-crm-all" data-a="fltopen" aria-haspopup="dialog" aria-expanded="false">${ic('filter')}<span class="ddl">Filters${on.length?` · ${on.length}`:''}</span><svg class="i ddc" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>${on.map(k=>`<span class="fchip"><span class="mute">${AFN[k]}:</span> ${esc(afLab[k](f))}<button data-a="afrm" data-k="${k}" aria-label="Remove ${AFN[k]} filter">${ic('x')}</button></span>`).join('')}`};
+A.afrm=el=>{const k=el.dataset.k,f=U.gf;if(k==='w'){f.w='any';f.from=f.to=''}else f[k]=[];afRefresh('crm')};
+A.fltopen=el=>{
+ if(U.popA===el.id&&$('.pop')){closePop();return}
+ const D=JSON.parse(JSON.stringify(U.gf));let cat=FK.find(k=>afLab[k](D))||'w';
+ const P=pop(el,'Filters','');if(!P.d.classList.contains('sheet'))P.d.style.width='520px';
+ const cnt=fn=>S.G.filter(fn).length;
+ const opts=k=>k==='props'?S.P.map(p=>[p.id,p.name,cnt(g=>stays(g.id).some(b=>b.p===p.id)),p.col]):k==='gender'?['Male','Female','Other'].map(v=>[v,v,cnt(g=>g.gender===v)]):k==='age'?FIELD_TYPES.age.o.map(v=>[v,v,cnt(g=>g.age===v)]):Object.entries(CH).map(([v,[l]])=>[v,'Ticked '+l,cnt(g=>g.ch?.[v])]);
+ const pane=()=>{if(cat==='w')return `<div class="plist" role="radiogroup" aria-label="Stay dates">${[...Object.entries(WINS),['custom','Custom dates']].map(([v,l])=>`<button role="radio" aria-checked="${D.w===v}" aria-selected="${D.w===v}" data-w="${v}"><span class="pl">${l}</span><span class="pck">${D.w===v?ic('check'):''}</span></button>`).join('')}</div>${D.w==='custom'?`<div class="grid g2" style="gap:8px;padding:6px 8px 4px"><label class="field"><span>From</span><input type="date" id="fl-from" value="${D.from||''}"></label><label class="field"><span>To</span><input type="date" id="fl-to" value="${D.to||''}"></label></div>`:''}`;
+  const sel=D[cat]||[];return `<div class="plist" role="listbox" aria-multiselectable="true" aria-label="${AFN[cat]}">${opts(cat).map(([v,l,n,col])=>`<button role="option" aria-selected="${sel.includes(v)}" data-v="${esc(v)}"><span class="pck ms">${sel.includes(v)?ic('check'):''}</span>${col?`<i class="pdot" style="background:${col}"></i>`:''}<span class="pl">${esc(l)}</span><span class="pn">${n}</span></button>`).join('')}</div>`};
+ const n=()=>S.G.filter(g=>gMatch(g,D)).length;
+ const draw=()=>P.set(`<div class="fpw"><div class="fcat" role="tablist" aria-label="Filter by">${FK.map(k=>{const l=afLab[k](D);return `<button role="tab" aria-selected="${k===cat}" data-cat="${k}"><span class="pl"><b>${AFN[k]}</b>${l?`<span class="xs">${esc(l)}</span>`:''}</span>${ic('right')}</button>`}).join('')}</div><div class="fopt">${pane()}</div></div><div class="dft"><button class="btn quiet sm" data-fclr>Clear all</button><span class="sp"></span><button class="btn sm" data-fok>Show ${n()} guest${n()===1?'':'s'}</button></div>`);
+ draw();
+ P.pb.onclick=e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.cat){cat=t.dataset.cat;draw();return}
+  if(t.dataset.w){D.w=t.dataset.w;if(D.w==='custom'){D.from=D.from||day(-30);D.to=D.to||day(0)}draw();return}
+  if(t.dataset.v!=null){const v=t.dataset.v,a=D[cat]||[];D[cat]=a.includes(v)?a.filter(x=>x!==v):[...a,v];draw();return}
+  if(t.hasAttribute('data-fclr')){Object.assign(D,AF0(),{q:D.q});draw();return}
+  if(t.hasAttribute('data-fok')){Object.assign(U.gf,D);closePop();afRefresh('crm')}};
+ P.pb.onchange=e=>{if(e.target.id==='fl-from')D.from=e.target.value;if(e.target.id==='fl-to')D.to=e.target.value;if(D.from&&D.to&&D.from>D.to)[D.from,D.to]=[D.to,D.from];draw()};
+};
 function afRefresh(ctx){
  const open=U.popA;const bar=$('#afbar-'+ctx);if(bar)bar.outerHTML=afBar(ctx);
  if(open&&$('.pop'))document.getElementById(open)?.setAttribute('aria-expanded','true');
