@@ -642,7 +642,7 @@ textarea.snote{min-height:60px;font-size:15px}
 .emf{padding:12px 16px 18px;font-size:12px;color:var(--mute);border-top:1px solid var(--line)}
 @media (max-width:1100px){.cme{grid-template-columns:minmax(0,1fr)}.cmpv{position:static}.cmpv .phone{max-width:340px;height:520px}}
 @media (max-width:900px){.gstats,.fbstats{grid-template-columns:repeat(2,minmax(0,1fr))}.cards .bc .chi>span{width:24px;height:24px}#cmbar{bottom:calc(64px + env(safe-area-inset-bottom))}}
-@media (max-width:640px){.fbqf{padding-left:14px}.fbqf .seg span{display:none}.cmh{grid-template-columns:minmax(0,1fr) auto}.cmh .bd{grid-column:1;grid-row:2;justify-self:start}.cfbar .cfgrp{order:3;flex:1 0 100%}.fbstats{gap:8px}.fbstats>div{padding:10px 12px}.fbstats b{font-size:22px}.fbstats>div{min-height:96px}.fbstats .small{font-size:12px}.fbflt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;flex:1 0 100%}.fbflt .dd{max-width:none;padding:0 8px;font-size:14px}[data-a=fbselall]{display:none}#cmbar{padding:10px 12px;gap:8px}#cmbar>div{flex:1 0 100%}#cmbar .small{display:none}#cmbar [data-a=cmsave]{display:none}#cmbar .btn{flex:1;min-height:40px}.cfbar .dd{max-width:none}.starin button{width:44px;height:44px}}
+@media (max-width:640px){.fbqf{padding-left:14px}.fbqf .seg span{display:none}.cmh{grid-template-columns:minmax(0,1fr) auto}.cmh .bd{grid-column:1;grid-row:2;justify-self:start}.cfbar .cfgrp{order:3;flex:1 0 100%}.fbstats{gap:8px}.fbstats>div{padding:10px 12px}.fbstats b{font-size:22px}.fbstats>div{min-height:96px}.fbstats .small{font-size:12px}.fbflt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;flex:1 0 100%}.fbflt .dd{max-width:none;padding:0 8px;font-size:14px}.fbflt.cfgrp{display:flex;flex-wrap:wrap;gap:8px}.fbflt.cfgrp .dd{padding:0 10px 0 12px}[data-a=fbselall]{display:none}#cmbar{padding:10px 12px;gap:8px}#cmbar>div{flex:1 0 100%}#cmbar .small{display:none}#cmbar [data-a=cmsave]{display:none}#cmbar .btn{flex:1;min-height:40px}.cfbar .dd{max-width:none}.starin button{width:44px;height:44px}}
 </style>
 </head>
 <body>
@@ -1024,9 +1024,9 @@ const ddName={w:'Arrival dates',s:'Status',p:'Property'};
 const ddBtn=k=>`<button class="dd ${ddSet[k]()?'set':''}" id="dd-${k}" data-a="dd" data-k="${k}" aria-haspopup="dialog" aria-expanded="false" aria-label="${ddName[k]}: ${esc(ddLabel[k]())}">${k==='w'?ic('cal'):''}<span class="ddl">${ddShort[k]()?`<span class="lg">${esc(ddLabel[k]())}</span><span class="sh">${ddShort[k]()}</span>`:esc(ddLabel[k]())}</span><svg class="i ddc" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>`;
 function fbar(){
  const on=U.sopen||U.bq;
- return `<div class="fbar" id="fbar">
+ return `<div class="fbar cfbar" id="fbar">
   <div class="fsr ${on?'on':''}">${on?`<div class="search">${ic('search')}<input type="search" id="bq" placeholder="Guest, phone, booking ID or ref" value="${esc(U.bq)}" data-i="bq" aria-label="Search bookings"></div>`:`<button class="btn ghost icon" data-a="sopen" aria-label="Search bookings" title="Search bookings">${ic('search')}</button>`}</div>
-  <div class="fgrp">${ddBtn('w')}${ddBtn('s')}${ddBtn('p')}</div>
+  <div class="cfgrp">${fltBtnHtml('bk')}</div>
   <a class="btn fnew" href="#new" aria-label="New booking">${ic('plus')}<span class="nbl">New booking</span></a>
  </div>`;
 }
@@ -1899,31 +1899,62 @@ function afBar(ctx){
  const f=getF(ctx),on=U.gso||f.q;
  const srch=ctx!=='crm'?'':`<div class="fsr ${on?'on':''}">${on?`<div class="search">${ic('search')}<input type="search" id="gq" placeholder="Name, phone, city or note" value="${esc(f.q)}" data-i="gq" aria-label="Search guests"></div>`:`<button class="btn ghost icon" data-a="gsopen" aria-label="Search guests" title="Search guests">${ic('search')}</button>`}</div>`;
  return `<div class="fbar cfbar" id="afbar-${ctx}">${srch}
-  <div class="cfgrp">${ctx==='crm'?fltBtn(f):['w','props','gender','age','ch'].map(k=>afBtn(ctx,k)).join('')}${ctx!=='crm'&&afActive(f)?`<button class="btn quiet sm" data-a="afclear" data-ctx="${ctx}">Clear filters</button>`:''}</div>
+  <div class="cfgrp">${ctx==='crm'?fltBtn():['w','props','gender','age','ch'].map(k=>afBtn(ctx,k)).join('')}${ctx!=='crm'&&afActive(f)?`<button class="btn quiet sm" data-a="afclear" data-ctx="${ctx}">Clear filters</button>`:''}</div>
   ${ctx==='crm'?`<button class="btn fnew" data-a="cmrun">${ic('mega')}<span class="nbl">Run campaign${U.gsel.length?' · '+U.gsel.length:''}</span></button>`:''}</div>`;
 }
-const FK=['w','props','gender','age','ch'];
-const fltBtn=f=>{const on=FK.filter(k=>afLab[k](f));return `<button class="dd ${on.length?'set':''}" id="af-crm-all" data-a="fltopen" aria-haspopup="dialog" aria-expanded="false">${ic('filter')}<span class="ddl">Filters${on.length?` · ${on.length}`:''}</span><svg class="i ddc" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>${on.map(k=>`<span class="fchip"><span class="mute">${AFN[k]}:</span> ${esc(afLab[k](f))}<button data-a="afrm" data-k="${k}" aria-label="Remove ${AFN[k]} filter">${ic('x')}</button></span>`).join('')}`};
-A.afrm=el=>{const k=el.dataset.k,f=U.gf;if(k==='w'){f.w='any';f.from=f.to=''}else f[k]=[];afRefresh('crm')};
+// ---------- shared filter panel: one Filters button, categories left, options right, apply ----------
+// cfg: {id, cats:[{k,name,kind:'one'|'many'|'date',opts:D=>[[v,l,n,col]],from,to,dflt}], get:()=>D, lab:(k,D)=>'', count:D=>n, noun, apply:D=>{}}
+const FLT={};
+function fltBtnHtml(id){const c=FLT[id](),D=c.get(),on=c.cats.filter(x=>c.lab(x.k,D));
+ return `<button class="dd ${on.length?'set':''}" id="flt-${id}" data-a="fltopen" data-f="${id}" aria-haspopup="dialog" aria-expanded="false">${ic('filter')}<span class="ddl">Filters${on.length?` · ${on.length}`:''}</span><svg class="i ddc" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>${on.map(x=>`<span class="fchip"><span class="mute">${x.name}:</span> ${esc(c.lab(x.k,D))}<button data-a="fltrm" data-f="${id}" data-k="${x.k}" aria-label="Remove ${x.name} filter">${ic('x')}</button></span>`).join('')}`}
+const fltReset=(x,D)=>{D[x.k]=Array.isArray(x.dflt)?[...x.dflt]:x.dflt};
+A.fltrm=el=>{const c=FLT[el.dataset.f](),D=c.get(),x=c.cats.find(y=>y.k===el.dataset.k);fltReset(x,D);c.apply(D)};
 A.fltopen=el=>{
  if(U.popA===el.id&&$('.pop')){closePop();return}
- const D=JSON.parse(JSON.stringify(U.gf));let cat=FK.find(k=>afLab[k](D))||'w';
+ const c=FLT[el.dataset.f](),D=JSON.parse(JSON.stringify(c.get()));let cat=(c.cats.find(x=>c.lab(x.k,D))||c.cats[0]).k;
  const P=pop(el,'Filters','');if(!P.d.classList.contains('sheet'))P.d.style.width='520px';
- const cnt=fn=>S.G.filter(fn).length;
- const opts=k=>k==='props'?S.P.map(p=>[p.id,p.name,cnt(g=>stays(g.id).some(b=>b.p===p.id)),p.col]):k==='gender'?['Male','Female','Other'].map(v=>[v,v,cnt(g=>g.gender===v)]):k==='age'?FIELD_TYPES.age.o.map(v=>[v,v,cnt(g=>g.age===v)]):Object.entries(CH).map(([v,[l]])=>[v,'Ticked '+l,cnt(g=>g.ch?.[v])]);
- const pane=()=>{if(cat==='w')return `<div class="plist" role="radiogroup" aria-label="Stay dates">${[...Object.entries(WINS),['custom','Custom dates']].map(([v,l])=>`<button role="radio" aria-checked="${D.w===v}" aria-selected="${D.w===v}" data-w="${v}"><span class="pl">${l}</span><span class="pck">${D.w===v?ic('check'):''}</span></button>`).join('')}</div>${D.w==='custom'?`<div class="grid g2" style="gap:8px;padding:6px 8px 4px"><label class="field"><span>From</span><input type="date" id="fl-from" value="${D.from||''}"></label><label class="field"><span>To</span><input type="date" id="fl-to" value="${D.to||''}"></label></div>`:''}`;
-  const sel=D[cat]||[];return `<div class="plist" role="listbox" aria-multiselectable="true" aria-label="${AFN[cat]}">${opts(cat).map(([v,l,n,col])=>`<button role="option" aria-selected="${sel.includes(v)}" data-v="${esc(v)}"><span class="pck ms">${sel.includes(v)?ic('check'):''}</span>${col?`<i class="pdot" style="background:${col}"></i>`:''}<span class="pl">${esc(l)}</span><span class="pn">${n}</span></button>`).join('')}</div>`};
- const n=()=>S.G.filter(g=>gMatch(g,D)).length;
- const draw=()=>P.set(`<div class="fpw"><div class="fcat" role="tablist" aria-label="Filter by">${FK.map(k=>{const l=afLab[k](D);return `<button role="tab" aria-selected="${k===cat}" data-cat="${k}"><span class="pl"><b>${AFN[k]}</b>${l?`<span class="xs">${esc(l)}</span>`:''}</span>${ic('right')}</button>`}).join('')}</div><div class="fopt">${pane()}</div></div><div class="dft"><button class="btn quiet sm" data-fclr>Clear all</button><span class="sp"></span><button class="btn sm" data-fok>Show ${n()} guest${n()===1?'':'s'}</button></div>`);
+ const pane=()=>{const x=c.cats.find(y=>y.k===cat),cur=D[cat],O=x.opts(D);
+  if(x.kind==='many')return `<div class="plist" role="listbox" aria-multiselectable="true" aria-label="${x.name}">${O.map(([v,l,n,col])=>`<button role="option" aria-selected="${cur.includes(v)}" data-v="${esc(v)}"><span class="pck ms">${cur.includes(v)?ic('check'):''}</span>${col?`<i class="pdot" style="background:${col}"></i>`:''}<span class="pl">${esc(l)}</span>${n!=null?`<span class="pn">${n}</span>`:''}</button>`).join('')}</div>`;
+  return `<div class="plist" role="listbox" aria-label="${x.name}">${O.map(([v,l,n,col])=>`<button role="option" aria-selected="${cur===v}" data-v="${esc(v)}">${col?`<i class="pdot" style="background:${col}"></i>`:''}<span class="pl">${esc(l)}</span>${n!=null?`<span class="pn">${n}</span>`:''}<span class="pck">${cur===v?ic('check'):''}</span></button>`).join('')}${x.kind==='date'?`<button role="option" aria-selected="${cur==='custom'}" data-v="custom"><span class="pl">Custom dates</span><span class="pck">${cur==='custom'?ic('check'):''}</span></button>`:''}</div>
+  ${x.kind==='date'&&cur==='custom'?`<div class="grid g2" style="gap:8px;padding:6px 8px 4px"><label class="field"><span>From</span><input type="date" data-fd="${x.from}" value="${D[x.from]||''}"></label><label class="field"><span>To</span><input type="date" data-fd="${x.to}" value="${D[x.to]||''}"></label></div>`:''}`};
+ const draw=()=>{const n=c.count(D);P.set(`<div class="fpw"><div class="fcat" role="tablist" aria-label="Filter by">${c.cats.map(x=>{const l=c.lab(x.k,D);return `<button role="tab" aria-selected="${x.k===cat}" data-cat="${x.k}"><span class="pl"><b>${x.name}</b>${l?`<span class="xs">${esc(l)}</span>`:''}</span>${ic('right')}</button>`}).join('')}</div><div class="fopt">${pane()}</div></div><div class="dft"><button class="btn quiet sm" data-fclr>Clear all</button><span class="sp"></span><button class="btn sm" data-fok>Show ${n} ${c.noun}${n===1?'':'s'}</button></div>`)};
  draw();
  P.pb.onclick=e=>{const t=e.target.closest('button');if(!t)return;
   if(t.dataset.cat){cat=t.dataset.cat;draw();return}
-  if(t.dataset.w){D.w=t.dataset.w;if(D.w==='custom'){D.from=D.from||day(-30);D.to=D.to||day(0)}draw();return}
-  if(t.dataset.v!=null){const v=t.dataset.v,a=D[cat]||[];D[cat]=a.includes(v)?a.filter(x=>x!==v):[...a,v];draw();return}
-  if(t.hasAttribute('data-fclr')){Object.assign(D,AF0(),{q:D.q});draw();return}
-  if(t.hasAttribute('data-fok')){Object.assign(U.gf,D);closePop();afRefresh('crm')}};
- P.pb.onchange=e=>{if(e.target.id==='fl-from')D.from=e.target.value;if(e.target.id==='fl-to')D.to=e.target.value;if(D.from&&D.to&&D.from>D.to)[D.from,D.to]=[D.to,D.from];draw()};
+  if(t.dataset.v!=null){const x=c.cats.find(y=>y.k===cat),v=t.dataset.v;
+   if(x.kind==='many'){const a=D[cat];D[cat]=a.includes(v)?a.filter(z=>z!==v):[...a,v]}
+   else{D[cat]=v;if(v==='custom'&&x.kind==='date'){D[x.from]=D[x.from]||day(-7);D[x.to]=D[x.to]||day(0)}}
+   draw();return}
+  if(t.hasAttribute('data-fclr')){c.cats.forEach(x=>fltReset(x,D));draw();return}
+  if(t.hasAttribute('data-fok')){closePop();c.apply(D)}};
+ P.pb.onchange=e=>{const k=e.target.dataset.fd;if(!k)return;D[k]=e.target.value;const x=c.cats.find(y=>y.k===cat);if(D[x.from]&&D[x.to]&&D[x.from]>D[x.to])[D[x.from],D[x.to]]=[D[x.to],D[x.from]];draw()};
 };
+// Guests
+const FK=['w','props','gender','age','ch'];
+FLT.crm=()=>{const cnt=fn=>S.G.filter(fn).length;return {noun:'guest',
+ cats:[{k:'w',name:'Stay dates',kind:'date',from:'from',to:'to',dflt:'any',opts:()=>Object.entries(WINS).map(([v,l])=>[v,l])},
+  {k:'props',name:'Property',kind:'many',dflt:[],opts:()=>S.P.map(p=>[p.id,p.name,cnt(g=>stays(g.id).some(b=>b.p===p.id)),p.col])},
+  {k:'gender',name:'Gender',kind:'many',dflt:[],opts:()=>['Male','Female','Other'].map(v=>[v,v,cnt(g=>g.gender===v)])},
+  {k:'age',name:'Age',kind:'many',dflt:[],opts:()=>FIELD_TYPES.age.o.map(v=>[v,v,cnt(g=>g.age===v)])},
+  {k:'ch',name:'Channel',kind:'many',dflt:[],opts:()=>Object.entries(CH).map(([v,[l]])=>[v,'Ticked '+l,cnt(g=>g.ch?.[v])])}],
+ get:()=>U.gf,lab:(k,D)=>afLab[k](D),count:D=>S.G.filter(g=>gMatch(g,D)).length,apply:D=>{Object.assign(U.gf,D);afRefresh('crm')}}};
+const fltBtn=()=>fltBtnHtml('crm');
+// Bookings
+FLT.bk=()=>{const D0={bw:U.bw,cf:U.cf,ct:U.ct,bs:U.bs,bp:U.bp};const base=D=>S.B.filter(b=>(D.bw==='custom'?b.a>=D.cf&&b.a<=D.ct:WIN[D.bw][1](b)));return {noun:'booking',
+ cats:[{k:'bw',name:'Arrival dates',kind:'date',from:'cf',to:'ct',dflt:'d3',opts:()=>['d3','upcoming','past'].map(k=>[k,WIN[k][0]])},
+  {k:'bs',name:'Status',kind:'one',dflt:'all',opts:D=>{const B=base(D).filter(b=>D.bp==='all'||b.p===D.bp);return Object.entries(BFILT).map(([v,[l,f]])=>[v,l,B.filter(f).length])}},
+  {k:'bp',name:'Property',kind:'one',dflt:'all',opts:D=>{const B=base(D).filter(BFILT[D.bs][1]);return [['all','All properties',B.length],...S.P.map(p=>[p.id,p.name,B.filter(b=>b.p===p.id).length,p.col])]}}],
+ get:()=>D0,lab:(k,D)=>k==='bw'?(D.bw==='d3'?'':D.bw==='custom'?rangeLbl(D.cf,D.ct):WIN[D.bw][0]):k==='bs'?(D.bs==='all'?'':BFILT[D.bs][0]):(D.bp==='all'?'':prop(D.bp).name),
+ count:D=>base(D).filter(b=>(D.bp==='all'||b.p===D.bp)&&BFILT[D.bs][1](b)).length,
+ apply:D=>{Object.assign(U,D);U.page=1;bRefresh()}}};
+// Feedback
+FLT.fb=()=>{const D0={fbw:U.fbw,fbdf:U.fbdf,fbdt:U.fbdt,fbf:U.fbf,fbp:U.fbp};const dep=(D,b)=>D.fbw==='custom'?b.d>=D.fbdf&&b.d<=D.fbdt:FBW[D.fbw][1](b);return {noun:'stay',
+ cats:[{k:'fbf',name:'Feedback',kind:'one',dflt:'all',opts:D=>{const B=fbList().filter(b=>(D.fbp==='all'||b.p===D.fbp)&&dep(D,b));return [['all','All feedback',B.length],...Object.entries(FBS).map(([k,[l]])=>[k,l,B.filter(b=>fbState(b)===k).length])]}},
+  {k:'fbw',name:'Checked out',kind:'date',from:'fbdf',to:'fbdt',dflt:'td',opts:D=>{const B=fbList().filter(b=>(D.fbp==='all'||b.p===D.fbp)&&(D.fbf==='all'||fbState(b)===D.fbf));return ['td','week','lastweek','month','any'].map(k=>[k,FBW[k][0],B.filter(FBW[k][1]).length])}},
+  {k:'fbp',name:'Property',kind:'one',dflt:'all',opts:D=>{const B=fbList().filter(b=>dep(D,b)&&(D.fbf==='all'||fbState(b)===D.fbf));return [['all','All properties',B.length],...S.P.map(p=>[p.id,p.name,B.filter(b=>b.p===p.id).length,p.col])]}}],
+ get:()=>D0,lab:(k,D)=>k==='fbf'?(D.fbf==='all'?'':FBS[D.fbf][0]):k==='fbw'?(D.fbw==='td'?'':D.fbw==='custom'?rangeLbl(D.fbdf,D.fbdt):FBW[D.fbw][0]):(D.fbp==='all'?'':prop(D.fbp).name),
+ count:D=>fbList().filter(b=>dep(D,b)&&(D.fbp==='all'||b.p===D.fbp)&&(D.fbf==='all'||fbState(b)===D.fbf)).length,
+ apply:D=>{Object.assign(U,D);U.fbsel=[];render()}}};
 function afRefresh(ctx){
  const open=U.popA;const bar=$('#afbar-'+ctx);if(bar)bar.outerHTML=afBar(ctx);
  if(open&&$('.pop'))document.getElementById(open)?.setAttribute('aria-expanded','true');
@@ -2042,8 +2073,7 @@ function fbResp(){
   <td style="text-align:right;padding:2px 8px">${s==='got'?'':`<button class="btn quiet sm icon" data-a="fbreq" data-b="${b.id}" aria-label="${s==='req'?'Remind':'Request feedback'}" title="${s==='req'?'Send a reminder':'Request feedback'}">${ic('send')}</button>`}</td></tr>`};
  const card=b=>{const s=fbState(b);return `<div class="bc" data-a="fbrow" data-b="${b.id}"><div class="r1"><span style="flex:1;min-width:0"><b>${esc(guest(b.g).name)}</b> <span class="small mute">${esc(prop(b.p).name)}</span></span><span class="bd ${FBS[s][1]}">${FBS[s][0]}</span></div><div class="r2" style="margin-top:6px"><span>Out ${fd(b.d)}${(b.fb||[]).length?` · ${b.fb.length} of ${b.n} replied`:''}</span>${(b.fb||[]).length?starsHtml(avgOf(b)):''}</div></div>`};
  return `<div class="fbstats"><div><span class="small mute">Average rating</span><b>${avg?avg.toFixed(1):'—'}</b><span class="fsl">${avg?starsHtml(avg):'No ratings yet'}</span></div><div><span class="small mute">Stays with feedback</span><b>${got}</b><span class="fsl">${asked?Math.round(got/asked*100)+'% of requests answered':'No requests yet'}</span></div><div><span class="small mute">Responses</span><b>${resp.length}</b><span class="fsl">from ${got} booking${got===1?'':'s'}</span></div><div><span class="small mute">Not requested yet</span><b>${none}</b><span class="fsl">${none?`<button class="btn quiet sm" data-a="fbf" data-f="none">Show them</button>`:'All caught up'}</span></div></div>
- <div class="fbar" style="margin-top:18px"><div class="fbflt">${fbDd('fbs','Feedback',U.fbf==='all'?'All feedback':FBS[U.fbf][0],U.fbf!=='all')}${fbDd('fbw','Checked out',U.fbw==='custom'?rangeLbl(U.fbdf,U.fbdt):U.fbw==='any'?'All dates':FBW[U.fbw][0],U.fbw!=='td')}
-${fbDd('fbp','Property',U.fbp==='all'?'All properties':prop(U.fbp).name,U.fbp!=='all')}</div>
+ <div class="fbar" style="margin-top:18px"><div class="fbflt cfgrp">${fltBtnHtml('fb')}</div>
   <span class="sp"></span>${sel?`<b class="small">${sel} selected</b><button class="btn quiet sm" data-a="fbselclr">Clear</button><button class="btn" data-a="fbreqsel">${ic('send')}Request feedback</button>`:''}</div>
  ${L.length?`<div class="tw resp"><div class="scroll"><table class="cmp"><thead><tr><th class="ck"></th><th>Property</th><th>Lead guest</th><th aria-sort="${(U.fbsd||-1)>0?'ascending':'descending'}"><button class="sortb" data-a="fbsort" title="Sort by departure" aria-label="Departure, ${(U.fbsd||-1)>0?'oldest':'newest'} first. Click to reverse.">Departure ${sortIc2(U.fbsd||-1)}</button></th><th>Requested</th><th>Responses</th><th>Rating</th><th>Feedback</th><th><span class="hide">Actions</span></th></tr></thead><tbody>${L.map(row).join('')}</tbody></table></div></div><div class="cards">${L.map(card).join('')}</div>`
  :`<div class="panel empty">${archMark(56,'var(--pea)')}<h3>Nothing here</h3><p>No checked-out stays match these filters.</p></div>`}
