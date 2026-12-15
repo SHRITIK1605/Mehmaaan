@@ -1131,7 +1131,7 @@ A.zoom=el=>{const b=bk(el.dataset.b),i=+el.dataset.x,x=b.party[i],ks=['front','b
 I.bq=el=>{U.bq=el.value;U.page=1;$('#blist').innerHTML=bListHtml()};
 C.bp=el=>{U.bp=el.value;U.page=1;$('#blist').innerHTML=bListHtml()};
 A.bs=el=>{U.bs=el.dataset.s;U.page=1;$('#blist').innerHTML=bListHtml()};
-A.bclear=()=>{U.bs='all';U.bq='';U.sopen=false;U.bp='all';U.bw='upcoming';render()};
+A.bclear=()=>{U.bs='all';U.bq='';U.sopen=false;U.bp='all';U.bw='upcoming';savePrefs();render()};
 A.pg=el=>{U.page=+el.dataset.p;$('#blist').innerHTML=bListHtml()};
 A.bopen=(el,e)=>{if(e.target.closest('button'))return;go('b-'+el.dataset.b)};
 A.bexp=el=>{const id=el.dataset.b,row=el.closest('tr'),top=row.getBoundingClientRect().top,sc=row.closest('.scroll'),left=sc?sc.scrollLeft:0;
@@ -1906,8 +1906,15 @@ function afBar(ctx){
 // cfg: {id, cats:[{k,name,kind:'one'|'many'|'date',opts:D=>[[v,l,n,col]],from,to,dflt}], get:()=>D, lab:(k,D)=>'', count:D=>n, noun, apply:D=>{}}
 const FLT={};
 function fltBtnHtml(id){const c=FLT[id](),D=c.get(),on=c.cats.filter(x=>c.lab(x.k,D));
- return `<button class="dd ${on.length?'set':''}" id="flt-${id}" data-a="fltopen" data-f="${id}" aria-haspopup="dialog" aria-expanded="false">${ic('filter')}<span class="ddl">Filters${on.length?` · ${on.length}`:''}</span><svg class="i ddc" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>${on.map(x=>`<span class="fchip"><span class="mute">${x.name}:</span> ${esc(c.lab(x.k,D))}<button data-a="fltrm" data-f="${id}" data-k="${x.k}" aria-label="Remove ${x.name} filter">${ic('x')}</button></span>`).join('')}`}
+ return `<button class="dd ${on.length?'set':''}" id="flt-${id}" data-a="fltopen" data-f="${id}" aria-haspopup="dialog" aria-expanded="false">${ic('filter')}<span class="ddl">Filters${on.length?` · ${on.length}`:''}</span><svg class="i ddc" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>`}
 const fltReset=(x,D)=>{D[x.k]=Array.isArray(x.dflt)?[...x.dflt]:x.dflt};
+/* Saved filters: kept per user. Prototype: localStorage. With the database: public.user_preferences.filters (jsonb, one row per user and workspace). Relative presets (e.g. next 3 days) are stored as keys, so they stay relative. */
+const PREFK=()=>'mehmaaan-prefs:'+(S.ws.owner||'me');
+function savePrefs(){const{q,...crm}=U.gf;try{localStorage.setItem(PREFK(),JSON.stringify({bk:{bw:U.bw,cf:U.cf,ct:U.ct,bs:U.bs,bp:U.bp},fb:{fbw:U.fbw,fbdf:U.fbdf,fbdt:U.fbdt,fbf:U.fbf,fbp:U.fbp},crm}))}catch(e){}}
+function loadPrefs(){try{const P=JSON.parse(localStorage.getItem(PREFK())||'null');if(!P)return;const okP=v=>v==='all'||S.P.some(p=>p.id===v);
+ if(P.bk&&WIN[P.bk.bw]&&BFILT[P.bk.bs]&&okP(P.bk.bp))Object.assign(U,P.bk);
+ if(P.fb&&FBW[P.fb.fbw]&&(P.fb.fbf==='all'||FBS[P.fb.fbf])&&okP(P.fb.fbp))Object.assign(U,P.fb);
+ if(P.crm){Object.assign(U.gf,P.crm);U.gf.props=(U.gf.props||[]).filter(okP)}}catch(e){}}
 A.fltrm=el=>{const c=FLT[el.dataset.f](),D=c.get(),x=c.cats.find(y=>y.k===el.dataset.k);fltReset(x,D);c.apply(D)};
 A.fltopen=el=>{
  if(U.popA===el.id&&$('.pop')){closePop();return}
@@ -1937,7 +1944,7 @@ FLT.crm=()=>{const cnt=fn=>S.G.filter(fn).length;return {noun:'guest',
   {k:'gender',name:'Gender',kind:'many',dflt:[],opts:()=>['Male','Female','Other'].map(v=>[v,v,cnt(g=>g.gender===v)])},
   {k:'age',name:'Age',kind:'many',dflt:[],opts:()=>FIELD_TYPES.age.o.map(v=>[v,v,cnt(g=>g.age===v)])},
   {k:'ch',name:'Channel',kind:'many',dflt:[],opts:()=>Object.entries(CH).map(([v,[l]])=>[v,'Ticked '+l,cnt(g=>g.ch?.[v])])}],
- get:()=>U.gf,lab:(k,D)=>afLab[k](D),count:D=>S.G.filter(g=>gMatch(g,D)).length,apply:D=>{Object.assign(U.gf,D);afRefresh('crm')}}};
+ get:()=>U.gf,lab:(k,D)=>afLab[k](D),count:D=>S.G.filter(g=>gMatch(g,D)).length,apply:D=>{Object.assign(U.gf,D);savePrefs();afRefresh('crm')}}};
 const fltBtn=()=>fltBtnHtml('crm');
 // Bookings
 FLT.bk=()=>{const D0={bw:U.bw,cf:U.cf,ct:U.ct,bs:U.bs,bp:U.bp};const base=D=>S.B.filter(b=>(D.bw==='custom'?b.a>=D.cf&&b.a<=D.ct:WIN[D.bw][1](b)));return {noun:'booking',
@@ -1946,7 +1953,7 @@ FLT.bk=()=>{const D0={bw:U.bw,cf:U.cf,ct:U.ct,bs:U.bs,bp:U.bp};const base=D=>S.B
   {k:'bp',name:'Property',kind:'one',dflt:'all',opts:D=>{const B=base(D).filter(BFILT[D.bs][1]);return [['all','All properties',B.length],...S.P.map(p=>[p.id,p.name,B.filter(b=>b.p===p.id).length,p.col])]}}],
  get:()=>D0,lab:(k,D)=>k==='bw'?(D.bw==='d3'?'':D.bw==='custom'?rangeLbl(D.cf,D.ct):WIN[D.bw][0]):k==='bs'?(D.bs==='all'?'':BFILT[D.bs][0]):(D.bp==='all'?'':prop(D.bp).name),
  count:D=>base(D).filter(b=>(D.bp==='all'||b.p===D.bp)&&BFILT[D.bs][1](b)).length,
- apply:D=>{Object.assign(U,D);U.page=1;bRefresh()}}};
+ apply:D=>{Object.assign(U,D);U.page=1;savePrefs();bRefresh()}}};
 // Feedback
 FLT.fb=()=>{const D0={fbw:U.fbw,fbdf:U.fbdf,fbdt:U.fbdt,fbf:U.fbf,fbp:U.fbp};const dep=(D,b)=>D.fbw==='custom'?b.d>=D.fbdf&&b.d<=D.fbdt:FBW[D.fbw][1](b);return {noun:'stay',
  cats:[{k:'fbf',name:'Feedback',kind:'one',dflt:'all',opts:D=>{const B=fbList().filter(b=>(D.fbp==='all'||b.p===D.fbp)&&dep(D,b));return [['all','All feedback',B.length],...Object.entries(FBS).map(([k,[l]])=>[k,l,B.filter(b=>fbState(b)===k).length])]}},
@@ -1954,7 +1961,7 @@ FLT.fb=()=>{const D0={fbw:U.fbw,fbdf:U.fbdf,fbdt:U.fbdt,fbf:U.fbf,fbp:U.fbp};con
   {k:'fbp',name:'Property',kind:'one',dflt:'all',opts:D=>{const B=fbList().filter(b=>dep(D,b)&&(D.fbf==='all'||fbState(b)===D.fbf));return [['all','All properties',B.length],...S.P.map(p=>[p.id,p.name,B.filter(b=>b.p===p.id).length,p.col])]}}],
  get:()=>D0,lab:(k,D)=>k==='fbf'?(D.fbf==='all'?'':FBS[D.fbf][0]):k==='fbw'?(D.fbw==='td'?'':D.fbw==='custom'?rangeLbl(D.fbdf,D.fbdt):FBW[D.fbw][0]):(D.fbp==='all'?'':prop(D.fbp).name),
  count:D=>fbList().filter(b=>dep(D,b)&&(D.fbp==='all'||b.p===D.fbp)&&(D.fbf==='all'||fbState(b)===D.fbf)).length,
- apply:D=>{Object.assign(U,D);U.fbsel=[];render()}}};
+ apply:D=>{Object.assign(U,D);U.fbsel=[];savePrefs();render()}}};
 function afRefresh(ctx){
  const open=U.popA;const bar=$('#afbar-'+ctx);if(bar)bar.outerHTML=afBar(ctx);
  if(open&&$('.pop'))document.getElementById(open)?.setAttribute('aria-expanded','true');
@@ -1983,7 +1990,7 @@ A.af=el=>{const ctx=el.dataset.ctx,k=el.dataset.k,f=getF(ctx),cnt=fn=>S.G.filter
  const items={props:S.P.map(p=>[p.id,p.name,cnt(g=>stays(g.id).some(b=>b.p===p.id)),p.col]),gender:['Male','Female','Other'].map(v=>[v,v,cnt(g=>g.gender===v)]),age:FIELD_TYPES.age.o.map(v=>[v,v,cnt(g=>g.age===v)]),ch:Object.entries(CH).map(([v,[l]])=>[v,'Ticked '+l,cnt(g=>g.ch?.[v])])}[k];
  msPop(el,AFN[k],items,f[k]||[],v=>{f[k]=v;afRefresh(ctx)});
 };
-A.afclear=el=>{const ctx=el.dataset.ctx,f=getF(ctx);Object.assign(f,AF0(),ctx==='crm'?{q:f.q}:{});afRefresh(ctx)};
+A.afclear=el=>{const ctx=el.dataset.ctx,f=getF(ctx);Object.assign(f,AF0(),ctx==='crm'?{q:f.q}:{});if(ctx==='crm')savePrefs();afRefresh(ctx)};
 
 // ---------- Guests (CRM) ----------
 U.gf=AF0();U.gsel=[];
@@ -2094,7 +2101,7 @@ const sortIc2=d=>`<svg class="i sorti" viewBox="0 0 24 24" aria-hidden="true"><p
 A.fbsort=()=>{U.fbsd=-(U.fbsd||-1);render()};
 A.fbs=el=>{const base=fbList().filter(b=>(U.fbp==='all'||b.p===U.fbp)&&fbDep(b));listPop(el,'Feedback',[['all','All feedback',base.length],...Object.entries(FBS).map(([k,[l]])=>[k,l,base.filter(b=>fbState(b)===k).length])],U.fbf,v=>{U.fbf=v;U.fbsel=[];render()})};
 A.fbw=el=>{const base=fbList().filter(b=>(U.fbp==='all'||b.p===U.fbp)&&(U.fbf==='all'||fbState(b)===U.fbf));listPop(el,'Checked out',[...['td','week','lastweek','month','any'].map(k=>[k,FBW[k][0],base.filter(FBW[k][1]).length]),['custom',U.fbw==='custom'?'Custom: '+rangeLbl(U.fbdf,U.fbdt):'Custom dates…']],U.fbw,v=>{if(v!=='custom'){U.fbw=v;U.fbsel=[];render();return}rangePop(el,{title:'Custom dates',presets:[],cur:'custom',s:U.fbw==='custom'?U.fbdf:null,e:U.fbw==='custom'?U.fbdt:null,pick:()=>{},apply:(a,b)=>{U.fbw='custom';U.fbdf=a;U.fbdt=b;U.fbsel=[];render()}})})};
-A.fbf=el=>{U.fbf=el.dataset.f;U.fbsel=[];render()};
+A.fbf=el=>{U.fbf=el.dataset.f;U.fbsel=[];savePrefs();render()};
 A.fbp=el=>listPop(el,'Property',[['all','All properties',fbList().length],...S.P.map(p=>[p.id,p.name,fbList().filter(b=>b.p===p.id).length,p.col])],U.fbp,v=>{U.fbp=v;render()});
 C.fbsel=el=>{U.fbsel=el.checked?[...U.fbsel,el.value]:U.fbsel.filter(x=>x!==el.value);render()};
 A.fbselall=()=>{U.fbsel=fbList().filter(b=>(U.fbp==='all'||b.p===U.fbp)&&fbDep(b)&&(U.fbf==='all'||fbState(b)===U.fbf)&&fbState(b)!=='got').map(b=>b.id);render()};
@@ -2350,7 +2357,7 @@ function crmInit(){
  }
  S.CMP.forEach(c=>{if(c.runs)return;c.runs=[];if(c.st==='sent'||c.st==='scheduled')c.runs.push({id:uid('r'),st:c.st,at:c.at||Date.now(),n:c.n||0,ch:[...c.ch],audTxt:c.audTxt||cmAudTxt(c.aud||AF0()),res:c.res});['st','at','n','res','aud','audTxt'].forEach(k=>delete c[k])});
 }
-crmInit();save();
+crmInit();save();loadPrefs();
 
 render();
 }</script>
