@@ -414,7 +414,7 @@ main{padding:18px 16px calc(96px + env(safe-area-inset-bottom))}
 .plist [aria-selected=true]{font-weight:600;color:var(--pea)}
 .pdot{width:10px;height:10px;border-radius:50%;flex:none}
 .dpw{display:flex;gap:6px}
-.dpre{display:flex;flex-direction:column;gap:2px;width:150px;padding-right:6px;border-right:1px solid var(--line)}
+.dpre{display:flex;flex-direction:column;gap:2px;width:176px;padding-right:6px;border-right:1px solid var(--line)}
 .drop .dpre button{justify-content:space-between;font-size:14px}
 .drop .dpre button[aria-pressed=true]{background:var(--pea-soft);color:var(--pea);font-weight:600}
 .dcal{width:304px;padding:4px 6px}
@@ -2014,7 +2014,7 @@ function fbResp(){
   <td style="text-align:right;padding:2px 8px">${s==='got'?'':`<button class="btn quiet sm icon" data-a="fbreq" data-b="${b.id}" aria-label="${s==='req'?'Remind':'Request feedback'}" title="${s==='req'?'Send a reminder':'Request feedback'}">${ic('send')}</button>`}</td></tr>`};
  const card=b=>{const s=fbState(b);return `<div class="bc" data-a="fbrow" data-b="${b.id}"><div class="r1"><span style="flex:1;min-width:0"><b>${esc(guest(b.g).name)}</b> <span class="small mute">${esc(prop(b.p).name)}</span></span><span class="bd ${FBS[s][1]}">${FBS[s][0]}</span></div><div class="r2" style="margin-top:6px"><span>Out ${fd(b.d)}${(b.fb||[]).length?` · ${b.fb.length} of ${b.n} replied`:''}</span>${(b.fb||[]).length?starsHtml(avgOf(b)):''}</div></div>`};
  return `<div class="fbstats"><div><span class="small mute">Average rating</span><b>${avg?avg.toFixed(1):'—'}</b><span class="fsl">${avg?starsHtml(avg):'No ratings yet'}</span></div><div><span class="small mute">Stays with feedback</span><b>${got}</b><span class="fsl">${asked?Math.round(got/asked*100)+'% of requests answered':'No requests yet'}</span></div><div><span class="small mute">Responses</span><b>${resp.length}</b><span class="fsl">from ${got} booking${got===1?'':'s'}</span></div><div><span class="small mute">Not requested yet</span><b>${none}</b><span class="fsl">${none?`<button class="btn quiet sm" data-a="fbf" data-f="none">Show them</button>`:'All caught up'}</span></div></div>
- <div class="fbar" style="margin-top:18px"><div class="fbflt">${fbDd('fbs','Feedback',U.fbf==='all'?'All feedback':FBS[U.fbf][0],U.fbf!=='all')}${fbDd('fbw','Departure',U.fbw==='custom'?'Out '+rangeLbl(U.fbdf,U.fbdt):U.fbw==='any'?'Departure':'Out '+FBW[U.fbw][0].toLowerCase(),U.fbw!=='any',1)}
+ <div class="fbar" style="margin-top:18px"><div class="fbflt">${fbDd('fbs','Feedback',U.fbf==='all'?'All feedback':FBS[U.fbf][0],U.fbf!=='all')}${fbDd('fbw','Checked out',U.fbw==='custom'?rangeLbl(U.fbdf,U.fbdt):U.fbw==='any'?'All dates':FBW[U.fbw][0],U.fbw!=='td',1)}
 ${fbDd('fbp','Property',U.fbp==='all'?'All properties':prop(U.fbp).name,U.fbp!=='all')}</div>
   <span class="sp"></span>${sel?`<b class="small">${sel} selected</b><button class="btn quiet sm" data-a="fbselclr">Clear</button><button class="btn" data-a="fbreqsel">${ic('send')}Request feedback</button>`:canSel.length?`<button class="btn ghost" data-a="fbselall">Select all ${canSel.length} without feedback</button>`:''}</div>
  ${L.length?`<div class="tw resp"><div class="scroll"><table class="cmp"><thead><tr><th class="ck"></th><th>Property</th><th>Lead guest</th><th aria-sort="${(U.fbsd||-1)>0?'ascending':'descending'}"><button class="sortb" data-a="fbsort" title="Sort by departure" aria-label="Departure, ${(U.fbsd||-1)>0?'oldest':'newest'} first. Click to reverse.">Departure ${sortIc2(U.fbsd||-1)}</button></th><th>Requested</th><th>Responses</th><th>Rating</th><th>Feedback</th><th><span class="hide">Actions</span></th></tr></thead><tbody>${L.map(row).join('')}</tbody></table></div></div><div class="cards">${L.map(card).join('')}</div>`
@@ -2027,15 +2027,15 @@ function fbDetail(b){const F=S.FBF,fb=b.fb||[];
  ${fb.length<b.n?`<p class="xs mute">${b.n-fb.length} more guest${b.n-fb.length>1?'s':''} can still reply with the same link.</p>`:''}</div>`;
 }
 A.fbrow=(el,e)=>{if(e.target.closest('input,button,a,label'))return;const b=bk(el.dataset.b),fb=b.fb||[];modal(`${guest(b.g).name}`,`<p class="small mute" style="margin-bottom:10px">${esc(prop(b.p).name)} · ${fd(b.a)} to ${fd(b.d)} · ${fb.length?`${fb.length} of ${b.n} guests replied`:b.n+' guest'+(b.n>1?'s':'')}</p>${fbDetail(b)}`,fb.length&&fb.length<b.n?`<a class="btn ghost" href="#feedback-${b.code}">${ic('eye')}Open form as guest</a><button class="btn" data-a="fbreq" data-b="${b.id}">${ic('send')}Remind the others</button>`:'','wide')};
-const FBW={any:['Any time',()=>true],today:['Today',b=>b.d===day(0)],yday:['Yesterday',b=>b.d===day(-1)],week:['This week',b=>b.d>=wkStart(0)&&b.d<=day(0)],lastweek:['Past week',b=>b.d>=wkStart(-1)&&b.d<wkStart(0)],custom:['Custom dates',b=>b.d>=U.fbdf&&b.d<=U.fbdt]};
+const FBW={td:['Today & yesterday',b=>b.d>=day(-1)&&b.d<=day(0)],week:['This week',b=>b.d>=wkStart(0)&&b.d<=day(0)],lastweek:['Past week',b=>b.d>=wkStart(-1)&&b.d<wkStart(0)],month:['This month',b=>b.d>=day(0).slice(0,8)+'01'&&b.d<=day(0)],any:['All',()=>true],custom:['Custom dates',b=>b.d>=U.fbdf&&b.d<=U.fbdt]};
 function wkStart(off){const d=new Date(TODAY);d.setDate(d.getDate()-((d.getDay()+6)%7)+7*off);return ds(d)}
-U.fbw='any';U.fbdf=day(-7);U.fbdt=day(0);
+U.fbw='td';U.fbdf=day(-7);U.fbdt=day(0);
 const fbDep=b=>FBW[U.fbw][1](b);
 const fbDd=(k,name,l,set,cal)=>`<button class="dd ${set?'set':''}" id="dd-${k}" data-a="${k}" aria-haspopup="dialog" aria-expanded="false" aria-label="${name}: ${esc(l)}">${cal?ic('cal'):''}<span class="ddl">${esc(l)}</span><svg class="i ddc" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>`;
 const sortIc2=d=>`<svg class="i sorti" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9l4-4 4 4" opacity="${d>0?1:.35}"/><path d="M8 15l4 4 4-4" opacity="${d<0?1:.35}"/></svg>`;
 A.fbsort=()=>{U.fbsd=-(U.fbsd||-1);render()};
 A.fbs=el=>{const base=fbList().filter(b=>(U.fbp==='all'||b.p===U.fbp)&&fbDep(b));listPop(el,'Feedback',[['all','All feedback',base.length],...Object.entries(FBS).map(([k,[l]])=>[k,l,base.filter(b=>fbState(b)===k).length])],U.fbf,v=>{U.fbf=v;U.fbsel=[];render()})};
-A.fbw=el=>{if(U.popA===el.id&&$('.pop')){closePop();return}rangePop(el,{title:'Departure',presets:['any','today','yday','week','lastweek'].map(k=>[k,FBW[k][0]]),cur:U.fbw,s:U.fbw==='custom'?U.fbdf:null,e:U.fbw==='custom'?U.fbdt:null,pick:k=>{U.fbw=k;U.fbsel=[];render()},apply:(a,b)=>{U.fbw='custom';U.fbdf=a;U.fbdt=b;U.fbsel=[];render()}})};
+A.fbw=el=>{if(U.popA===el.id&&$('.pop')){closePop();return}rangePop(el,{title:'Checked out',presets:['td','week','lastweek','month','any'].map(k=>[k,FBW[k][0]]),cur:U.fbw,s:U.fbw==='custom'?U.fbdf:null,e:U.fbw==='custom'?U.fbdt:null,pick:k=>{U.fbw=k;U.fbsel=[];render()},apply:(a,b)=>{U.fbw='custom';U.fbdf=a;U.fbdt=b;U.fbsel=[];render()}})};
 A.fbf=el=>{U.fbf=el.dataset.f;U.fbsel=[];render()};
 A.fbp=el=>listPop(el,'Property',[['all','All properties',fbList().length],...S.P.map(p=>[p.id,p.name,fbList().filter(b=>b.p===p.id).length,p.col])],U.fbp,v=>{U.fbp=v;render()});
 C.fbsel=el=>{U.fbsel=el.checked?[...U.fbsel,el.value]:U.fbsel.filter(x=>x!==el.value);render()};
