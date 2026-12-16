@@ -61,6 +61,7 @@ export function themeVars(t: Theme): CSSProperties {
     ['--g-brand' as string]: t.brand, ['--g-sec' as string]: t.secondary, ['--g-bg' as string]: t.bg,
     ['--g-r' as string]: t.radius + 'px', ['--g-br' as string]: t.button === 'pill' ? '999px' : t.button === 'square' ? '4px' : Math.max(8, t.radius * 0.75) + 'px',
     ['--g-hfont' as string]: f, ['--g-hw' as string]: w,
+    ...(t.iconColor ? { ['--g-icon' as string]: t.iconColor } : {}),
   }
 }
 
@@ -69,7 +70,7 @@ export function Photo({ src, alt = '', className, icon, children }: { src?: stri
   const [bad, setBad] = useState(false)
   const Icon = iconFor(icon)
   return (
-    <div className={cx('relative overflow-hidden bg-[color-mix(in_srgb,var(--g-sec,#91A88F)_35%,white)]', className)}>
+    <div className={cx('g-photo relative overflow-hidden bg-[color-mix(in_srgb,var(--g-sec,#91A88F)_35%,white)]', className)}>
       {src && !bad
         ? <img src={src} alt={alt} loading="lazy" onError={() => setBad(true)} className="absolute inset-0 size-full object-cover" />
         : (

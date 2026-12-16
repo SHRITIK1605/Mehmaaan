@@ -4,7 +4,7 @@ export type BlockType =
   | 'buffet' | 'menu' | 'upgrade' | 'experiences' | 'transfers' | 'trip' | 'rentals' | 'assistance'
   | 'announcement' | 'feedback'
 
-export type Timing = 'always' | 'before_arrival' | 'during_stay' | 'before_checkout' | 'after_checkout'
+export type Timing = 'always' | 'before_arrival' | 'during_stay' | 'after_checkout'
 export type Stage = Exclude<Timing, 'always'>
 export type Condition = 'none' | 'breakfast_included' | 'breakfast_not_included' | 'upgrade_available' | 'service_enabled' | 'checked_in'
 
@@ -56,7 +56,7 @@ export interface Block {
   type: BlockType
   layout: 0 | 1 | 2
   content: Content
-  design: { bg: string; text: string }
+  design: { bg: string; text: string; icon?: string }
   vis: Visibility
 }
 
@@ -78,6 +78,8 @@ export interface Theme {
   button: 'rounded' | 'pill' | 'square'
   radius: number
   header: 'solid' | 'transparent' | 'minimal'
+  /** Colour for component icons; empty follows the brand colour. */
+  iconColor?: string
 }
 
 export type Meal = 'Breakfast' | 'Lunch' | 'Dinner' | 'Hi-tea'
@@ -160,6 +162,8 @@ export interface Portal {
   booking: SampleBooking
   published: { at: number; version: number } | null
   changedSincePublish: boolean
+  /** Icons the host uploaded: 'img:' or 'mask:' keys. */
+  customIcons?: string[]
 }
 
 export interface GuestRequest {

@@ -1,18 +1,44 @@
 import { useState } from 'react'
-import { ChevronDown, ChevronUp, Copy, Plus, Trash2, GripVertical } from 'lucide-react'
+import { ChevronDown, ChevronUp, Copy, Plus, Trash2, GripVertical, Upload } from 'lucide-react'
 import type { Block, Item } from '../types'
 import type { Def, ItemsCfg } from '../data/registry'
-import { ICON_KEYS, iconFor } from '../data/icons'
+import { ICON_KEYS, iconFor, readIcon } from '../data/icons'
 import { cx, inr, uid } from '../lib'
 import { useStore } from '../store'
-import { Button, Field, IconBtn, ImageField, Input, Menu, Select, Textarea, Toggle } from '../ui'
+import { Button, Field, IconBtn, ImageField, Input, Menu, Select, Textarea, Toggle, toast } from '../ui'
 
 export function IconPicker({ value, onChange }: { value?: string; onChange: (k: string) => void }) {
+  const { portal, edit } = useStore()
   const I = iconFor(value)
+  const [tint, setTint] = useState(true)
+  const [err, setErr] = useState('')
+  const mine = portal.customIcons || []
+  const upload = async (f: File | undefined, close: () => void) => {
+    if (!f) return
+    try {
+      const url = await readIcon(f)
+      const k = (tint ? 'mask:' : 'img:') + url
+      edit(p => { p.customIcons = [k, ...(p.customIcons || []).filter(x => x !== k)].slice(0, 24) })
+      onChange(k); setErr(''); close(); toast('Icon uploaded')
+    } catch (e) { setErr((e as Error).message) }
+  }
   return (
-    <Menu width={268} trigger={(_, t) => <button type="button" onClick={t} className="h-9 px-3 rounded-[9px] border border-line bg-white flex items-center gap-2 text-sm hover:border-sage cursor-pointer"><I size={16} className="text-forest" />Change icon<ChevronDown size={14} className="text-mute" /></button>}>
-      {close => <div className="grid grid-cols-7 gap-1 max-h-56 overflow-y-auto scroll-thin">{ICON_KEYS.map(k => { const K = iconFor(k); return (
-        <button key={k} type="button" aria-label={k} title={k} onClick={() => { onChange(k); close() }} className={cx('size-8 grid place-items-center rounded-lg cursor-pointer', value === k ? 'bg-forest text-white' : 'hover:bg-cream text-ink/75')}><K size={16} /></button>) })}</div>}
+    <Menu width={284} trigger={(_, t) => <button type="button" onClick={t} className="h-9 px-3 rounded-[9px] border border-line bg-white flex items-center gap-2 text-sm hover:border-sage cursor-pointer"><I size={16} className="text-forest" />Change icon<ChevronDown size={14} className="text-mute" /></button>}>
+      {close => <div>
+        <div className="grid grid-cols-7 gap-1 max-h-48 overflow-y-auto scroll-thin">{ICON_KEYS.map(k => { const K = iconFor(k); return (
+          <button key={k} type="button" aria-label={k} title={k} onClick={() => { onChange(k); close() }} className={cx('size-8 grid place-items-center rounded-lg cursor-pointer', value === k ? 'bg-forest text-white' : 'hover:bg-cream text-ink/75')}><K size={16} /></button>) })}</div>
+        <div className="border-t border-line mt-2 pt-2">
+          <p className="text-[11.5px] font-semibold text-mute uppercase tracking-wide mb-1.5">Your icons</p>
+          {mine.length > 0 && <div className="grid grid-cols-7 gap-1 mb-2">{mine.map(k => { const K = iconFor(k); return (
+            <span key={k} className="relative group">
+              <button type="button" aria-label="Uploaded icon" onClick={() => { onChange(k); close() }} className={cx('size-8 grid place-items-center rounded-lg cursor-pointer', value === k ? 'bg-forest text-white' : 'hover:bg-cream text-ink/75')}><K size={18} /></button>
+              <button type="button" aria-label="Remove uploaded icon" onClick={() => edit(p => { p.customIcons = (p.customIcons || []).filter(x => x !== k) })} className="absolute -top-1 -right-1 size-4 rounded-full bg-white border border-line text-mute hidden group-hover:grid place-items-center cursor-pointer"><Trash2 size={9} /></button>
+            </span>) })}</div>}
+          <label className="flex items-center justify-between text-[12px] mb-2">Use the icon colour<Toggle size="sm" on={tint} onChange={setTint} label="Tint uploaded icon" /></label>
+          <label className="h-8 rounded-lg border border-dashed border-line hover:border-sage flex items-center justify-center gap-1.5 text-[12.5px] font-medium cursor-pointer"><Upload size={13} />Upload SVG or PNG<input type="file" accept="image/svg+xml,image/png,image/webp,image/jpeg" className="sr-only" onChange={e => { upload(e.target.files?.[0], close); e.target.value = '' }} /></label>
+          <p className="text-[11px] text-mute mt-1.5">{err ? <span className="text-red-700">{err}</span> : tint ? 'Best for one-colour icons with a transparent background.' : 'Keeps the icon’s own colours.'}</p>
+        </div>
+      </div>}
     </Menu>
   )
 }

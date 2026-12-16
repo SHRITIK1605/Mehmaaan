@@ -5,7 +5,7 @@ import { CATEGORIES, DEFS } from '../data/registry'
 import { iconFor } from '../data/icons'
 import { PRESETS } from '../data/seed'
 import { FONT_LABEL } from '../guest/context'
-import { cx, uid, clone } from '../lib'
+import { cx, uid, clone, navFull, NAV_FULL_MSG, NAV_MAX } from '../lib'
 import { useStore } from '../store'
 import { Button, ColorField, Field, IconBtn, ImageField, Input, Menu, MenuItem, Modal, Segmented, Select, Toggle, toast } from '../ui'
 import { canAdd, useAddBlock } from './BuilderCanvas'
@@ -25,7 +25,6 @@ export function PanelHead({ title, sub, onMinimize, action }: { title: string; s
 }
 
 export function ComponentLibrary({ page, selected, onAdded, onMinimize }: { page: Page; selected: string | null; onAdded: (id: string) => void; onMinimize: () => void }) {
-  const [q, setQ] = useState('')
   const [closed, setClosed] = useState<string[]>([])
   const selType = page.blocks.find(b => b.id === selected)?.type
   const selCat = selType && DEFS.find(d => d.type === selType)?.category
@@ -37,20 +36,18 @@ export function ComponentLibrary({ page, selected, onAdded, onMinimize }: { page
   }, [selType, selCat])
   const allShut = closed.length === CATEGORIES.length
   const add = useAddBlock()
-  const list = DEFS.filter(d => (d.name + ' ' + d.desc + ' ' + d.category).toLowerCase().includes(q.trim().toLowerCase()))
+  const list = DEFS
   const at = () => { const i = page.blocks.findIndex(b => b.id === selected); return i < 0 ? page.blocks.length : i + 1 }
   return (
     <div className="flex flex-col h-full">
       <div className="p-4 pb-3">
-        <PanelHead title="Components" onMinimize={onMinimize} sub={<>Adding to <b className="text-ink font-medium">{page.name}</b>{selected ? ', below selection' : ''}</>}
+        <PanelHead title="Components" onMinimize={onMinimize}
           action={<IconBtn label={allShut ? 'Expand all groups' : 'Collapse all groups'} onClick={() => setClosed(allShut ? [] : [...CATEGORIES])}>{allShut ? <ChevronsUpDown size={16} /> : <ChevronsDownUp size={16} />}</IconBtn>} />
-        <div className="relative mt-3"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-mute" /><Input value={q} onChange={e => setQ(e.target.value)} placeholder="Search components" className="pl-9" aria-label="Search components" /></div>
       </div>
       <div className="flex-1 overflow-y-auto scroll-thin px-2 pb-4">
-        {!list.length && <p className="text-sm text-mute text-center py-8">No component matches “{q}”.</p>}
         {CATEGORIES.map(c => {
           const ds = list.filter(d => d.category === c); if (!ds.length) return null
-          const shut = closed.includes(c) && !q, hot = c === selCat
+          const shut = closed.includes(c), hot = c === selCat
           return (
             <div key={c} className={cx('mb-1 rounded-xl transition', hot && 'bg-forest-50 ring-1 ring-forest/25 pb-1')}>
               <button onClick={() => setClosed(x => shut ? x.filter(y => y !== c) : [...x, c])} aria-expanded={!shut} className={cx('w-full flex items-center gap-1.5 px-2 h-8 text-[12px] font-semibold uppercase tracking-wide cursor-pointer', hot ? 'text-forest' : 'text-mute hover:text-ink')}>
@@ -81,7 +78,7 @@ export function NewPageModal({ onClose, onCreated }: { onClose: () => void; onCr
   const { portal, edit } = useStore()
   const [name, setName] = useState('')
   const [icon, setIcon] = useState('star')
-  const [nav, setNav] = useState(true)
+  const [nav, setNav] = useState(() => !navFull(portal))
   const [from, setFrom] = useState('blank')
   const [err, setErr] = useState('')
   const create = () => {
@@ -99,7 +96,7 @@ export function NewPageModal({ onClose, onCreated }: { onClose: () => void; onCr
         <Field label="Page name" error={err}><Input autoFocus value={name} onChange={e => { setName(e.target.value); setErr('') }} placeholder="e.g. Spa menu, Kids club, Local guide" onKeyDown={e => e.key === 'Enter' && create()} /></Field>
         <div><span className="block text-[12.5px] font-medium text-ink/80 mb-1.5">Icon</span><IconPicker value={icon} onChange={setIcon} /></div>
         <Field label="Start from"><Select value={from} onChange={setFrom} options={[['blank', 'Blank page'], ...portal.pages.map(p => [p.id, 'Copy of ' + p.name] as [string, string])]} /></Field>
-        <label className="flex items-center justify-between text-sm">Show in guest navigation<Toggle on={nav} onChange={setNav} label="Show in navigation" /></label>
+        <label className="flex items-center justify-between text-sm"><span>Show in bottom navigation{navFull(portal) && <span className="block text-xs text-mute">{NAV_FULL_MSG}</span>}</span><Toggle on={nav} onChange={v => { if (v && navFull(portal)) { toast(NAV_FULL_MSG); return } setNav(v) }} label="Show in navigation" /></label>
       </div>
     </Modal>
   )
@@ -112,7 +109,7 @@ export function PageManager({ pageId, setPage, onNew, onMinimize }: { pageId: st
   const navCount = portal.pages.filter(p => p.inNav).length
   return (
     <div className="flex flex-col h-full">
-      <div className="p-4 pb-3"><PanelHead title="Pages" onMinimize={onMinimize} sub={`${portal.pages.length} pages · ${navCount} in guest navigation`} action={<Button size="sm" icon={<Plus size={14} />} onClick={onNew}>New</Button>} /></div>
+      <div className="p-4 pb-3"><PanelHead title="Pages" onMinimize={onMinimize} sub={`${portal.pages.length} pages · ${navCount} of ${NAV_MAX} in the bottom bar`} action={<Button size="sm" icon={<Plus size={14} />} onClick={onNew}>New</Button>} /></div>
       <div className="flex-1 overflow-y-auto scroll-thin px-2 pb-4 space-y-0.5">
         {portal.pages.map((p, i) => {
           const I = iconFor(p.icon), on = p.id === pageId
@@ -122,7 +119,7 @@ export function PageManager({ pageId, setPage, onNew, onMinimize }: { pageId: st
               {renaming === p.id
                 ? <Input autoFocus defaultValue={p.name} className="h-8" onBlur={e => { const v = e.target.value.trim(); if (v) edit(x => { x.pages[i].name = v }); setRenaming(null) }} onKeyDown={e => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); if (e.key === 'Escape') setRenaming(null) }} />
                 : <button onClick={() => setPage(p.id)} onDoubleClick={() => setRenaming(p.id)} className="flex-1 text-left min-w-0 cursor-pointer"><span className="block text-[13.5px] font-medium truncate">{p.name}</span><span className="block text-[11px] text-mute">{p.blocks.length} components{i === 0 ? ' · Home' : ''}</span></button>}
-              <IconBtn label={p.inNav ? 'In navigation (click to remove)' : 'Not in navigation (click to add)'} active={p.inNav} onClick={() => edit(x => { x.pages[i].inNav = !x.pages[i].inNav })}><Navigation size={14} /></IconBtn>
+              <IconBtn label={p.inNav ? 'In navigation (click to remove)' : 'Not in navigation (click to add)'} active={p.inNav} onClick={() => { if (!p.inNav && navFull(portal)) { toast(NAV_FULL_MSG); return } edit(x => { x.pages[i].inNav = !x.pages[i].inNav }) }}><Navigation size={14} /></IconBtn>
               <Menu align="right" width={190} trigger={(_, t) => <IconBtn label="Page actions" onClick={t}><MoreHorizontal size={16} /></IconBtn>}>
                 {close => <>
                   <MenuItem icon={<Eye size={15} />} onClick={() => { setPage(p.id); close() }}>Open</MenuItem>
@@ -137,7 +134,7 @@ export function PageManager({ pageId, setPage, onNew, onMinimize }: { pageId: st
           )
         })}
       </div>
-      <div className="m-3 p-3 rounded-xl bg-white border border-line text-[12px] text-mute flex gap-2"><Home size={14} className="shrink-0 mt-0.5 text-forest" />Home opens first and can’t be deleted. Guests see up to five tabs; extra pages go under “More”.</div>
+      <div className="m-3 p-3 rounded-xl bg-white border border-line text-[12px] text-mute flex gap-2"><Home size={14} className="shrink-0 mt-0.5 text-forest" />Home opens first and can’t be deleted. The bottom bar shows up to 5 pages. Other pages open from buttons and links.</div>
       {del && (
         <Modal title={`Delete “${del.name}”?`} onClose={() => setDel(null)} footer={<><Button variant="ghost" onClick={() => setDel(null)}>Keep page</Button><Button variant="danger" onClick={() => {
           edit(x => {
@@ -181,6 +178,7 @@ export function ThemeEditor({ onMinimize }: { onMinimize: () => void }) {
         <ColorField label="Brand colour" value={t.brand} onChange={v => set(x => { x.brand = v })} swatches={['#244D39', '#1F5F8B', '#2D2A26', '#7A3E2E']} />
         <ColorField label="Secondary colour" value={t.secondary} onChange={v => set(x => { x.secondary = v })} swatches={['#91A88F', '#8EC5E0', '#C9B79C', '#E3B68A']} />
         <ColorField label="Page background" value={t.bg} onChange={v => set(x => { x.bg = v })} swatches={['#F8F7F2', '#FFFFFF', '#F4F8FB', '#F3EFE8']} />
+        <ColorField label="Icon colour" allowDefault value={t.iconColor || ''} onChange={v => set(x => { x.iconColor = v })} swatches={[t.brand, t.secondary, '#C2703D', '#1F2622']} />
         <Field label="Font"><Select value={t.font} onChange={v => set(x => { x.font = v as Theme['font'] })} options={(Object.keys(FONT_LABEL) as Theme['font'][]).map(k => [k, FONT_LABEL[k]])} /></Field>
         <div><span className="block text-[12.5px] font-medium text-ink/80 mb-1.5">Button style</span><Segmented full value={t.button} onChange={v => set(x => { x.button = v })} options={[['rounded', 'Rounded'], ['pill', 'Pill'], ['square', 'Square']]} /></div>
         <div>

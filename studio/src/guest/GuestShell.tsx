@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
-import { MoreHorizontal, Phone, ClipboardList } from 'lucide-react'
+import { Phone, ClipboardList } from 'lucide-react'
 import { useStore } from '../store'
 import type { Portal } from '../types'
 import { cx, shows } from '../lib'
@@ -53,16 +53,15 @@ function Header({ overlay }: { overlay: boolean }) {
 function TabBar() {
   const { portal, pageId, go, open, desktop } = useGuest()
   if (desktop) return null
-  const nav = portal.pages.filter(p => p.inNav)
+  const nav = portal.pages.filter(p => p.inNav).slice(0, 5)
   if (nav.length < 2) return null
-  const shown = nav.length > 5 ? nav.slice(0, 4) : nav
+  const shown = nav
   return (
-    <nav aria-label="Portal pages" className="shrink-0 bg-white border-t border-black/5 grid px-1 pb-1" style={{ gridTemplateColumns: `repeat(${shown.length + (nav.length > 5 ? 1 : 0)}, minmax(0,1fr))` }}>
+    <nav aria-label="Portal pages" className="shrink-0 bg-white border-t border-black/5 grid px-1 pb-1" style={{ gridTemplateColumns: `repeat(${shown.length}, minmax(0,1fr))` }}>
       {shown.map(p => { const I = iconFor(p.icon), on = p.id === pageId; return (
         <button key={p.id} onClick={() => go(p.id)} aria-current={on ? 'page' : undefined} className={cx('flex flex-col items-center gap-0.5 pt-2 pb-1.5 text-[10.5px] font-medium cursor-pointer', on ? 'g-brand' : 'text-black/45')}>
           <I size={20} strokeWidth={on ? 2.2 : 1.8} /><span className="truncate max-w-full px-0.5">{p.name}</span>
         </button>) })}
-      {nav.length > 5 && <button onClick={() => open({ kind: 'more' })} className="flex flex-col items-center gap-0.5 pt-2 pb-1.5 text-[10.5px] font-medium text-black/45 cursor-pointer"><MoreHorizontal size={20} />More</button>}
     </nav>
   )
 }

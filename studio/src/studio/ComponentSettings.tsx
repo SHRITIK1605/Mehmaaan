@@ -3,9 +3,9 @@ import { X, Soup, UtensilsCrossed, ArrowRight, Info, Layers, Eye, EyeOff, Naviga
 import type { Block, Page } from '../types'
 import { ABOUT, DEF, type FieldDef } from '../data/registry'
 import { iconFor } from '../data/icons'
-import { cx, ruleLabel, shows } from '../lib'
+import { cx, ruleLabel, shows, navFull, NAV_FULL_MSG } from '../lib'
 import { useStore } from '../store'
-import { Button, ColorField, Field, Input, Segmented, Textarea, Toggle, ImageField } from '../ui'
+import { Button, ColorField, Field, Input, Segmented, Textarea, Toggle, ImageField, toast } from '../ui'
 import { LayoutSelector } from './LayoutSelector'
 import { VisibilitySettings } from './VisibilitySettings'
 import { justAdded } from './BuilderCanvas'
@@ -112,8 +112,8 @@ function PageSettings({ page, select }: { page: Page; select: (id: string) => vo
       <Field label="Page name" error={!page.name.trim() ? 'Give the page a name' : undefined}><Input value={page.name} onChange={e => edit(p => { p.pages.find(x => x.id === page.id)!.name = e.target.value })} /></Field>
       <div><span className="block text-[12.5px] font-medium text-ink/80 mb-1.5">Icon</span><IconPicker value={page.icon} onChange={k => edit(p => { p.pages.find(x => x.id === page.id)!.icon = k })} /></div>
       <label className="flex items-center gap-3 rounded-xl border border-line bg-white px-3.5 py-3">
-        <Navigation size={17} className="text-forest" /><span className="flex-1"><b className="text-sm block">Show in guest navigation</b><span className="text-xs text-mute">Pages not in navigation can still be opened from buttons and links.</span></span>
-        <Toggle on={page.inNav} onChange={v => edit(p => { p.pages.find(x => x.id === page.id)!.inNav = v })} label="Show in navigation" />
+        <Navigation size={17} className="text-forest" /><span className="flex-1"><b className="text-sm block">Show in bottom navigation</b><span className="text-xs text-mute">Up to 5 pages. Others still open from buttons and links.</span></span>
+        <Toggle on={page.inNav} onChange={v => { if (v && navFull(portal, page.id)) { toast(NAV_FULL_MSG); return } edit(p => { p.pages.find(x => x.id === page.id)!.inNav = v }) }} label="Show in navigation" />
       </label>
       <div>
         <p className="text-[12.5px] font-medium text-ink/80 mb-2 flex items-center gap-1.5"><Layers size={14} />Components on this page</p>
@@ -163,6 +163,7 @@ export function ComponentSettings({ page, blockId, select, goDining }: { page: P
         {tab === 'style' && <>
           <ColorField label="Background colour" allowDefault value={block.design.bg} onChange={v => change(b => { b.design.bg = v })} swatches={['#FFFFFF', t.bg, t.brand, t.secondary]} />
           <ColorField label="Text colour" allowDefault value={block.design.text} onChange={v => change(b => { b.design.text = v })} swatches={['#1F2622', '#FFFFFF', t.brand]} />
+          <ColorField label="Icon colour" allowDefault value={block.design.icon || ''} onChange={v => change(b => { b.design.icon = v })} swatches={[t.iconColor || t.brand, t.secondary, '#C2703D', '#1F2622']} />
           <p className="text-xs text-mute">Leave empty to follow the theme in the Design tab.</p>
         </>}
         {tab === 'display' && <VisibilitySettings block={block} onChange={change} />}

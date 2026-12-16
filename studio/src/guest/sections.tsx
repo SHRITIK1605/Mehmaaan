@@ -17,7 +17,7 @@ type P = { block: Block }
 export function Section({ block, children, pad = true, className }: P & { children: ReactNode; pad?: boolean; className?: string }) {
   const { bg, text } = block.design
   return (
-    <section style={{ background: bg || undefined, color: text || undefined }} className={cx(pad && 'px-4 py-5 @2xl:px-10 @2xl:py-8', className)}>
+    <section style={{ background: bg || undefined, color: text || undefined, ...(block.design.icon ? { ['--g-icon' as string]: block.design.icon } : {}) }} className={cx(pad && 'px-4 py-5 @2xl:px-10 @2xl:py-8', className)}>
       {children}
     </section>
   )
@@ -293,7 +293,7 @@ function Bookable({ block }: P) {
 
 /* ---------------- Booking summary ---------------- */
 export function stayStatus(b: { stage: string; checkedIn: boolean }) {
-  return b.stage === 'before_arrival' ? 'Confirmed' : b.stage === 'after_checkout' ? 'Checked out' : b.stage === 'before_checkout' ? 'Checking out today' : b.checkedIn ? 'Checked in' : 'Arriving today'
+  return b.stage === 'before_arrival' ? 'Confirmed' : b.stage === 'after_checkout' ? 'Checked out' : b.checkedIn ? 'Checked in' : 'Arriving today'
 }
 function Booking({ block }: P) {
   const { portal, act } = useGuest()

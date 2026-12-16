@@ -47,6 +47,9 @@
 .g-sec { background: color-mix(in srgb, var(--g-sec) 28%, white); }
 .g-brand { color: var(--g-brand); }
 .g-bgbrand { background: var(--g-brand); color: #fff; }
+/* Component icons follow the icon colour when one is set (Design or a component's Style tab). */
+.g-ico { color: var(--g-icon, currentColor); }
+.g-bgbrand .g-ico, .g-btn .g-ico, .g-photo .g-ico, nav .g-ico, header .g-ico { color: inherit; }
 .g-chip { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
 .g-snap { scroll-snap-type: x mandatory; overflow-x: auto; scrollbar-width: none; }
 .g-snap::-webkit-scrollbar { display: none; }

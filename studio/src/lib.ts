@@ -10,9 +10,11 @@ export const un = (id: string, w = 900) => `https://images.unsplash.com/photo-${
 
 export const TIMING: Record<Timing, string> = {
   always: 'Always visible', before_arrival: 'Before arrival', during_stay: 'During stay',
-  before_checkout: 'Before checkout', after_checkout: 'After checkout',
+  after_checkout: 'After checkout',
 }
-export const STAGES: Stage[] = ['before_arrival', 'during_stay', 'before_checkout', 'after_checkout']
+export const STAGES: Stage[] = ['before_arrival', 'during_stay', 'after_checkout']
+/** Guests get a bottom bar with at most this many pages. */
+export const NAV_MAX = 5
 export const CONDITION: Record<Condition, string> = {
   none: 'No condition', breakfast_included: 'Breakfast included', breakfast_not_included: 'Breakfast not included',
   upgrade_available: 'Room upgrade available', service_enabled: 'Service is enabled', checked_in: 'Guest has checked in',
@@ -84,3 +86,7 @@ export function readImage(file: File, max = 1000): Promise<string> {
     r.readAsDataURL(file)
   })
 }
+
+/** Whether this page may be switched on in the bottom navigation. */
+export const navFull = (p: Portal, pageId?: string) => p.pages.filter(x => x.inNav && x.id !== pageId).length >= NAV_MAX
+export const NAV_FULL_MSG = `The bottom bar holds up to ${NAV_MAX} pages. Remove one first.`

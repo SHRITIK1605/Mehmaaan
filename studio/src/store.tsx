@@ -12,6 +12,15 @@ function load(): AppState {
     if (raw) {
       const s = JSON.parse(raw) as AppState
       if (s.portals?.length) {
+        for (const p of s.portals) {
+          // "Before checkout" was folded into "During stay"; bottom navigation holds 5 pages.
+          if ((p.booking.stage as string) === 'before_checkout') p.booking.stage = 'during_stay'
+          let n = 0
+          for (const pg of p.pages) {
+            if (pg.inNav && ++n > 5) pg.inNav = false
+            for (const b of pg.blocks) if ((b.vis.timing as string) === 'before_checkout') b.vis.timing = 'during_stay'
+          }
+        }
         // Older saves had one Dining and one Transport component: split them into the separate ones.
         for (const p of s.portals) for (const pg of p.pages) pg.blocks = pg.blocks.flatMap(b => {
           const t = b.type as string
