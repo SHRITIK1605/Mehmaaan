@@ -1,0 +1,240 @@
+# Mehmaaan backend decisions
+
+The single place for every backend, database and infrastructure decision made so far, so whoever builds the backend
+(and their Claude) starts with the full context. **Update this file whenever a backend decision is made or changed.**
+
+Last updated: 16 Dec 2026. Status words used below:
+- **Decided**: agreed with the product owner, build it this way.
+- **Built**: exists in the repo (SQL or code), may not be applied/deployed.
+- **Proposed**: recommended, not yet confirmed. Check before building.
+- **Open**: not decided.
+
+---
+
+## 1. Product scope that shapes the backend
+
+- Mehmaaan is a mobile-first **web check-in + guest CRM + upsell** SaaS for homestays and small hotels. India first,
+  1–20 properties per host, WhatsApp-heavy. Marketing site: mehmaaan.in. Dashboard prototype: dashboard.mehmaaan.in.
+- **Decided (13 Dec):** the check-in app's job ends when the host sends the check-in link (WhatsApp/SMS/email, now or
+  scheduled). No in-app chat, outbox or message history module. No top-bar search or notification centre.
+- **Decided (15 Dec, reversing 13 Dec):** there is a **CRM**: Guests, Feedback and Campaigns (left nav "CRM" group).
+- **Decided (15 Dec):** an **Upsell** module ("Mehmaaan Studio"): the host builds a guest portal. Guests reach it on
+  the **same link** as web check-in. After check-in they are nudged to explore the stay and book or buy extras.
+- Exports live in Workspace > Export (no CSV buttons on list pages).
+- No Team tab in Workspace for now (the schema already supports members and roles; the UI doesn't).
+
+## 2. Platform and hosting
+
+- **Decided:** Supabase (Postgres + Auth + Storage). Project **"mehmaaan"**, id `bvonmqvvvtwsybcznhmr`, region
+  `ap-south-1` (Mumbai), **Free plan now, Pro ($25/mo) at launch**. Supabase integration is **paused** by the owner
+  ("integrate later"): the frontend is not wired to it yet.
+- Schema, RLS, RPCs and storage buckets were **created in that project** (14 Dec). The SQL source of truth is
+  `supabase/migrations/`. The DB test suite `supabase/tests/db_tests.sql` exists but **has not been run yet**.
+- **Decided:** hosting on Vercel (team "shritik"). Repo `SHRITIK1605/mehmaaan`, production branch `main`.
+  The repo's *default* branch is `import-from-vercel`, not main. Open PRs against `main`.
+  - Vercel project "mehmaan" = marketing site (repo root).
+  - Vercel project "mehmaaan-dashboard" = dashboard prototype (Root Directory `dashboard/`), domain dashboard.mehmaaan.in.
+  - DNS for mehmaaan.in is at Hostinger (A record → Vercel; CNAME `dashboard` → Vercel).
+  - Serverless functions live in `api/` (Vercel functions).
+- **Still needed later (Decided to add, provider Open):** custom SMTP for auth and email, WhatsApp/SMS providers,
+  Razorpay for payments.
+
+## 3. Database model (Built: `supabase/migrations/2026121408*.sql`)
+
+Multi-tenant by **workspace**:
+- Every host-owned row carries `workspace_id`.
+- Child rows use **composite foreign keys** `(id, workspace_id)`, so a row can never point at another tenant's data.
+- Helper functions live in a locked-down `private` schema.
+
+| Table | Purpose / key points |
+|---|---|
+| `workspaces` | Business profile, GSTIN check, `booking_prefix` + `next_booking_no`, document retention (`retention_never`, `retention_n`, `retention_unit` d/m/y, max 10 years), `plan` (trial/starter/growth/business), `timezone` default Asia/Kolkata. |
+| `workspace_members` | `(workspace_id, user_id)`, role owner/manager/frontdesk/viewer. |
+| `forms` | Check-in form definitions, `fields jsonb` validated by `private.valid_form_fields`. |
+| `properties` | Per workspace, check-in/out times, wifi, rules, welcome text, linked `form_id`, soft archive. |
+| `bookings` | Status enum, arrival/departure (≤365 nights), source (Direct, Airbnb, Booking.com, MakeMyTrip, Agoda, Goibibo, Walk-in, Repeat guest, Other), lead contact (phone or email required), 10-char `checkin_code`, link channel/schedule/sent, changes message, timestamps. |
+| `booking_guests` | One row per checked-in guest, `is_lead` (one per booking), gender, age group, nationality, purpose, phone/email, ID doc type, storage paths for ID front/back, photo, signature; `answers`/`extra` jsonb (<32 KB). |
+| `booking_events` | Append-only activity log (host/guest/system actor). |
+| `message_templates` | invite/reminder/custom, body ≤2000 chars. |
+| `notification_rules` | Host-defined rules: event (submit, fixed, notopen, missing, daily, cancel), timing params, channels (whatsapp/sms/email/app), recipients, optional message. |
+| `export_log` | Append-only record of exports (csv/pdf) with filters. |
+| `private.storage_trash` | Queue of storage files to delete (retention, replaced uploads). |
+| `user_preferences` | **Built, NOT applied** (`20261215090000_user_preferences.sql`): saved list filters per user per workspace (`filters jsonb`). Relative date presets are stored as keys (e.g. `d3` = next 3 days), not dates. |
+
+Booking status enum (DB) ↔ UI label:
+- `draft` → Link not sent
+- `scheduled` → Link scheduled
+- `sent` and `partial` → Awaiting guest
+- `submitted` → Needs review
+- `changes` → Changes requested
+- `accepted` → Completed (the UI renamed "Checked in" to "Completed")
+- `cancelled` → Cancelled
+
+Indexes worth knowing:
+- `bookings(workspace_id, arrival)` and `(workspace_id, status)`.
+- Phone lookup on the last 10 digits: `bookings_ws_phone_idx`, used for repeat-guest matching.
+- `booking_events(booking_id, at)`.
+- `export_log(workspace_id, at desc)`.
+
+**Open:** the UI shows booking IDs like `AA0001`, while the schema has `booking_prefix` (default `MH`, 2–4 letters) +
+`booking_no`. Confirm the display format, e.g. prefix + zero-padded number.
+
+## 4. Security (Built: `20261214081000_rules_security.sql`)
+
+- RLS on every table:
+  - Members read and write their workspace's rows through `private.is_member`.
+  - Guests never get direct table access. They go through `security definer` RPCs keyed by the unguessable `checkin_code`.
+- Triggers:
+  - Booking number allocation and the status state machine (`bookings_before_insert/update`).
+  - Event logging.
+  - Template and form guards.
+  - Workspace-child immutability: `workspace_id` can't change.
+- Guest check-in RPCs (`20261214082000_rpcs_storage.sql`):
+  - `checkin_get`
+  - `checkin_submit`
+  - `checkin_update_docs`
+  - `checkin_finish_fixes`
+- Host RPCs:
+  - `create_workspace`
+  - `booking_action`, which runs status transitions such as send, accept, request changes and cancel.
+- **Decided:** no ID-number masking setting.
+
+## 5. Storage and uploads
+
+Buckets (Built):
+- `guest-docs`: private. Guests upload only to an open check-in (`private.checkin_upload_allowed`); hosts read only
+  their own bookings' files. **Action needed:** the migration sets the limit to 6 MB. The decision (14 Dec) is a **500 KB**
+  per-image limit, so set `file_size_limit = 512000` when resuming.
+- `brand`: logos. Members of the workspace read/write under the `<workspace_id>/` prefix. Limit 1 MB.
+
+Upload rules:
+- **Decided (14 Dec):** guest ID photos, selfies and the workspace logo are max **500 KB**. Over that, show "Upload file
+  should be less than 500 KB" with a **Compress file** button that compresses **in the browser**. No third-party
+  compressor sites, to keep ID photos private.
+- Retention:
+  - `private.queue_expired_documents()` clears ID, photo and signature paths after `departure + retention`, and a trigger queues the files in `private.storage_trash`.
+  - **Open:** schedule it (pg_cron daily) and build the worker that empties `storage_trash` from Storage.
+
+### 5a. Portal / Studio images (Decided 16 Dec, prototype built in `studio/`)
+
+- On upload the host **crops to the slot's shape** with zoom and a **focal point**, and sees a phone + desktop preview before saving.
+- Slot shapes and target sizes (long edge):
+
+  | Slot | Shape | Target size |
+  |---|---|---|
+  | Hero, full-width banners | 16:9 desktop, 4:5 phone | 2400px |
+  | Promo and dining banners | 16:9 | 1920px |
+  | Cards (experiences, rentals, transfers) | 4:3 | 1280px |
+  | Gallery | 3:2 | 1920px |
+  | Dishes | 1:1 | 800px |
+  | Icons | 1:1 | 128px |
+
+  Desktop previews show big images large, so hero and gallery need the higher sizes.
+- Accept JPG, PNG, WebP and HEIC up to 10 MB in. Warn below 1200px wide.
+- **Proposed pipeline:**
+  - Encode in the browser to **WebP** at 640 / 1280 / 1920 / 2400 widths, as the slot needs, at quality ~0.82.
+  - Upload them to a new **public** bucket `portal-media` under `<workspace_id>/<portal_id>/…`, and keep the cropped original for re-cropping.
+  - Serve with `srcset`/`sizes`, lazy-load below the fold, and use a tiny blurred placeholder.
+  - Store the crop box and focal point with the image record, so the image can be re-cropped and its `object-position` set.
+  - This avoids Supabase image transformations, which need the Pro plan.
+- Uploaded **icons**: SVG or PNG, ≤500 KB, squared to 128px PNG (SVG kept as is). They are shown either tinted with the
+  icon colour (CSS mask) or in their own colours. **Sanitize SVG server-side**, because SVGs can carry scripts.
+- The prototype keeps images as data URLs in localStorage. That is for the prototype only and must not go to production.
+
+## 6. Guest CRM, Feedback, Campaigns (Decided 15 Dec; UI in `dashboard/index.html`; **no tables yet**)
+
+- Guests are derived from `booking_guests` + `bookings`. Repeat guests are matched by phone (last 10 digits), then email.
+- Guest filters:
+  - Stay dates, property, gender, age group.
+  - Channel opt-ins (WhatsApp / SMS / email ticks), source, nationality, tags, rating, visits, notes.
+  - **Proposed:** a `guest_profiles` table (workspace_id, phone_key, email, name, tags text[], notes, opt-ins,
+    visits, last_stay, avg_rating) kept current by triggers, or a materialized view refreshed after check-in and feedback.
+- Notes:
+  - Entered when creating a booking, and editable on the booking or profile after checkout.
+  - **Proposed:** a `notes` column on bookings plus a profile-level note.
+- Feedback:
+  - One workspace feedback form (title, intro, questions: stars / short text / long text).
+  - A booking counts as **received when any one party member replies**. High ratings get a review prompt.
+  - Re-sending the link uses a separate default **reminder** message, editable in Sending.
+  - **Proposed tables:**
+    - `feedback_forms`: one per workspace.
+    - `feedback_requests`: booking, channel, sent_at, reminder_at.
+    - `feedback_responses`: booking, guest, rating, answers jsonb, created_at.
+- Campaigns:
+  - Reusable **templates** only (create and edit).
+  - Sending is done from Guests via "Run campaign": filtered or ticked guests → template → channels → preview → send now or schedule.
+  - Campaigns go **only to channels each guest opted into**.
+  - **Proposed tables:**
+    - `campaign_templates`
+    - `campaign_runs`: filters snapshot, channels, scheduled_at, status.
+    - `campaign_recipients`: run, guest, channel, status, provider id.
+- Saved filters per user: `user_preferences` (see §3).
+
+## 7. OTA booking import (PR 5, open; branch `claude/project-thread-shtsxw`)
+
+- **Decided (14 Dec):** forwarded-email import (free) first.
+  - Hosts auto-forward OTA confirmation emails with a Gmail filter to `hellomehmaaan+<workspace token>@gmail.com`.
+  - A Gmail Apps Script (`scripts/ota-inbox.gs`) posts the raw .eml every 5 minutes to `api/inbound-email.js` (env `INBOUND_EMAIL_SECRET`).
+  - The parser is `api/_lib/ota-email.js`. Tests: `npm run test:ota`. Guide: `docs/ota-email-import.md`.
+- Trust and deduplication:
+  - The DKIM result (`Authentication-Results`) decides `ok` vs `needs_review`.
+  - Non-OTA mail is trashed. OTA mail is kept 7 days.
+  - **Dedupe on (source, OTA booking ID).**
+  - **No DB writes yet.** When wiring, add a unique index on `(workspace_id, source, reference)` for imported bookings.
+- Test samples are hand-written. Real anonymised .eml files per OTA are needed (`tests/ota-emails/real/`) before auto-import.
+- OTA data limits:
+  - Booking.com stopped sharing guest phone numbers with connected systems on 28 Sep 2026.
+  - Airbnb gives no guest email.
+  - Agoda and Booking.com emails are relay addresses.
+- **Proposed, not decided:**
+  - iCal feeds (dates only), then Channex white-label (~$130/mo + per-hotel) at ~30 paying hosts.
+  - Direct OTA APIs need connectivity-partner approval.
+  - Google Sheets import was advised against.
+
+## 8. Upsell / Studio guest portal (PR 7, open; prototype in `studio/`, built to `dashboard/studio.html`)
+
+The prototype state is one JSON document (`AppState`, see `studio/src/types.ts`) in localStorage (`mehmaaan-studio-v1`).
+**Proposed DB shape** when wiring:
+
+- `portals`:
+  - Columns: id, workspace_id, property_id, name, theme jsonb, published_version, published_at, draft jsonb.
+  - Hosts edit the **draft**. **Publish** copies the draft to a published snapshot (`portal_versions`) that guests read.
+  - The page/component tree is naturally JSON: keep it as jsonb (pages → blocks with type, layout 0–2, content, design, visibility rules). Validate it in the RPC.
+- `portal_media`: images (see §5a) and uploaded icons, referenced by id from the JSON.
+- Dining is shared by Buffet and Food menu components and needs real tables (prices, availability and orders depend on it):
+  - `buffet_sessions`: name, meal, days, start/end, location, mode included/paid, eligible plans, adult/child price, reservation, capacity.
+  - `menu_categories` and `menu_items`: name, price, veg, prep minutes, max qty, available, image, add-ons.
+  - `ordering_settings`: open/close, in-room, pickup, min order, instructions.
+- `guest_requests`: every booking or request a guest makes from the portal.
+  - Columns: id, workspace_id, portal_id, booking_id, guest name/room, kind (Experience, Transport, Room upgrade, Assistance, Food order, Buffet, Service, Feedback), title, detail, amount, status, quote flag, created_at.
+  - Statuses: `New → Confirmed | Declined`. Fare-quote requests go `New → Quoted (host sends fare) → Confirmed | Declined (guest answers)`.
+  - Index `(workspace_id, status, created_at desc)`.
+  - Guests read and write only through RPCs keyed by the check-in code. The host confirms or declines (or sends a fare) from Studio > Requests.
+- Guest access:
+  - The portal opens on the **same link** as check-in (`checkin_code`).
+  - Guest name, room, dates, stage and checked-in flag come from the booking.
+  - Visibility rules use **timing** (always, before arrival, during stay, after checkout; "before checkout" was removed on 16 Dec) and **booking condition** (breakfast included / not, upgrade available, service enabled, checked in).
+  - Room number, meal plan and upgrade eligibility are **not in the bookings schema yet**. Add `room`, `room_type`, `meal_plan` (Room only / B&B / Half / Full board) to bookings or booking_guests.
+- Transport (16 Dec), three separate components:
+  1. Fixed transfers: the host sets A→B and the price. The guest picks a direction or both ways, date/time, guests, and a flight/train number.
+  2. Guest's own trip: the stay is prefilled as pickup or drop. It is a fare request, and the host sends the fare.
+  3. Rentals (scooter / bike / car): priced per day, with a requirement such as a licence.
+- Guest navigation: at most 5 pages in the bottom bar.
+- Payments: currently "added to room bill". Online payment (Razorpay) is **Open**.
+
+## 9. Messaging and notifications
+
+- Channels: WhatsApp, SMS, email (and in-app for host notifications). Providers are **Open**.
+- Host notifications are user-defined rules (`notification_rules`). They need a scheduler (pg_cron or a Vercel cron) and a
+  sender worker that records delivery.
+- Check-in link sending supports now or scheduled (`link_scheduled_at`). **Open:** the worker that sends scheduled links.
+- Request-changes messages are written by the host (no fixed template). Templates can be deleted, not duplicated.
+
+## 10. Performance and cost notes
+
+- Keep list queries workspace-scoped and index-backed: arrival and status lists, guests by phone key.
+- Paginate with keyset (`(arrival, id)` or `(created_at, id)`), not offset, for Bookings, Guests and Requests.
+- Prefer RPCs for multi-step writes (check-in submit, booking actions, publish portal) so they are atomic and RLS-safe.
+- Keep jsonb blobs bounded (existing checks: answers/extra < 32 KB, export filters < 4 KB). Add a similar cap on the portal draft (e.g. < 512 KB) and keep images out of it (store references only).
+- Images are encoded client-side (§5a) to stay off paid image transformation.
+- Run `supabase/tests/db_tests.sql` and the Supabase advisors (security + performance) before going live.
