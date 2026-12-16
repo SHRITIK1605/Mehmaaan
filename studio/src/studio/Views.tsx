@@ -67,49 +67,108 @@ export function PublishModal({ onClose, onView }: { onClose: () => void; onView:
 }
 
 /* ---------------- Requests ---------------- */
-const KIND_TONE: Record<GuestRequest['kind'], string> = { Experience: 'bg-emerald-50 text-emerald-800', Transport: 'bg-sky-50 text-sky-800', 'Room upgrade': 'bg-violet-50 text-violet-800', Assistance: 'bg-stone-100 text-stone-700', 'Food order': 'bg-amber-50 text-amber-800', Buffet: 'bg-orange-50 text-orange-800', Service: 'bg-teal-50 text-teal-800', Feedback: 'bg-rose-50 text-rose-800' }
+const KIND_TONE: Record<GuestRequest['kind'], string> = { Experience: 'bg-emerald-50 text-emerald-800', Transport: 'bg-sky-50 text-sky-800', 'Room upgrade': 'bg-violet-50 text-violet-800', Assistance: 'bg-stone-100 text-stone-700', 'Food order': 'bg-amber-50 text-amber-800', Buffet: 'bg-orange-50 text-orange-800', Service: 'bg-teal-50 text-teal-800', Feedback: 'bg-rose-50 text-rose-800', Partner: 'bg-indigo-50 text-indigo-800' }
+const STATUS_TXT: Record<GuestRequest['status'], [string, string]> = {
+  New: ['New', 'text-amber-700'], Quoted: ['Fare sent, waiting for guest', 'text-amber-700'], Confirmed: ['Confirmed', 'text-forest'],
+  Completed: ['Done', 'text-ink'], Declined: ['Declined', 'text-mute'], Cancelled: ['Cancelled by guest', 'text-mute'],
+}
+export const earned = (r: GuestRequest) => r.status === 'Confirmed' || r.status === 'Completed'
+const isClosed = (r: GuestRequest) => r.status === 'Completed' || r.status === 'Declined' || r.status === 'Cancelled'
+const CONFIRM_TIPS: Partial<Record<GuestRequest['kind'], string[]>> = {
+  Transport: ['Driver will call 15 minutes before pickup', 'Car number shared on WhatsApp'],
+  'Food order': ['Being prepared, about 25 minutes', 'On its way to your room'],
+  Experience: ['Meet at reception 10 minutes early', 'Booked, see you there'],
+  Partner: ['Table booked, offer applied', 'Tickets booked, pay at the venue'],
+  Assistance: ['On the way, about 10 minutes'],
+}
+const DECLINE_TIPS = ['Fully booked at that time', 'Not available today', 'Please call reception to rearrange']
+
+/** Host replies to a request: confirm (with details for the guest) or decline (with a reason). */
+function RespondModal({ r, mode, onClose }: { r: GuestRequest; mode: 'Confirmed' | 'Declined'; onClose: () => void }) {
+  const { set } = useStore()
+  const [note, setNote] = useState('')
+  const tips = mode === 'Confirmed' ? CONFIRM_TIPS[r.kind] || ['Confirmed, see you soon'] : DECLINE_TIPS
+  const save = () => {
+    set(s => { const x = s.requests.find(y => y.id === r.id); if (!x) return; x.status = mode; x.note = note.trim() || undefined; (x.log ||= []).push([Date.now(), mode === 'Confirmed' ? 'Confirmed by the hotel' : 'Declined by the hotel']) })
+    toast(mode === 'Confirmed' ? 'Confirmed. The guest sees it in My requests and on WhatsApp (prototype)' : 'Declined. The guest sees your reason'); onClose()
+  }
+  return (
+    <Modal title={mode === 'Confirmed' ? `Confirm · ${r.title}` : `Decline · ${r.title}`} onClose={onClose} footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button><Button variant={mode === 'Declined' ? 'danger' : 'primary'} onClick={save}>{mode === 'Confirmed' ? 'Confirm' : 'Decline'}</Button></>}>
+      <p className="text-sm text-mute">{r.guest} · Room {r.room} · {r.detail}</p>
+      <Field label={mode === 'Confirmed' ? 'Message to the guest (optional)' : 'Reason for the guest'}><textarea value={note} onChange={e => setNote(e.target.value)} rows={3} className="w-full rounded-[10px] border border-line px-3 py-2 text-sm outline-none focus:border-forest" placeholder={mode === 'Confirmed' ? 'Timing, meeting point, driver details…' : 'Why it can’t happen, and what you can offer instead'} /></Field>
+      <div className="flex flex-wrap gap-1.5 mt-2">{tips.map(t => <button key={t} type="button" onClick={() => setNote(t)} className="h-7 px-2.5 rounded-full border border-line text-[12px] hover:border-forest cursor-pointer">{t}</button>)}</div>
+    </Modal>
+  )
+}
+
+/** One request in full: what was asked, money, timeline and the next step. */
+function RequestDetail({ r, onClose, act }: { r: GuestRequest; onClose: () => void; act: React.ReactNode }) {
+  return (
+    <Modal title={r.title} onClose={onClose} footer={<div className="flex items-center gap-2 w-full justify-end">{act}</div>}>
+      <div className="space-y-3 text-sm">
+        <div className="flex items-center gap-2 flex-wrap"><span className={cx('text-[11.5px] font-semibold px-2 h-6 inline-flex items-center rounded-full', KIND_TONE[r.kind])}>{r.kind}</span><span className={cx('text-[12.5px] font-medium', STATUS_TXT[r.status][1])}>{STATUS_TXT[r.status][0]}</span>{r.paid && <span className="text-[11.5px] font-semibold px-2 h-6 inline-flex items-center rounded-full bg-forest-50 text-forest">Paid · {r.method}</span>}{!r.paid && r.method === 'checkout' && <span className="text-[11.5px] font-semibold px-2 h-6 inline-flex items-center rounded-full bg-stone-100 text-stone-700">On room bill</span>}</div>
+        <div className="grid grid-cols-2 gap-2">
+          {[['Guest', r.guest], ['Room', r.room], ['Asked', ago(r.at)], ['Amount', r.amount ? inr(r.amount) : r.quote ? 'Fare to send' : 'Free']].map(([k, v]) => <div key={k} className="rounded-xl bg-cream px-3 py-2"><span className="text-[11.5px] text-mute block">{k}</span><b className="text-[13.5px]">{v}</b></div>)}
+        </div>
+        <div><span className="text-[12px] text-mute">Details</span><p className="mt-0.5">{r.detail}</p></div>
+        {r.note && <div><span className="text-[12px] text-mute">Your message to the guest</span><p className="mt-0.5">{r.note}</p></div>}
+        {r.log && r.log.length > 0 && <div><span className="text-[12px] text-mute">Timeline</span><ol className="mt-1.5 space-y-1.5 border-l-2 border-line pl-3">{r.log.map(([t, x], k) => <li key={k} className="text-[13px]"><span className="text-mute">{ago(t)} · </span>{x}</li>)}</ol></div>}
+      </div>
+    </Modal>
+  )
+}
 
 export function RequestsView() {
   const { state, portal, set } = useStore()
-  const [f, setF] = useState<'all' | GuestRequest['status']>('all')
+  const [f, setF] = useState<'all' | 'New' | 'open' | 'closed'>('all')
+  const [respond, setRespond] = useState<{ r: GuestRequest; mode: 'Confirmed' | 'Declined' } | null>(null)
+  const [openId, setOpenId] = useState<string | null>(null)
   const all = state.requests.filter(r => r.portalId === portal.id)
-  const list = all.filter(r => f === 'all' || r.status === f)
-  const revenue = all.filter(r => r.status === 'Confirmed').reduce((a, r) => a + r.amount, 0)
+  const list = all.filter(r => f === 'all' || (f === 'New' ? r.status === 'New' : f === 'open' ? (r.status === 'Quoted' || r.status === 'Confirmed') : isClosed(r)))
+  const revenue = all.filter(earned).reduce((a, r) => a + r.amount, 0)
+  const collected = all.filter(r => earned(r) && r.paid).reduce((a, r) => a + r.amount, 0)
   const pending = all.filter(r => r.status === 'New')
   const [fare, setFare] = useState<Record<string, string>>({})
-  const sendFare = (id: string) => { const v = Math.round(+(fare[id] || 0)); if (!v) { toast('Enter the fare first'); return } set(s => { const r = s.requests.find(x => x.id === id); if (r) { r.status = 'Quoted'; r.amount = v } }); toast('Fare sent. The guest accepts it in My requests') }
-  const upd = (id: string, st: GuestRequest['status']) => { set(s => { const r = s.requests.find(x => x.id === id); if (r) r.status = st }); toast(st === 'Confirmed' ? 'Confirmed. The guest is notified on WhatsApp (prototype)' : 'Declined') }
+  const change = (id: string, fn: (r: GuestRequest) => void) => set(s => { const r = s.requests.find(x => x.id === id); if (r) fn(r) })
+  const sendFare = (id: string) => { const v = Math.round(+(fare[id] || 0)); if (!v) { toast('Enter the fare first'); return } change(id, r => { r.status = 'Quoted'; r.amount = v; (r.log ||= []).push([Date.now(), `Fare sent: ${inr(v)}`]) }); toast('Fare sent. The guest accepts it in My requests') }
+  const done = (r: GuestRequest) => { change(r.id, x => { x.status = 'Completed'; (x.log ||= []).push([Date.now(), r.kind === 'Feedback' ? 'Read by the team' : 'Marked done']) }); toast(r.kind === 'Feedback' ? 'Marked as read' : 'Closed as done') }
+  const markPaid = (r: GuestRequest) => { change(r.id, x => { x.paid = true; x.method = x.method && x.method !== 'checkout' ? x.method : 'Cash'; (x.log ||= []).push([Date.now(), `Payment received at the desk`]) }); toast('Marked as paid') }
+  const actions = (r: GuestRequest) => {
+    if (r.status === 'New' && r.quote) return <div className="flex items-center gap-1.5" onClick={e => e.stopPropagation()}><Input aria-label="Fare in rupees" type="number" min={0} placeholder="Fare ₹" className="h-8 w-[84px]" value={fare[r.id] || ''} onChange={e => setFare(f => ({ ...f, [r.id]: e.target.value }))} onKeyDown={e => e.key === 'Enter' && sendFare(r.id)} /><Button size="sm" onClick={() => sendFare(r.id)}>Send fare</Button></div>
+    if (r.status === 'New' && r.kind === 'Feedback') return <Button size="sm" variant="ghost" icon={<Check size={14} />} onClick={() => done(r)}>Mark read</Button>
+    if (r.status === 'New') return <><Button size="sm" variant="ghost" onClick={() => setRespond({ r, mode: 'Declined' })}>Decline</Button><Button size="sm" icon={<Check size={14} />} onClick={() => setRespond({ r, mode: 'Confirmed' })}>Confirm</Button></>
+    if (r.status === 'Confirmed') return <Button size="sm" variant="soft" icon={<CheckCircle2 size={14} />} onClick={() => done(r)}>Mark done</Button>
+    if (r.status === 'Completed' && r.amount > 0 && !r.paid) return <Button size="sm" variant="ghost" icon={<IndianRupee size={13} />} onClick={() => markPaid(r)}>Mark paid</Button>
+    return <span className={cx('text-[12px] font-medium', STATUS_TXT[r.status][1])}>{r.status === 'Completed' && r.paid ? `Done · paid` : STATUS_TXT[r.status][0]}</span>
+  }
+  const cur = all.find(r => r.id === openId)
   return (
     <div className="h-full overflow-y-auto scroll-thin p-6 xl:p-8">
       <div className="max-w-5xl mx-auto">
-        <h1 className="text-[22px] font-semibold tracking-tight">Guest requests</h1>
-        <p className="text-sm text-mute mt-1">Bookings, orders and requests guests made from the {portal.name} portal.</p>
-        <div className="grid grid-cols-3 gap-3 mt-5">
-          {[[IndianRupee, inr(revenue), 'Upsell revenue confirmed'], [Inbox, String(pending.length), 'Waiting for you'], [Sparkles, String(all.filter(r => r.kind !== 'Feedback' && r.kind !== 'Assistance').length), 'Paid requests']].map(([I, v, l]) => { const Ic = I as typeof Inbox; return (
+        <div className="grid grid-cols-3 gap-3">
+          {[[IndianRupee, inr(revenue), `Upsell revenue confirmed · ${inr(collected)} collected`], [Inbox, String(pending.length), 'Waiting for you'], [Sparkles, String(all.filter(r => isClosed(r)).length), 'Closed requests']].map(([I, v, l]) => { const Ic = I as typeof Inbox; return (
             <div key={l as string} className="rounded-2xl bg-white border border-line p-4"><Ic size={18} className="text-forest" /><b className="text-[26px] font-semibold block mt-2 tracking-tight">{v as string}</b><span className="text-[13px] text-mute">{l as string}</span></div>) })}
         </div>
         <div className="flex items-center justify-between mt-6 mb-3">
-          <Segmented value={f} onChange={setF} options={[['all', 'All'], ['New', `New${pending.length ? ' · ' + pending.length : ''}`], ['Quoted', 'Fare sent'], ['Confirmed', 'Confirmed'], ['Declined', 'Declined']]} />
-          <span className="text-xs text-mute">Try booking something in Preview. It appears here.</span>
+          <Segmented value={f} onChange={setF} options={[['all', 'All'], ['New', `New${pending.length ? ' · ' + pending.length : ''}`], ['open', 'In progress'], ['closed', 'Closed']]} />
+          <span className="text-xs text-mute">Book something in Preview: it lands here. Click a row for the full request.</span>
         </div>
         <div className="rounded-2xl bg-white border border-line overflow-hidden">
-          {!list.length && <Empty icon={<Inbox size={22} />} title="No requests here" text="When guests book experiences, transfers, upgrades or food, they show up in this list." />}
+          {!list.length && <Empty icon={<Inbox size={22} />} title="No requests here" text="When guests book experiences, transfers, upgrades, partners or food, they show up in this list." />}
           {list.map(r => (
-            <div key={r.id} className="flex items-center gap-4 px-4 py-3 border-b border-line last:border-0">
+            <div key={r.id} onClick={() => setOpenId(r.id)} className={cx('flex items-center gap-4 px-4 py-3 border-b border-line last:border-0 cursor-pointer hover:bg-cream/60', isClosed(r) && 'opacity-75')}>
               <span className="size-9 rounded-full bg-forest-50 text-forest grid place-items-center text-[12px] font-semibold shrink-0">{r.guest.split(' ').map(w => w[0]).join('').slice(0, 2)}</span>
               <div className="w-36 shrink-0"><b className="text-[13.5px] block truncate">{r.guest}</b><span className="text-[12px] text-mute">Room {r.room} · {ago(r.at)}</span></div>
               <span className={cx('text-[11.5px] font-semibold px-2 h-6 inline-flex items-center rounded-full shrink-0', KIND_TONE[r.kind])}>{r.kind}</span>
               <div className="flex-1 min-w-0"><b className="text-[13.5px] font-medium block truncate">{r.title}</b><span className="text-[12px] text-mute block truncate">{r.detail}</span></div>
-              <b className="text-[14px] w-20 text-right">{r.amount ? inr(r.amount) : r.quote ? <span className="text-[12px] font-medium text-mute">Quote</span> : '—'}</b>
-              <div className="w-[200px] flex justify-end gap-1.5">
-                {r.status === 'New' && r.quote ? <div className="flex items-center gap-1.5"><Input aria-label="Fare in rupees" type="number" min={0} placeholder="Fare ₹" className="h-8 w-[84px]" value={fare[r.id] || ''} onChange={e => setFare(f => ({ ...f, [r.id]: e.target.value }))} onKeyDown={e => e.key === 'Enter' && sendFare(r.id)} /><Button size="sm" onClick={() => sendFare(r.id)}>Send fare</Button></div>
-                  : r.status === 'New' ? <><Button size="sm" variant="ghost" onClick={() => upd(r.id, 'Declined')}>Decline</Button><Button size="sm" icon={<Check size={14} />} onClick={() => upd(r.id, 'Confirmed')}>Confirm</Button></>
-                  : <span className={cx('text-[12px] font-medium', r.status === 'Confirmed' ? 'text-forest' : r.status === 'Quoted' ? 'text-amber-700' : 'text-mute')}>{r.status === 'Quoted' ? 'Fare sent, waiting for guest' : r.status}</span>}
-              </div>
+              <b className="text-[14px] w-24 text-right">{r.amount ? <>{inr(r.amount)}{r.paid && <span className="block text-[11px] font-medium text-forest">Paid</span>}</> : r.quote ? <span className="text-[12px] font-medium text-mute">Quote</span> : '—'}</b>
+              <div className="w-[210px] flex justify-end gap-1.5" onClick={e => e.stopPropagation()}>{actions(r)}</div>
             </div>
           ))}
         </div>
       </div>
+      {cur && <RequestDetail r={cur} onClose={() => setOpenId(null)} act={actions(cur)} />}
+      {respond && <RespondModal r={respond.r} mode={respond.mode} onClose={() => setRespond(null)} />}
     </div>
   )
 }
@@ -120,7 +179,7 @@ export function Dashboard({ openBuilder, openPreview }: { openBuilder: () => voi
   const [tpl, setTpl] = useState<string | null>(null)
   const [name, setName] = useState(''), [loc, setLoc] = useState(''), [err, setErr] = useState('')
   const reqs = state.requests
-  const revenue = reqs.filter(r => r.status === 'Confirmed').reduce((a, r) => a + r.amount, 0)
+  const revenue = reqs.filter(earned).reduce((a, r) => a + r.amount, 0)
   const create = () => {
     if (!name.trim()) return setErr('Add the property name')
     const p = fromTemplate(tpl!, name.trim(), loc.trim())

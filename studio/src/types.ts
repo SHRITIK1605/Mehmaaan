@@ -1,7 +1,7 @@
 export type BlockType =
   | 'hero' | 'quicknav' | 'promo' | 'gallery' | 'services'
   | 'booking' | 'directory' | 'facilities'
-  | 'buffet' | 'menu' | 'upgrade' | 'experiences' | 'transfers' | 'trip' | 'rentals' | 'assistance'
+  | 'buffet' | 'menu' | 'upgrade' | 'experiences' | 'transfers' | 'trip' | 'rentals' | 'assistance' | 'partners'
   | 'announcement' | 'feedback'
   | 'header' | 'footer' | 'breadcrumb'
 
@@ -26,6 +26,11 @@ export interface Item {
   /** Transport routes: start and end point. {property} stands for the stay. */
   from?: string
   to?: string
+  /** Partners: guest offer, its code, the partner's phone and website. */
+  offer?: string
+  code?: string
+  phone?: string
+  url?: string
 }
 
 export interface Content {
@@ -186,6 +191,8 @@ export interface Portal {
   footer: Block
   /** false = phone and desktop can use different layouts. Unset = synced. */
   layoutSync?: boolean
+  /** One-time data updates already applied to this save. */
+  migrated?: string[]
 }
 
 export interface GuestRequest {
@@ -194,11 +201,20 @@ export interface GuestRequest {
   at: number
   guest: string
   room: string
-  kind: 'Experience' | 'Transport' | 'Room upgrade' | 'Assistance' | 'Food order' | 'Buffet' | 'Service' | 'Feedback'
+  kind: 'Experience' | 'Transport' | 'Room upgrade' | 'Assistance' | 'Food order' | 'Buffet' | 'Service' | 'Feedback' | 'Partner'
   title: string
   detail: string
   amount: number
-  status: 'New' | 'Quoted' | 'Confirmed' | 'Declined'
+  /** New → (Quoted →) Confirmed → Completed. Declined and Cancelled also close it. */
+  status: 'New' | 'Quoted' | 'Confirmed' | 'Completed' | 'Declined' | 'Cancelled'
+  /** Message from the host shown to the guest (confirmation details or decline reason). */
+  note?: string
+  /** Settled: paid online by the guest, or marked paid by the host. */
+  paid?: boolean
+  /** How it is paid: 'UPI', 'Card', 'Cash', or 'checkout' (added to the room bill). */
+  method?: string
+  /** Timeline: [time, what happened]. */
+  log?: [number, string][]
   /** Price is sent by the host later (guest's own trip). */
   quote?: boolean
 }

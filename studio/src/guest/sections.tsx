@@ -11,6 +11,7 @@ import { DEF } from '../data/registry'
 import { BlockGate, Logo, Photo, designStyle, useGuest } from './context'
 import { BuffetSection, MenuSection } from './dining'
 import { Rentals, Transfers, Trip } from './transport'
+import { Partners } from './partners'
 
 type P = { block: Block }
 
@@ -37,6 +38,8 @@ export function Head({ c, action }: { c: Content; action?: ReactNode }) {
 }
 
 const price = (i: Item) => i.price ? <span className="font-semibold">{inr(i.price)}{i.unit && <span className="font-normal g-mute text-[12px]"> {i.unit}</span>}</span> : i.price === 0 && i.unit ? <span className="font-semibold g-brand text-[13px] capitalize">{i.unit}</span> : null
+/** A button with no action is hidden from guests (the host still sees it while editing). */
+const live = (c: Content, mode: string) => mode !== 'guest' || (!!c.ctaAction && c.ctaAction !== 'none')
 const avail = (b: Block) => (b.content.items || []).filter(i => i.available !== false)
 
 function Scroller({ children, label }: { children: ReactNode; label: string }) {
@@ -54,8 +57,9 @@ function Scroller({ children, label }: { children: ReactNode; label: string }) {
 
 /* ---------------- Hero ---------------- */
 function Hero({ block }: P) {
-  const { portal, act } = useGuest()
-  const c = block.content, center = c.align === 'center'
+  const { portal, act, mode } = useGuest()
+  const c0 = block.content, center = c0.align === 'center'
+  const c = { ...c0, cta: live(c0, mode) ? c0.cta : '' }
   const cta = (cls = '') => c.cta && <button className={cx('g-btn', cls)} onClick={() => act(c.ctaAction, block)}>{c.cta}<ArrowRight size={16} /></button>
   const text = (dark: boolean) => <>
     {c.subtitle && <p className={cx('text-[12px] font-semibold uppercase tracking-[.14em]', dark ? 'g-brand' : 'opacity-90')}>{fill(c.subtitle, portal)}</p>}
@@ -103,7 +107,7 @@ function Hero({ block }: P) {
 function QuickNav({ block }: P) {
   const { act, portal, mode } = useGuest()
   // Shortcuts to a disabled page are hidden from guests.
-  const items = (block.content.items || []).filter(i => mode !== 'guest' || !portal.pages.some(p => p.disabled && i.link === 'page:' + p.id))
+  const items = (block.content.items || []).filter(i => mode !== 'guest' || (!!i.link && i.link !== 'none' && !portal.pages.some(p => p.disabled && i.link === 'page:' + p.id)))
   const cols = block.content.columns === 2 ? 'grid-cols-2' : 'grid-cols-3'
   if (!items.length) return <Section block={block}><Head c={block.content} /><p className="text-sm g-mute">Add shortcuts in the settings panel.</p></Section>
   return (
@@ -141,9 +145,9 @@ function QuickNav({ block }: P) {
 
 /* ---------------- Promotional banner ---------------- */
 function Promo({ block }: P) {
-  const { act, portal } = useGuest()
+  const { act, portal, mode } = useGuest()
   const c = block.content
-  const btn = (cls = '') => c.cta && <button className={cx('g-btn sm', cls)} onClick={() => act(c.ctaAction, block)}>{c.cta}</button>
+  const btn = (cls = '') => c.cta && live(c, mode) && <button className={cx('g-btn sm', cls)} onClick={() => act(c.ctaAction, block)}>{c.cta}</button>
   if (block.layout === 0) return (
     <Section block={block}>
       <Photo src={c.image} icon="gift" className="h-56 @2xl:h-72" >
@@ -185,7 +189,9 @@ function Promo({ block }: P) {
 
 /* ---------------- Gallery ---------------- */
 function Gallery({ block }: P) {
+  const { open } = useGuest()
   const items = block.content.items || []
+  const view = (n: number) => open({ kind: 'photos', list: items, index: n })
   const [sel, setSel] = useState(0)
   const cur = items[Math.min(sel, items.length - 1)]
   return (
@@ -194,13 +200,13 @@ function Gallery({ block }: P) {
       {!items.length && <p className="text-sm g-mute">Add photos in the settings panel.</p>}
       {block.layout === 0 && (
         <div className="grid grid-cols-2 @2xl:grid-cols-4 gap-2">
-          {items.map((i, n) => <Photo key={i.id} src={i.image} alt={i.title} icon="images" className={cx('g-img', n === 0 ? 'col-span-2 h-48 @2xl:h-64' : 'h-32 @2xl:h-64')}><span className="absolute left-2.5 bottom-2 text-white text-[12px] font-medium drop-shadow">{i.title}</span></Photo>)}
+          {items.map((i, n) => <button key={i.id} onClick={() => view(n)} aria-label={'View ' + i.title} className={cx('text-left cursor-zoom-in', n === 0 && 'col-span-2')}><Photo src={i.image} alt={i.title} icon="images" className={cx('g-img', n === 0 ? 'h-48 @2xl:h-64' : 'h-32 @2xl:h-64')}><span className="absolute left-2.5 bottom-2 text-white text-[12px] font-medium drop-shadow">{i.title}</span></Photo></button>)}
         </div>
       )}
       {block.layout === 1 && (
         <Scroller label={block.content.title || 'Gallery'}>
-          {items.map(i => (
-            <figure key={i.id} className="w-[82%] @2xl:w-[46%] m-0">
+          {items.map((i, n) => (
+            <figure key={i.id} className="w-[82%] @2xl:w-[46%] m-0 cursor-zoom-in" onClick={() => view(n)}>
               <Photo src={i.image} alt={i.title} icon="images" className="h-56 @2xl:h-80 g-img" />
               <figcaption className="text-[12.5px] g-mute mt-1.5">{i.title}</figcaption>
             </figure>
@@ -209,7 +215,7 @@ function Gallery({ block }: P) {
       )}
       {block.layout === 2 && cur && (
         <div>
-          <Photo src={cur.image} alt={cur.title} icon="images" className="h-60 @2xl:h-[420px] g-img"><span className="absolute left-3 bottom-3 g-chip bg-black/45 text-white">{cur.title}</span></Photo>
+          <button onClick={() => view(Math.min(sel, items.length - 1))} aria-label={'View ' + cur.title} className="block w-full cursor-zoom-in"><Photo src={cur.image} alt={cur.title} icon="images" className="h-60 @2xl:h-[420px] g-img"><span className="absolute left-3 bottom-3 g-chip bg-black/45 text-white">{cur.title}</span></Photo></button>
           <div className="flex gap-2 mt-2 overflow-x-auto no-bar">
             {items.map((i, n) => (
               <button key={i.id} onClick={() => setSel(n)} aria-label={'Show ' + i.title} className={cx('shrink-0 rounded-lg overflow-hidden ring-2 transition cursor-pointer', n === sel ? 'ring-[var(--g-brand)]' : 'ring-transparent opacity-70')}>
@@ -595,7 +601,9 @@ function Feedback({ block }: P) {
     set(s => { s.requests.unshift({ id: uid('r'), portalId: portal.id, at: Date.now(), guest: portal.booking.fullName, room: portal.booking.room, kind: 'Feedback', title: `${r} of 5 · ${FACES[r - 1][1]}`, detail: [love, note].filter(Boolean).join(' · ') || 'No comment', amount: 0, status: 'New' }) })
     setDone(true)
   }
-  if (done) return <Section block={block}><div className="g-card p-6 text-center"><span className="g-soft size-12 rounded-full grid place-items-center mx-auto"><Check size={22} /></span><h3 className="g-h text-[19px] mt-3">Thank you, {portal.booking.guest}</h3><p className="text-[13px] g-mute mt-1">Your note went straight to the {portal.name} team.</p></div></Section>
+  if (done) return <Section block={block}><div className="g-card p-6 text-center"><span className="g-soft size-12 rounded-full grid place-items-center mx-auto"><Check size={22} /></span><h3 className="g-h text-[19px] mt-3">Thank you, {portal.booking.guest}</h3>
+    <p className="text-[13px] g-mute mt-1">{r >= 4 ? `We’re so glad you enjoyed ${portal.name}. A public review helps other travellers find us.` : 'The manager reads every note and will reach out to you on WhatsApp to make it right.'}</p>
+    {r >= 4 && <a href={'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(portal.name + ', ' + portal.location)} target="_blank" rel="noopener noreferrer" onClick={e => { if (mode !== 'guest') e.preventDefault() }} className="g-btn sm mt-4 inline-flex"><Star size={14} />Review us on Google</a>}</div></Section>
   const L = block.layout
   return (
     <Section block={block}>
@@ -647,6 +655,7 @@ function Breadcrumb({ block }: P) {
 }
 
 export const RENDER: Record<Block['type'], (p: P) => ReactNode> = {
+  partners: Partners,
   hero: Hero, quicknav: QuickNav, promo: Promo, gallery: Gallery, services: Bookable, booking: Booking, directory: Directory,
   facilities: Facilities, buffet: BuffetSection, menu: MenuSection, upgrade: Upgrade, experiences: Bookable, transfers: Transfers, trip: Trip, rentals: Rentals, assistance: Assistance,
   announcement: Announcement, feedback: Feedback, breadcrumb: Breadcrumb,

@@ -19,6 +19,10 @@ export type Sheet =
   | { kind: 'route'; item: Item; block: Block }
   | { kind: 'trip'; block: Block }
   | { kind: 'rental'; item: Item; block: Block }
+  | { kind: 'partner'; item: Item; block: Block; list?: Item[]; locked?: boolean }
+  | { kind: 'photos'; list: Item[]; index: number }
+  | { kind: 'contact'; via: 'call' | 'whatsapp' }
+  | { kind: 'pay' }
 
 export interface CartLine { key: string; item: FoodItem; addOns: string[]; qty: number }
 
@@ -45,13 +49,13 @@ export function GuestProvider({ portal, mode, desktop, pageId, go, children }: {
     if (!link || link === 'none') return
     if (link.startsWith('page:')) { const id = link.slice(5); const pg = portal.pages.find(p => p.id === id); if (pg && !(pg.disabled && mode === 'guest')) { open(null); go(id) } return }
     if (link === 'request' && block) open({ kind: 'request', block, item: item || { id: block.id, title: block.content.title || '', desc: block.content.description, image: block.content.image } })
-    if (link === 'call' || link === 'whatsapp') open({ kind: 'info', item: { id: 'c', title: link === 'call' ? 'Call reception' : 'WhatsApp us', desc: portal.phone, icon: 'phone' } })
+    if (link === 'call' || link === 'whatsapp') open({ kind: 'contact', via: link })
   }
   return <Ctx.Provider value={{ portal, mode, desktop, pageId, go, sheet, open, cart, setCart: fn => setCartState(fn), act }}>{children}</Ctx.Provider>
 }
 
 /** Sheets that only show information; everything else books, orders or requests. */
-const INFO_SHEETS: Sheet['kind'][] = ['info', 'mine', 'cart', 'more']
+const INFO_SHEETS: Sheet['kind'][] = ['info', 'mine', 'cart', 'more', 'partner', 'photos', 'contact', 'pay']
 
 /** Applies a component's button setting: on, disabled (greyed with a note) or hidden (information only). */
 export function BlockGate({ block, children }: { block: Block; children: ReactNode }) {
@@ -97,7 +101,7 @@ export function themeVars(t: Theme): CSSProperties {
 }
 
 /** Photo with a calm illustrated fallback when the image can't load (offline, blocked host). */
-export function Photo({ src: desk, phone, alt = '', className, icon, children }: { src?: string; phone?: string; alt?: string; className?: string; icon?: string; children?: ReactNode }) {
+export function Photo({ src: desk, phone, alt = '', className, icon, children, contain }: { src?: string; phone?: string; alt?: string; className?: string; icon?: string; children?: ReactNode; contain?: boolean }) {
   const g = useContext(Ctx)
   const src = phone && g && !g.desktop ? phone : desk // the hero's own phone crop
   const [badSrc, setBad] = useState<string | undefined>()
@@ -106,7 +110,7 @@ export function Photo({ src: desk, phone, alt = '', className, icon, children }:
   return (
     <div className={cx('g-photo relative overflow-hidden bg-[color-mix(in_srgb,var(--g-sec,#91A88F)_35%,white)]', className)}>
       {src && !bad
-        ? <img src={src} alt={alt} loading="lazy" decoding="async" onError={() => setBad(src)} className="absolute inset-0 size-full object-cover" style={focalOf(src) ? { objectPosition: focalOf(src)!.join('% ') + '%' } : undefined} />
+        ? <img src={src} alt={alt} loading="lazy" decoding="async" onError={() => setBad(src)} className={cx('absolute inset-0 size-full', contain ? 'object-contain' : 'object-cover')} style={!contain && focalOf(src) ? { objectPosition: focalOf(src)!.join('% ') + '%' } : undefined} />
         : (
           <div className="g-ph absolute inset-0" style={{ background: 'linear-gradient(160deg, color-mix(in srgb, var(--g-sec,#91A88F) 55%, white) 0%, color-mix(in srgb, var(--g-brand,#244D39) 70%, var(--g-sec,#91A88F)) 100%)' }}>
             <svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 size-full opacity-40" aria-hidden="true">

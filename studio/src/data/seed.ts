@@ -71,7 +71,7 @@ export function palmRetreat(): Portal {
     P('Dining', 'utensils', [makeBlock('hero', { title: 'Food & dining', subtitle: 'The Verandah Kitchen', description: 'Breakfast with a view, room service till 11 PM, and a Saturday buffet by the pool.', image: un('1414235077428-338989a2e8c0'), showLogo: false, cta: '', ctaAction: 'none' }, 2), makeBlock('buffet', {}, 0), makeBlock('menu', {}, 0)], 'dining'),
     P('Facilities', 'building', [makeBlock('breadcrumb', { show: { title: false } }, 0), makeBlock('facilities', {}, 2), makeBlock('gallery', {}, 2)], 'facilities'),
     P('Room Directory', 'book', [makeBlock('directory', { title: 'Room directory' }, 1)], 'directory'),
-    P('Experiences', 'mountain', [makeBlock('experiences', {}, 2)], 'experiences', false),
+    P('Experiences', 'mountain', [makeBlock('experiences', {}, 2), makeBlock('partners', {}, 1)], 'experiences', false),
     P('Transportation', 'car', [makeBlock('transfers', {}, 0), makeBlock('trip', {}, 0), makeBlock('rentals', {}, 0)], 'transport', false),
     P('Guest Assistance', 'concierge', [makeBlock('assistance', {}, 1)], 'assistance'),
   ]
@@ -96,7 +96,7 @@ export function palmRetreat(): Portal {
     makeBlock('feedback', {}, 1, { timing: 'after_checkout' }),
   ]
   return {
-    id: 'palm', name: 'Palm Retreat', location: 'Lonavala, Maharashtra', phone: '+91 98200 11223', template: 'resort',
+    id: 'palm', migrated: ['partners'], name: 'Palm Retreat', location: 'Lonavala, Maharashtra', phone: '+91 98200 11223', template: 'resort',
     theme: { ...PRESETS.forest.theme }, pages, dining: seedDining(),
     booking: { guest: 'Riya', fullName: 'Riya Sharma', room: '204', roomType: 'Garden Room', checkIn: isoDay(0), checkOut: isoDay(3), guests: 2, code: '7KQ2MX',
       stage: 'during_stay', breakfast: true, upgrade: true, checkedIn: true },
@@ -135,7 +135,7 @@ export function fromTemplate(tpl: string, name: string, location: string): Porta
     base.pages = [
       P('Home', 'home', [makeBlock('hero', { subtitle: sub, image: un('1470770841072-f978cf4d019e') }, 2), makeBlock('booking', {}, 2), makeBlock('directory', { title: 'House guide' }, 1), makeBlock('menu', { title: 'Meals at home', subtitle: 'Order two hours ahead' }, 1), makeBlock('assistance', {}, 2), makeBlock('feedback', {}, 0, { timing: 'after_checkout' })], 'home'),
       P('Dining', 'utensils', [makeBlock('menu', { title: 'Home kitchen', subtitle: '' }, 0)], 'dining'),
-      P('Around us', 'compass', [makeBlock('experiences', { title: 'Things to do nearby' }, 2), makeBlock('rentals', {}, 2)], 'experiences'),
+      P('Around us', 'compass', [makeBlock('experiences', { title: 'Things to do nearby' }, 2), makeBlock('rentals', {}, 2), makeBlock('partners', { title: 'Nearby places' }, 0)], 'experiences'),
     ]
   }
   if (tpl === 'boutique') {

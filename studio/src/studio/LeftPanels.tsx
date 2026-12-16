@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ChevronsDownUp, ChevronsUpDown, PanelLeftClose, Search, ChevronDown, Plus, Check, Navigation, MoreHorizontal, Pencil, Copy, Power, PowerOff, ArrowUp, ArrowDown, Home, Eye } from 'lucide-react'
-import type { Page, Theme } from '../types'
+import type { Page, Portal, Theme } from '../types'
 import { CATEGORIES, DEFS } from '../data/registry'
 import { iconFor } from '../data/icons'
 import { PRESETS } from '../data/seed'
@@ -141,6 +141,11 @@ export function PageManager({ pageId, setPage, onNew, onMinimize }: { pageId: st
   )
 }
 
+/** Picking a preset starts clean: every colour set on a component (background, text, headings, subtitles, icons) goes back to the theme. */
+function resetColors(p: Portal) {
+  for (const b of [p.header, p.footer, ...p.pages.flatMap(pg => pg.blocks)]) b.design = { bg: '', text: '' }
+}
+
 export function ThemeEditor({ onMinimize }: { onMinimize: () => void }) {
   const { portal, edit } = useStore()
   const t = portal.theme
@@ -157,7 +162,7 @@ export function ThemeEditor({ onMinimize }: { onMinimize: () => void }) {
           <span className="block text-[12.5px] font-medium text-ink/80 mb-2">Theme presets</span>
           <div className="grid gap-1.5">
             {shownPresets.map(k => { const P = PRESETS[k], on = t.preset === k; return (
-              <button key={k} aria-pressed={on} onClick={() => edit(p => { p.theme = { ...P.theme, logo: p.theme.logo } })} className={cx('rounded-xl border p-1.5 text-left cursor-pointer transition grid grid-cols-[56px_1fr] gap-x-2.5 items-center', on ? 'border-forest ring-1 ring-forest bg-white' : 'border-line hover:border-sage bg-white')}>
+              <button key={k} aria-pressed={on} onClick={() => edit(p => { p.theme = { ...P.theme, logo: p.theme.logo, headerDesktop: p.theme.headerDesktop && P.theme.header }; resetColors(p) })} className={cx('rounded-xl border p-1.5 text-left cursor-pointer transition grid grid-cols-[56px_1fr] gap-x-2.5 items-center', on ? 'border-forest ring-1 ring-forest bg-white' : 'border-line hover:border-sage bg-white')}>
                 <div className="h-11 row-span-2 rounded-lg overflow-hidden flex flex-col" style={{ background: P.theme.bg }}>
                   <div className="h-4" style={{ background: P.theme.brand }} />
                   <div className="flex-1 p-1.5 flex gap-1"><span className="flex-1 bg-white" style={{ borderRadius: P.theme.radius / 3 }} /><span className="flex-1" style={{ background: P.theme.secondary, borderRadius: P.theme.radius / 3 }} /></div>

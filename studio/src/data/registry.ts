@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 import {
   PanelTop, LayoutGrid, Megaphone, Images, Rows3, CalendarCheck, BookOpen, Building2, UtensilsCrossed, ArrowUpCircle,
-  Mountain, Car, ConciergeBell, BellRing, MessageSquareHeart, Soup, Route, Navigation, KeyRound, PanelTopOpen, PanelBottom, ChevronsRight,
+  Mountain, Car, ConciergeBell, Handshake, BellRing, MessageSquareHeart, Soup, Route, Navigation, KeyRound, PanelTopOpen, PanelBottom, ChevronsRight,
 } from 'lucide-react'
 import type { BlockType, Content, Item } from '../types'
 import { uid, un } from '../lib'
@@ -13,8 +13,8 @@ export type Thumb =
 
 export type FieldKind = 'text' | 'textarea' | 'image' | 'cta' | 'align' | 'columns' | 'logo' | 'confirm'
 export interface FieldDef { key: keyof Content; label: string; kind: FieldKind; hint?: string }
-export type ItemField = 'title' | 'desc' | 'price' | 'unit' | 'image' | 'icon' | 'link' | 'tag' | 'available' | 'extra' | 'from' | 'to'
-export interface ItemsCfg { label: string; fields: ItemField[]; add: () => Item; extraLabel?: string; priceLabel?: string }
+export type ItemField = 'title' | 'desc' | 'price' | 'unit' | 'image' | 'icon' | 'link' | 'tag' | 'available' | 'extra' | 'from' | 'to' | 'offer' | 'code' | 'phone' | 'url'
+export interface ItemsCfg { label: string; fields: ItemField[]; add: () => Item; extraLabel?: string; priceLabel?: string; tagLabel?: string; tagHint?: string }
 
 export interface Def {
   type: BlockType
@@ -28,7 +28,7 @@ export interface Def {
   fields: FieldDef[]
   items?: ItemsCfg
   /** What a booking from this component is filed as in Requests */
-  kind?: 'Experience' | 'Transport' | 'Room upgrade' | 'Assistance' | 'Service'
+  kind?: 'Experience' | 'Transport' | 'Room upgrade' | 'Assistance' | 'Service' | 'Partner'
   defaults: () => Content
   /** Name of this component's action buttons, when the host can switch them off or disable them. */
   btn?: string
@@ -39,7 +39,7 @@ export interface Def {
 }
 
 export const CATEGORIES = [
-  'Layout', 'Hospitality', 'Food & Dining', 'Rooms & Upgrades', 'Experiences', 'Transportation', 'Guest Assistance', 'Engagement',
+  'Layout', 'Hospitality', 'Food & Dining', 'Rooms & Upgrades', 'Experiences', 'Transportation', 'Guest Assistance', 'Local & partners', 'Engagement',
 ]
 
 const T = (key: keyof Content, label: string, kind: FieldKind = 'text', hint?: string): FieldDef => ({ key, label, kind, hint })
@@ -234,6 +234,22 @@ export const DEFS: Def[] = [
     ] }),
   },
   {
+    type: 'partners', short: 'Partners', name: 'Local partners', desc: 'Partner restaurants, nearby attractions and guest offers', icon: Handshake, category: 'Local & partners', multi: true, kind: 'Partner',
+    layouts: [['Photo cards', 'grid'], ['Category tabs', 'tabs'], ['Compact list', 'list']],
+    fields: head,
+    items: { label: 'Partners and places', fields: ['title', 'tag', 'desc', 'extra', 'offer', 'code', 'price', 'unit', 'image', 'phone', 'url', 'link', 'available'], tagLabel: 'Category', tagHint: 'Restaurant, Attraction, Shopping, Wellness…', extraLabel: 'Distance or time from the stay', priceLabel: 'Price through you (₹, 0 = none)',
+      add: () => it('New partner', { tag: 'Restaurant', extra: '', offer: '', code: '', link: 'none', image: un('1414235077428-338989a2e8c0') }) },
+    btn: 'Reserve buttons',
+    defaults: () => ({ title: 'Around Lonavala', subtitle: 'Places we love, with offers for our guests', items: [
+      it('Sahyadri Kitchen', { tag: 'Restaurant', extra: '4 km · 10 min', desc: 'Maharashtrian thalis and wood-fired rotis on a valley-facing terrace. Open 12–11 PM.', offer: '10% off your food bill', code: 'PALM10', phone: '+91 98200 44556', url: 'https://example.com/sahyadri-kitchen', link: 'request', image: un('1517248135467-4c7edcad34c4') }),
+      it('Valley Adventure Park', { tag: 'Attraction', extra: '9 km · 20 min', desc: 'Zip-lines, ATV rides and a rope course. Best before noon. Closed Mondays.', offer: '15% off day passes', code: 'PALMVAP', price: 1499, unit: 'per person', phone: '+91 98200 77889', url: 'https://example.com/valley-adventure', link: 'request', image: un('1530866495561-507c9faab2ed') }),
+      it('Bhushi Dam', { tag: 'Attraction', extra: '6 km · 15 min', desc: 'Monsoon waterfall steps and a lake view. Free entry. Go early on weekends to avoid crowds.', link: 'none', image: un('1432405972618-c60b0225b8f9') }),
+      it('Karla Caves', { tag: 'Attraction', extra: '11 km · 25 min', desc: 'Rock-cut Buddhist caves from the 2nd century BCE, with a 350-step climb. Entry ₹25.', link: 'none', image: un('1524492412937-b28074a5d7da') }),
+      it('Hilltop Chikki House', { tag: 'Shopping', extra: '3 km · 8 min', desc: 'Lonavala’s famous peanut and sesame chikki and fudge, made fresh daily.', offer: 'Free 100 g fudge on bills over ₹500', code: 'Show this screen', phone: '+91 98200 33221', link: 'none', image: un('1481391319762-47dff72954d9') }),
+      it('Monsoon Spa Studio', { tag: 'Wellness', extra: '2 km · 5 min', desc: 'Ayurvedic massages and steam. Our guests get priority slots.', offer: '₹500 off any 60-minute massage', code: 'PALMSPA', price: 2500, unit: 'per person', phone: '+91 98200 66554', link: 'request', image: un('1544161515-4ab6ce6db874') }),
+    ] }),
+  },
+  {
     type: 'announcement', short: 'Announcement', name: 'Announcement bar', desc: 'Short notice for every guest', icon: BellRing, category: 'Engagement', multi: true,
     layouts: [['Full-width colour', 'banner'], ['Compact strip', 'strip'], ['With image', 'split']],
     fields: [T('title', 'Message'), T('description', 'Details', 'textarea'), T('image', 'Image', 'image'), T('cta', 'Link', 'cta')],
@@ -254,6 +270,7 @@ export const DEF = Object.fromEntries(DEFS.map(d => [d.type, d])) as Record<Bloc
 /** What each component is for and what the guest goes through, shown when adding and editing. */
 export const ABOUT: Record<BlockType, { info: string; flow: string[] }> = {
   hero: { info: 'The first thing guests see. Greets them by name and points to the most useful page.', flow: ['Guest opens the portal link after web check-in', 'Sees the welcome with their name', 'Taps the button to go to a page or contact you'] },
+  partners: { info: 'Restaurants, attractions and shops you partner with, with guest offers and codes. Guests can reserve through you when you allow it.', flow: ['Guest browses places by category', 'Opens one: details, distance, offer and code', 'Gets directions, calls or opens the website', 'Or reserves through you: picks day, time and guests', 'You confirm in Requests, then mark it done'] },
   quicknav: { info: 'Shortcut tiles to your pages and services, so guests find things in one tap.', flow: ['Guest taps a shortcut', 'The linked page or sheet opens'] },
   promo: { info: 'Highlight one offer, such as a spa discount or a weekend buffet.', flow: ['Guest sees the offer', 'Taps the button', 'Opens the page or booking sheet you linked'] },
   gallery: { info: 'Photos of rooms, food and surroundings to build excitement before arrival.', flow: ['Guest swipes through photos'] },

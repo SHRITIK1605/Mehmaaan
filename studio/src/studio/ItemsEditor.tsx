@@ -98,11 +98,21 @@ export function ItemsEditor({ block, def, onChange, cfg: own, hideHeader }: { bl
                       {has('unit') && <Field label="Unit"><Input value={it.unit || ''} placeholder="per person" onChange={e => upd(it.id, x => { x.unit = e.target.value })} /></Field>}
                     </div>
                   )}
-                  {has('tag') && <Field label="Tag" hint="Short label such as a time or duration"><Input value={it.tag || ''} onChange={e => upd(it.id, x => { x.tag = e.target.value })} /></Field>}
+                  {has('tag') && <Field label={cfg.tagLabel || 'Tag'} hint={cfg.tagHint || 'Short label such as a time or duration'}><Input value={it.tag || ''} onChange={e => upd(it.id, x => { x.tag = e.target.value })} /></Field>}
                   {has('extra') && <Field label={cfg.extraLabel || 'Extra'}><Input value={it.extra || ''} onChange={e => upd(it.id, x => { x.extra = e.target.value })} /></Field>}
+                  {has('offer') && <div className="grid grid-cols-2 gap-2">
+                    <Field label="Guest offer"><Input value={it.offer || ''} placeholder="10% off the bill" onChange={e => upd(it.id, x => { x.offer = e.target.value })} /></Field>
+                    <Field label="Offer code"><Input value={it.code || ''} placeholder="PALM10" onChange={e => upd(it.id, x => { x.code = e.target.value })} /></Field>
+                  </div>}
+                  {has('phone') && <div className="grid grid-cols-2 gap-2">
+                    <Field label="Partner phone"><Input value={it.phone || ''} placeholder="+91…" onChange={e => upd(it.id, x => { x.phone = e.target.value })} /></Field>
+                    {has('url') && <Field label="Website"><Input value={it.url || ''} placeholder="https://" onChange={e => upd(it.id, x => { x.url = e.target.value })} /></Field>}
+                  </div>}
                   {has('image') && <ImageField value={it.image} onChange={v => upd(it.id, x => { x.image = v })} slot={block.type === 'gallery' ? 'gallery' : 'card'} />}
                   {has('icon') && <div><span className="block text-[12.5px] font-medium text-ink/80 mb-1.5">Icon</span><IconPicker value={it.icon} onChange={k => upd(it.id, x => { x.icon = k })} /></div>}
-                  {has('link') && <Field label="When tapped"><LinkSelect value={it.link} onChange={v => upd(it.id, x => { x.link = v })} allowRequest={block.type !== 'quicknav'} /></Field>}
+                  {has('link') && (block.type === 'partners'
+                    ? <label className="flex items-center justify-between text-sm gap-3"><span>Guests can reserve through you<span className="block text-xs text-mute">Off: guests see details, offer, directions and contact only.</span></span><Toggle on={it.link === 'request'} onChange={v => upd(it.id, x => { x.link = v ? 'request' : 'none' })} label="Reserve through you" /></label>
+                    : <Field label="When tapped"><LinkSelect value={it.link} onChange={v => upd(it.id, x => { x.link = v })} allowRequest={block.type !== 'quicknav'} /></Field>)}
                   <div className="flex items-center gap-1 pt-1">
                     <IconBtn label="Move up" disabled={i === 0} onClick={() => move(i, -1)}><ChevronUp size={15} /></IconBtn>
                     <IconBtn label="Move down" disabled={i === items.length - 1} onClick={() => move(i, 1)}><ChevronDown size={15} /></IconBtn>

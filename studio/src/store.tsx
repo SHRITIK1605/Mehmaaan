@@ -34,6 +34,15 @@ function load(): AppState {
         })
         // Header and footer became components: add them to older saves.
         for (const p of s.portals) { p.header ||= chromeBlock('header'); p.footer ||= chromeBlock('footer') }
+        // Local partners arrived later: give the sample property its partner list once.
+        for (const p of s.portals) {
+          const seen = (p.migrated ||= [])
+          if (p.id === 'palm' && !seen.includes('partners')) {
+            seen.push('partners')
+            const pg = p.pages.find(x => x.id === 'experiences') || p.pages[0]
+            if (!p.pages.some(x => x.blocks.some(b => b.type === 'partners'))) pg.blocks.push(makeBlock('partners', {}, 1))
+          }
+        }
         return s
       }
     }

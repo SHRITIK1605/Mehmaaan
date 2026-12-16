@@ -8,6 +8,7 @@ import { iconFor } from '../data/icons'
 import { Photo, VegMark, useGuest, type Sheet } from './context'
 import { BuffetCard, Menu, dayText, hours } from './dining'
 import { RentalSheet, RouteSheet, TripSheet } from './transport'
+import { ContactSheet, PartnerSheet, PhotoViewer } from './partners'
 import { useMine } from './GuestShell'
 import { ago } from '../lib'
 
@@ -65,9 +66,10 @@ export function Done({ title, text, onClose }: { title: string; text: string; on
 export function useSubmit() {
   const { portal, mode } = useGuest()
   const { set } = useStore()
-  return (r: Pick<GuestRequest, 'kind' | 'title' | 'detail' | 'amount' | 'quote'>) => {
+  return (r: Pick<GuestRequest, 'kind' | 'title' | 'detail' | 'amount' | 'quote'> & { status?: GuestRequest['status'] }) => {
     if (mode !== 'guest') return
-    set(s => { s.requests.unshift({ id: uid('r'), portalId: portal.id, at: Date.now(), guest: portal.booking.fullName, room: portal.booking.room, status: 'New', ...r }) })
+    const now = Date.now(), status = r.status || 'New'
+    set(s => { s.requests.unshift({ id: uid('r'), portalId: portal.id, at: now, guest: portal.booking.fullName, room: portal.booking.room, ...r, status, log: [[now, status === 'Confirmed' ? 'Booked and confirmed instantly' : 'Request sent']] }) })
   }
 }
 
@@ -91,7 +93,7 @@ function RequestSheet({ item, blockType, confirm, onClose }: { item: Item; block
   const Icon = iconFor(item.icon)
   const send = () => {
     const when = kind === 'Room upgrade' ? `${n} night${n > 1 ? 's' : ''} · from ${b.roomType}` : kind === 'Assistance' ? (time === 'asap' ? 'As soon as possible' : `Today ${t12(time)}`) : `${perPerson || kind === 'Experience' ? `${qty} guest${qty > 1 ? 's' : ''}` : `Qty ${qty}`} · ${day === 'later' ? 'later in stay' : day} ${t12(time)}`
-    submit({ kind, title: item.title, detail: [when, note].filter(Boolean).join(' · '), amount: total })
+    submit({ kind, title: item.title, detail: [when, note].filter(Boolean).join(' · '), amount: total, status: kind === 'Room upgrade' && confirm === 'instant' ? 'Confirmed' : 'New' })
     setSent(true)
   }
   return (
@@ -234,6 +236,10 @@ export function SheetHost() {
     case 'buffet': return <BuffetSheet s={s.session} onClose={close} />
     case 'food': return <FoodSheet f={s.item} onClose={close} />
     case 'cart': return <CartSheet onClose={close} />
+    case 'partner': return <PartnerSheet key={s.item.id} item={s.item} block={s.block} list={s.list} locked={s.locked} onClose={close} />
+    case 'photos': return <PhotoViewer list={s.list} index={s.index} onClose={close} />
+    case 'contact': return <ContactSheet via={s.via} onClose={close} />
+    case 'pay': return <PaySheet onClose={close} />
     case 'info': {
       const I = iconFor(s.item.icon), list = s.list || [], n = list.findIndex(x => x.id === s.item.id)
       const prev = n > 0 ? list[n - 1] : null, next = n >= 0 && n < list.length - 1 ? list[n + 1] : null
@@ -273,34 +279,97 @@ const STATUS: Record<GuestRequest['status'], [string, string]> = {
   New: ['Waiting for confirmation', 'bg-amber-50 text-amber-800'],
   Quoted: ['Fare ready, please respond', 'bg-[#fdebe4] text-[#b4472a]'],
   Confirmed: ['Confirmed', 'g-soft'],
+  Completed: ['Done', 'bg-black/5 text-[#1f2622]'],
   Declined: ['Not available', 'bg-black/5 g-mute'],
+  Cancelled: ['Cancelled by you', 'bg-black/5 g-mute'],
 }
+const doneWord = (r: GuestRequest) => r.kind === 'Food order' ? 'Delivered' : r.kind === 'Feedback' ? 'Read by the team' : r.kind === 'Transport' ? 'Trip completed' : 'Done'
+/** Charges the guest still owes: confirmed or done, with a price, not yet paid. */
+export const dues = (list: GuestRequest[]) => list.filter(r => (r.status === 'Confirmed' || r.status === 'Completed') && r.amount > 0 && !r.paid)
+const logNow = (r: GuestRequest, text: string) => { (r.log ||= []).push([Date.now(), text]) }
 
 function MineSheet({ onClose }: { onClose: () => void }) {
-  const { portal } = useGuest()
+  const { portal, open } = useGuest()
   const { set } = useStore()
   const mine = useMine()
-  const answer = (id: string, ok: boolean) => set(s => { const r = s.requests.find(x => x.id === id); if (r) r.status = ok ? 'Confirmed' : 'Declined' })
-  const total = mine.filter(r => r.status === 'Confirmed').reduce((a, r) => a + r.amount, 0)
+  const [tab, setTab] = useState<'open' | 'closed'>('open')
+  const [ask, setAsk] = useState<string | null>(null)
+  const change = (id: string, fn: (r: GuestRequest) => void) => set(s => { const r = s.requests.find(x => x.id === id); if (r) fn(r) })
+  const answer = (id: string, ok: boolean) => change(id, r => { r.status = ok ? 'Confirmed' : 'Declined'; logNow(r, ok ? 'You accepted the fare' : 'You declined the fare') })
+  const cancel = (id: string) => { change(id, r => { r.status = 'Cancelled'; logNow(r, 'You cancelled the request') }); setAsk(null) }
+  const isOpen = (r: GuestRequest) => r.status === 'New' || r.status === 'Quoted' || r.status === 'Confirmed'
+  const list = mine.filter(r => (tab === 'open') === isOpen(r))
+  const owe = dues(mine), oweTotal = owe.reduce((a, r) => a + r.amount, 0)
+  const onBill = owe.filter(r => r.method === 'checkout').reduce((a, r) => a + r.amount, 0)
+  const paid = mine.filter(r => r.paid).reduce((a, r) => a + r.amount, 0)
   return (
-    <Frame title="My requests" onClose={onClose} footer={total > 0 ? <div className="flex justify-between text-[13.5px]"><span className="g-mute">Added to room {portal.booking.room}</span><b>{inr(total)}</b></div> : undefined}>
-      {!mine.length && <p className="text-[14px] g-mute py-6 text-center">Nothing booked yet. Bookings and requests you make show up here.</p>}
+    <Frame title="My requests" onClose={onClose} footer={oweTotal > 0 ? (
+      <div className="flex items-center gap-3">
+        <div className="flex-1"><span className="text-[11.5px] g-mute block">{onBill === oweTotal ? `On your room ${portal.booking.room} bill, pay at checkout` : `To pay · room ${portal.booking.room}`}</span><b className="text-[17px]">{inr(oweTotal)}</b></div>
+        <button className="g-btn" onClick={() => open({ kind: 'pay' })}>{onBill === oweTotal ? 'Pay now instead' : 'Pay now'}</button>
+      </div>) : paid > 0 ? <p className="text-[13px] text-center g-mute"><Check size={14} className="inline -mt-0.5 g-brand" /> All settled · {inr(paid)} paid</p> : undefined}>
+      <div className="flex gap-1.5 mb-3">{([['open', `Active · ${mine.filter(isOpen).length}`], ['closed', `Closed · ${mine.filter(r => !isOpen(r)).length}`]] as const).map(([v, l]) => <button key={v} onClick={() => setTab(v)} className={cx('g-chip h-8 px-3.5 cursor-pointer', tab === v ? 'g-bgbrand' : 'bg-white border border-black/10')}>{l}</button>)}</div>
+      {!list.length && <p className="text-[14px] g-mute py-6 text-center">{tab === 'open' ? 'Nothing waiting. Bookings and requests you make show up here.' : 'Finished, declined and cancelled requests show up here.'}</p>}
       <div className="flex flex-col gap-2.5">
-        {mine.map(r => { const [label, tone] = STATUS[r.status]; return (
+        {list.map(r => { const [label0, tone] = STATUS[r.status], label = r.status === 'Completed' ? doneWord(r) : label0; return (
           <div key={r.id} className="g-card p-3.5">
             <div className="flex items-start gap-2">
               <div className="flex-1 min-w-0"><span className="text-[11px] g-mute uppercase tracking-wider font-semibold">{r.kind} · {ago(r.at)}</span><b className="text-[14px] block leading-snug mt-0.5">{r.title}</b></div>
-              {r.amount > 0 && r.status !== 'Quoted' && <b className="text-[14px]">{inr(r.amount)}</b>}
+              {r.amount > 0 && r.status !== 'Quoted' && <b className={cx('text-[14px]', (r.status === 'Declined' || r.status === 'Cancelled') && 'line-through g-mute')}>{inr(r.amount)}</b>}
             </div>
             <p className="text-[12.5px] g-mute mt-0.5">{r.detail}</p>
-            <span className={cx('g-chip mt-2', tone)}>{label}</span>
+            <div className="flex items-center gap-1.5 flex-wrap mt-2"><span className={cx('g-chip', tone)}>{label}</span>{r.paid && <span className="g-chip g-soft"><Check size={12} />Paid{r.method ? ' · ' + r.method : ''}</span>}{!r.paid && r.method === 'checkout' && r.amount > 0 && isOpen(r) === false && r.status === 'Completed' && <span className="g-chip bg-black/5">On room bill</span>}</div>
+            {r.note && <div className="mt-2.5 rounded-xl bg-black/[.035] px-3 py-2 text-[12.5px]"><span className="g-mute block text-[11px] font-semibold">{portal.name}</span>{r.note}</div>}
             {r.status === 'Quoted' && <div className="mt-3 flex items-center gap-2 rounded-xl bg-white border border-black/10 p-2.5">
               <div className="flex-1"><span className="text-[11.5px] g-mute block">Fare from {portal.name}</span><b className="text-[17px]">{inr(r.amount)}</b></div>
               <button className="g-btn sm ghost" onClick={() => answer(r.id, false)}>Decline</button>
               <button className="g-btn sm" onClick={() => answer(r.id, true)}>Accept</button>
             </div>}
+            {(r.status === 'New' || r.status === 'Quoted') && r.kind !== 'Feedback' && (ask === r.id
+              ? <div className="mt-2.5 flex items-center gap-2 text-[12.5px]"><span className="flex-1">Cancel this request?</span><button className="g-btn sm ghost" onClick={() => setAsk(null)}>Keep it</button><button className="g-btn sm" onClick={() => cancel(r.id)}>Cancel request</button></div>
+              : <button onClick={() => setAsk(r.id)} className="mt-2 text-[12.5px] g-mute underline underline-offset-2 cursor-pointer">Cancel request</button>)}
+            {r.status === 'Confirmed' && r.kind !== 'Feedback' && <p className="text-[11.5px] g-mute mt-2">Need to change it? <button onClick={() => open({ kind: 'contact', via: 'whatsapp' })} className="g-brand font-semibold cursor-pointer">Message the team</button></p>}
+            {r.log && r.log.length > 1 && <details className="mt-2"><summary className="text-[11.5px] g-mute cursor-pointer">History</summary><ol className="mt-1.5 space-y-1 border-l border-black/10 pl-3">{r.log.map(([t, x], k) => <li key={k} className="text-[11.5px]"><span className="g-mute">{ago(t)} · </span>{x}</li>)}</ol></details>}
           </div>) })}
       </div>
+    </Frame>
+  )
+}
+
+/** Settle what's owed: UPI or card now (prototype), or add it to the room bill for checkout. */
+function PaySheet({ onClose }: { onClose: () => void }) {
+  const { portal } = useGuest()
+  const { set } = useStore()
+  const owe = dues(useMine())
+  const total = owe.reduce((a, r) => a + r.amount, 0)
+  const [method, setMethod] = useState<'UPI' | 'Card' | 'checkout'>('UPI')
+  const [upi, setUpi] = useState('')
+  const [card, setCard] = useState('')
+  const [state, setState] = useState<'form' | 'paying' | 'done'>('form')
+  const [ref] = useState(() => 'MHM' + Math.random().toString(36).slice(2, 8).toUpperCase())
+  const [paidTotal, setPaidTotal] = useState(0)
+  const ok = method === 'checkout' || (method === 'UPI' ? /^[\w.-]{2,}@[a-z]{2,}$/i.test(upi.trim()) : card.replace(/\D/g, '').length >= 12)
+  const pay = () => {
+    const ids = owe.map(r => r.id)
+    setPaidTotal(total)
+    const finish = () => {
+      set(s => s.requests.forEach(r => { if (!ids.includes(r.id)) return; if (method === 'checkout') { r.method = 'checkout'; logNow(r, 'Added to your room bill') } else { r.paid = true; r.method = method; logNow(r, `Paid ${inr(r.amount)} by ${method} · ref ${ref}`) } }))
+      setState('done')
+    }
+    if (method === 'checkout') finish(); else { setState('paying'); setTimeout(finish, 1200) }
+  }
+  if (state === 'done') return <Done onClose={onClose} title={method === 'checkout' ? 'Added to your bill' : 'Payment received'} text={method === 'checkout' ? `${inr(paidTotal)} is on your room ${portal.booking.room} bill. Pay at checkout by UPI, card or cash.` : `${inr(paidTotal)} paid by ${method}. Reference ${ref}. A receipt is sent on WhatsApp.`} />
+  if (!owe.length) return <Frame title="Pay" onClose={onClose}><p className="text-[14px] g-mute py-6 text-center">Nothing to pay right now.</p></Frame>
+  return (
+    <Frame title="Pay for your extras" onClose={onClose} footer={<button className="g-btn w-full" disabled={!ok || state === 'paying'} onClick={pay}>{state === 'paying' ? 'Processing…' : method === 'checkout' ? 'Add to room bill' : `Pay ${inr(total)}`}</button>}>
+      <div className="g-card divide-y divide-black/5">{owe.map(r => <div key={r.id} className="flex justify-between gap-3 px-3.5 py-2.5 text-[13px]"><span className="min-w-0 truncate">{r.title}</span><b>{inr(r.amount)}</b></div>)}
+        <div className="flex justify-between px-3.5 py-2.5 text-[14px]"><b>Total</b><b>{inr(total)}</b></div></div>
+      <p className="text-[12.5px] font-semibold mt-4 mb-2">Pay with</p>
+      <Chips value={method} set={setMethod} opts={[['UPI', 'UPI'], ['Card', 'Card'], ['checkout', 'Pay at checkout']]} />
+      {method === 'UPI' && <label className="block mt-3"><span className="text-[12.5px] g-mute">Your UPI ID</span><input value={upi} onChange={e => setUpi(e.target.value)} placeholder="name@okbank" className="mt-1 w-full h-11 px-3 rounded-xl bg-white border border-black/10 text-[14px] outline-none focus:border-[var(--g-brand)]" /><span className="text-[11.5px] g-mute mt-1 block">You approve the request in your UPI app.</span></label>}
+      {method === 'Card' && <label className="block mt-3"><span className="text-[12.5px] g-mute">Card number</span><input value={card} inputMode="numeric" onChange={e => setCard(e.target.value)} placeholder="1234 5678 9012 3456" className="mt-1 w-full h-11 px-3 rounded-xl bg-white border border-black/10 text-[14px] font-mono outline-none focus:border-[var(--g-brand)]" /></label>}
+      {method === 'checkout' && <p className="text-[12.5px] g-mute mt-3">We add it to your room bill. Pay by UPI, card or cash when you check out.</p>}
+      <p className="text-[11px] g-mute mt-3">Prototype: no money moves. A live portal uses the hotel’s payment gateway.</p>
     </Frame>
   )
 }
