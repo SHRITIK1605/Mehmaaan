@@ -65,6 +65,8 @@ export interface Block {
   id: string
   type: BlockType
   layout: 0 | 1 | 2
+  /** Desktop layout when phone and desktop layouts are not synced (unset = same as layout). */
+  layoutDesktop?: 0 | 1 | 2
   content: Content
   design: { bg: string; text: string; icon?: string; head?: string; sub?: string }
   vis: Visibility
@@ -88,6 +90,8 @@ export interface Theme {
   button: 'rounded' | 'pill' | 'square'
   radius: number
   header: 'solid' | 'transparent' | 'minimal'
+  /** Desktop header style when layouts are not synced. */
+  headerDesktop?: 'solid' | 'transparent' | 'minimal'
   /** Colour for component icons; empty follows the brand colour. */
   iconColor?: string
 }
@@ -177,6 +181,8 @@ export interface Portal {
   /** Shown on every page. Header layout follows theme.header. */
   header: Block
   footer: Block
+  /** false = phone and desktop can use different layouts. Unset = synced. */
+  layoutSync?: boolean
 }
 
 export interface GuestRequest {

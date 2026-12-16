@@ -168,7 +168,7 @@ export default function App() {
                   {tab === 'design' && <ThemeEditor onMinimize={() => setLeftOpen(false)} />}
                 </aside>}
                 <section className="min-h-0 bg-[#efeee7]" aria-label="Page builder"><BuilderCanvas pageId={page.id} setPage={setPageId} selected={sel} onSelect={setSel} device={device} setDevice={setDevice} onNewPage={() => setNewPage(true)} /></section>
-                <aside className="border-l border-line bg-white min-h-0 overflow-y-auto scroll-thin" aria-label="Settings"><ComponentSettings page={page} blockId={sel} select={setSel} goDining={() => go('dining')} /></aside>
+                <aside className="border-l border-line bg-white min-h-0 overflow-y-auto scroll-thin" aria-label="Settings"><ComponentSettings page={page} blockId={sel} select={setSel} goDining={() => go('dining')} device={device} setDevice={setDevice} /></aside>
               </div>
             )}
           </main>

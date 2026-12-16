@@ -1,15 +1,15 @@
 import { useState } from 'react'
-import { X, Soup, UtensilsCrossed, ArrowRight, Info, Layers, Eye, EyeOff, Navigation, ChevronDown, MapPin } from 'lucide-react'
+import { X, Smartphone, Monitor, Soup, UtensilsCrossed, ArrowRight, Info, Layers, Eye, EyeOff, Navigation, ChevronDown, MapPin } from 'lucide-react'
 import type { Block, Page } from '../types'
 import { ABOUT, DEF, type FieldDef } from '../data/registry'
 import { iconFor } from '../data/icons'
-import { cx, ruleLabel, shows, navFull, NAV_FULL_MSG } from '../lib'
+import { cx, ruleLabel, shows, navFull, NAV_FULL_MSG, isSynced, layoutOf, headerOf } from '../lib'
 import { useStore } from '../store'
 import { Button, ColorField, Field, Input, Segmented, Select, Textarea, Toggle, ImageField, toast } from '../ui'
 import { LayoutSelector } from './LayoutSelector'
 import { MiniPreview } from './MiniPreview'
 import { VisibilitySettings } from './VisibilitySettings'
-import { justAdded, findBlock } from './BuilderCanvas'
+import { justAdded, findBlock, type Device } from './BuilderCanvas'
 import { ItemsEditor, IconPicker, LinkSelect } from './ItemsEditor'
 
 type Tab = 'content' | 'style' | 'display'
@@ -175,7 +175,7 @@ function PageSettings({ page, select }: { page: Page; select: (id: string) => vo
   )
 }
 
-export function ComponentSettings({ page, blockId, select, goDining }: { page: Page; blockId: string | null; select: (id: string | null) => void; goDining: () => void }) {
+export function ComponentSettings({ page, blockId, select, goDining, device = 'mobile', setDevice }: { page: Page; blockId: string | null; select: (id: string | null) => void; goDining: () => void; device?: Device; setDevice?: (d: Device) => void }) {
   const { portal, edit } = useStore()
   const [tab, setTab] = useState<Tab>('content')
   const block = findBlock(portal, page, blockId)
@@ -185,6 +185,7 @@ export function ComponentSettings({ page, blockId, select, goDining }: { page: P
   const change = (fn: (b: Block) => void) => edit(p => { const b = block.id === 'header' ? p.header : block.id === 'footer' ? p.footer : p.pages.find(x => x.id === page.id)?.blocks.find(x => x.id === block.id); if (b) fn(b) })
   const isHeader = block.type === 'header'
   const t = portal.theme
+  const synced = isSynced(portal), desk = !synced && device === 'desktop'
   return (
     <div className="flex flex-col h-full">
       <div className="px-4 pt-4 pb-3 border-b border-line">
@@ -198,10 +199,12 @@ export function ComponentSettings({ page, blockId, select, goDining }: { page: P
       <div className="flex-1 overflow-y-auto scroll-thin px-4 py-4 space-y-5">
         {tab === 'content' && <>
           <AboutBox key={block.id} type={block.type} compact={!fresh} />
-          <div><span className="block text-[12.5px] font-medium text-ink/80 mb-2">Layout</span>
+          <div><div className="flex items-center justify-between gap-2 mb-2"><span className="text-[12.5px] font-medium text-ink/80">Layout{!synced && <span className="text-mute font-normal"> · {desk ? 'desktop' : 'phone'}</span>}</span>
+              {!synced && setDevice && <Segmented value={device} onChange={setDevice} options={[['mobile', <><Smartphone size={13} /><span className="sr-only">Phone layout</span></>], ['desktop', <><Monitor size={13} /><span className="sr-only">Desktop layout</span></>]]} />}</div>
             {isHeader
-              ? <LayoutSelector value={Math.max(0, HEADER_STYLES.indexOf(t.header)) as 0 | 1 | 2} options={def.layouts} onChange={l => edit(p => { p.theme.header = HEADER_STYLES[l] })} preview={l => <MiniPreview portal={portal} block={block} layout={l} pageId={page.id} />} />
-              : <LayoutSelector value={block.layout} options={def.layouts} onChange={l => change(b => { b.layout = l })} preview={l => <MiniPreview portal={portal} block={block} layout={l} pageId={page.id} />} />}
+              ? <LayoutSelector value={Math.max(0, HEADER_STYLES.indexOf(headerOf(t, desk))) as 0 | 1 | 2} options={def.layouts} onChange={l => edit(p => { if (synced) p.theme.header = HEADER_STYLES[l]; else if (desk) p.theme.headerDesktop = HEADER_STYLES[l]; else p.theme.header = HEADER_STYLES[l] })} preview={l => <MiniPreview portal={portal} block={block} layout={l} pageId={page.id} desktop={desk} />} />
+              : <LayoutSelector value={layoutOf(block, desk)} options={def.layouts} onChange={l => change(b => { if (synced) { b.layout = l; delete b.layoutDesktop } else if (desk) b.layoutDesktop = l; else b.layout = l })} preview={l => <MiniPreview portal={portal} block={block} layout={l} pageId={page.id} desktop={desk} />} />}
+            {!synced && <p className="text-xs text-mute mt-1.5">Phone: {def.layouts[block.id === 'header' ? Math.max(0, HEADER_STYLES.indexOf(t.header)) : block.layout]?.[0]} · Desktop: {def.layouts[block.id === 'header' ? Math.max(0, HEADER_STYLES.indexOf(headerOf(t, true))) : layoutOf(block, true)]?.[0]}</p>}
             {isHeader && <p className="text-xs text-mute mt-1.5">Same as Header style in Design. {'“'}Over the hero{'”'} applies on pages that open with a full-screen hero.</p>}</div>
           {def.fields.map(f => <FieldInput key={String(f.key) + f.kind} f={f} block={block} onChange={change} />)}
           {block.type === 'breadcrumb' && <ParentPage block={block} page={page} onChange={change} />}

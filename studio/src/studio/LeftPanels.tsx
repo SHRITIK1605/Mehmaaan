@@ -186,7 +186,8 @@ export function ThemeEditor({ onMinimize }: { onMinimize: () => void }) {
           <span className="flex justify-between text-[12.5px] font-medium text-ink/80 mb-1.5">Card radius<span className="text-mute font-normal">{t.radius}px</span></span>
           <input type="range" min={0} max={24} value={t.radius} onChange={e => set(x => { x.radius = +e.target.value })} className="w-full accent-forest" aria-label="Card radius" />
         </div>
-        <div><span className="block text-[12.5px] font-medium text-ink/80 mb-1.5">Header style</span><Segmented full value={t.header} onChange={v => set(x => { x.header = v })} options={[['solid', 'Solid'], ['transparent', 'Over image'], ['minimal', 'Minimal']]} /></div>
+        <div><span className="block text-[12.5px] font-medium text-ink/80 mb-1.5">Header style{portal.layoutSync === false && <span className="text-mute font-normal"> · phone</span>}</span><Segmented full value={t.header} onChange={v => set(x => { x.header = v })} options={[['solid', 'Solid'], ['transparent', 'Over image'], ['minimal', 'Minimal']]} /></div>
+        {portal.layoutSync === false && <div><span className="block text-[12.5px] font-medium text-ink/80 mb-1.5">Header style<span className="text-mute font-normal"> · desktop</span></span><Segmented full value={t.headerDesktop || t.header} onChange={v => set(x => { x.headerDesktop = v })} options={[['solid', 'Solid'], ['transparent', 'Over image'], ['minimal', 'Minimal']]} /></div>}
       </div>
     </div>
   )

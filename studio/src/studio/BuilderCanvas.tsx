@@ -2,11 +2,12 @@ import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef,
 import { DndContext, PointerSensor, KeyboardSensor, closestCenter, useSensor, useSensors, type DragEndEvent, type Modifier } from '@dnd-kit/core'
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { GripVertical, ArrowUp, ArrowDown, Copy, Eye, EyeOff, Trash2, Plus, Smartphone, Monitor, ChevronDown, UserRound, FilePlus2, Search, CalendarClock } from 'lucide-react'
+import { GripVertical, ArrowUp, ArrowDown, Copy, Eye, EyeOff, Trash2, Plus, Smartphone, Monitor, ChevronDown, UserRound, FilePlus2, Search, CalendarClock, Link2, Unlink2, Check } from 'lucide-react'
 import type { Block, BlockType, Page, Portal, Stage } from '../types'
 import { CATEGORIES, DEFS, DEF } from '../data/registry'
 import { iconFor } from '../data/icons'
-import { STAGES, TIMING, cx, ruleLabel, shows, uid, clone } from '../lib'
+import { STAGES, TIMING, cx, ruleLabel, shows, uid, clone, isSynced, layoutOf, layoutDiffs, syncLayouts, unsyncLayouts } from '../lib'
+import { useGuest } from '../guest/context'
 import { useStore } from '../store'
 import { GuestShell } from '../guest/GuestShell'
 import { BlockView } from '../guest/sections'
@@ -79,6 +80,7 @@ function SortableBlock({ block, page, index, selected, onSelect }: { block: Bloc
   const { portal, edit } = useStore()
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: block.id })
   const def = DEF[block.type]
+  const { desktop } = useGuest(), synced = isSynced(portal)
   const vis = shows(block, portal), rule = ruleLabel(block)
   const ch = (fn: (blocks: Block[]) => void) => edit(p => fn(p.pages.find(x => x.id === page.id)!.blocks))
   return (
@@ -93,7 +95,7 @@ function SortableBlock({ block, page, index, selected, onSelect }: { block: Bloc
           {block.vis.hidden ? <EyeOff size={12} /> : <CalendarClock size={12} className="text-forest" />}{rule || 'Hidden'}{!vis && !block.vis.hidden && <span className="text-amber-700">· not shown now</span>}
         </span>
       )}
-      <span className={cx('absolute left-2 bottom-2 z-10 h-6 px-2 rounded-md text-[11px] font-semibold bg-[#2f6fe4] text-white items-center pointer-events-none', selected ? 'inline-flex' : 'hidden group-hover/blk:inline-flex')}>{def.name} · {'ABC'[block.layout]}</span>
+      <span className={cx('absolute left-2 bottom-2 z-10 h-6 px-2 rounded-md text-[11px] font-semibold bg-[#2f6fe4] text-white items-center pointer-events-none', selected ? 'inline-flex' : 'hidden group-hover/blk:inline-flex')}>{def.name} · {'ABC'[layoutOf(block, desktop)]}{!synced && <span className="opacity-75 font-medium ml-1">{desktop ? 'desktop' : 'phone'}</span>}</span>
       {selected && (
         <div data-chrome className="absolute right-2 top-2 z-20 flex items-center gap-0.5 bg-white rounded-lg shadow-lg border border-line p-0.5 anim-pop" onPointerDown={e => e.stopPropagation()}>
           <span className="size-7 grid place-items-center text-mute cursor-grab" title="Drag to reorder" {...listeners}><GripVertical size={15} /></span>
@@ -230,6 +232,33 @@ export function DeviceFrame({ device, children }: { device: Device; children: Re
   )
 }
 
+/** Phone and desktop share one layout per component (synced) or each keeps its own. */
+function SyncMenu({ device }: { device: Device }) {
+  const { portal, edit } = useStore()
+  const synced = isSynced(portal), diffs = synced ? 0 : layoutDiffs(portal)
+  const opt = (on: boolean, title: string, text: string, fn: () => void, close: () => void) => (
+    <button onClick={() => { fn(); close() }} className={cx('w-full flex gap-2.5 text-left px-2.5 py-2 rounded-lg cursor-pointer hover:bg-cream', on && 'bg-forest-50')}>
+      <span className="w-4 pt-0.5 shrink-0 text-forest">{on && <Check size={15} />}</span>
+      <span><span className="block text-[13px] font-semibold text-ink">{title}</span><span className="block text-xs text-mute leading-snug mt-0.5">{text}</span></span>
+    </button>
+  )
+  return (
+    <Menu align="right" width={300} trigger={(open, toggle) => (
+      <button onClick={toggle} aria-expanded={open} title="Sync phone and desktop layouts"
+        className={cx('h-8 px-2.5 inline-flex items-center gap-1.5 rounded-lg border text-[12.5px] font-medium cursor-pointer', synced ? 'border-line bg-white text-ink hover:bg-cream' : 'border-forest/40 bg-forest-50 text-forest')}>
+        {synced ? <Link2 size={14} /> : <Unlink2 size={14} />}<span className="hidden lg:inline">{synced ? 'Synced' : 'Separate'}</span>
+      </button>
+    )}>
+      {close => <>
+        <p className="px-2.5 pt-1 pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-mute">Phone and desktop layouts</p>
+        {opt(synced, 'Synced', 'One layout per component, used on phones and desktops.', () => { if (!synced) edit(p => syncLayouts(p, device)) }, close)}
+        {opt(!synced, 'Separate', 'Pick a different layout for phone and desktop. Switch the device at the top to edit each.', () => { if (synced) edit(p => unsyncLayouts(p)) }, close)}
+        {!synced && <p className="px-2.5 pt-1.5 pb-1 text-xs text-mute leading-snug border-t border-line mt-1">{diffs ? `${diffs} component${diffs === 1 ? '' : 's'} differ now. ` : ''}Syncing keeps the {device === 'desktop' ? 'desktop' : 'phone'} layouts you are viewing.</p>}
+      </>}
+    </Menu>
+  )
+}
+
 export function BuilderCanvas({ pageId, setPage, selected, onSelect, device, setDevice, onNewPage }: { pageId: string; setPage: (id: string) => void; selected: string | null; onSelect: (id: string | null) => void; device: Device; setDevice: (d: Device) => void; onNewPage: () => void }) {
   const { portal } = useStore()
   const page = useMemo(() => portal.pages.find(p => p.id === pageId) || portal.pages[0], [portal, pageId])
@@ -240,6 +269,7 @@ export function BuilderCanvas({ pageId, setPage, selected, onSelect, device, set
         <span className="text-xs text-mute hidden xl:inline">{page.blocks.length} component{page.blocks.length === 1 ? '' : 's'}</span>
         <span className="flex-1" />
         <SimControls />
+        <SyncMenu device={device} />
         <Segmented value={device} onChange={setDevice} options={[['mobile', <><Smartphone size={14} /><span className="sr-only">Mobile</span></>], ['desktop', <><Monitor size={14} /><span className="sr-only">Desktop</span></>]]} />
       </div>
       <div className="flex-1 min-h-0 p-5" onClick={e => { if (!(e.target as HTMLElement).closest('.g-root, [data-chrome]')) onSelect(null) }}>

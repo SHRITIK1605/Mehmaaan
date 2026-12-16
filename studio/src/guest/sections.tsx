@@ -5,7 +5,7 @@ import {
 } from 'lucide-react'
 import type { Block, Content, Item } from '../types'
 import { useStore } from '../store'
-import { cx, fdate, fill, inr, nights, uid } from '../lib'
+import { cx, fdate, fill, inr, layoutOf, nights, uid } from '../lib'
 import { iconFor } from '../data/icons'
 import { DEF } from '../data/registry'
 import { BlockGate, Logo, Photo, designStyle, useGuest } from './context'
@@ -653,5 +653,7 @@ export const RENDER: Record<Block['type'], (p: P) => ReactNode> = {
 }
 export function BlockView({ block }: P) {
   const R = RENDER[block.type]
-  return R ? <BlockGate block={block}><R block={block} /></BlockGate> : <div className="p-4 text-sm">Unknown component: {DEF[block.type]?.name || block.type}</div>
+  const { desktop } = useGuest()
+  const L = layoutOf(block, desktop), b = L === block.layout ? block : { ...block, layout: L }
+  return R ? <BlockGate block={b}><R block={b} /></BlockGate> : <div className="p-4 text-sm">Unknown component: {DEF[block.type]?.name || block.type}</div>
 }

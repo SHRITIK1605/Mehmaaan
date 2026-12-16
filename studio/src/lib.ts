@@ -1,4 +1,4 @@
-import type { Block, Condition, Portal, Stage, Timing } from './types'
+import type { Block, Condition, Portal, Stage, Theme, Timing } from './types'
 
 export const uid = (p = 'x') => p + Math.random().toString(36).slice(2, 9)
 export const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v))
@@ -91,3 +91,22 @@ export function readImage(file: File, max = 1000, type = 'image/jpeg'): Promise<
 /** Whether this page may be switched on in the bottom navigation. */
 export const navFull = (p: Portal, pageId?: string) => p.pages.filter(x => x.inNav && x.id !== pageId).length >= NAV_MAX
 export const NAV_FULL_MSG = `The bottom bar holds up to ${NAV_MAX} pages. Remove one first.`
+
+/** The layout a block uses on this device (phone and desktop can differ when layouts are not synced). */
+export const layoutOf = (b: Block, desktop: boolean): 0 | 1 | 2 => desktop && b.layoutDesktop != null ? b.layoutDesktop : b.layout
+export const headerOf = (t: Theme, desktop: boolean) => desktop && t.headerDesktop ? t.headerDesktop : t.header
+export const isSynced = (p: Portal) => p.layoutSync !== false
+/** Turn sync back on, keeping the phone or the desktop layouts everywhere. */
+export function syncLayouts(p: Portal, keep: 'mobile' | 'desktop') {
+  const all = [p.header, p.footer, ...p.pages.flatMap(pg => pg.blocks)]
+  for (const b of all) { if (keep === 'desktop' && b.layoutDesktop != null) b.layout = b.layoutDesktop; delete b.layoutDesktop }
+  if (keep === 'desktop' && p.theme.headerDesktop) p.theme.header = p.theme.headerDesktop
+  delete p.theme.headerDesktop; delete p.layoutSync
+}
+/** Turn sync off: both devices start from today's layouts. */
+export function unsyncLayouts(p: Portal) {
+  for (const b of [p.header, p.footer, ...p.pages.flatMap(pg => pg.blocks)]) b.layoutDesktop = b.layout
+  p.theme.headerDesktop = p.theme.header; p.layoutSync = false
+}
+/** How many components look different on phone and desktop. */
+export const layoutDiffs = (p: Portal) => [p.footer, ...p.pages.flatMap(pg => pg.blocks)].filter(b => b.layoutDesktop != null && b.layoutDesktop !== b.layout).length + (p.theme.headerDesktop && p.theme.headerDesktop !== p.theme.header ? 1 : 0)

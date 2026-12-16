@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useRef, type ReactNode } from 're
 import { Phone, ClipboardList, MessageCircle, MapPin } from 'lucide-react'
 import { useStore } from '../store'
 import type { Portal } from '../types'
-import { cx, fill, shows } from '../lib'
+import { cx, fill, headerOf, layoutOf, shows } from '../lib'
 import { iconFor } from '../data/icons'
 import { GuestProvider, Logo, designStyle, themeVars, useGuest } from './context'
 import { BlockView } from './sections'
@@ -49,7 +49,7 @@ export function Header({ overlay }: { overlay: boolean }) {
   const blk = portal.header, c = blk.content, show = c.show || {}
   const off = blk.vis.hidden || (mode === 'guest' && !shows(blk, portal))
   if (off && mode === 'guest') return null
-  const h = portal.theme.header
+  const h = headerOf(portal.theme, desktop)
   const nav = portal.pages.filter(p => p.inNav)
   const light = overlay || h === 'solid'
   const round = cx('size-9 rounded-full grid place-items-center cursor-pointer shrink-0', light ? 'bg-white/15' : 'g-soft')
@@ -96,7 +96,7 @@ function TabBar() {
 }
 
 export function Footer() {
-  const { portal, act, mode } = useGuest()
+  const { portal, act, mode, desktop } = useGuest()
   const blk = portal.footer, c = blk.content, show = c.show || {}
   const off = blk.vis.hidden || (mode === 'guest' && !shows(blk, portal))
   if (off && mode === 'guest') return null
@@ -109,7 +109,7 @@ export function Footer() {
     ...(show.directions !== false ? [['Directions', <MapPin size={14} />, () => { if (mode === 'guest') window.open(maps, '_blank', 'noopener') }] as [string, ReactNode, () => void]] : []),
   ]
   const credit = show.credit !== false && <p className="text-[11px] opacity-60 mt-4">Guest portal by Mehmaaan</p>
-  const L = blk.layout
+  const L = layoutOf(blk, desktop)
   return (
     <Pick id="footer" label="Footer">
       <footer style={designStyle(blk.design)} className={cx('px-4 @2xl:px-10 pt-7 pb-8 text-[13px] border-t border-black/5', off && 'opacity-35', L !== 2 && 'text-center')}>
@@ -148,7 +148,7 @@ export function GuestShell({ portal, pageId, go, mode, desktop, children, pick =
   const scroll = useRef<HTMLDivElement>(null)
   const page = portal.pages.find(p => p.id === pageId) || portal.pages[0]
   const first = page.blocks.find(b => mode === 'builder' ? !b.vis.hidden : shows(b, portal))
-  const overlay = portal.theme.header === 'transparent' && !portal.header.vis.hidden && first?.type === 'hero' && first.layout === 0
+  const overlay = headerOf(portal.theme, desktop) === 'transparent' && !portal.header.vis.hidden && first?.type === 'hero' && layoutOf(first, desktop) === 0
   return (
     <GuestProvider portal={portal} mode={mode} desktop={desktop} pageId={page.id} go={go}>
       <PickCtx.Provider value={pick}>
