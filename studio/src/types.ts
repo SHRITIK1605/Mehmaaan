@@ -1,7 +1,7 @@
 export type BlockType =
   | 'hero' | 'quicknav' | 'promo' | 'gallery' | 'services'
   | 'booking' | 'directory' | 'facilities'
-  | 'dining' | 'upgrade' | 'experiences' | 'transport' | 'assistance'
+  | 'buffet' | 'menu' | 'upgrade' | 'experiences' | 'transfers' | 'trip' | 'rentals' | 'assistance'
   | 'announcement' | 'feedback'
 
 export type Timing = 'always' | 'before_arrival' | 'during_stay' | 'before_checkout' | 'after_checkout'
@@ -42,17 +42,12 @@ export interface Content {
   confirm?: 'instant' | 'host'
   currentRoom?: string
   question?: string
-  /** Transportation: fixed routes live in items, rentals here. */
-  routesOn?: boolean
-  routesTitle?: string
-  rentalsOn?: boolean
-  rentalsTitle?: string
-  rentals?: Item[]
+  /** Guest's own trip: vehicles offered and a guide fare. */
   trip?: TripSettings
 }
 
 /** Guest-entered A to B trip (quote on request). */
-export interface TripSettings { enabled: boolean; title: string; desc: string; vehicles: string[]; fare: number }
+export interface TripSettings { vehicles: string[]; fare: number }
 
 export interface Visibility { hidden: boolean; timing: Timing; condition: Condition }
 
@@ -177,7 +172,9 @@ export interface GuestRequest {
   title: string
   detail: string
   amount: number
-  status: 'New' | 'Confirmed' | 'Declined'
+  status: 'New' | 'Quoted' | 'Confirmed' | 'Declined'
+  /** Price is sent by the host later (guest's own trip). */
+  quote?: boolean
 }
 
 export interface AppState {

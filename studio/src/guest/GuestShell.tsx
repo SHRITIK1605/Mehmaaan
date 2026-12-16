@@ -1,11 +1,31 @@
 import { useEffect, useRef, type ReactNode } from 'react'
-import { MoreHorizontal, Phone } from 'lucide-react'
+import { MoreHorizontal, Phone, ClipboardList } from 'lucide-react'
+import { useStore } from '../store'
 import type { Portal } from '../types'
 import { cx, shows } from '../lib'
 import { iconFor } from '../data/icons'
 import { GuestProvider, Logo, themeVars, useGuest } from './context'
 import { BlockView } from './sections'
 import { CartBar, SheetHost } from './sheets'
+
+export function useMine() {
+  const { state } = useStore()
+  const { portal } = useGuest()
+  return state.requests.filter(r => r.portalId === portal.id && r.guest === portal.booking.fullName)
+}
+
+function MineBtn({ light }: { light: boolean }) {
+  const { open } = useGuest()
+  const mine = useMine()
+  const waiting = mine.filter(r => r.status === 'Quoted').length
+  if (!mine.length) return null
+  return (
+    <button aria-label={`My requests, ${mine.length}`} onClick={() => open({ kind: 'mine' })} className={cx('relative size-9 rounded-full grid place-items-center cursor-pointer shrink-0', light ? 'bg-white/15' : 'g-soft')}>
+      <ClipboardList size={16} />
+      <span className={cx('absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full text-[10px] font-bold grid place-items-center', waiting ? 'bg-[#d9603b] text-white' : 'bg-white text-[var(--g-brand)] ring-1 ring-black/10')}>{waiting || mine.length}</span>
+    </button>
+  )
+}
 
 function Header({ overlay }: { overlay: boolean }) {
   const { portal, desktop, pageId, go, act } = useGuest()
@@ -15,7 +35,7 @@ function Header({ overlay }: { overlay: boolean }) {
   return (
     <header className={cx('z-10 flex items-center gap-3 px-4 @2xl:px-10',
       overlay ? 'absolute inset-x-0 top-0 h-16 text-white bg-gradient-to-b from-black/40 to-transparent'
-        : h === 'solid' ? 'h-14 g-bgbrand shrink-0' : 'h-14 bg-white/90 backdrop-blur border-b border-black/5 shrink-0',
+        : h === 'solid' ? 'relative h-14 g-bgbrand shrink-0' : 'relative h-14 bg-white/90 backdrop-blur border-b border-black/5 shrink-0',
       h === 'minimal' && !overlay && 'justify-center')}>
       {h !== 'minimal' || overlay ? <Logo size={30} light={light || h === 'solid'} /> : null}
       <b className={cx('g-h text-[16px] truncate', h === 'minimal' && !overlay ? 'tracking-[.18em] uppercase text-[13px] font-semibold' : '')}>{portal.name}</b>
@@ -24,7 +44,8 @@ function Header({ overlay }: { overlay: boolean }) {
           {nav.map(p => <button key={p.id} onClick={() => go(p.id)} className={cx('px-3 h-8 rounded-full text-[13px] font-medium cursor-pointer', p.id === pageId ? (h === 'solid' || overlay ? 'bg-white/20' : 'g-soft') : 'opacity-80 hover:opacity-100')}>{p.name}</button>)}
         </nav>
       )}
-      {!desktop && h !== 'minimal' && <button aria-label="Call reception" onClick={() => act('call')} className={cx('ml-auto size-9 rounded-full grid place-items-center cursor-pointer', h === 'solid' || overlay ? 'bg-white/15' : 'g-soft')}><Phone size={16} /></button>}
+      <span className={cx(!desktop && 'ml-auto', h === 'minimal' && !overlay && 'absolute right-4 top-1/2 -translate-y-1/2')}><MineBtn light={h === 'solid' || overlay} /></span>
+      {!desktop && h !== 'minimal' && <button aria-label="Call reception" onClick={() => act('call')} className={cx('size-9 rounded-full grid place-items-center cursor-pointer', h === 'solid' || overlay ? 'bg-white/15' : 'g-soft')}><Phone size={16} /></button>}
     </header>
   )
 }

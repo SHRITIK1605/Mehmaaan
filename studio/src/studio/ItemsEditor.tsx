@@ -24,11 +24,11 @@ export function LinkSelect({ value, onChange, allowRequest = true }: { value?: s
   return <Select value={value || 'none'} onChange={onChange} options={opts} />
 }
 
-export function ItemsEditor({ block, def, onChange, cfg: own, listKey = 'items', hideHeader }: { block: Block; def: Def; onChange: (fn: (b: Block) => void) => void; cfg?: ItemsCfg; listKey?: 'items' | 'rentals'; hideHeader?: boolean }) {
+export function ItemsEditor({ block, def, onChange, cfg: own, hideHeader }: { block: Block; def: Def; onChange: (fn: (b: Block) => void) => void; cfg?: ItemsCfg; hideHeader?: boolean }) {
   const cfg = own || def.items!
   const { portal } = useStore()
-  const L = (b: Block) => (b.content[listKey] ||= [])
-  const items = block.content[listKey] || []
+  const L = (b: Block) => (b.content.items ||= [])
+  const items = block.content.items || []
   const [open, setOpen] = useState<string | null>(null)
   const has = (f: string) => cfg.fields.includes(f as never)
   const upd = (id: string, fn: (i: Item) => void) => onChange(b => { const it = L(b).find(x => x.id === id); if (it) fn(it) })
@@ -82,7 +82,7 @@ export function ItemsEditor({ block, def, onChange, cfg: own, listKey = 'items',
                     <IconBtn label="Move down" disabled={i === items.length - 1} onClick={() => move(i, 1)}><ChevronDown size={15} /></IconBtn>
                     <IconBtn label="Duplicate" onClick={() => onChange(b => { L(b).splice(i + 1, 0, { ...it, id: uid('i'), title: it.title + ' copy' }) })}><Copy size={14} /></IconBtn>
                     <span className="flex-1" />
-                    <Button size="sm" variant="quiet" className="!text-red-700" icon={<Trash2 size={14} />} onClick={() => onChange(b => { b.content[listKey] = L(b).filter(x => x.id !== it.id) })}>Remove</Button>
+                    <Button size="sm" variant="quiet" className="!text-red-700" icon={<Trash2 size={14} />} onClick={() => onChange(b => { b.content.items = L(b).filter(x => x.id !== it.id) })}>Remove</Button>
                   </div>
                 </div>
               )}

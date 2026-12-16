@@ -61,11 +61,11 @@ const P = (name: string, icon: string, blocks: Block[], id = uid('p'), inNav = t
 export function palmRetreat(): Portal {
   const pages: Page[] = [
     P('Home', 'home', [], 'home'),
-    P('Dining', 'utensils', [makeBlock('hero', { title: 'Food & dining', subtitle: 'The Verandah Kitchen', description: 'Breakfast with a view, room service till 11 PM, and a Saturday buffet by the pool.', image: un('1414235077428-338989a2e8c0'), showLogo: false, cta: '', ctaAction: 'none' }, 2), makeBlock('dining', {}, 1)], 'dining'),
+    P('Dining', 'utensils', [makeBlock('hero', { title: 'Food & dining', subtitle: 'The Verandah Kitchen', description: 'Breakfast with a view, room service till 11 PM, and a Saturday buffet by the pool.', image: un('1414235077428-338989a2e8c0'), showLogo: false, cta: '', ctaAction: 'none' }, 2), makeBlock('buffet', {}, 0), makeBlock('menu', {}, 0)], 'dining'),
     P('Facilities', 'building', [makeBlock('facilities', {}, 2), makeBlock('gallery', {}, 2)], 'facilities'),
     P('Room Directory', 'book', [makeBlock('directory', { title: 'Room directory' }, 1)], 'directory'),
     P('Experiences', 'mountain', [makeBlock('experiences', {}, 2)], 'experiences', false),
-    P('Transportation', 'car', [makeBlock('transport', {}, 0)], 'transport', false),
+    P('Transportation', 'car', [makeBlock('transfers', {}, 0), makeBlock('trip', {}, 0), makeBlock('rentals', {}, 0)], 'transport', false),
     P('Guest Assistance', 'concierge', [makeBlock('assistance', {}, 1)], 'assistance'),
   ]
   pages[0].blocks = [
@@ -81,7 +81,7 @@ export function palmRetreat(): Portal {
       { id: uid('i'), title: 'Need help', icon: 'concierge', link: 'page:assistance' },
     ] }, 0),
     makeBlock('upgrade', {}, 0, { condition: 'upgrade_available' }),
-    makeBlock('dining', { title: 'Featured dining' }, 2),
+    makeBlock('menu', { title: 'Hungry?', subtitle: 'Chef’s picks, delivered to your room' }, 1),
     makeBlock('experiences', {}, 1),
     makeBlock('facilities', {}, 1),
     makeBlock('promo', {}, 0),
@@ -120,18 +120,18 @@ export function fromTemplate(tpl: string, name: string, location: string): Porta
     base.dining.ordering.name = 'Home kitchen'
     base.dining.ordering.description = 'Home-cooked meals made by our family. Order two hours ahead.'
     base.pages = [
-      P('Home', 'home', [makeBlock('hero', { subtitle: sub, image: un('1470770841072-f978cf4d019e') }, 2), makeBlock('booking', {}, 2), makeBlock('directory', { title: 'House guide' }, 1), makeBlock('dining', { title: 'Meals at home' }, 0), makeBlock('assistance', {}, 2), makeBlock('feedback', {}, 0, { timing: 'after_checkout' })], 'home'),
-      P('Dining', 'utensils', [makeBlock('dining', {}, 0)], 'dining'),
-      P('Around us', 'compass', [makeBlock('experiences', { title: 'Things to do nearby' }, 2), makeBlock('transport', {}, 2)], 'experiences'),
+      P('Home', 'home', [makeBlock('hero', { subtitle: sub, image: un('1470770841072-f978cf4d019e') }, 2), makeBlock('booking', {}, 2), makeBlock('directory', { title: 'House guide' }, 1), makeBlock('menu', { title: 'Meals at home', subtitle: 'Order two hours ahead' }, 1), makeBlock('assistance', {}, 2), makeBlock('feedback', {}, 0, { timing: 'after_checkout' })], 'home'),
+      P('Dining', 'utensils', [makeBlock('menu', { title: 'Home kitchen', subtitle: '' }, 0)], 'dining'),
+      P('Around us', 'compass', [makeBlock('experiences', { title: 'Things to do nearby' }, 2), makeBlock('rentals', {}, 2)], 'experiences'),
     ]
   }
   if (tpl === 'boutique') {
     base.theme = { ...PRESETS.coastal.theme }
     base.dining.buffet.sessions = base.dining.buffet.sessions.slice(0, 1)
     base.pages = [
-      P('Home', 'home', [makeBlock('hero', { subtitle: sub, image: un('1571896349842-33c89424de2d') }, 1), makeBlock('booking', {}, 1), makeBlock('quicknav', { items: base.pages[0].blocks.find(b => b.type === 'quicknav')!.content.items!.filter(i => !/experiences|assistance/.test(i.link || '')) }, 1), makeBlock('upgrade', {}, 1, { timing: 'before_arrival' }), makeBlock('dining', {}, 2), makeBlock('gallery', {}, 1)], 'home'),
-      P('Dining', 'utensils', [makeBlock('dining', {}, 1)], 'dining'),
-      P('Transportation', 'car', [makeBlock('transport', {}, 0)], 'transport'),
+      P('Home', 'home', [makeBlock('hero', { subtitle: sub, image: un('1571896349842-33c89424de2d') }, 1), makeBlock('booking', {}, 1), makeBlock('quicknav', { items: base.pages[0].blocks.find(b => b.type === 'quicknav')!.content.items!.filter(i => !/experiences|assistance/.test(i.link || '')) }, 1), makeBlock('upgrade', {}, 1, { timing: 'before_arrival' }), makeBlock('menu', {}, 2), makeBlock('gallery', {}, 1)], 'home'),
+      P('Dining', 'utensils', [makeBlock('buffet', {}, 1), makeBlock('menu', {}, 0)], 'dining'),
+      P('Transportation', 'car', [makeBlock('transfers', {}, 1), makeBlock('trip', {}, 1)], 'transport'),
       P('Room Directory', 'book', [makeBlock('directory', {}, 0)], 'directory'),
     ]
   }
@@ -146,6 +146,7 @@ function seedRequests() {
     { id: uid('r'), portalId: 'palm', at: Date.now() - 0.4 * h, guest: 'Riya Sharma', room: '204', kind: 'Experience' as const, title: 'Tiger Point trek', detail: '2 guests · tomorrow 6:00 AM', amount: 2400, status: 'New' as const },
     { id: uid('r'), portalId: 'palm', at: Date.now() - 3 * h, guest: 'Kabir Malhotra', room: '112', kind: 'Room upgrade' as const, title: 'Valley View Suite', detail: '2 nights · from Garden Room', amount: 5000, status: 'Confirmed' as const },
     { id: uid('r'), portalId: 'palm', at: Date.now() - 5 * h, guest: 'Ananya Iyer', room: '308', kind: 'Food order' as const, title: '3 items · In-room dining', detail: 'Paneer butter masala, Butter naan ×2, Masala chai', amount: 720, status: 'Confirmed' as const },
+    { id: uid('r'), portalId: 'palm', at: Date.now() - 2 * h, guest: 'Riya Sharma', room: '204', kind: 'Transport' as const, title: 'Palm Retreat → Tiger Point (return)', detail: 'Own trip · Tomorrow 6:00 AM · 2 guests · Sedan', amount: 900, status: 'Quoted' as const, quote: true },
     { id: uid('r'), portalId: 'palm', at: Date.now() - 20 * h, guest: 'Dev Patel', room: '115', kind: 'Transport' as const, title: 'Pune Airport (PNQ) → Palm Retreat', detail: 'Transfer · Fri 11:30 AM · 3 guests · Flight 6E 5321', amount: 3200, status: 'Confirmed' as const },
     { id: uid('r'), portalId: 'palm', at: Date.now() - 26 * h, guest: 'Meera Nair', room: '210', kind: 'Buffet' as const, title: 'Saturday dinner buffet', detail: '2 adults, 1 child', amount: 2247, status: 'Declined' as const },
   ]

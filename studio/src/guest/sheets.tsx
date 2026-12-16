@@ -8,6 +8,8 @@ import { iconFor } from '../data/icons'
 import { Photo, VegMark, useGuest, type Sheet } from './context'
 import { BuffetCard, Menu, dayText, hours } from './dining'
 import { RentalSheet, RouteSheet, TripSheet } from './transport'
+import { useMine } from './GuestShell'
+import { ago } from '../lib'
 
 export function Frame({ title, onClose, children, footer }: { title?: string; onClose: () => void; children: ReactNode; footer?: ReactNode }) {
   const { desktop } = useGuest()
@@ -44,13 +46,17 @@ export function Chips<T extends string>({ value, set, opts }: { value: T; set: (
 }
 
 export function Done({ title, text, onClose }: { title: string; text: string; onClose: () => void }) {
+  const { open, mode } = useGuest()
   return (
     <Frame onClose={onClose}>
       <div className="text-center py-6">
         <span className="g-bgbrand size-14 rounded-full grid place-items-center mx-auto anim-pop"><Check size={26} /></span>
         <h3 className="g-h text-[22px] mt-4">{title}</h3>
         <p className="text-[13.5px] g-mute mt-1.5 max-w-[30ch] mx-auto">{text}</p>
-        <button className="g-btn mt-5" onClick={onClose}>Back to your stay</button>
+        <div className="flex flex-col items-center gap-2 mt-5">
+          <button className="g-btn" onClick={onClose}>Back to your stay</button>
+          {mode === 'guest' && <button className="text-[13px] font-semibold g-brand cursor-pointer h-9" onClick={() => open({ kind: 'mine' })}>Track it in My requests</button>}
+        </div>
       </div>
     </Frame>
   )
@@ -59,7 +65,7 @@ export function Done({ title, text, onClose }: { title: string; text: string; on
 export function useSubmit() {
   const { portal, mode } = useGuest()
   const { set } = useStore()
-  return (r: Pick<GuestRequest, 'kind' | 'title' | 'detail' | 'amount'>) => {
+  return (r: Pick<GuestRequest, 'kind' | 'title' | 'detail' | 'amount' | 'quote'>) => {
     if (mode !== 'guest') return
     set(s => { s.requests.unshift({ id: uid('r'), portalId: portal.id, at: Date.now(), guest: portal.booking.fullName, room: portal.booking.room, status: 'New', ...r }) })
   }
@@ -244,6 +250,7 @@ export function SheetHost() {
             <div className="p-3 flex-1"><b className="text-[14.5px]">{i.title}</b><p className="text-[12px] g-mute">{i.desc}</p><p className="text-[13px] mt-1"><b>+{inr(i.price || 0)}</b> <span className="g-mute">/night</span></p></div>
           </button>))}</div>
       </Frame>)
+    case 'mine': return <MineSheet onClose={close} />
     case 'more': return (
       <Frame title="More" onClose={close}>
         <div className="g-card divide-y divide-black/5">{portal.pages.filter(p => p.inNav).slice(4).map(p => { const I = iconFor(p.icon); return (
@@ -252,3 +259,39 @@ export function SheetHost() {
   }
 }
 
+
+const STATUS: Record<GuestRequest['status'], [string, string]> = {
+  New: ['Waiting for confirmation', 'bg-amber-50 text-amber-800'],
+  Quoted: ['Fare ready, please respond', 'bg-[#fdebe4] text-[#b4472a]'],
+  Confirmed: ['Confirmed', 'g-soft'],
+  Declined: ['Not available', 'bg-black/5 g-mute'],
+}
+
+function MineSheet({ onClose }: { onClose: () => void }) {
+  const { portal } = useGuest()
+  const { set } = useStore()
+  const mine = useMine()
+  const answer = (id: string, ok: boolean) => set(s => { const r = s.requests.find(x => x.id === id); if (r) r.status = ok ? 'Confirmed' : 'Declined' })
+  const total = mine.filter(r => r.status === 'Confirmed').reduce((a, r) => a + r.amount, 0)
+  return (
+    <Frame title="My requests" onClose={onClose} footer={total > 0 ? <div className="flex justify-between text-[13.5px]"><span className="g-mute">Added to room {portal.booking.room}</span><b>{inr(total)}</b></div> : undefined}>
+      {!mine.length && <p className="text-[14px] g-mute py-6 text-center">Nothing booked yet. Bookings and requests you make show up here.</p>}
+      <div className="flex flex-col gap-2.5">
+        {mine.map(r => { const [label, tone] = STATUS[r.status]; return (
+          <div key={r.id} className="g-card p-3.5">
+            <div className="flex items-start gap-2">
+              <div className="flex-1 min-w-0"><span className="text-[11px] g-mute uppercase tracking-wider font-semibold">{r.kind} · {ago(r.at)}</span><b className="text-[14px] block leading-snug mt-0.5">{r.title}</b></div>
+              {r.amount > 0 && r.status !== 'Quoted' && <b className="text-[14px]">{inr(r.amount)}</b>}
+            </div>
+            <p className="text-[12.5px] g-mute mt-0.5">{r.detail}</p>
+            <span className={cx('g-chip mt-2', tone)}>{label}</span>
+            {r.status === 'Quoted' && <div className="mt-3 flex items-center gap-2 rounded-xl bg-white border border-black/10 p-2.5">
+              <div className="flex-1"><span className="text-[11.5px] g-mute block">Fare from {portal.name}</span><b className="text-[17px]">{inr(r.amount)}</b></div>
+              <button className="g-btn sm ghost" onClick={() => answer(r.id, false)}>Decline</button>
+              <button className="g-btn sm" onClick={() => answer(r.id, true)}>Accept</button>
+            </div>}
+          </div>) })}
+      </div>
+    </Frame>
+  )
+}

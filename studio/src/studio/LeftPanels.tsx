@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { ChevronsDownUp, ChevronsUpDown, PanelLeftClose, Search, ChevronDown, Plus, Check, Navigation, MoreHorizontal, Pencil, Copy, Trash2, ArrowUp, ArrowDown, Home, Eye } from 'lucide-react'
+import { ChevronsDownUp, ChevronsUpDown, PanelLeftClose, Search, ChevronDown, Plus, Check, Navigation, MoreHorizontal, Pencil, Copy, Trash2, ArrowUp, ArrowDown, Home, Eye, Info, MousePointerClick } from 'lucide-react'
 import type { Page, Theme } from '../types'
-import { CATEGORIES, DEFS } from '../data/registry'
+import { ABOUT, CATEGORIES, DEF, DEFS } from '../data/registry'
+import type { BlockType } from '../types'
 import { iconFor } from '../data/icons'
 import { PRESETS } from '../data/seed'
 import { FONT_LABEL } from '../guest/context'
@@ -27,6 +28,7 @@ export function PanelHead({ title, sub, onMinimize, action }: { title: string; s
 export function ComponentLibrary({ page, selected, onAdded, onMinimize }: { page: Page; selected: string | null; onAdded: (id: string) => void; onMinimize: () => void }) {
   const [q, setQ] = useState('')
   const [closed, setClosed] = useState<string[]>([])
+  const [peek, setPeek] = useState<BlockType | null>(null)
   const selType = page.blocks.find(b => b.id === selected)?.type
   const selCat = selType && DEFS.find(d => d.type === selType)?.category
   useEffect(() => {
@@ -60,7 +62,7 @@ export function ComponentLibrary({ page, selected, onAdded, onMinimize }: { page
                 const ok = canAdd(page, d.type), I = d.icon, on = d.type === selType
                 const pick = () => { if (ok) { const id = add(page, d.type, at()); if (id) onAdded(id) } else { const b = page.blocks.find(x => x.type === d.type); if (b) onAdded(b.id) } }
                 return (
-                  <button key={d.type} data-lib={d.type} aria-current={on ? 'true' : undefined} onClick={pick}
+                  <button key={d.type} data-lib={d.type} aria-current={on ? 'true' : undefined} onClick={pick} onMouseEnter={() => setPeek(d.type)} onFocus={() => setPeek(d.type)}
                     aria-label={ok ? `Add ${d.name}` : `${d.name} is on this page. Select it`} title={`${d.name}: ${d.desc}${ok ? '' : ' (already on this page)'}`}
                     className={cx('group relative flex flex-col items-center gap-1.5 pt-3 pb-2 px-1 rounded-xl border transition cursor-pointer', on ? 'bg-white border-forest ring-1 ring-forest shadow-sm' : 'bg-white border-line hover:border-sage hover:shadow-sm')}>
                     <span className={cx('size-9 rounded-[10px] grid place-items-center', on ? 'bg-forest text-white' : 'bg-forest-50 text-forest')}><I size={18} /></span>
@@ -73,6 +75,22 @@ export function ComponentLibrary({ page, selected, onAdded, onMinimize }: { page
           )
         })}
       </div>
+      <LibraryInfo type={peek || selType || null} page={page} onAdd={t => { const ok = canAdd(page, t); if (ok) { const id = add(page, t, at()); if (id) onAdded(id) } else { const b = page.blocks.find(x => x.type === t); if (b) onAdded(b.id) } }} />
+    </div>
+  )
+}
+
+function LibraryInfo({ type, page, onAdd }: { type: BlockType | null; page: Page; onAdd: (t: BlockType) => void }) {
+  if (!type) return (
+    <div className="m-3 mt-0 p-3 rounded-xl bg-white border border-line text-[12px] text-mute flex gap-2"><MousePointerClick size={14} className="shrink-0 mt-0.5 text-forest" />Point at a component to see what it does and how guests use it. Click to add it.</div>
+  )
+  const d = DEF[type], a = ABOUT[type], I = d.icon, ok = canAdd(page, type)
+  return (
+    <div className="m-3 mt-0 rounded-xl bg-white border border-line shadow-sm text-[12px] anim-fade" aria-live="polite">
+      <div className="flex items-center gap-2 px-3 pt-3"><span className="size-7 rounded-lg bg-forest-50 text-forest grid place-items-center shrink-0"><I size={15} /></span><b className="text-[13px] leading-tight flex-1">{d.name}</b></div>
+      <p className="px-3 pt-2 text-ink/75 leading-relaxed line-clamp-4">{a.info}</p>
+      {a.flow.length > 1 && <p className="px-3 pt-1.5 text-mute flex gap-1.5"><Info size={13} className="shrink-0 mt-px" />{a.flow.length} steps for guests, ending {a.flow[a.flow.length - 1].charAt(0).toLowerCase() + a.flow[a.flow.length - 1].slice(1)}</p>}
+      <div className="p-3 pt-2.5"><Button size="sm" variant={ok ? 'primary' : 'ghost'} className="w-full" icon={ok ? <Plus size={14} /> : <Check size={14} />} onClick={() => onAdd(type)}>{ok ? 'Add to ' + page.name : 'On this page. Select it'}</Button></div>
     </div>
   )
 }

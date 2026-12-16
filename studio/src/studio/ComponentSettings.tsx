@@ -1,13 +1,14 @@
 import { useState } from 'react'
-import { X, Soup, UtensilsCrossed, ArrowRight, Info, Layers, Eye, EyeOff, Navigation, Route, KeyRound, ChevronDown } from 'lucide-react'
+import { X, Soup, UtensilsCrossed, ArrowRight, Info, Layers, Eye, EyeOff, Navigation, ChevronDown, MapPin } from 'lucide-react'
 import type { Block, Page } from '../types'
-import { DEF, RENTALS_CFG, type Def, type FieldDef } from '../data/registry'
+import { ABOUT, DEF, type FieldDef } from '../data/registry'
 import { iconFor } from '../data/icons'
 import { cx, ruleLabel, shows } from '../lib'
 import { useStore } from '../store'
 import { Button, ColorField, Field, Input, Segmented, Textarea, Toggle, ImageField } from '../ui'
 import { LayoutSelector } from './LayoutSelector'
 import { VisibilitySettings } from './VisibilitySettings'
+import { justAdded } from './BuilderCanvas'
 import { ItemsEditor, IconPicker, LinkSelect } from './ItemsEditor'
 
 type Tab = 'content' | 'style' | 'display'
@@ -32,67 +33,51 @@ function FieldInput({ f, block, onChange }: { f: FieldDef; block: Block; onChang
   }
 }
 
-function DiningLink({ goDining }: { goDining: () => void }) {
+function DiningLink({ which, goDining }: { which: 'buffet' | 'menu'; goDining: () => void }) {
   const { portal, edit } = useStore()
   const d = portal.dining
-  const row = (I: typeof Soup, name: string, on: boolean, sub: string, set: (v: boolean) => void) => (
-    <div className="flex items-center gap-3 px-3.5 py-3">
-      <span className={cx('size-9 rounded-lg grid place-items-center', on ? 'bg-forest-50 text-forest' : 'bg-[#f1f0ea] text-mute')}><I size={17} /></span>
-      <div className="flex-1"><b className="text-sm block">{name}</b><span className="text-xs text-mute">{sub}</span></div>
-      <Toggle on={on} onChange={set} label={name} />
-    </div>
-  )
+  const isB = which === 'buffet'
+  const on = isB ? d.buffet.enabled : d.ordering.enabled
   const items = d.ordering.categories.reduce((a, c) => a + c.items.length, 0)
+  const I = isB ? Soup : UtensilsCrossed
   return (
     <div className="space-y-2.5">
-      <span className="block text-[12.5px] font-medium text-ink/80">Dining methods</span>
-      <div className="rounded-xl border border-line bg-white divide-y divide-line">
-        {row(Soup, 'Buffet', d.buffet.enabled, `${d.buffet.sessions.length} session${d.buffet.sessions.length === 1 ? '' : 's'}`, v => edit(p => { p.dining.buffet.enabled = v }))}
-        {row(UtensilsCrossed, 'Food ordering', d.ordering.enabled, `${d.ordering.categories.length} categories · ${items} items`, v => edit(p => { p.dining.ordering.enabled = v }))}
+      <span className="block text-[12.5px] font-medium text-ink/80">{isB ? 'Buffet sessions' : 'Menu'}</span>
+      <div className="rounded-xl border border-line bg-white flex items-center gap-3 px-3.5 py-3">
+        <span className={cx('size-9 rounded-lg grid place-items-center', on ? 'bg-forest-50 text-forest' : 'bg-[#f1f0ea] text-mute')}><I size={17} /></span>
+        <div className="flex-1"><b className="text-sm block">{isB ? 'Show buffet to guests' : 'Take food orders'}</b><span className="text-xs text-mute">{isB ? `${d.buffet.sessions.length} session${d.buffet.sessions.length === 1 ? '' : 's'}` : `${d.ordering.categories.length} categories · ${items} dishes`}</span></div>
+        <Toggle on={on} onChange={v => edit(p => { if (isB) p.dining.buffet.enabled = v; else p.dining.ordering.enabled = v })} label={isB ? 'Buffet on' : 'Food ordering on'} />
       </div>
-      <p className="text-xs text-mute">The guest view adapts on its own: one method shows on its own, both show side by side.</p>
-      <Button variant="ghost" className="w-full" onClick={goDining}>Open dining setup<ArrowRight size={15} /></Button>
+      <p className="text-xs text-mute">{isB ? 'Sessions, timings, prices and who it’s included for are set in Dining setup.' : 'Dishes, add-ons, timings, delivery and pickup are set in Dining setup.'}</p>
+      <Button variant="ghost" className="w-full" onClick={goDining}>{isB ? 'Manage buffet sessions' : 'Manage menu'}<ArrowRight size={15} /></Button>
     </div>
   )
 }
 
-type PartKey = 'routes' | 'trip' | 'rentals'
-function Part({ k, I, name, sub, on, set, open, setOpen, children }: { k: PartKey; I: typeof Route; name: string; sub: string; on: boolean; set: (v: boolean) => void; open: PartKey | null; setOpen: (k: PartKey | null) => void; children: React.ReactNode }) {
+function TripEditor({ block, onChange }: { block: Block; onChange: (fn: (b: Block) => void) => void }) {
+  const { portal } = useStore()
+  const t = block.content.trip || { vehicles: [], fare: 0 }
+  const setTrip = (fn: (t: NonNullable<Block['content']['trip']>) => void) => onChange(b => { b.content.trip ||= { vehicles: [], fare: 0 }; fn(b.content.trip) })
   return (
-    <div className={cx('rounded-xl border bg-white', open === k ? 'border-sage shadow-sm' : 'border-line')}>
-      <div className="flex items-center gap-2.5 px-3 py-2.5">
-        <span className={cx('size-8 rounded-lg grid place-items-center shrink-0', on ? 'bg-forest-50 text-forest' : 'bg-[#f1f0ea] text-mute')}><I size={16} /></span>
-        <button type="button" onClick={() => setOpen(open === k ? null : k)} className="flex-1 text-left min-w-0 cursor-pointer"><b className="text-[13px] block">{name}</b><span className="text-[11.5px] text-mute block truncate">{sub}</span></button>
-        <Toggle size="sm" on={on} onChange={set} label={name} />
-        <button type="button" aria-label={open === k ? 'Collapse' : 'Edit'} onClick={() => setOpen(open === k ? null : k)} className="size-7 grid place-items-center rounded-md text-mute hover:bg-black/5 cursor-pointer"><ChevronDown size={15} className={cx('transition', open === k && 'rotate-180')} /></button>
-      </div>
-      {open === k && <div className={cx('px-3 pb-3 pt-2 border-t border-line space-y-3', !on && 'opacity-60')}>{children}</div>}
+    <div className="space-y-3">
+      <Field label="Vehicles to choose from" hint="Separate with commas, e.g. Hatchback, Sedan, SUV"><Input value={t.vehicles.join(', ')} onChange={e => setTrip(x => { x.vehicles = e.target.value.split(',').map(v => v.trimStart()).filter((v, i, a) => v || i === a.length - 1) })} onBlur={() => setTrip(x => { x.vehicles = x.vehicles.map(v => v.trim()).filter(Boolean) })} /></Field>
+      <Field label="Fares from (₹)" hint="A guide shown to guests. Use 0 to hide it. You send the exact fare from Requests."><Input type="number" min={0} value={t.fare} onChange={e => setTrip(x => { x.fare = Math.max(0, +e.target.value) })} /></Field>
+      <div className="flex gap-2 rounded-xl bg-cream/70 border border-line p-3 text-[12.5px] text-ink/80"><MapPin size={15} className="shrink-0 mt-0.5 text-forest" />Pickup is filled in as {'“'}{portal.name}, {portal.location}{'”'}. Guests can swap it to make your stay the drop.</div>
     </div>
   )
 }
 
-function TransportSettings({ block, def, onChange }: { block: Block; def: Def; onChange: (fn: (b: Block) => void) => void }) {
-  const c = block.content
-  const [open, setOpen] = useState<'routes' | 'trip' | 'rentals' | null>('routes')
-  const trip = c.trip || { enabled: false, title: 'Plan your own trip', desc: '', vehicles: [], fare: 0 }
-  const setTrip = (fn: (t: NonNullable<typeof c.trip>) => void) => onChange(b => { b.content.trip ||= { ...trip }; fn(b.content.trip) })
+export function AboutBox({ type, compact }: { type: Block['type']; compact?: boolean }) {
+  const a = ABOUT[type]
+  const [open, setOpen] = useState(!compact)
   return (
-    <div className="space-y-2.5">
-      <span className="block text-[12.5px] font-medium text-ink/80">Transport options</span>
-      <Part open={open} setOpen={setOpen} k="routes" I={Route} name="Fixed routes" sub={`${(c.items || []).length} routes you price, e.g. airport to stay`} on={c.routesOn !== false} set={v => onChange(b => { b.content.routesOn = v })}>
-        <Field label="Heading"><Input value={c.routesTitle || ''} onChange={e => onChange(b => { b.content.routesTitle = e.target.value })} /></Field>
-        <ItemsEditor block={block} def={def} onChange={onChange} hideHeader />
-      </Part>
-      <Part open={open} setOpen={setOpen} k="trip" I={Navigation} name="Guest's own trip" sub="Guest types A to B, your stay is filled in" on={trip.enabled} set={v => setTrip(t => { t.enabled = v })}>
-        <Field label="Heading"><Input value={trip.title} onChange={e => setTrip(t => { t.title = e.target.value })} /></Field>
-        <Field label="Short note"><Textarea rows={2} value={trip.desc} onChange={e => setTrip(t => { t.desc = e.target.value })} /></Field>
-        <Field label="Vehicles to choose from" hint="Separate with commas"><Input value={trip.vehicles.join(', ')} onChange={e => setTrip(t => { t.vehicles = e.target.value.split(',').map(x => x.trimStart()).filter((x, i, a) => x || i === a.length - 1) })} onBlur={() => setTrip(t => { t.vehicles = t.vehicles.map(x => x.trim()).filter(Boolean) })} /></Field>
-        <Field label="Fares from (₹)" hint="Shown as a guide. Use 0 to hide. You send the exact fare."><Input type="number" min={0} value={trip.fare} onChange={e => setTrip(t => { t.fare = Math.max(0, +e.target.value) })} /></Field>
-      </Part>
-      <Part open={open} setOpen={setOpen} k="rentals" I={KeyRound} name="Rentals" sub={`${(c.rentals || []).length} vehicles: scooter, bike, car`} on={c.rentalsOn !== false} set={v => onChange(b => { b.content.rentalsOn = v })}>
-        <Field label="Heading"><Input value={c.rentalsTitle || ''} onChange={e => onChange(b => { b.content.rentalsTitle = e.target.value })} /></Field>
-        <ItemsEditor block={block} def={def} onChange={onChange} cfg={RENTALS_CFG} listKey="rentals" hideHeader />
-      </Part>
+    <div className="rounded-xl bg-forest-50/70 border border-forest/15 text-[12.5px]">
+      <button type="button" onClick={() => setOpen(!open)} className="w-full flex items-center gap-2 px-3 py-2.5 text-left cursor-pointer text-forest font-semibold"><Info size={14} />About this component<ChevronDown size={14} className={cx('ml-auto transition', open && 'rotate-180')} /></button>
+      {open && <div className="px-3 pb-3 -mt-0.5">
+        <p className="text-ink/80 leading-relaxed">{a.info}</p>
+        {a.flow.length > 1 && <><p className="font-semibold text-ink/80 mt-2.5 mb-1.5">Guest flow</p>
+          <ol className="space-y-1">{a.flow.map((f, i) => <li key={i} className="flex gap-2 text-ink/75"><span className="size-[18px] rounded-full bg-white text-forest text-[10.5px] font-bold grid place-items-center shrink-0 border border-forest/20">{i + 1}</span><span className="pt-px">{f}</span></li>)}</ol></>}
+      </div>}
     </div>
   )
 }
@@ -150,6 +135,7 @@ export function ComponentSettings({ page, blockId, select, goDining }: { page: P
   const { portal, edit } = useStore()
   const [tab, setTab] = useState<Tab>('content')
   const block = page.blocks.find(b => b.id === blockId)
+  const fresh = !!block && justAdded.has(block.id)
   if (!block) return <PageSettings page={page} select={id => { select(id); setTab('content') }} />
   const def = DEF[block.type], Icon = def.icon
   const change = (fn: (b: Block) => void) => edit(p => { const b = p.pages.find(x => x.id === page.id)?.blocks.find(x => x.id === block.id); if (b) fn(b) })
@@ -166,12 +152,13 @@ export function ComponentSettings({ page, blockId, select, goDining }: { page: P
       </div>
       <div className="flex-1 overflow-y-auto scroll-thin px-4 py-4 space-y-5">
         {tab === 'content' && <>
+          <AboutBox key={block.id} type={block.type} compact={!fresh} />
           <div><span className="block text-[12.5px] font-medium text-ink/80 mb-2">Layout</span><LayoutSelector value={block.layout} options={def.layouts} onChange={l => change(b => { b.layout = l })} /></div>
           {def.fields.map(f => <FieldInput key={String(f.key) + f.kind} f={f} block={block} onChange={change} />)}
-          {block.type === 'dining' && <DiningLink goDining={goDining} />}
+          {(block.type === 'buffet' || block.type === 'menu') && <DiningLink which={block.type} goDining={goDining} />}
+          {block.type === 'trip' && <TripEditor block={block} onChange={change} />}
           {block.type === 'booking' && <BookingSample />}
-          {block.type === 'transport' && <TransportSettings block={block} def={def} onChange={change} />}
-          {def.items && block.type !== 'transport' && <ItemsEditor block={block} def={def} onChange={change} />}
+          {def.items && <ItemsEditor block={block} def={def} onChange={change} />}
         </>}
         {tab === 'style' && <>
           <ColorField label="Background colour" allowDefault value={block.design.bg} onChange={v => change(b => { b.design.bg = v })} swatches={['#FFFFFF', t.bg, t.brand, t.secondary]} />

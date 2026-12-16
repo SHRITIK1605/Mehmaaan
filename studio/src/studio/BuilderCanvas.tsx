@@ -17,13 +17,17 @@ export type Device = 'mobile' | 'desktop'
 
 export function canAdd(page: Page, type: BlockType) { return DEF[type].multi || !page.blocks.some(b => b.type === type) }
 
+/** Components added in this session: their settings open with the guide expanded. */
+export const justAdded = new Set<string>()
+
 /** Insert a component; returns the new block id (or null if it would duplicate). */
 export function useAddBlock() {
   const { edit } = useStore()
   return (page: Page, type: BlockType, at?: number) => {
     if (!canAdd(page, type)) { toast(`${DEF[type].name} is already on this page`); return null }
     const b = makeBlock(type)
-    edit(p => { const pg = p.pages.find(x => x.id === page.id)!; pg.blocks.splice(at ?? pg.blocks.length, 0, b) })
+    justAdded.add(b.id)
+    edit(p => { const pg = p.pages.find(x => x.id === page.id)!; pg.blocks.splice(at ?? pg.blocks.length, 0, b); if (type === 'buffet') p.dining.buffet.enabled = true; if (type === 'menu') p.dining.ordering.enabled = true })
     toast(`${DEF[type].name} added`)
     return b.id
   }

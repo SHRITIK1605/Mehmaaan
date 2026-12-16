@@ -24,7 +24,9 @@ export function checks(p: Portal) {
   if (buffet.enabled && !buffet.sessions.length) warnings.push('Buffet is on but has no sessions')
   buffet.sessions.forEach(s => { if (s.mode === 'paid' && s.priceAdult <= 0) errors.push(`Buffet “${s.name}” is paid but has no price`) })
   if (ordering.enabled && !ordering.categories.some(c => c.items.some(i => i.available))) warnings.push('Food ordering is on but no dish is available')
-  if (!p.pages.some(pg => pg.blocks.some(b => b.type === 'dining')) && (buffet.enabled || ordering.enabled)) warnings.push('Dining is set up but no page shows the Dining component')
+  const placed = (t: string) => p.pages.some(pg => pg.blocks.some(b => b.type === t))
+  if (buffet.enabled && !placed('buffet')) warnings.push('Buffet is on but no page shows the Buffet component')
+  if (ordering.enabled && !placed('menu')) warnings.push('Food ordering is on but no page shows the Food menu component')
   return { errors, warnings }
 }
 
@@ -73,6 +75,8 @@ export function RequestsView() {
   const list = all.filter(r => f === 'all' || r.status === f)
   const revenue = all.filter(r => r.status === 'Confirmed').reduce((a, r) => a + r.amount, 0)
   const pending = all.filter(r => r.status === 'New')
+  const [fare, setFare] = useState<Record<string, string>>({})
+  const sendFare = (id: string) => { const v = Math.round(+(fare[id] || 0)); if (!v) { toast('Enter the fare first'); return } set(s => { const r = s.requests.find(x => x.id === id); if (r) { r.status = 'Quoted'; r.amount = v } }); toast('Fare sent. The guest accepts it in My requests') }
   const upd = (id: string, st: GuestRequest['status']) => { set(s => { const r = s.requests.find(x => x.id === id); if (r) r.status = st }); toast(st === 'Confirmed' ? 'Confirmed. The guest is notified on WhatsApp (prototype)' : 'Declined') }
   return (
     <div className="h-full overflow-y-auto scroll-thin p-6 xl:p-8">
@@ -84,7 +88,7 @@ export function RequestsView() {
             <div key={l as string} className="rounded-2xl bg-white border border-line p-4"><Ic size={18} className="text-forest" /><b className="text-[26px] font-semibold block mt-2 tracking-tight">{v as string}</b><span className="text-[13px] text-mute">{l as string}</span></div>) })}
         </div>
         <div className="flex items-center justify-between mt-6 mb-3">
-          <Segmented value={f} onChange={setF} options={[['all', 'All'], ['New', `New${pending.length ? ' · ' + pending.length : ''}`], ['Confirmed', 'Confirmed'], ['Declined', 'Declined']]} />
+          <Segmented value={f} onChange={setF} options={[['all', 'All'], ['New', `New${pending.length ? ' · ' + pending.length : ''}`], ['Quoted', 'Fare sent'], ['Confirmed', 'Confirmed'], ['Declined', 'Declined']]} />
           <span className="text-xs text-mute">Try booking something in Preview. It appears here.</span>
         </div>
         <div className="rounded-2xl bg-white border border-line overflow-hidden">
@@ -95,10 +99,11 @@ export function RequestsView() {
               <div className="w-36 shrink-0"><b className="text-[13.5px] block truncate">{r.guest}</b><span className="text-[12px] text-mute">Room {r.room} · {ago(r.at)}</span></div>
               <span className={cx('text-[11.5px] font-semibold px-2 h-6 inline-flex items-center rounded-full shrink-0', KIND_TONE[r.kind])}>{r.kind}</span>
               <div className="flex-1 min-w-0"><b className="text-[13.5px] font-medium block truncate">{r.title}</b><span className="text-[12px] text-mute block truncate">{r.detail}</span></div>
-              <b className="text-[14px] w-20 text-right">{r.amount ? inr(r.amount) : '—'}</b>
-              <div className="w-[164px] flex justify-end gap-1.5">
-                {r.status === 'New' ? <><Button size="sm" variant="ghost" onClick={() => upd(r.id, 'Declined')}>Decline</Button><Button size="sm" icon={<Check size={14} />} onClick={() => upd(r.id, 'Confirmed')}>Confirm</Button></>
-                  : <span className={cx('text-[12px] font-medium', r.status === 'Confirmed' ? 'text-forest' : 'text-mute')}>{r.status}</span>}
+              <b className="text-[14px] w-20 text-right">{r.amount ? inr(r.amount) : r.quote ? <span className="text-[12px] font-medium text-mute">Quote</span> : '—'}</b>
+              <div className="w-[200px] flex justify-end gap-1.5">
+                {r.status === 'New' && r.quote ? <div className="flex items-center gap-1.5"><Input aria-label="Fare in rupees" type="number" min={0} placeholder="Fare ₹" className="h-8 w-[84px]" value={fare[r.id] || ''} onChange={e => setFare(f => ({ ...f, [r.id]: e.target.value }))} onKeyDown={e => e.key === 'Enter' && sendFare(r.id)} /><Button size="sm" onClick={() => sendFare(r.id)}>Send fare</Button></div>
+                  : r.status === 'New' ? <><Button size="sm" variant="ghost" onClick={() => upd(r.id, 'Declined')}>Decline</Button><Button size="sm" icon={<Check size={14} />} onClick={() => upd(r.id, 'Confirmed')}>Confirm</Button></>
+                  : <span className={cx('text-[12px] font-medium', r.status === 'Confirmed' ? 'text-forest' : r.status === 'Quoted' ? 'text-amber-700' : 'text-mute')}>{r.status === 'Quoted' ? 'Fare sent, waiting for guest' : r.status}</span>}
               </div>
             </div>
           ))}

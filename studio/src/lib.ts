@@ -19,7 +19,8 @@ export const CONDITION: Record<Condition, string> = {
 }
 
 export function serviceEnabled(b: Block, p: Portal) {
-  if (b.type === 'dining') return p.dining.buffet.enabled || p.dining.ordering.enabled
+  if (b.type === 'buffet') return p.dining.buffet.enabled && p.dining.buffet.sessions.length > 0
+  if (b.type === 'menu') return p.dining.ordering.enabled
   if (b.content.items) return b.content.items.some(i => i.available !== false)
   return true
 }

@@ -289,11 +289,13 @@ export function DiningConfigurator() {
   const [view, setView] = useState<'buffet' | 'menu'>(d.buffet.enabled ? 'buffet' : 'menu')
   const [layout, setLayout] = useState<0 | 1 | 2>(1)
   const B = d.buffet.enabled, O = d.ordering.enabled
-  const items = d.ordering.categories.reduce((a, c) => a + c.items.length, 0)
-  const mode = B && O ? 'Both: guests see buffet and food ordering side by side.' : B ? 'Buffet only: guests see buffet timings and reservations. No ordering tab.' : O ? 'Food ordering only: guests see the menu and cart. No buffet section.' : 'Neither: the dining section is hidden from guests.'
-  const diningPage = portal.pages.find(p => p.id === 'dining') || portal.pages.find(p => p.blocks.some(b => b.type === 'dining'))
-  const previewBlock = { ...makeBlock('dining', { title: 'Food & dining' }, layout), id: 'preview-dining' }
   const show = view === 'buffet' ? (B ? 'buffet' : O ? 'menu' : null) : (O ? 'menu' : B ? 'buffet' : null)
+  const items = d.ordering.categories.reduce((a, c) => a + c.items.length, 0)
+  const where = (t: string) => portal.pages.filter(p => p.blocks.some(b => b.type === t)).map(p => p.name)
+  const wb = where('buffet'), wm = where('menu')
+  const mode = `Buffet and Food menu are separate components in the builder. Buffet ${B ? (wb.length ? 'shows on ' + wb.join(', ') : 'is on but not placed on any page yet') : 'is off'}; Food menu ${O ? (wm.length ? 'shows on ' + wm.join(', ') : 'is on but not placed on any page yet') : 'is off'}.`
+  const diningPage = portal.pages.find(p => p.id === 'dining') || portal.pages.find(p => p.blocks.some(b => b.type === 'buffet' || b.type === 'menu'))
+  const previewBlock = { ...makeBlock(show === 'buffet' ? 'buffet' : 'menu', {}, layout), id: 'preview-dining' }
   return (
     <div className="h-full grid grid-cols-[minmax(0,1fr)_440px] min-h-0">
       <div className="overflow-y-auto scroll-thin p-6 xl:p-8 space-y-6">
@@ -313,7 +315,7 @@ export function DiningConfigurator() {
       <aside className="border-l border-line bg-[#f1f0ea] flex flex-col min-h-0">
         <div className="h-12 shrink-0 flex items-center gap-2 px-4 border-b border-line">
           <b className="text-[13px] flex-1">Guest preview</b>
-          <Segmented value={String(layout) as '0' | '1' | '2'} onChange={v => setLayout(+v as 0 | 1 | 2)} options={[['0', 'Split'], ['1', 'Tabs'], ['2', 'Cards']]} />
+          <Segmented value={String(layout) as '0' | '1' | '2'} onChange={v => setLayout(+v as 0 | 1 | 2)} options={show === 'buffet' ? [['0', 'Cards'], ['1', 'Schedule'], ['2', 'Banner']] : [['0', 'Full menu'], ['1', 'Featured'], ['2', 'Banner']]} />
         </div>
         <div className="flex-1 min-h-0 p-5">
           <DeviceFrame device="mobile">
@@ -322,7 +324,7 @@ export function DiningConfigurator() {
             </GuestShell>
           </DeviceFrame>
         </div>
-        <p className="text-[11.5px] text-mute text-center pb-3 px-4">Try the layouts here. The layout guests get is set on each Dining component in the builder.</p>
+        <p className="text-[11.5px] text-mute text-center pb-3 px-4">Try the layouts here. The layout guests get is set on the Buffet and Food menu components in the builder.</p>
       </aside>
     </div>
   )

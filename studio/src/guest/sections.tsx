@@ -9,8 +9,8 @@ import { cx, fdate, fill, inr, nights, uid } from '../lib'
 import { iconFor } from '../data/icons'
 import { DEF } from '../data/registry'
 import { Logo, Photo, useGuest } from './context'
-import { DiningSection } from './dining'
-import { Transport } from './transport'
+import { BuffetSection, MenuSection } from './dining'
+import { Rentals, Transfers, Trip } from './transport'
 
 type P = { block: Block }
 
@@ -621,7 +621,7 @@ function Feedback({ block }: P) {
 
 export const RENDER: Record<Block['type'], (p: P) => ReactNode> = {
   hero: Hero, quicknav: QuickNav, promo: Promo, gallery: Gallery, services: Bookable, booking: Booking, directory: Directory,
-  facilities: Facilities, dining: DiningSection, upgrade: Upgrade, experiences: Bookable, transport: Transport, assistance: Assistance,
+  facilities: Facilities, buffet: BuffetSection, menu: MenuSection, upgrade: Upgrade, experiences: Bookable, transfers: Transfers, trip: Trip, rentals: Rentals, assistance: Assistance,
   announcement: Announcement, feedback: Feedback,
 }
 export function BlockView({ block }: P) {

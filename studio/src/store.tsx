@@ -1,8 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { AppState, Portal } from './types'
-import { seed } from './data/seed'
+import { seed, makeBlock } from './data/seed'
 import { clone } from './lib'
-import { DEF } from './data/registry'
+
 
 const KEY = 'mehmaaan-studio-v1'
 
@@ -12,9 +12,16 @@ function load(): AppState {
     if (raw) {
       const s = JSON.parse(raw) as AppState
       if (s.portals?.length) {
-        // Older saves had one flat transport list: move them to the three-part layout.
-        for (const p of s.portals) for (const pg of p.pages) for (const b of pg.blocks)
-          if (b.type === 'transport' && !b.content.trip) b.content = { ...DEF.transport.defaults(), title: b.content.title, subtitle: b.content.subtitle }
+        // Older saves had one Dining and one Transport component: split them into the separate ones.
+        for (const p of s.portals) for (const pg of p.pages) pg.blocks = pg.blocks.flatMap(b => {
+          const t = b.type as string
+          if (t === 'dining') return [
+            ...(p.dining.buffet.enabled ? [makeBlock('buffet', {}, 0)] : []),
+            ...(p.dining.ordering.enabled || !p.dining.buffet.enabled ? [makeBlock('menu', {}, 0)] : []),
+          ]
+          if (t === 'transport') return [makeBlock('transfers', {}, 0), makeBlock('trip', {}, 0), makeBlock('rentals', {}, 0)]
+          return [b]
+        })
         return s
       }
     }

@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 import {
   PanelTop, LayoutGrid, Megaphone, Images, Rows3, CalendarCheck, BookOpen, Building2, UtensilsCrossed, ArrowUpCircle,
-  Mountain, Car, ConciergeBell, BellRing, MessageSquareHeart,
+  Mountain, Car, ConciergeBell, BellRing, MessageSquareHeart, Soup, Route, Navigation, KeyRound,
 } from 'lucide-react'
 import type { BlockType, Content, Item } from '../types'
 import { uid, un } from '../lib'
@@ -116,10 +116,16 @@ export const DEFS: Def[] = [
     ] }),
   },
   {
-    type: 'dining', short: 'Dining', name: 'Food & dining', desc: 'Buffet, food ordering, or both', icon: UtensilsCrossed, category: 'Food & Dining', multi: false,
-    layouts: [['Split view', 'stack'], ['Tabs', 'tabs'], ['Cards', 'cards']],
+    type: 'buffet', short: 'Buffet', name: 'Buffet', desc: 'Buffet timings, what’s included, table reservations', icon: Soup, category: 'Food & Dining', multi: false, kind: 'Service',
+    layouts: [['Session cards', 'cards'], ['Day schedule', 'list'], ['Feature banner', 'banner']],
     fields: head,
-    defaults: () => ({ title: 'Food & dining', subtitle: 'Eat in, dine out, or both' }),
+    defaults: () => ({ title: 'Buffet', subtitle: 'Breakfast and weekend dinners by the valley' }),
+  },
+  {
+    type: 'menu', short: 'Food menu', name: 'Food menu & ordering', desc: 'Menu with cart for in-room dining or pickup', icon: UtensilsCrossed, category: 'Food & Dining', multi: false, kind: 'Service',
+    layouts: [['Full menu', 'stack'], ['Featured dishes', 'hscroll'], ['Order banner', 'banner']],
+    fields: head,
+    defaults: () => ({ title: 'Order food', subtitle: 'In-room dining till 11 PM' }),
   },
   {
     type: 'upgrade', short: 'Upgrade', name: 'Room upgrade', desc: 'Sell better rooms before arrival', icon: ArrowUpCircle, category: 'Rooms & Upgrades', multi: false, kind: 'Room upgrade',
@@ -145,25 +151,32 @@ export const DEFS: Def[] = [
     ] }),
   },
   {
-    type: 'transport', short: 'Transport', name: 'Transportation', desc: 'Transfers, guest trips, scooter, bike and car rental', icon: Car, category: 'Transportation', multi: false, kind: 'Transport',
-    layouts: [['Stacked sections', 'cards'], ['Tabs', 'tabs'], ['Compact list', 'list']],
+    type: 'transfers', short: 'Transfers', name: 'Fixed transfers (A to B)', desc: 'Priced routes such as airport or station to your stay', icon: Route, category: 'Transportation', multi: false, kind: 'Transport',
+    layouts: [['Route cards', 'cards'], ['Photo cards', 'split'], ['Compact list', 'list']],
     fields: head,
     items: { label: 'Routes', fields: ['title', 'from', 'to', 'desc', 'price', 'unit', 'icon', 'image', 'available'], add: () => it('New transfer', { from: 'Railway station', to: '{property}', icon: 'cab', price: 0, unit: 'one way', desc: 'Sedan · up to 4 guests' }) },
-    defaults: () => ({ title: 'Getting around', subtitle: 'Trusted local drivers, billed to your room',
-      routesOn: true, routesTitle: 'Airport & station transfers',
-      items: [
-        it('Pune airport pickup', { from: 'Pune Airport (PNQ)', to: '{property}', desc: 'Sedan · up to 4 guests · 1.5 hrs', price: 3200, unit: 'one way', icon: 'plane', image: un('1436491865332-7a61a109cc05') }),
-        it('Lonavala station pickup', { from: 'Lonavala Railway Station', to: '{property}', desc: 'Hatchback · up to 3 guests · 15 min', price: 450, unit: 'one way', icon: 'train', image: un('1474487548417-781cb71495f3') }),
-        it('Mumbai airport pickup', { from: 'Mumbai Airport (BOM)', to: '{property}', desc: 'SUV · up to 6 guests · 2.5 hrs', price: 5500, unit: 'one way', icon: 'plane', image: un('1503376780353-7e6692767b70') }),
-      ],
-      trip: { enabled: true, title: 'Plan your own trip', desc: 'Tell us where you want to go. We send the fare on WhatsApp.', vehicles: ['Hatchback', 'Sedan', 'SUV'], fare: 800 },
-      rentalsOn: true, rentalsTitle: 'Rentals',
-      rentals: [
-        it('Scooter', { desc: 'Activa 125 with two helmets', price: 600, unit: 'per day', icon: 'scooter', image: un('1558981806-ec527fa84c39'), extra: 'Two-wheeler driving licence' }),
-        it('Motorbike', { desc: 'Royal Enfield Classic 350', price: 1400, unit: 'per day', icon: 'motorbike', image: un('1558981403-c5f9899a28bc'), extra: 'Two-wheeler driving licence' }),
-        it('Self-drive car', { desc: 'Maruti Swift, manual, 5 seats', price: 2800, unit: 'per day', icon: 'car', image: un('1449965408869-eaa3f722e40d'), extra: 'Car driving licence and ₹5,000 deposit' }),
-      ],
-    }),
+    defaults: () => ({ title: 'Airport & station transfers', subtitle: 'Fixed prices, trusted local drivers', items: [
+      it('Pune airport pickup', { from: 'Pune Airport (PNQ)', to: '{property}', desc: 'Sedan · up to 4 guests · 1.5 hrs', price: 3200, unit: 'one way', icon: 'plane', image: un('1436491865332-7a61a109cc05') }),
+      it('Lonavala station pickup', { from: 'Lonavala Railway Station', to: '{property}', desc: 'Hatchback · up to 3 guests · 15 min', price: 450, unit: 'one way', icon: 'train', image: un('1474487548417-781cb71495f3') }),
+      it('Mumbai airport pickup', { from: 'Mumbai Airport (BOM)', to: '{property}', desc: 'SUV · up to 6 guests · 2.5 hrs', price: 5500, unit: 'one way', icon: 'plane', image: un('1503376780353-7e6692767b70') }),
+    ] }),
+  },
+  {
+    type: 'trip', short: 'Own trip', name: 'Guest’s own trip', desc: 'Guest enters A to B, your stay filled in; you send the fare', icon: Navigation, category: 'Transportation', multi: false, kind: 'Transport',
+    layouts: [['Search box', 'form'], ['Image banner', 'banner'], ['Compact row', 'strip']],
+    fields: [T('title', 'Heading'), T('description', 'Short note', 'textarea'), T('image', 'Banner image', 'image')],
+    defaults: () => ({ title: 'Plan your own trip', description: 'Tell us where you want to go. We send the fare on WhatsApp.', image: un('1469854523086-cc02fe5d8800'), trip: { vehicles: ['Hatchback', 'Sedan', 'SUV'], fare: 800 } }),
+  },
+  {
+    type: 'rentals', short: 'Rentals', name: 'Vehicle rentals', desc: 'Scooter, bike and car hire priced per day', icon: KeyRound, category: 'Transportation', multi: false, kind: 'Transport',
+    layouts: [['Scrolling cards', 'hscroll'], ['Grid', 'grid'], ['Compact list', 'list']],
+    fields: head,
+    items: { label: 'Vehicles', fields: ['title', 'desc', 'price', 'unit', 'icon', 'image', 'extra', 'available'], extraLabel: 'What the guest needs', priceLabel: 'Price per day (₹)', add: () => it('New vehicle', { icon: 'scooter', price: 0, unit: 'per day', desc: '' }) },
+    defaults: () => ({ title: 'Rentals', subtitle: 'Explore Lonavala at your own pace', items: [
+      it('Scooter', { desc: 'Activa 125 with two helmets', price: 600, unit: 'per day', icon: 'scooter', image: un('1558981806-ec527fa84c39'), extra: 'Two-wheeler driving licence' }),
+      it('Motorbike', { desc: 'Royal Enfield Classic 350', price: 1400, unit: 'per day', icon: 'motorbike', image: un('1558981403-c5f9899a28bc'), extra: 'Two-wheeler driving licence' }),
+      it('Self-drive car', { desc: 'Maruti Swift, manual, 5 seats', price: 2800, unit: 'per day', icon: 'car', image: un('1449965408869-eaa3f722e40d'), extra: 'Car driving licence and ₹5,000 deposit' }),
+    ] }),
   },
   {
     type: 'assistance', short: 'Assistance', name: 'Guest assistance', desc: 'Housekeeping, towels, maintenance', icon: ConciergeBell, category: 'Guest Assistance', multi: false, kind: 'Assistance',
@@ -195,5 +208,25 @@ export const DEFS: Def[] = [
 
 export const DEF = Object.fromEntries(DEFS.map(d => [d.type, d])) as Record<BlockType, Def>
 
-export const RENTALS_CFG: ItemsCfg = { label: 'Vehicles', fields: ['title', 'desc', 'price', 'unit', 'icon', 'image', 'extra', 'available'], extraLabel: 'What the guest needs', priceLabel: 'Price per day (₹)',
-  add: () => it('New vehicle', { icon: 'scooter', price: 0, unit: 'per day', desc: '' }) }
+
+/** What each component is for and what the guest goes through, shown when adding and editing. */
+export const ABOUT: Record<BlockType, { info: string; flow: string[] }> = {
+  hero: { info: 'The first thing guests see. Greets them by name and points to the most useful page.', flow: ['Guest opens the portal link after web check-in', 'Sees the welcome with their name', 'Taps the button to go to a page or contact you'] },
+  quicknav: { info: 'Shortcut tiles to your pages and services, so guests find things in one tap.', flow: ['Guest taps a shortcut', 'The linked page or sheet opens'] },
+  promo: { info: 'Highlight one offer, such as a spa discount or a weekend buffet.', flow: ['Guest sees the offer', 'Taps the button', 'Opens the page or booking sheet you linked'] },
+  gallery: { info: 'Photos of rooms, food and surroundings to build excitement before arrival.', flow: ['Guest swipes through photos'] },
+  services: { info: 'Paid or free services with a Request button, like laundry, spa or decorations.', flow: ['Guest picks a service', 'Chooses day, time and quantity', 'Sends the request', 'You confirm in Requests', 'Guest sees it confirmed in My requests'] },
+  booking: { info: 'The guest’s own booking: dates, room, guests and check-in status, filled in from web check-in.', flow: ['Guest checks their dates and room', 'Calls or messages you if something is wrong'] },
+  directory: { info: 'Your house guide: Wi-Fi, check-out time, house rules, emergency numbers.', flow: ['Guest taps a topic', 'Reads the details in a sheet'] },
+  facilities: { info: 'Pool, gym, spa and other facilities with timings.', flow: ['Guest taps a facility', 'Sees description and opening hours'] },
+  buffet: { info: 'Buffet sessions with timings and place. Included buffets show as included for eligible guests; paid ones can take table reservations. Sessions are managed in Dining setup.', flow: ['Guest sees today’s buffets and whether they’re included', 'Taps Reserve a table on a paid buffet', 'Chooses adults and children', 'Reservation lands in Requests', 'You confirm, guest sees it in My requests'] },
+  menu: { info: 'Your à la carte menu with a cart. Guests order for room delivery or pickup. Dishes, add-ons and timings are managed in Dining setup.', flow: ['Guest browses categories and adds dishes', 'Picks add-ons where offered', 'Reviews the cart, chooses room delivery or pickup', 'Places the order, it lands in Requests', 'You confirm, guest tracks it in My requests'] },
+  upgrade: { info: 'Offer better rooms for an extra price per night, best shown before arrival.', flow: ['Guest compares room options', 'Requests the upgrade, or gets it instantly', 'You confirm in Requests'] },
+  experiences: { info: 'Treks, spa sessions, bonfires and other bookable experiences.', flow: ['Guest picks an experience', 'Chooses day, time and number of guests', 'Books it, it lands in Requests', 'You confirm, guest sees it in My requests'] },
+  transfers: { info: 'Routes you price yourself, usually nearby airports or stations to your stay. Guests can book either direction or both ways.', flow: ['Guest picks a route', 'Chooses direction, date, time and guests', 'Adds a flight or train number', 'Confirms at the fixed price, it lands in Requests', 'You confirm and share driver details'] },
+  trip: { info: 'Guests type where they want to go. Your stay is filled in as the pickup, and they can swap it to be the drop. You reply with a fare.', flow: ['Guest enters the destination', 'Picks date, time, vehicle and guests', 'Sends a fare request', 'You send the fare from Requests', 'Guest accepts the fare in My requests'] },
+  rentals: { info: 'Scooters, bikes and cars for hire, priced per day, with what the guest must bring.', flow: ['Guest picks a vehicle', 'Chooses start date, days and how many', 'Chooses delivery to the stay or pickup', 'Books it, it lands in Requests', 'You confirm, guest sees it in My requests'] },
+  assistance: { info: 'Free requests such as housekeeping, towels or maintenance.', flow: ['Guest taps what they need', 'Picks when', 'Sends it, it lands in Requests', 'You mark it done'] },
+  announcement: { info: 'A short notice for every guest, such as pool maintenance or a festival dinner.', flow: ['Guest reads the notice', 'Optionally taps the link'] },
+  feedback: { info: 'A quick rating and comment, best shown after check-out.', flow: ['Guest rates the stay', 'Adds a comment', 'Feedback lands in Requests'] },
+}

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Clock, MapPin, UtensilsCrossed, Soup, ChevronRight, Plus, Minus, Check, Info } from 'lucide-react'
+import { Clock, MapPin, UtensilsCrossed, ChevronRight, Plus, Minus, Check, Info } from 'lucide-react'
 import type { Block, BuffetSession, FoodItem, Portal } from '../types'
 import { cx, fill, inr } from '../lib'
 import { Photo, VegMark, useGuest } from './context'
@@ -104,59 +104,105 @@ export function Menu() {
   )
 }
 
-export function DiningSection({ block }: { block: Block }) {
-  const { portal, mode, open } = useGuest()
-  const { buffet, ordering } = portal.dining
-  const B = buffet.enabled && buffet.sessions.length > 0, O = ordering.enabled
-  const [tab, setTab] = useState<'buffet' | 'menu'>(B ? 'buffet' : 'menu')
-  if (!B && !O) return mode === 'builder'
-    ? <Section block={block}><Head c={block.content} /><div className="g-card p-5 text-center text-[13px] g-mute border-2 border-dashed border-black/10">No dining method is switched on. Turn on Buffet or Food ordering in Dining setup. Guests won’t see this section until then.</div></Section>
-    : null
-  const buffets = <div className="flex flex-col gap-3 @2xl:grid @2xl:grid-cols-2">{buffet.sessions.map(s => <BuffetCard key={s.id} s={s} />)}</div>
-  if (block.layout === 0) return (
-    <Section block={block}>
-      <Head c={block.content} />
-      {B && <><h3 className="text-[12px] uppercase tracking-wider font-semibold g-mute mb-2 flex items-center gap-1.5"><Soup size={14} />Buffet</h3>{buffets}</>}
-      {B && O && <div className="h-px bg-black/10 my-5" />}
-      {O && <><h3 className="text-[12px] uppercase tracking-wider font-semibold g-mute mb-2 flex items-center gap-1.5"><UtensilsCrossed size={14} />Order food</h3><Menu /></>}
-    </Section>
-  )
-  if (block.layout === 1) {
-    const t = B && O ? tab : B ? 'buffet' : 'menu'
-    return (
-      <Section block={block}>
-        <Head c={block.content} />
-        {B && O && (
-          <div className="grid grid-cols-2 p-1 rounded-full bg-black/[.05] mb-4" role="tablist">
-            {([['buffet', 'Buffet', Soup], ['menu', 'Order food', UtensilsCrossed]] as const).map(([k, l, I]) => (
-              <button key={k} role="tab" aria-selected={t === k} onClick={() => setTab(k)} className={cx('h-9 rounded-full text-[13.5px] font-semibold inline-flex items-center justify-center gap-1.5 transition cursor-pointer', t === k ? 'bg-white shadow-sm g-brand' : 'g-mute')}><I size={15} />{l}</button>
-            ))}
-          </div>
-        )}
-        {t === 'buffet' ? buffets : <Menu />}
-      </Section>
-    )
-  }
-  const first = buffet.sessions[0]
-  const card = (k: 'buffet' | 'menu', title: string, sub: string, img: string | undefined, icon: string) => (
-    <button key={k} onClick={() => open({ kind: 'dining', view: k, block })} className="text-left cursor-pointer w-full">
-      <Photo src={img} icon={icon} className="h-44 @2xl:h-56 g-card">
+function Off({ block, text }: { block: Block; text: string }) {
+  const { mode } = useGuest()
+  return mode === 'builder' ? <Section block={block}><Head c={block.content} /><div className="g-card p-5 text-center text-[13px] g-mute border-2 border-dashed border-black/10">{text}</div></Section> : null
+}
+
+function Banner({ img, icon, title, sub, cta, onClick }: { img?: string; icon: string; title: string; sub: string; cta: string; onClick: () => void }) {
+  return (
+    <button onClick={onClick} className="text-left cursor-pointer w-full block">
+      <Photo src={img} icon={icon} className="h-44 @2xl:h-60 g-card">
         <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 p-4 text-white flex items-end gap-3">
-          <div className="flex-1"><b className="g-h text-[21px] block">{title}</b><span className="text-[12.5px] opacity-90">{sub}</span></div>
-          <span className="size-9 rounded-full bg-white/95 grid place-items-center text-[var(--g-brand)]"><ChevronRight size={18} /></span>
+        <div className="absolute inset-x-0 bottom-0 p-4 @2xl:p-6 text-white flex items-end gap-3">
+          <div className="flex-1"><b className="g-h text-[22px] @2xl:text-[28px] block">{title}</b><span className="text-[12.5px] opacity-90">{sub}</span></div>
+          <span className="g-btn sm light shrink-0">{cta}<ChevronRight size={15} /></span>
         </div>
       </Photo>
     </button>
   )
-  const firstFood = ordering.categories.flatMap(c => c.items)[0]
-  return (
+}
+
+/* ---------- Buffet ---------- */
+export function BuffetSection({ block }: { block: Block }) {
+  const { portal, open } = useGuest()
+  const { buffet } = portal.dining
+  const ss = [...buffet.sessions].sort((a, b) => a.start.localeCompare(b.start))
+  if (!buffet.enabled || !ss.length) return <Off block={block} text={!buffet.enabled ? 'Buffet is switched off in Dining setup. Guests won’t see this section.' : 'No buffet sessions yet. Add one in Dining setup.'} />
+  if (block.layout === 0) return (
     <Section block={block}>
       <Head c={block.content} />
-      <div className="flex flex-col gap-3 @2xl:grid @2xl:grid-cols-2">
-        {B && card('buffet', 'Buffet', buffet.sessions.length > 1 ? `${buffet.sessions.length} sessions · from ${hours(first.start, first.end).split(' – ')[0]}` : `${first.name} · ${hours(first.start, first.end)}`, first.images[0], 'soup')}
-        {O && card('menu', 'Order food', `${ordering.inRoom ? 'In-room dining' : 'Pickup'} · ${hours(ordering.open, ordering.close)}`, firstFood?.image, 'utensils')}
+      <div className="flex flex-col gap-3 @2xl:grid @2xl:grid-cols-2">{ss.map(s => <BuffetCard key={s.id} s={s} />)}</div>
+    </Section>
+  )
+  if (block.layout === 1) return (
+    <Section block={block}>
+      <Head c={block.content} />
+      <div className="g-card divide-y divide-black/5">
+        {ss.map(s => { const inc = included(s, portal); return (
+          <div key={s.id} className="flex items-center gap-3 px-4 py-3.5">
+            <div className="w-16 shrink-0 text-center"><b className="text-[15px] block leading-tight">{t12(s.start)}</b><span className="text-[11px] g-mute">to {t12(s.end)}</span></div>
+            <span className="w-px self-stretch bg-black/10" />
+            <div className="flex-1 min-w-0">
+              <b className="text-[14px] block truncate">{s.name}</b>
+              <span className="text-[12px] g-mute block truncate">{dayText(s.days)} · {s.location}</span>
+              {s.mode === 'included' ? <span className={cx('text-[12px] font-semibold', inc ? 'g-brand' : 'g-mute')}>{inc ? 'Included in your stay' : 'Not in your plan'}</span>
+                : <span className="text-[12px] font-semibold">{inr(s.priceAdult)} <span className="font-normal g-mute">/ adult</span></span>}
+            </div>
+            {s.mode === 'paid' && s.reservation && <button className="g-btn sm" onClick={() => open({ kind: 'buffet', session: s })}>Reserve</button>}
+          </div>) })}
       </div>
+    </Section>
+  )
+  const first = ss[0]
+  return (
+    <Section block={block}>
+      <Banner img={ss.find(s => s.images[0])?.images[0]} icon="soup" title={fill(block.content.title, portal) || 'Buffet'} sub={ss.length > 1 ? `${ss.length} sessions · first at ${t12(first.start)}` : `${first.name} · ${hours(first.start, first.end)}`} cta="See timings" onClick={() => open({ kind: 'dining', view: 'buffet', block })} />
+    </Section>
+  )
+}
+
+/* ---------- Food menu ---------- */
+function useAdd(f: FoodItem) {
+  const { cart, setCart, open } = useGuest()
+  const qty = cart.filter(l => l.item.id === f.id).reduce((a, l) => a + l.qty, 0)
+  const add = () => f.addOns.length ? open({ kind: 'food', item: f }) : setCart(c => {
+    const ex = c.find(l => l.key === f.id)
+    return ex ? c.map(l => l.key === f.id ? { ...l, qty: Math.min(f.maxQty, l.qty + 1) } : l) : [...c, { key: f.id, item: f, addOns: [], qty: 1 }]
+  })
+  return { qty, add }
+}
+function DishCard({ f }: { f: FoodItem }) {
+  const { qty, add } = useAdd(f)
+  return (
+    <article className="g-card overflow-hidden w-[168px] shrink-0 @2xl:w-auto flex flex-col">
+      <Photo src={f.image} icon="soup" className="h-28" />
+      <div className="p-3 flex flex-col flex-1">
+        <div className="flex items-start gap-1.5"><span className="mt-[3px]"><VegMark veg={f.veg} /></span><b className="text-[13.5px] leading-snug line-clamp-2">{f.name}</b></div>
+        <div className="flex items-center justify-between mt-auto pt-2"><b className="text-[13.5px]">{inr(f.price)}</b>
+          <button onClick={add} className={cx('h-8 px-3 rounded-lg text-[12.5px] font-bold cursor-pointer', qty ? 'g-bgbrand' : 'g-soft')}>{qty ? `${qty} added` : 'ADD'}</button></div>
+      </div>
+    </article>
+  )
+}
+
+export function MenuSection({ block }: { block: Block }) {
+  const { portal, open } = useGuest()
+  const o = portal.dining.ordering
+  const dishes = o.categories.flatMap(c => c.items).filter(f => f.available)
+  if (!o.enabled) return <Off block={block} text="Food ordering is switched off in Dining setup. Guests won’t see this section." />
+  const full = () => open({ kind: 'dining', view: 'menu', block })
+  if (block.layout === 0) return <Section block={block}><Head c={block.content} /><Menu /></Section>
+  if (block.layout === 1) return (
+    <Section block={block}>
+      <Head c={block.content} action={<button onClick={full} className="text-[13px] font-semibold g-brand inline-flex items-center cursor-pointer whitespace-nowrap">Full menu<ChevronRight size={15} /></button>} />
+      <div className="g-snap flex gap-3 -mx-4 px-4 pb-1 @2xl:mx-0 @2xl:px-0 @2xl:grid @2xl:grid-cols-4">{dishes.slice(0, 8).map(f => <DishCard key={f.id} f={f} />)}</div>
+      <p className="text-[12px] g-mute mt-2.5">{[o.inRoom && 'Delivered to your room', o.pickup && 'or pick up'].filter(Boolean).join(' ')} · {hours(o.open, o.close)}</p>
+    </Section>
+  )
+  return (
+    <Section block={block}>
+      <Banner img={dishes.find(f => f.image)?.image} icon="utensils" title={fill(block.content.title, portal) || o.name} sub={`${o.name} · ${hours(o.open, o.close)}`} cta="Order now" onClick={full} />
     </Section>
   )
 }
