@@ -1,0 +1,199 @@
+import type { LucideIcon } from 'lucide-react'
+import {
+  PanelTop, LayoutGrid, Megaphone, Images, Rows3, CalendarCheck, BookOpen, Building2, UtensilsCrossed, ArrowUpCircle,
+  Mountain, Car, ConciergeBell, BellRing, MessageSquareHeart,
+} from 'lucide-react'
+import type { BlockType, Content, Item } from '../types'
+import { uid, un } from '../lib'
+
+export type Thumb =
+  | 'hero-full' | 'hero-split' | 'hero-compact' | 'grid' | 'hscroll' | 'list' | 'banner' | 'split' | 'strip'
+  | 'carousel' | 'thumbs' | 'booking-row' | 'booking-card' | 'booking-split' | 'accordion' | 'compare'
+  | 'tabs' | 'cards' | 'stack' | 'stars' | 'emoji' | 'form'
+
+export type FieldKind = 'text' | 'textarea' | 'image' | 'cta' | 'align' | 'columns' | 'logo' | 'confirm'
+export interface FieldDef { key: keyof Content; label: string; kind: FieldKind; hint?: string }
+export type ItemField = 'title' | 'desc' | 'price' | 'unit' | 'image' | 'icon' | 'link' | 'tag' | 'available' | 'extra' | 'from' | 'to'
+export interface ItemsCfg { label: string; fields: ItemField[]; add: () => Item; extraLabel?: string; priceLabel?: string }
+
+export interface Def {
+  type: BlockType
+  name: string
+  short: string
+  desc: string
+  icon: LucideIcon
+  category: string
+  multi: boolean
+  layouts: [string, Thumb][]
+  fields: FieldDef[]
+  items?: ItemsCfg
+  /** What a booking from this component is filed as in Requests */
+  kind?: 'Experience' | 'Transport' | 'Room upgrade' | 'Assistance' | 'Service'
+  defaults: () => Content
+}
+
+export const CATEGORIES = [
+  'Layout', 'Hospitality', 'Food & Dining', 'Rooms & Upgrades', 'Experiences', 'Transportation', 'Guest Assistance', 'Engagement',
+]
+
+const T = (key: keyof Content, label: string, kind: FieldKind = 'text', hint?: string): FieldDef => ({ key, label, kind, hint })
+const head = [T('title', 'Section title'), T('subtitle', 'Subtitle')]
+const it = (title: string, o: Partial<Item> = {}): Item => ({ id: uid('i'), title, available: true, ...o })
+
+export const DEFS: Def[] = [
+  {
+    type: 'hero', short: 'Hero', name: 'Hero / Welcome', desc: 'Greet the guest and set the tone', icon: PanelTop, category: 'Layout', multi: false,
+    layouts: [['Immersive', 'hero-full'], ['Split', 'hero-split'], ['Compact', 'hero-compact']],
+    fields: [T('title', 'Heading', 'text', 'Use {guest_name} to greet the guest by name'), T('subtitle', 'Subtitle'), T('description', 'Description', 'textarea'),
+      T('image', 'Cover image', 'image'), T('showLogo', 'Show property logo', 'logo'), T('cta', 'Button', 'cta'), T('align', 'Text alignment', 'align')],
+    defaults: () => ({ title: 'Welcome, {guest_name}', subtitle: 'Palm Retreat · Lonavala', description: 'Slow mornings, misty valleys and everything you need for your stay, in one place.', image: un('1566073771259-6a8506099945'), showLogo: true, cta: 'Explore your stay', ctaAction: 'page:dining', align: 'left' }),
+  },
+  {
+    type: 'quicknav', short: 'Quick nav', name: 'Quick navigation', desc: 'Shortcuts to pages and services', icon: LayoutGrid, category: 'Layout', multi: false,
+    layouts: [['Icon grid', 'grid'], ['Scrolling cards', 'hscroll'], ['Compact list', 'list']],
+    fields: [...head, T('columns', 'Columns', 'columns')],
+    items: { label: 'Shortcuts', fields: ['title', 'icon', 'link'], add: () => it('New shortcut', { icon: 'star', link: '' }) },
+    defaults: () => ({ title: 'Your stay', columns: 3, items: [] }),
+  },
+  {
+    type: 'promo', short: 'Promo banner', name: 'Promotional banner', desc: 'Offers, announcements, featured services', icon: Megaphone, category: 'Layout', multi: true,
+    layouts: [['Image banner', 'banner'], ['Split card', 'split'], ['Text strip', 'strip']],
+    fields: [T('title', 'Headline'), T('subtitle', 'Eyebrow'), T('description', 'Description', 'textarea'), T('image', 'Image', 'image'), T('cta', 'Button', 'cta')],
+    defaults: () => ({ title: 'Couples spa evening', subtitle: '20% off this week', description: 'Two 60-minute aromatherapy massages with herbal tea, in our valley-view spa.', image: un('1544161515-4ab6ce6db874'), cta: 'Book now', ctaAction: 'request' }),
+  },
+  {
+    type: 'gallery', short: 'Gallery', name: 'Image gallery', desc: 'Show off the property', icon: Images, category: 'Layout', multi: true,
+    layouts: [['Grid', 'grid'], ['Carousel', 'carousel'], ['Feature + thumbs', 'thumbs']],
+    fields: head,
+    items: { label: 'Photos', fields: ['image', 'title'], add: () => it('New photo', { image: un('1501785888041-af3ef285b470') }) },
+    defaults: () => ({ title: 'Around the retreat', items: [
+      it('Infinity pool', { image: un('1520250497591-112f2f40a3f4') }), it('Garden suites', { image: un('1582719478250-c89cae4dc85b') }),
+      it('Valley mornings', { image: un('1470770841072-f978cf4d019e') }), it('The deck', { image: un('1571896349842-33c89424de2d') }),
+    ] }),
+  },
+  {
+    type: 'services', short: 'Services', name: 'Service cards', desc: 'Any paid or free service', icon: Rows3, category: 'Layout', multi: true, kind: 'Service',
+    layouts: [['Two-column grid', 'grid'], ['Scrolling cards', 'hscroll'], ['List with thumbnails', 'list']],
+    fields: head,
+    items: { label: 'Services', fields: ['title', 'desc', 'price', 'unit', 'image', 'link', 'available'], add: () => it('New service', { price: 0, unit: '', link: 'request', image: un('1495474472287-4d71bcdd2085') }) },
+    defaults: () => ({ title: 'Make it special', subtitle: 'Little extras for your stay', items: [
+      it('Birthday décor', { desc: 'Balloons, flowers and a cake in your room', price: 2499, image: un('1530103862676-de8c9debad1d'), link: 'request' }),
+      it('Early check-in', { desc: 'Room ready from 10 AM', price: 1200, image: un('1590490360182-c33d57733427'), link: 'request' }),
+      it('Late checkout', { desc: 'Keep your room until 3 PM', price: 1500, image: un('1611892440504-42a792e24d32'), link: 'request' }),
+      it('Laundry', { desc: 'Same-day wash and fold', price: 60, unit: 'per item', image: un('1545173168-9f1947eebb7f'), link: 'request' }),
+    ] }),
+  },
+  {
+    type: 'booking', short: 'Booking', name: 'Room & booking summary', desc: 'Guest, room, dates and status', icon: CalendarCheck, category: 'Hospitality', multi: false,
+    layouts: [['Compact row', 'booking-row'], ['Detailed card', 'booking-card'], ['Dates + room', 'booking-split']],
+    fields: [T('title', 'Section title')],
+    defaults: () => ({ title: 'Your booking' }),
+  },
+  {
+    type: 'directory', short: 'Directory', name: 'Property directory', desc: 'Wi-Fi, rules, policies, contacts', icon: BookOpen, category: 'Hospitality', multi: false,
+    layouts: [['Icon grid', 'grid'], ['Accordion', 'accordion'], ['Information list', 'list']],
+    fields: head,
+    items: { label: 'Entries', fields: ['title', 'icon', 'desc'], add: () => it('New entry', { icon: 'info', desc: '' }) },
+    defaults: () => ({ title: 'Good to know', items: [
+      it('Wi-Fi', { icon: 'wifi', desc: 'Network: PalmRetreat_Guest\nPassword: misty-valley-24' }),
+      it('Check-in & out', { icon: 'clock', desc: 'Check-in from 2 PM. Check-out by 11 AM. Ask us about early or late timings.' }),
+      it('House rules', { icon: 'shield', desc: 'Quiet hours 10 PM to 7 AM. No smoking indoors. Pets welcome on request.' }),
+      it('Parking', { icon: 'parking', desc: 'Free covered parking next to reception. Valet on request.' }),
+      it('Emergency', { icon: 'phone', desc: 'Reception (24×7): +91 98200 11223\nNearest hospital: Sanjeevani Hospital, 4 km' }),
+      it('Facilities', { icon: 'building', desc: 'Pool 7 AM–8 PM, gym 6 AM–10 PM, spa 10 AM–8 PM, restaurant 7 AM–11 PM.' }),
+    ] }),
+  },
+  {
+    type: 'facilities', short: 'Facilities', name: 'Facility directory', desc: 'Pool, gym, spa and more', icon: Building2, category: 'Hospitality', multi: false,
+    layouts: [['Image grid', 'grid'], ['Scrolling cards', 'hscroll'], ['Detailed list', 'list']],
+    fields: head,
+    items: { label: 'Facilities', fields: ['title', 'desc', 'image', 'extra'], extraLabel: 'Timings', add: () => it('New facility', { desc: '', extra: '', image: un('1576013551627-0cc20b96c2a7') }) },
+    defaults: () => ({ title: 'Facilities', subtitle: 'Open to all in-house guests', items: [
+      it('Infinity pool', { desc: 'Heated pool overlooking the valley', extra: '7 AM – 8 PM', image: un('1520250497591-112f2f40a3f4') }),
+      it('Fitness studio', { desc: 'Cardio, free weights and yoga mats', extra: '6 AM – 10 PM', image: un('1534438327276-14e5300c3a48') }),
+      it('Sahyadri Spa', { desc: 'Ayurvedic and aromatherapy treatments', extra: '10 AM – 8 PM', image: un('1540555700478-4be289fbecef') }),
+      it('Games room', { desc: 'Table tennis, carrom, board games', extra: '9 AM – 11 PM', image: un('1611195974226-a6a9be9dd763') }),
+    ] }),
+  },
+  {
+    type: 'dining', short: 'Dining', name: 'Food & dining', desc: 'Buffet, food ordering, or both', icon: UtensilsCrossed, category: 'Food & Dining', multi: false,
+    layouts: [['Split view', 'stack'], ['Tabs', 'tabs'], ['Cards', 'cards']],
+    fields: head,
+    defaults: () => ({ title: 'Food & dining', subtitle: 'Eat in, dine out, or both' }),
+  },
+  {
+    type: 'upgrade', short: 'Upgrade', name: 'Room upgrade', desc: 'Sell better rooms before arrival', icon: ArrowUpCircle, category: 'Rooms & Upgrades', multi: false, kind: 'Room upgrade',
+    layouts: [['Premium cards', 'cards'], ['Side-by-side', 'compare'], ['Offer banner', 'strip']],
+    fields: [...head, T('currentRoom', 'Guest’s current room category'), T('confirm', 'Confirmation', 'confirm')],
+    items: { label: 'Upgrade options', fields: ['title', 'desc', 'price', 'image', 'extra', 'available'], priceLabel: 'Extra per night (₹)', extraLabel: 'Highlights (comma separated)',
+      add: () => it('New room', { price: 2000, image: un('1618773928121-c32242e63f39'), extra: '' }) },
+    defaults: () => ({ title: 'Upgrade your stay', subtitle: 'Limited rooms available for your dates', currentRoom: 'Garden Room', confirm: 'host', items: [
+      it('Valley View Suite', { desc: 'Private balcony facing the Sahyadris', price: 2500, image: un('1578683010236-d716f9a3f461'), extra: '480 sq ft, Balcony, Bathtub, King bed' }),
+      it('Pool Villa', { desc: 'Your own plunge pool and sundeck', price: 6500, image: un('1584132967334-10e028bd69f7'), extra: '900 sq ft, Plunge pool, Outdoor shower, Butler' }),
+    ] }),
+  },
+  {
+    type: 'experiences', short: 'Experiences', name: 'Experiences', desc: 'Spa, yoga, treks, bonfires', icon: Mountain, category: 'Experiences', multi: false, kind: 'Experience',
+    layouts: [['Image grid', 'grid'], ['Carousel', 'carousel'], ['Detailed list', 'list']],
+    fields: head,
+    items: { label: 'Experiences', fields: ['title', 'desc', 'price', 'unit', 'image', 'tag', 'available'], add: () => it('New experience', { price: 0, unit: 'per person', image: un('1501785888041-af3ef285b470') }) },
+    defaults: () => ({ title: 'Experiences', subtitle: 'Book in a tap, pay at checkout', items: [
+      it('Sunrise yoga', { desc: 'Guided session on the valley deck, mats provided', price: 0, unit: 'complimentary', image: un('1506126613408-eca07ce68773'), tag: 'Daily 6:30 AM' }),
+      it('Tiger Point trek', { desc: '3-hour guided trek with breakfast on the ridge', price: 1200, unit: 'per person', image: un('1551632811-561732d1e306'), tag: '3 hrs' }),
+      it('Bonfire & BBQ', { desc: 'Live grill, music and stargazing by the lawn', price: 1800, unit: 'per couple', image: un('1475483768296-6163e08872a1'), tag: 'From 7 PM' }),
+      it('Aromatherapy massage', { desc: '60 minutes of full-body relaxation', price: 2800, unit: 'per person', image: un('1544161515-4ab6ce6db874'), tag: '60 min' }),
+    ] }),
+  },
+  {
+    type: 'transport', short: 'Transport', name: 'Transportation', desc: 'Transfers, guest trips, scooter, bike and car rental', icon: Car, category: 'Transportation', multi: false, kind: 'Transport',
+    layouts: [['Stacked sections', 'cards'], ['Tabs', 'tabs'], ['Compact list', 'list']],
+    fields: head,
+    items: { label: 'Routes', fields: ['title', 'from', 'to', 'desc', 'price', 'unit', 'icon', 'image', 'available'], add: () => it('New transfer', { from: 'Railway station', to: '{property}', icon: 'cab', price: 0, unit: 'one way', desc: 'Sedan · up to 4 guests' }) },
+    defaults: () => ({ title: 'Getting around', subtitle: 'Trusted local drivers, billed to your room',
+      routesOn: true, routesTitle: 'Airport & station transfers',
+      items: [
+        it('Pune airport pickup', { from: 'Pune Airport (PNQ)', to: '{property}', desc: 'Sedan · up to 4 guests · 1.5 hrs', price: 3200, unit: 'one way', icon: 'plane', image: un('1436491865332-7a61a109cc05') }),
+        it('Lonavala station pickup', { from: 'Lonavala Railway Station', to: '{property}', desc: 'Hatchback · up to 3 guests · 15 min', price: 450, unit: 'one way', icon: 'train', image: un('1474487548417-781cb71495f3') }),
+        it('Mumbai airport pickup', { from: 'Mumbai Airport (BOM)', to: '{property}', desc: 'SUV · up to 6 guests · 2.5 hrs', price: 5500, unit: 'one way', icon: 'plane', image: un('1503376780353-7e6692767b70') }),
+      ],
+      trip: { enabled: true, title: 'Plan your own trip', desc: 'Tell us where you want to go. We send the fare on WhatsApp.', vehicles: ['Hatchback', 'Sedan', 'SUV'], fare: 800 },
+      rentalsOn: true, rentalsTitle: 'Rentals',
+      rentals: [
+        it('Scooter', { desc: 'Activa 125 with two helmets', price: 600, unit: 'per day', icon: 'scooter', image: un('1558981806-ec527fa84c39'), extra: 'Two-wheeler driving licence' }),
+        it('Motorbike', { desc: 'Royal Enfield Classic 350', price: 1400, unit: 'per day', icon: 'motorbike', image: un('1558981403-c5f9899a28bc'), extra: 'Two-wheeler driving licence' }),
+        it('Self-drive car', { desc: 'Maruti Swift, manual, 5 seats', price: 2800, unit: 'per day', icon: 'car', image: un('1449965408869-eaa3f722e40d'), extra: 'Car driving licence and ₹5,000 deposit' }),
+      ],
+    }),
+  },
+  {
+    type: 'assistance', short: 'Assistance', name: 'Guest assistance', desc: 'Housekeeping, towels, maintenance', icon: ConciergeBell, category: 'Guest Assistance', multi: false, kind: 'Assistance',
+    layouts: [['Icon grid', 'grid'], ['Request cards', 'cards'], ['Compact list', 'list']],
+    fields: head,
+    items: { label: 'Requests', fields: ['title', 'desc', 'icon', 'available'], add: () => it('New request', { icon: 'concierge', desc: '' }) },
+    defaults: () => ({ title: 'Need anything?', subtitle: 'We usually respond within 10 minutes', items: [
+      it('Housekeeping', { icon: 'sparkles', desc: 'Room cleaning at a time you choose' }),
+      it('Extra towels', { icon: 'towel', desc: 'Bath and pool towels' }),
+      it('Drinking water', { icon: 'water', desc: 'Two 1-litre glass bottles' }),
+      it('Maintenance', { icon: 'wrench', desc: 'AC, lights, plumbing or TV' }),
+      it('Luggage help', { icon: 'luggage', desc: 'Porter to or from your room' }),
+      it('Call reception', { icon: 'concierge', desc: 'Talk to the front desk' }),
+    ] }),
+  },
+  {
+    type: 'announcement', short: 'Announcement', name: 'Announcement bar', desc: 'Short notice for every guest', icon: BellRing, category: 'Engagement', multi: true,
+    layouts: [['Full-width colour', 'banner'], ['Compact strip', 'strip'], ['With image', 'split']],
+    fields: [T('title', 'Message'), T('description', 'Details', 'textarea'), T('image', 'Image', 'image'), T('cta', 'Link', 'cta')],
+    defaults: () => ({ title: 'Pool closed for cleaning on Thursday, 10 AM–1 PM', description: 'The spa jacuzzi stays open for in-house guests.', image: un('1576013551627-0cc20b96c2a7'), cta: '', ctaAction: 'none' }),
+  },
+  {
+    type: 'feedback', short: 'Feedback', name: 'Feedback', desc: 'Ratings and comments', icon: MessageSquareHeart, category: 'Engagement', multi: false,
+    layouts: [['Star rating', 'stars'], ['Emoji rating', 'emoji'], ['Feedback form', 'form']],
+    fields: [T('title', 'Section title'), T('question', 'Question'), T('cta', 'Button label')],
+    defaults: () => ({ title: 'How is your stay?', question: 'Tell us how we’re doing. Every note reaches the manager.', cta: 'Send feedback' }),
+  },
+]
+
+export const DEF = Object.fromEntries(DEFS.map(d => [d.type, d])) as Record<BlockType, Def>
+
+export const RENTALS_CFG: ItemsCfg = { label: 'Vehicles', fields: ['title', 'desc', 'price', 'unit', 'icon', 'image', 'extra', 'available'], extraLabel: 'What the guest needs', priceLabel: 'Price per day (₹)',
+  add: () => it('New vehicle', { icon: 'scooter', price: 0, unit: 'per day', desc: '' }) }
