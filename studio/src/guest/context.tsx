@@ -12,6 +12,9 @@ export type Sheet =
   | { kind: 'dining'; view: 'buffet' | 'menu'; block: Block }
   | { kind: 'upgrades'; block: Block }
   | { kind: 'more' }
+  | { kind: 'route'; item: Item; block: Block }
+  | { kind: 'trip'; block: Block }
+  | { kind: 'rental'; item: Item; block: Block }
 
 export interface CartLine { key: string; item: FoodItem; addOns: string[]; qty: number }
 

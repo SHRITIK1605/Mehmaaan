@@ -22,6 +22,9 @@ export interface Item {
   tag?: string
   available?: boolean
   extra?: string
+  /** Transport routes: start and end point. {property} stands for the stay. */
+  from?: string
+  to?: string
 }
 
 export interface Content {
@@ -39,7 +42,17 @@ export interface Content {
   confirm?: 'instant' | 'host'
   currentRoom?: string
   question?: string
+  /** Transportation: fixed routes live in items, rentals here. */
+  routesOn?: boolean
+  routesTitle?: string
+  rentalsOn?: boolean
+  rentalsTitle?: string
+  rentals?: Item[]
+  trip?: TripSettings
 }
+
+/** Guest-entered A to B trip (quote on request). */
+export interface TripSettings { enabled: boolean; title: string; desc: string; vehicles: string[]; fare: number }
 
 export interface Visibility { hidden: boolean; timing: Timing; condition: Condition }
 

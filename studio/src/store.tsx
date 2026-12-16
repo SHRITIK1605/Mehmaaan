@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import type { AppState, Portal } from './types'
 import { seed } from './data/seed'
 import { clone } from './lib'
+import { DEF } from './data/registry'
 
 const KEY = 'mehmaaan-studio-v1'
 
@@ -10,7 +11,12 @@ function load(): AppState {
     const raw = localStorage.getItem(KEY)
     if (raw) {
       const s = JSON.parse(raw) as AppState
-      if (s.portals?.length) return s
+      if (s.portals?.length) {
+        // Older saves had one flat transport list: move them to the three-part layout.
+        for (const p of s.portals) for (const pg of p.pages) for (const b of pg.blocks)
+          if (b.type === 'transport' && !b.content.trip) b.content = { ...DEF.transport.defaults(), title: b.content.title, subtitle: b.content.subtitle }
+        return s
+      }
     }
   } catch { /* storage blocked */ }
   return seed()

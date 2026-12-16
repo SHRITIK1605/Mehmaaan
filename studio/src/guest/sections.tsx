@@ -10,6 +10,7 @@ import { iconFor } from '../data/icons'
 import { DEF } from '../data/registry'
 import { Logo, Photo, useGuest } from './context'
 import { DiningSection } from './dining'
+import { Transport } from './transport'
 
 type P = { block: Block }
 
@@ -509,51 +510,6 @@ function Upgrade({ block }: P) {
         </div>
         <ChevronRight size={18} className="mr-3 g-mute" />
       </button>
-    </Section>
-  )
-}
-
-/* ---------------- Transportation ---------------- */
-function Transport({ block }: P) {
-  const { act } = useGuest()
-  const items = avail(block)
-  const go = (i: Item) => act('request', block, i)
-  return (
-    <Section block={block}>
-      <Head c={block.content} />
-      {block.layout === 0 && (
-        <div className="flex flex-col gap-3 @2xl:grid @2xl:grid-cols-2">
-          {items.map(i => { const I = iconFor(i.icon); return (
-            <article key={i.id} className="g-card overflow-hidden grid grid-cols-[40%_1fr]">
-              <Photo src={i.image} icon={i.icon} className="min-h-[136px]" />
-              <div className="p-3.5 flex flex-col">
-                <span className="g-chip g-soft !h-5 text-[10.5px] self-start"><I size={11} />{i.unit}</span>
-                <b className="text-[14.5px] mt-1.5 leading-snug">{i.title}</b>
-                <span className="text-[12px] g-mute">{i.desc}</span>
-                <div className="flex items-center justify-between mt-auto pt-2"><b className="text-[14px]">{inr(i.price || 0)}</b><button className="g-btn sm" onClick={() => go(i)}>Book</button></div>
-              </div>
-            </article>) })}
-        </div>
-      )}
-      {block.layout === 1 && (
-        <div className="grid grid-cols-2 @2xl:grid-cols-4 gap-2.5">
-          {items.map(i => { const I = iconFor(i.icon); return (
-            <button key={i.id} onClick={() => go(i)} className="g-card p-4 text-left flex flex-col gap-3 cursor-pointer hover:-translate-y-0.5 transition">
-              <span className="g-bgbrand size-11 rounded-2xl grid place-items-center"><I size={21} /></span>
-              <div><b className="text-[14px] block leading-snug">{i.title}</b><span className="text-[12px] g-mute">from {inr(i.price || 0)}</span></div>
-            </button>) })}
-        </div>
-      )}
-      {block.layout === 2 && (
-        <div className="g-card divide-y divide-black/5">
-          {items.map(i => { const I = iconFor(i.icon); return (
-            <div key={i.id} className="flex items-center gap-3 px-4 py-3.5">
-              <span className="g-soft size-10 rounded-full grid place-items-center shrink-0"><I size={18} /></span>
-              <div className="flex-1"><b className="text-[14px] block">{i.title}</b><span className="text-[12px] g-mute">{i.desc}</span><span className="text-[12.5px] font-semibold block mt-0.5">{inr(i.price || 0)} <span className="font-normal g-mute">{i.unit}</span></span></div>
-              <button className="g-btn sm ghost" onClick={() => go(i)}>Book</button>
-            </div>) })}
-        </div>
-      )}
     </Section>
   )
 }

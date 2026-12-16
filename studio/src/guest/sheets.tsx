@@ -7,8 +7,9 @@ import { DEF } from '../data/registry'
 import { iconFor } from '../data/icons'
 import { Photo, VegMark, useGuest, type Sheet } from './context'
 import { BuffetCard, Menu, dayText, hours } from './dining'
+import { RentalSheet, RouteSheet, TripSheet } from './transport'
 
-function Frame({ title, onClose, children, footer }: { title?: string; onClose: () => void; children: ReactNode; footer?: ReactNode }) {
+export function Frame({ title, onClose, children, footer }: { title?: string; onClose: () => void; children: ReactNode; footer?: ReactNode }) {
   const { desktop } = useGuest()
   return (
     <div className={cx('absolute inset-0 z-30 bg-black/40 flex anim-fade', desktop ? 'items-center justify-center p-6' : 'items-end')} onMouseDown={e => e.target === e.currentTarget && onClose()}>
@@ -25,7 +26,7 @@ function Frame({ title, onClose, children, footer }: { title?: string; onClose: 
   )
 }
 
-function Stepper({ value, set, min = 1, max = 20, label }: { value: number; set: (n: number) => void; min?: number; max?: number; label: string }) {
+export function Stepper({ value, set, min = 1, max = 20, label }: { value: number; set: (n: number) => void; min?: number; max?: number; label: string }) {
   return (
     <div className="flex items-center justify-between py-2">
       <span className="text-[14px]">{label}</span>
@@ -38,11 +39,11 @@ function Stepper({ value, set, min = 1, max = 20, label }: { value: number; set:
   )
 }
 
-function Chips<T extends string>({ value, set, opts }: { value: T; set: (v: T) => void; opts: [T, string][] }) {
+export function Chips<T extends string>({ value, set, opts }: { value: T; set: (v: T) => void; opts: [T, string][] }) {
   return <div className="flex flex-wrap gap-1.5">{opts.map(([v, l]) => <button key={v} onClick={() => set(v)} className={cx('g-chip h-8 px-3 cursor-pointer', value === v ? 'g-bgbrand' : 'bg-white border border-black/10')}>{l}</button>)}</div>
 }
 
-function Done({ title, text, onClose }: { title: string; text: string; onClose: () => void }) {
+export function Done({ title, text, onClose }: { title: string; text: string; onClose: () => void }) {
   return (
     <Frame onClose={onClose}>
       <div className="text-center py-6">
@@ -55,7 +56,7 @@ function Done({ title, text, onClose }: { title: string; text: string; onClose: 
   )
 }
 
-function useSubmit() {
+export function useSubmit() {
   const { portal, mode } = useGuest()
   const { set } = useStore()
   return (r: Pick<GuestRequest, 'kind' | 'title' | 'detail' | 'amount'>) => {
@@ -65,7 +66,7 @@ function useSubmit() {
 }
 
 const SLOTS = ['07:00', '09:00', '11:00', '14:00', '16:00', '18:00', '20:00']
-const t12 = (t: string) => { const [h] = t.split(':').map(Number); return `${((h + 11) % 12) + 1} ${h < 12 ? 'AM' : 'PM'}` }
+export const t12 = (t: string) => { const [h] = t.split(':').map(Number); return `${((h + 11) % 12) + 1} ${h < 12 ? 'AM' : 'PM'}` }
 
 function RequestSheet({ item, blockType, confirm, onClose }: { item: Item; blockType: string; confirm?: string; onClose: () => void }) {
   const { portal } = useGuest()
@@ -221,6 +222,9 @@ export function SheetHost() {
   const s: Sheet = sheet
   switch (s.kind) {
     case 'request': return <RequestSheet item={s.item} blockType={s.block.type} confirm={s.block.content.confirm} onClose={close} />
+    case 'route': return <RouteSheet item={s.item} onClose={close} />
+    case 'trip': return <TripSheet block={s.block} onClose={close} />
+    case 'rental': return <RentalSheet item={s.item} onClose={close} />
     case 'buffet': return <BuffetSheet s={s.session} onClose={close} />
     case 'food': return <FoodSheet f={s.item} onClose={close} />
     case 'cart': return <CartSheet onClose={close} />

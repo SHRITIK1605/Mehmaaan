@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ChevronDown, ChevronUp, Copy, Plus, Trash2, GripVertical } from 'lucide-react'
 import type { Block, Item } from '../types'
-import type { Def } from '../data/registry'
+import type { Def, ItemsCfg } from '../data/registry'
 import { ICON_KEYS, iconFor } from '../data/icons'
 import { cx, inr, uid } from '../lib'
 import { useStore } from '../store'
@@ -24,19 +24,21 @@ export function LinkSelect({ value, onChange, allowRequest = true }: { value?: s
   return <Select value={value || 'none'} onChange={onChange} options={opts} />
 }
 
-export function ItemsEditor({ block, def, onChange }: { block: Block; def: Def; onChange: (fn: (b: Block) => void) => void }) {
-  const cfg = def.items!
-  const items = block.content.items || []
+export function ItemsEditor({ block, def, onChange, cfg: own, listKey = 'items', hideHeader }: { block: Block; def: Def; onChange: (fn: (b: Block) => void) => void; cfg?: ItemsCfg; listKey?: 'items' | 'rentals'; hideHeader?: boolean }) {
+  const cfg = own || def.items!
+  const { portal } = useStore()
+  const L = (b: Block) => (b.content[listKey] ||= [])
+  const items = block.content[listKey] || []
   const [open, setOpen] = useState<string | null>(null)
   const has = (f: string) => cfg.fields.includes(f as never)
-  const upd = (id: string, fn: (i: Item) => void) => onChange(b => { const it = b.content.items!.find(x => x.id === id); if (it) fn(it) })
-  const move = (i: number, d: number) => onChange(b => { const a = b.content.items!; const j = i + d; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]] })
+  const upd = (id: string, fn: (i: Item) => void) => onChange(b => { const it = L(b).find(x => x.id === id); if (it) fn(it) })
+  const move = (i: number, d: number) => onChange(b => { const a = L(b); const j = i + d; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]] })
 
   return (
     <div>
       <div className="flex items-center justify-between mb-2">
-        <span className="text-[12.5px] font-medium text-ink/80">{cfg.label} <span className="text-mute">· {items.length}</span></span>
-        <Button size="sm" variant="soft" icon={<Plus size={14} />} onClick={() => { const n = cfg.add(); onChange(b => { (b.content.items ||= []).push(n) }); setOpen(n.id) }}>Add</Button>
+        <span className="text-[12.5px] font-medium text-ink/80">{hideHeader ? '' : cfg.label} <span className="text-mute">{hideHeader ? items.length + ' ' + cfg.label.toLowerCase() : '· ' + items.length}</span></span>
+        <Button size="sm" variant="soft" icon={<Plus size={14} />} onClick={() => { const n = cfg.add(); onChange(b => { L(b).push(n) }); setOpen(n.id) }}>Add</Button>
       </div>
       {!items.length && <p className="text-[13px] text-mute rounded-xl border border-dashed border-line p-4 text-center">No {cfg.label.toLowerCase()} yet.</p>}
       <div className="space-y-1.5">
@@ -50,7 +52,7 @@ export function ItemsEditor({ block, def, onChange }: { block: Block; def: Def; 
                   : <span className="size-8 rounded-md bg-forest-50 text-forest grid place-items-center shrink-0"><I size={15} /></span>}
                 <button type="button" onClick={() => setOpen(on ? null : it.id)} className="flex-1 text-left min-w-0 cursor-pointer">
                   <span className={cx('block text-[13px] font-medium truncate', it.available === false && 'text-mute line-through')}>{it.title || 'Untitled'}</span>
-                  {has('price') && <span className="block text-[11.5px] text-mute">{it.price ? inr(it.price) + (it.unit ? ' ' + it.unit : '') : it.unit || 'Free'}</span>}
+                  {has('from') ? <span className="block text-[11.5px] text-mute truncate">{(it.from || 'A').replace('{property}', portal.name)} → {(it.to || 'B').replace('{property}', portal.name)} · {inr(it.price || 0)}</span> : has('price') && <span className="block text-[11.5px] text-mute">{it.price ? inr(it.price) + (it.unit ? ' ' + it.unit : '') : it.unit || 'Free'}</span>}
                 </button>
                 {has('available') && <Toggle size="sm" on={it.available !== false} onChange={v => upd(it.id, x => { x.available = v })} label={'Available: ' + it.title} />}
                 <IconBtn label={on ? 'Collapse' : 'Edit'} onClick={() => setOpen(on ? null : it.id)}><ChevronDown size={15} className={cx('transition', on && 'rotate-180')} /></IconBtn>
@@ -58,6 +60,11 @@ export function ItemsEditor({ block, def, onChange }: { block: Block; def: Def; 
               {on && (
                 <div className="px-3 pb-3 pt-1 space-y-3 border-t border-line">
                   {has('title') && <Field label={block.type === 'gallery' ? 'Caption' : 'Name'} error={bad ? 'Add a name so guests know what this is' : undefined}><Input value={it.title} onChange={e => upd(it.id, x => { x.title = e.target.value })} /></Field>}
+                  {has('from') && <div className="grid grid-cols-2 gap-2">
+                    <Field label="From (A)"><Input value={it.from || ''} placeholder="Pune Airport" onChange={e => upd(it.id, x => { x.from = e.target.value })} /></Field>
+                    <Field label="To (B)"><Input value={it.to || ''} placeholder="{property}" onChange={e => upd(it.id, x => { x.to = e.target.value })} /></Field>
+                    <p className="col-span-2 -mt-1 text-xs text-mute">{'{property}'} stands for your stay. Guests can book either direction or both ways.</p>
+                  </div>}
                   {has('desc') && <Field label="Description"><Textarea rows={2} value={it.desc || ''} onChange={e => upd(it.id, x => { x.desc = e.target.value })} /></Field>}
                   {has('price') && (
                     <div className="grid grid-cols-2 gap-2">
@@ -73,9 +80,9 @@ export function ItemsEditor({ block, def, onChange }: { block: Block; def: Def; 
                   <div className="flex items-center gap-1 pt-1">
                     <IconBtn label="Move up" disabled={i === 0} onClick={() => move(i, -1)}><ChevronUp size={15} /></IconBtn>
                     <IconBtn label="Move down" disabled={i === items.length - 1} onClick={() => move(i, 1)}><ChevronDown size={15} /></IconBtn>
-                    <IconBtn label="Duplicate" onClick={() => onChange(b => { b.content.items!.splice(i + 1, 0, { ...it, id: uid('i'), title: it.title + ' copy' }) })}><Copy size={14} /></IconBtn>
+                    <IconBtn label="Duplicate" onClick={() => onChange(b => { L(b).splice(i + 1, 0, { ...it, id: uid('i'), title: it.title + ' copy' }) })}><Copy size={14} /></IconBtn>
                     <span className="flex-1" />
-                    <Button size="sm" variant="quiet" className="!text-red-700" icon={<Trash2 size={14} />} onClick={() => onChange(b => { b.content.items = b.content.items!.filter(x => x.id !== it.id) })}>Remove</Button>
+                    <Button size="sm" variant="quiet" className="!text-red-700" icon={<Trash2 size={14} />} onClick={() => onChange(b => { b.content[listKey] = L(b).filter(x => x.id !== it.id) })}>Remove</Button>
                   </div>
                 </div>
               )}

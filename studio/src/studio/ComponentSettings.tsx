@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { X, Soup, UtensilsCrossed, ArrowRight, Info, Layers, Eye, EyeOff, Navigation } from 'lucide-react'
+import { X, Soup, UtensilsCrossed, ArrowRight, Info, Layers, Eye, EyeOff, Navigation, Route, KeyRound, ChevronDown } from 'lucide-react'
 import type { Block, Page } from '../types'
-import { DEF, type FieldDef } from '../data/registry'
+import { DEF, RENTALS_CFG, type Def, type FieldDef } from '../data/registry'
 import { iconFor } from '../data/icons'
 import { cx, ruleLabel, shows } from '../lib'
 import { useStore } from '../store'
@@ -52,6 +52,47 @@ function DiningLink({ goDining }: { goDining: () => void }) {
       </div>
       <p className="text-xs text-mute">The guest view adapts on its own: one method shows on its own, both show side by side.</p>
       <Button variant="ghost" className="w-full" onClick={goDining}>Open dining setup<ArrowRight size={15} /></Button>
+    </div>
+  )
+}
+
+type PartKey = 'routes' | 'trip' | 'rentals'
+function Part({ k, I, name, sub, on, set, open, setOpen, children }: { k: PartKey; I: typeof Route; name: string; sub: string; on: boolean; set: (v: boolean) => void; open: PartKey | null; setOpen: (k: PartKey | null) => void; children: React.ReactNode }) {
+  return (
+    <div className={cx('rounded-xl border bg-white', open === k ? 'border-sage shadow-sm' : 'border-line')}>
+      <div className="flex items-center gap-2.5 px-3 py-2.5">
+        <span className={cx('size-8 rounded-lg grid place-items-center shrink-0', on ? 'bg-forest-50 text-forest' : 'bg-[#f1f0ea] text-mute')}><I size={16} /></span>
+        <button type="button" onClick={() => setOpen(open === k ? null : k)} className="flex-1 text-left min-w-0 cursor-pointer"><b className="text-[13px] block">{name}</b><span className="text-[11.5px] text-mute block truncate">{sub}</span></button>
+        <Toggle size="sm" on={on} onChange={set} label={name} />
+        <button type="button" aria-label={open === k ? 'Collapse' : 'Edit'} onClick={() => setOpen(open === k ? null : k)} className="size-7 grid place-items-center rounded-md text-mute hover:bg-black/5 cursor-pointer"><ChevronDown size={15} className={cx('transition', open === k && 'rotate-180')} /></button>
+      </div>
+      {open === k && <div className={cx('px-3 pb-3 pt-2 border-t border-line space-y-3', !on && 'opacity-60')}>{children}</div>}
+    </div>
+  )
+}
+
+function TransportSettings({ block, def, onChange }: { block: Block; def: Def; onChange: (fn: (b: Block) => void) => void }) {
+  const c = block.content
+  const [open, setOpen] = useState<'routes' | 'trip' | 'rentals' | null>('routes')
+  const trip = c.trip || { enabled: false, title: 'Plan your own trip', desc: '', vehicles: [], fare: 0 }
+  const setTrip = (fn: (t: NonNullable<typeof c.trip>) => void) => onChange(b => { b.content.trip ||= { ...trip }; fn(b.content.trip) })
+  return (
+    <div className="space-y-2.5">
+      <span className="block text-[12.5px] font-medium text-ink/80">Transport options</span>
+      <Part open={open} setOpen={setOpen} k="routes" I={Route} name="Fixed routes" sub={`${(c.items || []).length} routes you price, e.g. airport to stay`} on={c.routesOn !== false} set={v => onChange(b => { b.content.routesOn = v })}>
+        <Field label="Heading"><Input value={c.routesTitle || ''} onChange={e => onChange(b => { b.content.routesTitle = e.target.value })} /></Field>
+        <ItemsEditor block={block} def={def} onChange={onChange} hideHeader />
+      </Part>
+      <Part open={open} setOpen={setOpen} k="trip" I={Navigation} name="Guest's own trip" sub="Guest types A to B, your stay is filled in" on={trip.enabled} set={v => setTrip(t => { t.enabled = v })}>
+        <Field label="Heading"><Input value={trip.title} onChange={e => setTrip(t => { t.title = e.target.value })} /></Field>
+        <Field label="Short note"><Textarea rows={2} value={trip.desc} onChange={e => setTrip(t => { t.desc = e.target.value })} /></Field>
+        <Field label="Vehicles to choose from" hint="Separate with commas"><Input value={trip.vehicles.join(', ')} onChange={e => setTrip(t => { t.vehicles = e.target.value.split(',').map(x => x.trimStart()).filter((x, i, a) => x || i === a.length - 1) })} onBlur={() => setTrip(t => { t.vehicles = t.vehicles.map(x => x.trim()).filter(Boolean) })} /></Field>
+        <Field label="Fares from (₹)" hint="Shown as a guide. Use 0 to hide. You send the exact fare."><Input type="number" min={0} value={trip.fare} onChange={e => setTrip(t => { t.fare = Math.max(0, +e.target.value) })} /></Field>
+      </Part>
+      <Part open={open} setOpen={setOpen} k="rentals" I={KeyRound} name="Rentals" sub={`${(c.rentals || []).length} vehicles: scooter, bike, car`} on={c.rentalsOn !== false} set={v => onChange(b => { b.content.rentalsOn = v })}>
+        <Field label="Heading"><Input value={c.rentalsTitle || ''} onChange={e => onChange(b => { b.content.rentalsTitle = e.target.value })} /></Field>
+        <ItemsEditor block={block} def={def} onChange={onChange} cfg={RENTALS_CFG} listKey="rentals" hideHeader />
+      </Part>
     </div>
   )
 }
@@ -129,7 +170,8 @@ export function ComponentSettings({ page, blockId, select, goDining }: { page: P
           {def.fields.map(f => <FieldInput key={String(f.key) + f.kind} f={f} block={block} onChange={change} />)}
           {block.type === 'dining' && <DiningLink goDining={goDining} />}
           {block.type === 'booking' && <BookingSample />}
-          {def.items && <ItemsEditor block={block} def={def} onChange={change} />}
+          {block.type === 'transport' && <TransportSettings block={block} def={def} onChange={change} />}
+          {def.items && block.type !== 'transport' && <ItemsEditor block={block} def={def} onChange={change} />}
         </>}
         {tab === 'style' && <>
           <ColorField label="Background colour" allowDefault value={block.design.bg} onChange={v => change(b => { b.design.bg = v })} swatches={['#FFFFFF', t.bg, t.brand, t.secondary]} />
