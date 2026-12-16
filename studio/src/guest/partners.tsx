@@ -101,27 +101,27 @@ export function PartnerSheet({ item: i, block, list = [], locked, onClose }: { i
   const n = list.findIndex(x => x.id === i.id), prev = n > 0 ? list[n - 1] : null, next = n >= 0 && n < list.length - 1 ? list[n + 1] : null
   const total = (i.price || 0) * qty
   const canBook = i.link === 'request' && !locked
-  if (step === 'done') return <Done onClose={onClose} title="Request sent" text={`${portal.name} will book ${i.title} for you and confirm on WhatsApp.${i.code ? ` Your offer code ${i.code} is applied.` : ''}`} />
+  if (step === 'done') return <Done onClose={onClose} text={`${portal.name} will check with ${i.title}.${i.code ? ` Your offer code ${i.code} goes with the request.` : ''}`} />
   const book = () => {
     submit({ kind: 'Partner', title: i.title, detail: [`${qty} guest${qty > 1 ? 's' : ''} · ${day === 'later' ? 'later in stay' : day} ${t12(time)}`, i.offer && `offer ${i.code || i.offer}`, note].filter(Boolean).join(' · '), amount: total })
     setStep('done')
   }
   if (step === 'book') return (
-    <Frame title={`Reserve · ${i.title}`} onClose={onClose} footer={<div className="flex items-center gap-3">{total > 0 && <div className="flex-1"><span className="text-[11.5px] g-mute block">Total, added to your room</span><b className="text-[17px]">{inr(total)}</b></div>}<button className={cx('g-btn', !total && 'w-full')} onClick={book}>Send request</button></div>}>
+    <Frame title={`Request · ${i.title}`} onClose={onClose} footer={<div className="flex items-center gap-3">{total > 0 && <div className="flex-1"><span className="text-[11.5px] g-mute block">Total, added to your room</span><b className="text-[17px]">{inr(total)}</b></div>}<button className={cx('g-btn', !total && 'w-full')} onClick={book}>Raise request</button></div>}>
       <button onClick={() => setStep('info')} className="text-[13px] g-brand font-semibold inline-flex items-center gap-0.5 mb-3 cursor-pointer"><ChevronLeft size={15} />Back to details</button>
       <p className="text-[12.5px] font-semibold mb-2">When</p>
       <Chips value={day} set={setDay} opts={[['today', 'Today'], ['tomorrow', 'Tomorrow'], ['later', 'Later in stay']]} />
       <div className="flex gap-1.5 mt-2 overflow-x-auto no-bar">{['09:00', '11:00', '13:00', '16:00', '19:00', '20:00'].map(s => <button key={s} onClick={() => setTime(s)} className={cx('h-8 px-3 rounded-lg text-[12.5px] font-medium shrink-0 cursor-pointer', time === s ? 'g-soft ring-1 ring-[var(--g-brand)]' : 'bg-white border border-black/10')}>{t12(s)}</button>)}</div>
       <div className="g-card px-3.5 mt-4"><Stepper label={i.price ? `Guests · ${inr(i.price)} ${i.unit || ''}` : 'Guests'} value={qty} set={setQty} max={12} /></div>
       <textarea value={note} onChange={e => setNote(e.target.value)} placeholder="Seating preference, pickup needed…" className="mt-3 w-full min-h-[64px] p-3 rounded-xl bg-white border border-black/10 text-[14px] outline-none focus:border-[var(--g-brand)]" />
-      <p className="text-[12px] g-mute mt-2">{portal.name} books it with {i.title}{i.offer ? ' and applies your guest offer' : ''}. You see the confirmation in My requests.</p>
+      <p className="text-[12px] g-mute mt-2">{portal.name} checks with {i.title}{i.offer ? ' and passes on your guest offer' : ''}. You’re notified in My requests once it’s confirmed.</p>
     </Frame>
   )
   const btn = 'flex-1 h-11 rounded-xl bg-white border border-black/10 inline-flex items-center justify-center gap-1.5 text-[13px] font-semibold cursor-pointer'
   return (
     <Frame title={i.title} onClose={onClose} footer={
       <div className="space-y-2">
-        {canBook && <button className="g-btn w-full" onClick={() => setStep('book')}>Reserve through {portal.name}</button>}
+        {canBook && <button className="g-btn w-full" onClick={() => setStep('book')}>Request through {portal.name}</button>}
         {list.length > 1 && n >= 0 && <div className="flex items-center gap-2">
           <button disabled={!prev} onClick={() => prev && open({ kind: 'partner', item: prev, block, list, locked })} className="flex-1 h-9 rounded-lg bg-black/[.04] text-[12.5px] font-medium inline-flex items-center justify-center gap-1 cursor-pointer disabled:opacity-35"><ChevronLeft size={15} />{prev?.title || 'Previous'}</button>
           <span className="text-[11.5px] g-mute">{n + 1} / {list.length}</span>
@@ -141,7 +141,7 @@ export function PartnerSheet({ item: i, block, list = [], locked, onClose }: { i
             <p className="text-[11px] uppercase tracking-wider font-semibold g-brand inline-flex items-center gap-1"><Ticket size={12} />Offer for {portal.name} guests</p>
             <b className="text-[15.5px] block mt-1">{i.offer}</b>
             {i.code && <div className="mt-2.5 flex items-center gap-2 flex-wrap"><span className="text-[12px] g-mute">Code</span><CopyCode code={i.code} /></div>}
-            <p className="text-[11.5px] g-mute mt-2">Show this at {i.title}{canBook ? ', or reserve below and we apply it for you' : ''}.</p>
+            <p className="text-[11.5px] g-mute mt-2">Show this at {i.title}{canBook ? ', or raise a request below and we pass it on' : ''}.</p>
           </div>
         )}
         <div className="flex gap-2 mt-3.5">
@@ -149,7 +149,7 @@ export function PartnerSheet({ item: i, block, list = [], locked, onClose }: { i
           {i.phone && <Out href={telUrl(i.phone)} className={btn}><Phone size={15} className="g-brand" />Call</Out>}
           {i.url && <Out href={i.url} className={btn}><Globe size={15} className="g-brand" />Website</Out>}
         </div>
-        {locked && i.link === 'request' && <p className="text-[12px] g-mute mt-3">{mode === 'guest' ? 'Reservations through us are paused right now. You can still visit with the offer.' : 'Reserve buttons are switched off for this component.'}</p>}
+        {locked && i.link === 'request' && <p className="text-[12px] g-mute mt-3">{mode === 'guest' ? 'Requests through us are paused right now. You can still visit with the offer.' : 'Request buttons are switched off for this component.'}</p>}
       </div>
     </Frame>
   )

@@ -124,6 +124,10 @@ export interface BuffetSession {
   reservation: boolean
   capacity: number
   contact: string
+  /** Switched off for now (Availability page): shown as not available, no requests. */
+  paused?: boolean
+  /** Dishes that ran out, shown to guests: "Finished: …". */
+  finished?: string
 }
 
 export interface AddOn { id: string; name: string; price: number }
@@ -193,6 +197,8 @@ export interface Portal {
   layoutSync?: boolean
   /** One-time data updates already applied to this save. */
   migrated?: string[]
+  /** The portal's own name, around the brand (e.g. "Palm Stays · Resort"). name/location/phone above are the property being previewed. */
+  label?: string
 }
 
 export interface GuestRequest {
@@ -215,6 +221,8 @@ export interface GuestRequest {
   method?: string
   /** Timeline: [time, what happened]. */
   log?: [number, string][]
+  /** Property the guest is staying at. */
+  property?: string
   /** Price is sent by the host later (guest's own trip). */
   quote?: boolean
 }
@@ -223,4 +231,10 @@ export interface AppState {
   portals: Portal[]
   currentId: string
   requests: GuestRequest[]
+  /** The host's brand: portals are named after it, not after a property. */
+  brand?: string
+  /** Every property uses one portal (template). Name, location and phone change per property. */
+  properties?: Property[]
 }
+
+export interface Property { id: string; name: string; location: string; phone: string; portalId: string }

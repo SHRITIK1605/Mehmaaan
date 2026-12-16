@@ -46,14 +46,16 @@ export function Chips<T extends string>({ value, set, opts }: { value: T; set: (
   return <div className="flex flex-wrap gap-1.5">{opts.map(([v, l]) => <button key={v} onClick={() => set(v)} className={cx('g-chip h-8 px-3 cursor-pointer', value === v ? 'g-bgbrand' : 'bg-white border border-black/10')}>{l}</button>)}</div>
 }
 
-export function Done({ title, text, onClose }: { title: string; text: string; onClose: () => void }) {
-  const { open, mode } = useGuest()
+/** End of every guest flow. Bookings are never confirmed here: the guest raises a request and the hotel confirms it later. */
+export function Done({ title = 'Request raised', text, onClose, raised = true }: { title?: string; text: string; onClose: () => void; raised?: boolean }) {
+  const { open, mode, portal } = useGuest()
   return (
     <Frame onClose={onClose}>
       <div className="text-center py-6">
         <span className="g-bgbrand size-14 rounded-full grid place-items-center mx-auto anim-pop"><Check size={26} /></span>
         <h3 className="g-h text-[22px] mt-4">{title}</h3>
-        <p className="text-[13.5px] g-mute mt-1.5 max-w-[30ch] mx-auto">{text}</p>
+        <p className="text-[13.5px] g-mute mt-1.5 max-w-[32ch] mx-auto">{text}</p>
+        {raised && <div className="mt-4 mx-auto max-w-[34ch] rounded-xl bg-black/[.04] px-3.5 py-3 text-[13px] leading-relaxed">We’ll notify you once your request is confirmed. Or contact reception on <button onClick={() => open({ kind: 'contact', via: 'call' })} className="g-brand font-semibold underline underline-offset-2 cursor-pointer">{portal.phone}</button>.</div>}
         <div className="flex flex-col items-center gap-2 mt-5">
           <button className="g-btn" onClick={onClose}>Back to your stay</button>
           {mode === 'guest' && <button className="text-[13px] font-semibold g-brand cursor-pointer h-9" onClick={() => open({ kind: 'mine' })}>Track it in My requests</button>}
@@ -69,14 +71,14 @@ export function useSubmit() {
   return (r: Pick<GuestRequest, 'kind' | 'title' | 'detail' | 'amount' | 'quote'> & { status?: GuestRequest['status'] }) => {
     if (mode !== 'guest') return
     const now = Date.now(), status = r.status || 'New'
-    set(s => { s.requests.unshift({ id: uid('r'), portalId: portal.id, at: now, guest: portal.booking.fullName, room: portal.booking.room, ...r, status, log: [[now, status === 'Confirmed' ? 'Booked and confirmed instantly' : 'Request sent']] }) })
+    set(s => { s.requests.unshift({ id: uid('r'), portalId: portal.id, at: now, guest: portal.booking.fullName, room: portal.booking.room, property: portal.name, ...r, status, log: [[now, 'Request raised']] }) })
   }
 }
 
 const SLOTS = ['07:00', '09:00', '11:00', '14:00', '16:00', '18:00', '20:00']
 export const t12 = (t: string) => { const [h] = t.split(':').map(Number); return `${((h + 11) % 12) + 1} ${h < 12 ? 'AM' : 'PM'}` }
 
-function RequestSheet({ item, blockType, confirm, onClose }: { item: Item; blockType: string; confirm?: string; onClose: () => void }) {
+function RequestSheet({ item, blockType, onClose }: { item: Item; blockType: string; onClose: () => void }) {
   const { portal } = useGuest()
   const submit = useSubmit()
   const b = portal.booking
@@ -89,16 +91,16 @@ function RequestSheet({ item, blockType, confirm, onClose }: { item: Item; block
   const [sent, setSent] = useState(false)
   const perPerson = /person/.test(item.unit || '')
   const total = kind === 'Room upgrade' ? (item.price || 0) * n : (item.price || 0) * qty
-  if (sent) return <Done onClose={onClose} title={kind === 'Room upgrade' && confirm === 'instant' ? 'You’re upgraded!' : 'Request sent'} text={kind === 'Room upgrade' && confirm === 'instant' ? `Enjoy the ${item.title}. Reception will move your bags.` : `${portal.name} will confirm on WhatsApp shortly. ${total ? 'Charges are added to your room bill.' : ''}`} />
+  if (sent) return <Done onClose={onClose} text={`${item.title}${total ? ` · ${inr(total)}, charged only once confirmed` : ''}.`} />
   const Icon = iconFor(item.icon)
   const send = () => {
     const when = kind === 'Room upgrade' ? `${n} night${n > 1 ? 's' : ''} · from ${b.roomType}` : kind === 'Assistance' ? (time === 'asap' ? 'As soon as possible' : `Today ${t12(time)}`) : `${perPerson || kind === 'Experience' ? `${qty} guest${qty > 1 ? 's' : ''}` : `Qty ${qty}`} · ${day === 'later' ? 'later in stay' : day} ${t12(time)}`
-    submit({ kind, title: item.title, detail: [when, note].filter(Boolean).join(' · '), amount: total, status: kind === 'Room upgrade' && confirm === 'instant' ? 'Confirmed' : 'New' })
+    submit({ kind, title: item.title, detail: [when, note].filter(Boolean).join(' · '), amount: total })
     setSent(true)
   }
   return (
-    <Frame title={kind === 'Assistance' ? 'Request' : kind === 'Room upgrade' ? 'Room upgrade' : 'Book'} onClose={onClose}
-      footer={<div className="flex items-center gap-3">{total > 0 && <div className="flex-1"><span className="text-[11.5px] g-mute block">Total</span><b className="text-[17px]">{inr(total)}</b></div>}<button className={cx('g-btn', !total && 'w-full')} onClick={send}>{kind === 'Room upgrade' ? (confirm === 'instant' ? 'Upgrade now' : 'Request upgrade') : kind === 'Assistance' ? 'Send request' : 'Confirm booking'}</button></div>}>
+    <Frame title={kind === 'Room upgrade' ? 'Room upgrade' : 'Request'} onClose={onClose}
+      footer={<div className="flex items-center gap-3">{total > 0 && <div className="flex-1"><span className="text-[11.5px] g-mute block">Total</span><b className="text-[17px]">{inr(total)}</b></div>}<button className={cx('g-btn', !total && 'w-full')} onClick={send}>{kind === 'Room upgrade' ? 'Request upgrade' : 'Raise request'}</button></div>}>
       {item.image ? <Photo src={item.image} icon={item.icon} className="h-40 g-img" /> : <span className="g-soft size-12 rounded-2xl grid place-items-center"><Icon size={22} /></span>}
       <h3 className="g-h text-[22px] mt-3">{item.title}</h3>
       {item.desc && <p className="text-[13.5px] g-mute mt-1 whitespace-pre-line">{item.desc}</p>}
@@ -108,7 +110,7 @@ function RequestSheet({ item, blockType, confirm, onClose }: { item: Item; block
           <div className="flex justify-between"><span className="g-mute">Your stay</span><b>{fdate(b.checkIn)} – {fdate(b.checkOut)}</b></div>
           <div className="flex justify-between"><span className="g-mute">From</span><b>{b.roomType}</b></div>
           <div className="flex justify-between"><span className="g-mute">{inr(item.price || 0)} × {n} night{n > 1 ? 's' : ''}</span><b>{inr(total)}</b></div>
-          <p className="g-mute text-[12px] pt-1">{confirm === 'instant' ? 'Confirmed instantly. Pay at checkout.' : 'The team confirms availability within 30 minutes. You pay only if confirmed.'}</p>
+          <p className="g-mute text-[12px] pt-1">The team checks availability and confirms. You pay only if confirmed.</p>
         </div>
       ) : (
         <div className="mt-4 space-y-4">
@@ -131,9 +133,9 @@ function BuffetSheet({ s, onClose }: { s: import('../types').BuffetSession; onCl
   const [ad, setAd] = useState(2), [ch, setCh] = useState(0)
   const [sent, setSent] = useState(false)
   const total = ad * s.priceAdult + ch * s.priceChild
-  if (sent) return <Done onClose={onClose} title="Table reserved" text={`${s.name}, ${dayText(s.days)} at ${hours(s.start, s.end).split(' – ')[0]}. Show this at ${s.location}.`} />
+  if (sent) return <Done onClose={onClose} text={`Table for ${s.name}, ${dayText(s.days)} at ${hours(s.start, s.end).split(' – ')[0]}, ${s.location}.`} />
   return (
-    <Frame title="Reserve a table" onClose={onClose} footer={<div className="flex items-center gap-3"><div className="flex-1"><span className="text-[11.5px] g-mute block">Total</span><b className="text-[17px]">{inr(total)}</b></div><button className="g-btn" disabled={!ad} onClick={() => { submit({ kind: 'Buffet', title: s.name, detail: `${ad} adult${ad > 1 ? 's' : ''}${ch ? `, ${ch} child${ch > 1 ? 'ren' : ''}` : ''} · ${dayText(s.days)}`, amount: total }); setSent(true) }}>Reserve</button></div>}>
+    <Frame title="Request a table" onClose={onClose} footer={<div className="flex items-center gap-3"><div className="flex-1"><span className="text-[11.5px] g-mute block">Total</span><b className="text-[17px]">{inr(total)}</b></div><button className="g-btn" disabled={!ad} onClick={() => { submit({ kind: 'Buffet', title: s.name, detail: `${ad} adult${ad > 1 ? 's' : ''}${ch ? `, ${ch} child${ch > 1 ? 'ren' : ''}` : ''} · ${dayText(s.days)}`, amount: total }); setSent(true) }}>Raise request</button></div>}>
       <BuffetCard s={s} compact />
       <div className="g-card px-3.5 mt-3 divide-y divide-black/5">
         <Stepper label={`Adults · ${inr(s.priceAdult)}`} value={ad} set={setAd} min={1} max={Math.min(12, s.capacity || 12)} />
@@ -177,13 +179,13 @@ function CartSheet({ onClose }: { onClose: () => void }) {
   const total = cart.reduce((s, l) => s + lineTotal(l), 0)
   const prep = Math.max(0, ...cart.map(l => l.item.prep))
   const short = o.minOrder - total
-  if (sent) return <Done onClose={onClose} title="Order placed" text={`${method === 'room' ? `Arriving at room ${portal.booking.room}` : `Ready for pickup at ${o.name}`} in about ${prep + 10} minutes.`} />
+  if (sent) return <Done onClose={onClose} title="Order request raised" text={`${method === 'room' ? `For room ${portal.booking.room}` : `For pickup at ${o.name}`}. Usually ready about ${prep + 10} minutes after the kitchen confirms.`} />
   return (
     <Frame title="Your order" onClose={onClose}
       footer={<div><button className="g-btn w-full" disabled={!cart.length || short > 0} onClick={() => {
         submit({ kind: 'Food order', title: `${cart.reduce((a, l) => a + l.qty, 0)} items · ${method === 'room' ? 'In-room dining' : 'Pickup'}`, detail: cart.map(l => `${l.item.name}${l.qty > 1 ? ' ×' + l.qty : ''}`).join(', ') + (note ? ' · ' + note : ''), amount: total })
         setCart(() => []); setSent(true)
-      }}>Place order · {inr(total)}</button>{short > 0 && <p className="text-[12px] text-center mt-2 g-mute">Add {inr(short)} more to reach the {inr(o.minOrder)} minimum.</p>}</div>}>
+      }}>Raise order request · {inr(total)}</button>{short > 0 && <p className="text-[12px] text-center mt-2 g-mute">Add {inr(short)} more to reach the {inr(o.minOrder)} minimum.</p>}</div>}>
       {!cart.length && <p className="text-[14px] g-mute py-6 text-center">Your order is empty.</p>}
       <div className="g-card divide-y divide-black/5">
         {cart.map(l => (
@@ -229,7 +231,7 @@ export function SheetHost() {
   const close = () => open(null)
   const s: Sheet = sheet
   switch (s.kind) {
-    case 'request': return <RequestSheet item={s.item} blockType={s.block.type} confirm={s.block.content.confirm} onClose={close} />
+    case 'request': return <RequestSheet item={s.item} blockType={s.block.type} onClose={close} />
     case 'route': return <RouteSheet item={s.item} onClose={close} />
     case 'trip': return <TripSheet block={s.block} onClose={close} />
     case 'rental': return <RentalSheet item={s.item} onClose={close} />
@@ -276,7 +278,7 @@ export function SheetHost() {
 
 
 const STATUS: Record<GuestRequest['status'], [string, string]> = {
-  New: ['Waiting for confirmation', 'bg-amber-50 text-amber-800'],
+  New: ['Request raised · waiting for the hotel', 'bg-amber-50 text-amber-800'],
   Quoted: ['Fare ready, please respond', 'bg-[#fdebe4] text-[#b4472a]'],
   Confirmed: ['Confirmed', 'g-soft'],
   Completed: ['Done', 'bg-black/5 text-[#1f2622]'],
@@ -358,7 +360,7 @@ function PaySheet({ onClose }: { onClose: () => void }) {
     }
     if (method === 'checkout') finish(); else { setState('paying'); setTimeout(finish, 1200) }
   }
-  if (state === 'done') return <Done onClose={onClose} title={method === 'checkout' ? 'Added to your bill' : 'Payment received'} text={method === 'checkout' ? `${inr(paidTotal)} is on your room ${portal.booking.room} bill. Pay at checkout by UPI, card or cash.` : `${inr(paidTotal)} paid by ${method}. Reference ${ref}. A receipt is sent on WhatsApp.`} />
+  if (state === 'done') return <Done onClose={onClose} raised={false} title={method === 'checkout' ? 'Added to your bill' : 'Payment received'} text={method === 'checkout' ? `${inr(paidTotal)} is on your room ${portal.booking.room} bill. Pay at checkout by UPI, card or cash.` : `${inr(paidTotal)} paid by ${method}. Reference ${ref}. A receipt is sent on WhatsApp.`} />
   if (!owe.length) return <Frame title="Pay" onClose={onClose}><p className="text-[14px] g-mute py-6 text-center">Nothing to pay right now.</p></Frame>
   return (
     <Frame title="Pay for your extras" onClose={onClose} footer={<button className="g-btn w-full" disabled={!ok || state === 'paying'} onClick={pay}>{state === 'paying' ? 'Processing…' : method === 'checkout' ? 'Add to room bill' : `Pay ${inr(total)}`}</button>}>

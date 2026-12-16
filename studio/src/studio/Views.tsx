@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { CheckCircle2, AlertTriangle, Rocket, Copy, ExternalLink, Smartphone, ClipboardCheck, Sparkles, IndianRupee, Inbox, ArrowRight, Plus, Check, X, LayoutTemplate, MessageCircle, Globe } from 'lucide-react'
-import type { GuestRequest, Portal } from '../types'
+import { CheckCircle2, AlertTriangle, Rocket, Copy, ExternalLink, Smartphone, ClipboardCheck, Sparkles, IndianRupee, Inbox, ArrowRight, Plus, Check, X, LayoutTemplate, MessageCircle, Globe, Pencil, Building2, Eye } from 'lucide-react'
+import type { GuestRequest, Portal, Property } from '../types'
 import { useStore } from '../store'
 import { DEF } from '../data/registry'
 import { TEMPLATES, fromTemplate } from '../data/seed'
-import { ago, cx, inr } from '../lib'
-import { Button, Field, Input, Modal, Segmented, Empty, toast } from '../ui'
+import { ago, cx, inr, portalLabel } from '../lib'
+import { Button, Field, Input, Modal, Segmented, Select, Empty, toast } from '../ui'
 
 /* ---------------- Publish ---------------- */
 export function checks(p: Portal) {
@@ -52,7 +52,7 @@ export function PublishModal({ onClose, onView }: { onClose: () => void; onView:
     </Modal>
   )
   return (
-    <Modal title={`Publish ${portal.name}`} onClose={onClose} footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button><Button icon={<Rocket size={15} />} disabled={errors.length > 0} onClick={publish}>{portal.published ? 'Publish changes' : 'Publish portal'}</Button></>}>
+    <Modal title={`Publish ${portalLabel(portal)}`} onClose={onClose} footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button><Button icon={<Rocket size={15} />} disabled={errors.length > 0} onClick={publish}>{portal.published ? 'Publish changes' : 'Publish portal'}</Button></>}>
       <div className="space-y-4">
         <div className="grid grid-cols-3 gap-2 text-center">
           {[[portal.pages.length, 'Pages'], [portal.pages.reduce((a, p) => a + p.blocks.length, 0), 'Components'], [portal.pages.filter(p => p.inNav).length, 'In navigation']].map(([n, l]) => <div key={l as string} className="rounded-xl bg-cream py-3"><b className="text-xl block">{n}</b><span className="text-xs text-mute">{l}</span></div>)}
@@ -108,7 +108,7 @@ function RequestDetail({ r, onClose, act }: { r: GuestRequest; onClose: () => vo
       <div className="space-y-3 text-sm">
         <div className="flex items-center gap-2 flex-wrap"><span className={cx('text-[11.5px] font-semibold px-2 h-6 inline-flex items-center rounded-full', KIND_TONE[r.kind])}>{r.kind}</span><span className={cx('text-[12.5px] font-medium', STATUS_TXT[r.status][1])}>{STATUS_TXT[r.status][0]}</span>{r.paid && <span className="text-[11.5px] font-semibold px-2 h-6 inline-flex items-center rounded-full bg-forest-50 text-forest">Paid · {r.method}</span>}{!r.paid && r.method === 'checkout' && <span className="text-[11.5px] font-semibold px-2 h-6 inline-flex items-center rounded-full bg-stone-100 text-stone-700">On room bill</span>}</div>
         <div className="grid grid-cols-2 gap-2">
-          {[['Guest', r.guest], ['Room', r.room], ['Asked', ago(r.at)], ['Amount', r.amount ? inr(r.amount) : r.quote ? 'Fare to send' : 'Free']].map(([k, v]) => <div key={k} className="rounded-xl bg-cream px-3 py-2"><span className="text-[11.5px] text-mute block">{k}</span><b className="text-[13.5px]">{v}</b></div>)}
+          {[['Guest', r.guest], ['Room', r.property ? `${r.room} · ${r.property}` : r.room], ['Asked', ago(r.at)], ['Amount', r.amount ? inr(r.amount) : r.quote ? 'Fare to send' : 'Free']].map(([k, v]) => <div key={k} className="rounded-xl bg-cream px-3 py-2"><span className="text-[11.5px] text-mute block">{k}</span><b className="text-[13.5px]">{v}</b></div>)}
         </div>
         <div><span className="text-[12px] text-mute">Details</span><p className="mt-0.5">{r.detail}</p></div>
         {r.note && <div><span className="text-[12px] text-mute">Your message to the guest</span><p className="mt-0.5">{r.note}</p></div>}
@@ -158,7 +158,7 @@ export function RequestsView() {
           {list.map(r => (
             <div key={r.id} onClick={() => setOpenId(r.id)} className={cx('flex items-center gap-4 px-4 py-3 border-b border-line last:border-0 cursor-pointer hover:bg-cream/60', isClosed(r) && 'opacity-75')}>
               <span className="size-9 rounded-full bg-forest-50 text-forest grid place-items-center text-[12px] font-semibold shrink-0">{r.guest.split(' ').map(w => w[0]).join('').slice(0, 2)}</span>
-              <div className="w-36 shrink-0"><b className="text-[13.5px] block truncate">{r.guest}</b><span className="text-[12px] text-mute">Room {r.room} · {ago(r.at)}</span></div>
+              <div className="w-36 shrink-0"><b className="text-[13.5px] block truncate">{r.guest}</b><span className="text-[12px] text-mute block truncate">{r.property ? r.property + ' · ' : ''}Room {r.room} · {ago(r.at)}</span></div>
               <span className={cx('text-[11.5px] font-semibold px-2 h-6 inline-flex items-center rounded-full shrink-0', KIND_TONE[r.kind])}>{r.kind}</span>
               <div className="flex-1 min-w-0"><b className="text-[13.5px] font-medium block truncate">{r.title}</b><span className="text-[12px] text-mute block truncate">{r.detail}</span></div>
               <b className="text-[14px] w-24 text-right">{r.amount ? <>{inr(r.amount)}{r.paid && <span className="block text-[11px] font-medium text-forest">Paid</span>}</> : r.quote ? <span className="text-[12px] font-medium text-mute">Quote</span> : '—'}</b>
@@ -176,49 +176,74 @@ export function RequestsView() {
 /* ---------------- Dashboard ---------------- */
 export function Dashboard({ openBuilder, openPreview }: { openBuilder: () => void; openPreview: () => void }) {
   const { state, set } = useStore()
+  const brand = state.brand || 'Your brand'
+  const props = state.properties || []
   const [tpl, setTpl] = useState<string | null>(null)
-  const [name, setName] = useState(''), [loc, setLoc] = useState(''), [err, setErr] = useState('')
+  const [label, setLabel] = useState(''), [assign, setAssign] = useState<string[]>([]), [err, setErr] = useState('')
+  const [renaming, setRenaming] = useState<string | null>(null)
   const reqs = state.requests
   const revenue = reqs.filter(earned).reduce((a, r) => a + r.amount, 0)
+  const pick = (id: string) => { const t = TEMPLATES.find(x => x.id === id); setTpl(id); setLabel(`${brand} · ${t?.name || 'Portal'}`); setAssign([]); setErr('') }
   const create = () => {
-    if (!name.trim()) return setErr('Add the property name')
-    const p = fromTemplate(tpl!, name.trim(), loc.trim())
-    set(s => { s.portals.push(p); s.currentId = p.id })
-    setTpl(null); setName(''); setLoc(''); toast('Portal created from template'); openBuilder()
+    if (!label.trim()) return setErr('Give the portal a name')
+    const first = props.find(p => assign.includes(p.id)) || props[0]
+    const p = fromTemplate(tpl!, first?.name || brand, first?.location || '')
+    p.label = label.trim(); if (first) p.phone = first.phone
+    set(s => { s.portals.push(p); s.currentId = p.id; s.properties?.forEach(x => { if (assign.includes(x.id)) x.portalId = p.id }) })
+    setTpl(null); toast('Portal created from template'); openBuilder()
   }
+  // Preview a portal as one of its properties: name, location and phone fill in everywhere.
+  const previewAs = (pid: string, prop?: Property) => set(s => { s.currentId = pid; const p = s.portals.find(x => x.id === pid); if (p && prop) { p.name = prop.name; p.location = prop.location; p.phone = prop.phone } })
   const status = (p: Portal) => !p.published ? ['Draft', 'bg-stone-100 text-stone-700'] : p.changedSincePublish ? [`Live v${p.published.version} · unpublished edits`, 'bg-amber-50 text-amber-800'] : [`Live v${p.published.version}`, 'bg-forest-50 text-forest']
   return (
     <div className="h-full overflow-y-auto scroll-thin">
-      <div className="max-w-6xl mx-auto p-6 xl:p-10">
-        <div className="grid grid-cols-3 gap-3">
+      <div className="max-w-6xl mx-auto p-4 sm:p-6 xl:p-10">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {[[IndianRupee, inr(revenue), 'Upsell revenue confirmed'], [Inbox, String(reqs.filter(r => r.status === 'New').length), 'Requests waiting'], [MessageCircle, String(reqs.filter(r => r.kind === 'Feedback').length), 'Feedback received']].map(([I, v, l]) => { const Ic = I as typeof Inbox; return (
             <div key={l as string} className="rounded-2xl bg-white border border-line p-4 flex items-center gap-3"><span className="size-10 rounded-xl bg-forest-50 text-forest grid place-items-center"><Ic size={18} /></span><div><b className="text-[20px] font-semibold block leading-tight">{v as string}</b><span className="text-[12.5px] text-mute">{l as string}</span></div></div>) })}
         </div>
 
-        <h2 className="text-[17px] font-semibold mt-9 mb-3">Your guest portals</h2>
-        <div className="grid grid-cols-2 xl:grid-cols-3 gap-4">
-          {state.portals.map(p => { const [s, tone] = status(p); const hero = p.pages[0]?.blocks.find(b => b.type === 'hero'); return (
+        <div className="flex items-end justify-between mt-9 mb-3 gap-3"><h2 className="text-[17px] font-semibold">{brand} guest portals</h2><span className="text-[12.5px] text-mute">One portal can serve many properties. Each guest sees their own property’s name and details.</span></div>
+        <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
+          {state.portals.map(p => { const [s, tone] = status(p); const hero = p.pages[0]?.blocks.find(b => b.type === 'hero'); const mine = props.filter(x => x.portalId === p.id); return (
             <div key={p.id} className="rounded-2xl bg-white border border-line overflow-hidden flex flex-col">
-              <div className="h-36 relative" style={{ background: p.theme.brand }}>
+              <div className="h-32 relative" style={{ background: p.theme.brand }}>
                 {hero?.content.image && <img src={hero.content.image} alt="" className="absolute inset-0 size-full object-cover" onError={e => (e.currentTarget.style.display = 'none')} />}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
-                <span className="absolute bottom-3 left-4 text-white font-semibold text-lg drop-shadow" style={{ fontFamily: p.theme.font === 'classic' ? 'Playfair Display, serif' : undefined }}>{p.name}</span>
+                <div className="absolute inset-0 bg-gradient-to-t from-black/55 to-transparent" />
+                <span className="absolute top-3 right-3 text-[11px] font-medium px-2 h-5 inline-flex items-center rounded-full bg-white/90 text-ink">{TEMPLATES.find(t => t.id === p.template)?.name || 'Custom'} template</span>
+                {renaming === p.id
+                  ? <input autoFocus defaultValue={portalLabel(p)} aria-label="Portal name" onBlur={e => { const v = e.target.value.trim(); if (v) set(x => { x.portals.find(y => y.id === p.id)!.label = v }); setRenaming(null) }} onKeyDown={e => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); if (e.key === 'Escape') setRenaming(null) }} className="absolute bottom-2.5 left-3 right-3 h-9 px-2.5 rounded-lg bg-white text-ink font-semibold outline-none" />
+                  : <button onClick={() => setRenaming(p.id)} title="Rename portal" className="absolute bottom-3 left-4 right-4 text-left text-white font-semibold text-lg drop-shadow inline-flex items-center gap-2 cursor-text">{portalLabel(p)}<Pencil size={14} className="opacity-80" /></button>}
               </div>
               <div className="p-4 flex-1 flex flex-col gap-3">
-                <div className="flex items-center gap-2 text-[12.5px] text-mute"><span className="flex-1">{p.location || 'No location'} · {p.pages.length} pages</span><span className={cx('px-2 h-5 inline-flex items-center rounded-full font-medium text-[11px]', tone)}>{s}</span></div>
+                <div className="flex items-center gap-2 text-[12.5px] text-mute"><span className="flex-1">{p.pages.length} pages · {mine.length} propert{mine.length === 1 ? 'y' : 'ies'}</span><span className={cx('px-2 h-5 inline-flex items-center rounded-full font-medium text-[11px]', tone)}>{s}</span></div>
+                <div className="flex flex-wrap gap-1.5">{mine.length ? mine.map(x => <span key={x.id} className="h-6 px-2 rounded-full bg-cream text-[11.5px] inline-flex items-center gap-1"><Building2 size={11} className="text-forest" />{x.name}</span>) : <span className="text-[12px] text-amber-700">No property uses this portal yet</span>}</div>
                 <div className="flex gap-2 mt-auto">
-                  <Button className="flex-1" onClick={() => { set(x => { x.currentId = p.id }); openBuilder() }}>Open builder</Button>
-                  <Button variant="ghost" onClick={() => { set(x => { x.currentId = p.id }); openPreview() }}>Preview</Button>
+                  <Button className="flex-1" onClick={() => { previewAs(p.id, mine.find(x => x.name === p.name) || mine[0]); openBuilder() }}>Open builder</Button>
+                  <Button variant="ghost" onClick={() => { previewAs(p.id, mine.find(x => x.name === p.name) || mine[0]); openPreview() }}>Preview</Button>
                 </div>
               </div>
             </div>) })}
         </div>
 
+        <h2 className="text-[17px] font-semibold mt-9 mb-1">Properties</h2>
+        <p className="text-sm text-mute mb-3">Choose which portal each property uses. Guests see the property’s own name, location and phone.</p>
+        <div className="rounded-2xl bg-white border border-line divide-y divide-line">
+          {props.map(x => (
+            <div key={x.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
+              <span className="size-9 rounded-xl bg-forest-50 text-forest grid place-items-center shrink-0"><Building2 size={16} /></span>
+              <div className="flex-1 min-w-[160px]"><b className="text-[14px] block">{x.name}</b><span className="text-[12px] text-mute">{x.location} · {x.phone}</span></div>
+              <div className="w-56"><Select value={x.portalId} onChange={v => { set(s => { const y = s.properties?.find(z => z.id === x.id); if (y) y.portalId = v }); toast(`${x.name} now uses ${portalLabel(state.portals.find(p => p.id === v)!)}`) }} options={state.portals.map(p => [p.id, portalLabel(p)])} /></div>
+              <Button size="sm" variant="ghost" icon={<Eye size={14} />} onClick={() => { previewAs(x.portalId, x); openPreview() }}>Preview</Button>
+            </div>
+          ))}
+        </div>
+
         <h2 className="text-[17px] font-semibold mt-9 mb-1">Start from a template</h2>
-        <p className="text-sm text-mute mb-3">Pre-built pages and sample content you can change.</p>
-        <div className="grid grid-cols-3 gap-4">
+        <p className="text-sm text-mute mb-3">Pre-built pages and sample content you can change. Give different properties different templates.</p>
+        <div className="grid sm:grid-cols-3 gap-4">
           {TEMPLATES.map(t => (
-            <button key={t.id} onClick={() => setTpl(t.id)} className="group rounded-2xl bg-white border border-line overflow-hidden text-left hover:border-sage hover:shadow-md transition cursor-pointer">
+            <button key={t.id} onClick={() => pick(t.id)} className="group rounded-2xl bg-white border border-line overflow-hidden text-left hover:border-sage hover:shadow-md transition cursor-pointer">
               <div className="h-32 bg-sage/40 relative overflow-hidden"><img src={t.image} alt="" className="absolute inset-0 size-full object-cover group-hover:scale-[1.03] transition" onError={e => (e.currentTarget.style.display = 'none')} /><LayoutTemplate size={22} className="absolute left-4 top-4 text-white/90" /></div>
               <div className="p-4"><div className="flex items-center"><b className="flex-1">{t.name}</b><span className="text-xs text-mute">{t.pages} pages</span></div><p className="text-[13px] text-mute mt-1">{t.desc}</p><span className="text-[13px] font-medium text-forest inline-flex items-center gap-1 mt-3">Use template<ArrowRight size={14} /></span></div>
             </button>
@@ -226,11 +251,13 @@ export function Dashboard({ openBuilder, openPreview }: { openBuilder: () => voi
         </div>
       </div>
       {tpl && (
-        <Modal title={`New portal · ${TEMPLATES.find(t => t.id === tpl)?.name}`} onClose={() => setTpl(null)} footer={<><Button variant="ghost" onClick={() => setTpl(null)}>Cancel</Button><Button onClick={create}>Create portal</Button></>}>
+        <Modal title={`New portal · ${TEMPLATES.find(t => t.id === tpl)?.name} template`} onClose={() => setTpl(null)} footer={<><Button variant="ghost" onClick={() => setTpl(null)}>Cancel</Button><Button onClick={create}>Create portal</Button></>}>
           <div className="space-y-4">
-            <div className="grid grid-cols-3 gap-2">{TEMPLATES.map(t => <button key={t.id} onClick={() => setTpl(t.id)} className={cx('rounded-xl border p-2.5 text-left text-[13px] cursor-pointer', tpl === t.id ? 'border-forest ring-1 ring-forest bg-forest-50' : 'border-line')}><b className="block">{t.name}</b><span className="text-[11.5px] text-mute">{t.pages} pages</span></button>)}</div>
-            <Field label="Property name" error={err}><Input autoFocus value={name} onChange={e => { setName(e.target.value); setErr('') }} placeholder="e.g. Misty Woods Homestay" /></Field>
-            <Field label="Location"><Input value={loc} onChange={e => setLoc(e.target.value)} placeholder="e.g. Coorg, Karnataka" /></Field>
+            <div className="grid grid-cols-3 gap-2">{TEMPLATES.map(t => <button key={t.id} onClick={() => pick(t.id)} className={cx('rounded-xl border p-2.5 text-left text-[13px] cursor-pointer', tpl === t.id ? 'border-forest ring-1 ring-forest bg-forest-50' : 'border-line')}><b className="block">{t.name}</b><span className="text-[11.5px] text-mute">{t.pages} pages</span></button>)}</div>
+            <Field label="Portal name" hint={`Named around your brand, not a property. Guests see their property’s name inside.`} error={err}><Input autoFocus value={label} onChange={e => { setLabel(e.target.value); setErr('') }} /></Field>
+            {props.length > 0 && <div><span className="block text-[12.5px] font-medium text-ink/80 mb-1.5">Use it for</span>
+              <div className="rounded-xl border border-line divide-y divide-line">{props.map(x => <label key={x.id} className="flex items-center gap-3 px-3 h-11 text-sm cursor-pointer"><input type="checkbox" className="size-4 accent-forest" checked={assign.includes(x.id)} onChange={e => setAssign(a => e.target.checked ? [...a, x.id] : a.filter(y => y !== x.id))} /><span className="flex-1">{x.name}</span><span className="text-[12px] text-mute">now: {portalLabel(state.portals.find(p => p.id === x.portalId) || state.portals[0])}</span></label>)}</div>
+              <p className="text-xs text-mute mt-1.5">You can change this any time under Properties.</p></div>}
           </div>
         </Modal>
       )}

@@ -169,14 +169,14 @@ export function RouteSheet({ item, onClose }: { item: Item; onClose: () => void 
   const total = (item.price || 0) * (dir === 'both' ? 2 : 1)
   const [x, y] = dir === 'back' ? [b, a] : [a, b]
   const travel = /air|flight|plane/i.test(a + item.icon) ? 'Flight number' : /station|rail|train/i.test(a + item.icon) ? 'Train number' : 'Reference'
-  if (sent) return <Done onClose={onClose} title="Transfer requested" text={`${x} → ${y}, ${fdate(dir === 'back' ? date2 : date)} at ${hm(time)}. Your driver’s details come on WhatsApp.`} />
+  if (sent) return <Done onClose={onClose} title="Transfer request raised" text={`${x} → ${y}, ${fdate(dir === 'back' ? date2 : date)} at ${hm(time)}. Driver details come once it’s confirmed.`} />
   const send = () => {
     const when = dir === 'both' ? `${fdate(date)} and back ${fdate(date2)}` : fdate(dir === 'back' ? date2 : date)
     submit({ kind: 'Transport', title: `${x} → ${y}${dir === 'both' ? ' (return)' : ''}`, detail: ['Transfer', `${when} ${hm(time)}`, `${pax} guest${pax > 1 ? 's' : ''}`, ref && `${travel} ${ref}`].filter(Boolean).join(' · '), amount: total })
     setSent(true)
   }
   return (
-    <Frame title="Book a transfer" onClose={onClose} footer={<Total amount={total}><button className="g-btn" onClick={send}>Confirm transfer</button></Total>}>
+    <Frame title="Request a transfer" onClose={onClose} footer={<Total amount={total}><button className="g-btn" onClick={send}>Raise request</button></Total>}>
       <div className="g-card p-3.5"><div className="flex items-center gap-2 mb-3"><b className="text-[15px] flex-1">{item.title}</b><span className="text-[13px]"><b>{inr(item.price || 0)}</b> <span className="g-mute">{item.unit}</span></span></div><RouteLine a={x} b={y} />{item.desc && <p className="text-[12px] g-mute mt-2.5">{item.desc}</p>}</div>
       <div className="mt-4 space-y-4">
         <div><p className="text-[12.5px] font-semibold mb-2">Direction</p><Chips value={dir} set={setDir} opts={[['go', `To ${b.split(/[,(]/)[0].trim()}`], ['back', `To ${a.split(/[,(]/)[0].trim()}`], ['both', 'Both ways']]} /></div>
@@ -208,7 +208,7 @@ export function TripSheet({ block, onClose }: { block: Block; onClose: () => voi
   const other = from === stay ? to : from
   const ideas = Array.from(new Set(portal.pages.flatMap(pg => pg.blocks).filter(b => b.type === 'transfers').flatMap(b => b.content.items || []).map(i => fill(i.from, portal)).filter(Boolean).concat(['Tiger Point', 'Bhushi Dam', 'Karla Caves']))).slice(0, 5)
   const ok = from.trim() && to.trim() && from.trim() !== to.trim()
-  if (sent) return <Done onClose={onClose} title="Trip requested" text={`${from.split(',')[0]} → ${to.split(',')[0]}, ${fdate(date)} at ${hm(time)}. We’ll send the fare and driver on WhatsApp.`} />
+  if (sent) return <Done onClose={onClose} title="Trip request raised" text={`${from.split(',')[0]} → ${to.split(',')[0]}, ${fdate(date)} at ${hm(time)}. We’ll send the fare and driver on WhatsApp.`} />
   const send = () => {
     submit({ kind: 'Transport', title: `${from.split(',')[0]} → ${to.split(',')[0]}${ret ? ' (return)' : ''}`, detail: ['Own trip', `${fdate(date)} ${hm(time)}`, `${pax} guest${pax > 1 ? 's' : ''}`, veh, note].filter(Boolean).join(' · '), amount: 0, quote: true })
     setSent(true)
@@ -248,13 +248,13 @@ export function RentalSheet({ item, onClose }: { item: Item; onClose: () => void
   const [how, setHow] = useState<'stay' | 'self'>('stay')
   const [sent, setSent] = useState(false)
   const total = (item.price || 0) * days * qty
-  if (sent) return <Done onClose={onClose} title="Rental booked" text={`${qty > 1 ? qty + ' × ' : ''}${item.title} from ${fdate(date)} for ${days} day${days > 1 ? 's' : ''}. ${item.extra ? 'Keep ready: ' + item.extra.toLowerCase() + '.' : ''}`} />
+  if (sent) return <Done onClose={onClose} title="Rental request raised" text={`${qty > 1 ? qty + ' × ' : ''}${item.title} from ${fdate(date)} for ${days} day${days > 1 ? 's' : ''}. ${item.extra ? 'Keep ready: ' + item.extra.toLowerCase() + '.' : ''}`} />
   const send = () => {
     submit({ kind: 'Transport', title: `${item.title} rental`, detail: ['Rental', `${fdate(date)} · ${days} day${days > 1 ? 's' : ''}`, qty > 1 && `Qty ${qty}`, how === 'stay' ? `Delivered to ${stayName(portal)}` : 'Guest picks up'].filter(Boolean).join(' · '), amount: total })
     setSent(true)
   }
   return (
-    <Frame title="Rent a vehicle" onClose={onClose} footer={<Total amount={total}><button className="g-btn" onClick={send}>Book rental</button></Total>}>
+    <Frame title="Rent a vehicle" onClose={onClose} footer={<Total amount={total}><button className="g-btn" onClick={send}>Raise request</button></Total>}>
       <Photo src={item.image} icon={item.icon} className="h-40 g-img" />
       <h3 className="g-h text-[22px] mt-3">{item.title}</h3>
       {item.desc && <p className="text-[13.5px] g-mute mt-0.5">{item.desc}</p>}

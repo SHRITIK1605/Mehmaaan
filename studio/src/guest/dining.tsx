@@ -31,10 +31,12 @@ export function BuffetCard({ s, compact }: { s: BuffetSession; compact?: boolean
           <span className="inline-flex items-center gap-1"><MapPin size={13} />{s.location}</span>
         </div>
         {s.description && <p className="text-[13px] mt-2 leading-relaxed">{fill(s.description, portal)}</p>}
-        {s.mode === 'paid' && (
+        {s.finished && !s.paused && <p className="text-[12.5px] mt-2 rounded-lg bg-black/[.04] px-2.5 py-1.5"><b>Finished for now:</b> {s.finished}</p>}
+        {s.paused && <p className="text-[12.5px] mt-2 rounded-lg bg-amber-50 text-amber-900 px-2.5 py-1.5 font-medium">Not available right now. Please check with reception.</p>}
+        {s.mode === 'paid' && !s.paused && (
           <div className="flex items-center justify-between mt-3 gap-3">
             <span className="text-[12px] g-mute">Children {inr(s.priceChild)}{s.reservation && s.capacity ? ` · ${s.capacity} seats` : ''}</span>
-            {s.reservation ? <button className="g-btn sm" onClick={() => open({ kind: 'buffet', session: s })}>Reserve a table</button> : <span className="text-[12px] font-medium">Walk in, pay at the counter</span>}
+            {s.reservation ? <button className="g-btn sm" onClick={() => open({ kind: 'buffet', session: s })}>Request a table</button> : <span className="text-[12px] font-medium">Walk in, pay at the counter</span>}
           </div>
         )}
         {s.mode === 'included' && !inc && <p className="text-[12px] g-mute mt-2 flex gap-1.5"><Info size={13} className="shrink-0 mt-0.5" />Included with {s.plans.join(', ')}. Ask reception to add it to your stay.</p>}
@@ -149,7 +151,7 @@ export function BuffetSection({ block }: { block: Block }) {
               {s.mode === 'included' ? <span className={cx('text-[12px] font-semibold', inc ? 'g-brand' : 'g-mute')}>{inc ? 'Included in your stay' : 'Not in your plan'}</span>
                 : <span className="text-[12px] font-semibold">{inr(s.priceAdult)} <span className="font-normal g-mute">/ adult</span></span>}
             </div>
-            {s.mode === 'paid' && s.reservation && <button className="g-btn sm" onClick={() => open({ kind: 'buffet', session: s })}>Reserve</button>}
+            {s.paused ? <span className="text-[11.5px] font-semibold g-mute">Not available</span> : s.mode === 'paid' && s.reservation && <button className="g-btn sm" onClick={() => open({ kind: 'buffet', session: s })}>Request</button>}
           </div>) })}
       </div>
     </Section>

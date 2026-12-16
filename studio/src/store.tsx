@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { AppState, Portal } from './types'
-import { seed, makeBlock, chromeBlock } from './data/seed'
-import { clone } from './lib'
+import { seed, makeBlock, chromeBlock, BRAND, seedProperties } from './data/seed'
+import { clone, uid } from './lib'
 import { toast } from './ui'
 
 
@@ -34,6 +34,14 @@ function load(): AppState {
         })
         // Header and footer became components: add them to older saves.
         for (const p of s.portals) { p.header ||= chromeBlock('header'); p.footer ||= chromeBlock('footer') }
+        // Portals are named by brand; properties are assigned to a portal.
+        s.brand ||= BRAND
+        if (!s.properties) {
+          s.properties = s.portals.map(p => ({ id: uid('prop'), name: p.name, location: p.location, phone: p.phone, portalId: p.id }))
+          if (s.portals.some(p => p.id === 'palm')) s.properties.push(...seedProperties().filter(x => x.id !== 'prop-palm' && !s.properties!.some(y => y.name === x.name)))
+        }
+        for (const p of s.portals) p.label ||= `${s.brand} · ${p.template ? p.template[0].toUpperCase() + p.template.slice(1) : 'Portal'}`
+        for (const p of s.portals) for (const pg of p.pages) for (const b of pg.blocks) if (b.type === 'hero' && b.content.subtitle === 'Palm Retreat · Lonavala') b.content.subtitle = '{property} · {city}'
         // Local partners arrived later: give the sample property its partner list once.
         for (const p of s.portals) {
           const seen = (p.migrated ||= [])

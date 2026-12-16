@@ -1,4 +1,4 @@
-import type { Block, BlockType, Content, Dining, FoodItem, Page, Portal, Theme } from '../types'
+import type { Block, BlockType, Content, Dining, FoodItem, Page, Portal, Theme , Property } from '../types'
 import { DEF } from './registry'
 import { uid, un } from '../lib'
 
@@ -96,7 +96,7 @@ export function palmRetreat(): Portal {
     makeBlock('feedback', {}, 1, { timing: 'after_checkout' }),
   ]
   return {
-    id: 'palm', migrated: ['partners'], name: 'Palm Retreat', location: 'Lonavala, Maharashtra', phone: '+91 98200 11223', template: 'resort',
+    id: 'palm', migrated: ['partners'], label: 'Palm Stays · Resort', name: 'Palm Retreat', location: 'Lonavala, Maharashtra', phone: '+91 98200 11223', template: 'resort',
     theme: { ...PRESETS.forest.theme }, pages, dining: seedDining(),
     booking: { guest: 'Riya', fullName: 'Riya Sharma', room: '204', roomType: 'Garden Room', checkIn: isoDay(0), checkOut: isoDay(3), guests: 2, code: '7KQ2MX',
       stage: 'during_stay', breakfast: true, upgrade: true, checkedIn: true },
@@ -125,7 +125,7 @@ export function fromTemplate(tpl: string, name: string, location: string): Porta
   const base = palmRetreat()
   base.id = uid('pt'); base.name = name || 'New property'; base.location = location; base.template = tpl
   base.published = null; base.changedSincePublish = true
-  const sub = `${base.name}${location ? ' · ' + location.split(',')[0] : ''}`
+  const sub = '{property} · {city}'
   base.pages.forEach(pg => pg.blocks.forEach(b => { if (b.type === 'hero' && pg.id === 'home') b.content.subtitle = sub }))
   if (tpl === 'homestay') {
     base.theme = { ...PRESETS.minimal.theme }
@@ -151,7 +151,13 @@ export function fromTemplate(tpl: string, name: string, location: string): Porta
   return base
 }
 
-export const seed = () => ({ portals: [palmRetreat()], currentId: 'palm', requests: seedRequests() })
+export const BRAND = 'Palm Stays'
+export const seedProperties = (): Property[] => [
+  { id: 'prop-palm', name: 'Palm Retreat', location: 'Lonavala, Maharashtra', phone: '+91 98200 11223', portalId: 'palm' },
+  { id: 'prop-bay', name: 'Palm Bay Villa', location: 'Alibaug, Maharashtra', phone: '+91 98200 44770', portalId: 'palm' },
+  { id: 'prop-heights', name: 'Palm Heights', location: 'Mahabaleshwar, Maharashtra', phone: '+91 98200 55881', portalId: 'palm' },
+]
+export const seed = () => ({ portals: [palmRetreat()], currentId: 'palm', requests: seedRequests(), brand: BRAND, properties: seedProperties() })
 
 function seedRequests() {
   const h = 36e5

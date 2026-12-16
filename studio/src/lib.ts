@@ -51,7 +51,7 @@ export function ruleLabel(b: Block) {
 }
 
 export const fill = (s: string | undefined, p: Portal) =>
-  (s || '').replace(/\{guest_name\}/g, p.booking.guest).replace(/\{property\}/g, p.name).replace(/\{room\}/g, p.booking.room)
+  (s || '').replace(/\{guest_name\}/g, p.booking.guest).replace(/\{property\}/g, p.name).replace(/\{room\}/g, p.booking.room).replace(/\{city\}/g, p.location.split(',')[0].trim())
 
 export const fdate = (iso: string) => {
   const d = new Date(iso + 'T00:00')
@@ -110,3 +110,5 @@ export function unsyncLayouts(p: Portal) {
 }
 /** How many components look different on phone and desktop. */
 export const layoutDiffs = (p: Portal) => [p.footer, ...p.pages.flatMap(pg => pg.blocks)].filter(b => b.layoutDesktop != null && b.layoutDesktop !== b.layout).length + (p.theme.headerDesktop && p.theme.headerDesktop !== p.theme.header ? 1 : 0)
+
+export const portalLabel = (p: Portal) => p.label || p.name

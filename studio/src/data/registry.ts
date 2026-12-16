@@ -50,10 +50,10 @@ export const DEFS: Def[] = [
   {
     type: 'hero', short: 'Hero', name: 'Hero / Welcome', desc: 'Greet the guest and set the tone', icon: PanelTop, category: 'Layout', multi: false,
     layouts: [['Cover', 'hero-full'], ['Image + text', 'hero-split'], ['Card overlap', 'hero-compact']],
-    fields: [T('title', 'Heading', 'text', 'Use {guest_name} to greet the guest by name'), T('subtitle', 'Subtitle'), T('description', 'Description', 'textarea'),
+    fields: [T('title', 'Heading', 'text', 'Use {guest_name} to greet the guest by name'), T('subtitle', 'Subtitle', 'text', '{property} and {city} fill in for each property'), T('description', 'Description', 'textarea'),
       T('image', 'Cover image', 'image'), T('cta', 'Button', 'cta'), T('align', 'Text alignment', 'align')],
     btn: 'Button',
-    defaults: () => ({ title: 'Welcome, {guest_name}', subtitle: 'Palm Retreat · Lonavala', description: 'Slow mornings, misty valleys and everything you need for your stay, in one place.', image: un('1566073771259-6a8506099945'), showLogo: true, cta: 'Explore your stay', ctaAction: 'page:dining', align: 'left' }),
+    defaults: () => ({ title: 'Welcome, {guest_name}', subtitle: '{property} · {city}', description: 'Slow mornings, misty valleys and everything you need for your stay, in one place.', image: un('1566073771259-6a8506099945'), showLogo: true, cta: 'Explore your stay', ctaAction: 'page:dining', align: 'left' }),
   },
   {
     type: 'header', short: 'Header', name: 'Header', desc: 'Logo, name and quick buttons at the top of every page', icon: PanelTopOpen, category: 'Layout', multi: false, global: true,
@@ -165,7 +165,7 @@ export const DEFS: Def[] = [
   {
     type: 'upgrade', short: 'Upgrade', name: 'Room upgrade', desc: 'Sell better rooms before arrival', icon: ArrowUpCircle, category: 'Rooms & Upgrades', multi: false, kind: 'Room upgrade',
     layouts: [['Premium cards', 'cards'], ['Side-by-side', 'compare'], ['Offer banner', 'strip']],
-    fields: [...head, T('currentRoom', 'Guest’s current room category'), T('confirm', 'Confirmation', 'confirm')],
+    fields: [...head, T('currentRoom', 'Guest’s current room category')],
     items: { label: 'Upgrade options', fields: ['title', 'desc', 'price', 'image', 'extra', 'available'], priceLabel: 'Extra per night (₹)', extraLabel: 'Highlights (comma separated)',
       add: () => it('New room', { price: 2000, image: un('1618773928121-c32242e63f39'), extra: '' }) },
     btn: 'Upgrade buttons',
@@ -180,7 +180,7 @@ export const DEFS: Def[] = [
     fields: head,
     items: { label: 'Experiences', fields: ['title', 'desc', 'price', 'unit', 'image', 'tag', 'available'], add: () => it('New experience', { price: 0, unit: 'per person', image: un('1501785888041-af3ef285b470') }) },
     btn: 'Book buttons',
-    defaults: () => ({ title: 'Experiences', subtitle: 'Book in a tap, pay at checkout', items: [
+    defaults: () => ({ title: 'Experiences', subtitle: 'Request in a tap, pay only once confirmed', items: [
       it('Sunrise yoga', { desc: 'Guided session on the valley deck, mats provided', price: 0, unit: 'complimentary', image: un('1506126613408-eca07ce68773'), tag: 'Daily 6:30 AM' }),
       it('Tiger Point trek', { desc: '3-hour guided trek with breakfast on the ridge', price: 1200, unit: 'per person', image: un('1551632811-561732d1e306'), tag: '3 hrs' }),
       it('Bonfire & BBQ', { desc: 'Live grill, music and stargazing by the lawn', price: 1800, unit: 'per couple', image: un('1475483768296-6163e08872a1'), tag: 'From 7 PM' }),
@@ -280,7 +280,7 @@ export const ABOUT: Record<BlockType, { info: string; flow: string[] }> = {
   facilities: { info: 'Pool, gym, spa and other facilities with timings.', flow: ['Guest taps a facility', 'Sees description and opening hours'] },
   buffet: { info: 'Buffet sessions with timings and place. Included buffets show as included for eligible guests; paid ones can take table reservations. Sessions are managed in Dining setup.', flow: ['Guest sees today’s buffets and whether they’re included', 'Taps Reserve a table on a paid buffet', 'Chooses adults and children', 'Reservation lands in Requests', 'You confirm, guest sees it in My requests'] },
   menu: { info: 'Your à la carte menu with a cart. Guests order for room delivery or pickup. Dishes, add-ons and timings are managed in Dining setup.', flow: ['Guest browses categories and adds dishes', 'Picks add-ons where offered', 'Reviews the cart, chooses room delivery or pickup', 'Places the order, it lands in Requests', 'You confirm, guest tracks it in My requests'] },
-  upgrade: { info: 'Offer better rooms for an extra price per night, best shown before arrival.', flow: ['Guest compares room options', 'Requests the upgrade, or gets it instantly', 'You confirm in Requests'] },
+  upgrade: { info: 'Offer better rooms for an extra price per night, best shown before arrival.', flow: ['Guest compares room options', 'Raises an upgrade request', 'You confirm in Requests', 'Guest is notified'] },
   experiences: { info: 'Treks, spa sessions, bonfires and other bookable experiences.', flow: ['Guest picks an experience', 'Chooses day, time and number of guests', 'Books it, it lands in Requests', 'You confirm, guest sees it in My requests'] },
   transfers: { info: 'Routes you price yourself, usually nearby airports or stations to your stay. Guests can book either direction or both ways.', flow: ['Guest picks a route', 'Chooses direction, date, time and guests', 'Adds a flight or train number', 'Confirms at the fixed price, it lands in Requests', 'You confirm and share driver details'] },
   trip: { info: 'Guests type where they want to go. Your stay is filled in as the pickup, and they can swap it to be the drop. You reply with a fare.', flow: ['Guest enters the destination', 'Picks date, time, vehicle and guests', 'Sends a fare request', 'You send the fare from Requests', 'Guest accepts the fare in My requests'] },

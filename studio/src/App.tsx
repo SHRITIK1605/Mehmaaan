@@ -1,18 +1,19 @@
 import { useEffect, useMemo, useState } from 'react'
-import { LayoutGrid, FileStack, Palette, UtensilsCrossed, Inbox, Eye, Rocket, ChevronDown, Check, Loader2, Plus, ArrowLeft, Smartphone, Monitor, Building2, RotateCcw } from 'lucide-react'
+import { LayoutGrid, FileStack, Palette, UtensilsCrossed, Inbox, Eye, Rocket, ChevronDown, Check, Loader2, Plus, ArrowLeft, Smartphone, Monitor, Building2, RotateCcw, ToggleRight } from 'lucide-react'
 import { useStore, readHandoff } from './store'
-import { ago, cx } from './lib'
+import { ago, cx, portalLabel } from './lib'
 import { Button, Menu, MenuItem, Segmented, Toaster, Modal } from './ui'
 import { BuilderCanvas, DeviceFrame, PageSelect, SimControls, type Device } from './studio/BuilderCanvas'
 import { ComponentSettings } from './studio/ComponentSettings'
 import { ComponentLibrary, NewPageModal, PageManager, ThemeEditor } from './studio/LeftPanels'
 import { DiningConfigurator } from './studio/DiningConfigurator'
+import { AvailabilityView } from './studio/Availability'
 import { Dashboard, PublishModal, RequestsView } from './studio/Views'
 import { GuestPage, GuestShell } from './guest/GuestShell'
 
-type Route = 'home' | 'builder' | 'dining' | 'requests' | 'preview' | 'guest'
+type Route = 'home' | 'builder' | 'dining' | 'availability' | 'requests' | 'preview' | 'guest'
 type LeftTab = 'add' | 'pages' | 'design'
-const ROUTES: Route[] = ['home', 'builder', 'dining', 'requests', 'preview', 'guest']
+const ROUTES: Route[] = ['home', 'builder', 'dining', 'availability', 'requests', 'preview', 'guest']
 const readRoute = (): Route => { const h = location.hash.slice(1) as Route; return ROUTES.includes(h) ? h : 'home' }
 
 function Mark() {
@@ -32,33 +33,39 @@ function TopBar({ route, go, pageName, onPublish }: { route: Route; go: (r: Rout
   return (
     <header className="h-14 shrink-0 bg-white border-b border-line flex items-center gap-3 px-4">
       {window.self === window.top
-        ? <><button onClick={() => go('home')} className="cursor-pointer" aria-label="Studio home"><Mark /></button><span className="w-px h-6 bg-line mx-1" /></>
+        ? <><button onClick={() => go('home')} className="cursor-pointer shrink-0" aria-label="Studio home"><Mark /></button><span className="w-px h-6 bg-line mx-1 hidden sm:block" /></>
         : <button onClick={() => go('home')} className="h-9 px-2.5 rounded-[10px] text-[13.5px] font-semibold text-forest hover:bg-cream cursor-pointer">Studio</button>}
       <Menu width={270} trigger={(open, t) => (
         <button onClick={t} aria-expanded={open} className="h-9 pl-2 pr-2.5 rounded-[10px] hover:bg-cream inline-flex items-center gap-2 cursor-pointer">
-          <span className="size-6 rounded-md grid place-items-center text-white text-[11px] font-semibold" style={{ background: portal.theme.brand }}>{portal.name.split(' ').map(w => w[0]).join('').slice(0, 2)}</span>
-          <span className="text-left leading-tight"><b className="text-[13.5px] font-semibold block">{portal.name}</b><span className="text-[11px] text-mute">{portal.location}</span></span>
+          <span className="size-6 rounded-md grid place-items-center text-white text-[11px] font-semibold" style={{ background: portal.theme.brand }}>{portalLabel(portal).split(/[\s·]+/).filter(Boolean).map(w => w[0]).join('').slice(0, 2)}</span>
+          <span className="text-left leading-tight min-w-0"><b className="text-[13.5px] font-semibold block truncate max-w-[140px] sm:max-w-none">{portalLabel(portal)}</b><span className="text-[11px] text-mute hidden sm:block">Previewing {portal.name}</span></span>
           <ChevronDown size={15} className="text-mute" />
         </button>
       )}>
         {close => <>
-          <p className="text-[11px] font-semibold text-mute uppercase tracking-wide px-2.5 pt-1 pb-1.5">Properties</p>
-          {state.portals.map(p => <MenuItem key={p.id} active={p.id === portal.id} icon={<Building2 size={15} />} onClick={() => { set(s => { s.currentId = p.id }); close() }}>{p.name}</MenuItem>)}
+          <p className="text-[11px] font-semibold text-mute uppercase tracking-wide px-2.5 pt-1 pb-1.5">Portals</p>
+          {state.portals.map(p => <MenuItem key={p.id} active={p.id === portal.id} icon={<LayoutGrid size={15} />} onClick={() => { set(s => { s.currentId = p.id }); close() }}>{portalLabel(p)}</MenuItem>)}
+          {(state.properties || []).some(x => x.portalId === portal.id) && <>
+            <div className="h-px bg-line my-1" />
+            <p className="text-[11px] font-semibold text-mute uppercase tracking-wide px-2.5 pt-1 pb-1.5">Preview as property</p>
+            {(state.properties || []).filter(x => x.portalId === portal.id).map(x => <MenuItem key={x.id} active={x.name === portal.name} icon={<Building2 size={15} />} onClick={() => { set(s => { const p = s.portals.find(y => y.id === portal.id)!; p.name = x.name; p.location = x.location; p.phone = x.phone }); close() }}>{x.name}</MenuItem>)}
+          </>}
           <div className="h-px bg-line my-1" />
           <MenuItem icon={<Plus size={15} />} onClick={() => { go('home'); close() }}>New portal from template</MenuItem>
           <MenuItem icon={<RotateCcw size={15} />} onClick={() => { setConfirmReset(true); close() }}>Reset sample data</MenuItem>
         </>}
       </Menu>
       {route === 'builder' && pageName && <><span className="text-line">/</span><span className="text-[13.5px] text-mute">Pages</span><span className="text-line">/</span><b className="text-[13.5px] font-medium">{pageName}</b></>}
-      {route === 'dining' && <><span className="text-line">/</span><b className="text-[13.5px] font-medium">Food & dining</b></>}
-      {route === 'requests' && <><span className="text-line">/</span><b className="text-[13.5px] font-medium">Requests</b></>}
+      {route === 'dining' && <><span className="text-line hidden sm:inline">/</span><b className="text-[13.5px] font-medium hidden sm:inline">Food & dining</b></>}
+      {route === 'requests' && <><span className="text-line hidden sm:inline">/</span><b className="text-[13.5px] font-medium hidden sm:inline">Requests</b></>}
+      {route === 'availability' && <><span className="text-line hidden sm:inline">/</span><b className="text-[13.5px] font-medium hidden sm:inline">Availability</b></>}
       <span className="flex-1" />
-      <span className="text-[12.5px] text-mute inline-flex items-center gap-1.5" aria-live="polite">
+      <span className="text-[12.5px] text-mute hidden md:inline-flex items-center gap-1.5" aria-live="polite">
         {saving === 'saving' ? <><Loader2 size={14} className="animate-spin" />Saving…</> : <><Check size={14} className="text-forest" />Saved {ago(savedAt)}</>}
       </span>
-      {portal.published && <span className={cx('text-[11.5px] font-medium px-2 h-6 inline-flex items-center rounded-full', portal.changedSincePublish ? 'bg-amber-50 text-amber-800' : 'bg-forest-50 text-forest')}>{portal.changedSincePublish ? 'Unpublished changes' : `Live v${portal.published.version}`}</span>}
-      <Button variant="ghost" icon={<Eye size={16} />} onClick={() => go('preview')}>Preview</Button>
-      <Button icon={<Rocket size={16} />} onClick={onPublish}>Publish</Button>
+      {portal.published && <span className={cx('text-[11.5px] font-medium px-2 h-6 hidden lg:inline-flex items-center rounded-full', portal.changedSincePublish ? 'bg-amber-50 text-amber-800' : 'bg-forest-50 text-forest')}>{portal.changedSincePublish ? 'Unpublished changes' : `Live v${portal.published.version}`}</span>}
+      <span className="hidden sm:contents"><Button variant="ghost" icon={<Eye size={16} />} onClick={() => go('preview')}>Preview</Button>
+      <Button icon={<Rocket size={16} />} onClick={onPublish}>Publish</Button></span>
       {confirmReset && <Modal title="Reset sample data?" onClose={() => setConfirmReset(false)} footer={<><Button variant="ghost" onClick={() => setConfirmReset(false)}>Cancel</Button><Button variant="danger" onClick={() => { reset(); setConfirmReset(false); go('home') }}>Reset</Button></>}><p className="text-sm text-mute">Every portal, page and request goes back to the Palm Retreat sample. Changes you made in this browser are lost.</p></Modal>}
     </header>
   )
@@ -73,10 +80,11 @@ function Rail({ route, tab, go, setTab, open, setOpen }: { route: Route; tab: Le
     ['Pages', FileStack, route === 'builder' && tab === 'pages' && open, () => pick('pages')],
     ['Design', Palette, route === 'builder' && tab === 'design' && open, () => pick('design')],
     ['Dining', UtensilsCrossed, route === 'dining', () => go('dining')],
+    ['Availability', ToggleRight, route === 'availability', () => go('availability')],
     ['Requests', Inbox, route === 'requests', () => go('requests'), newReq],
   ]
   return (
-    <nav aria-label="Studio" className="w-[68px] shrink-0 bg-white border-r border-line flex flex-col items-center gap-1 py-3">
+    <nav aria-label="Studio" className="w-[68px] shrink-0 bg-white border-r border-line hidden sm:flex flex-col items-center gap-1 py-3">
       {items.map(([l, I, on, f, n], i) => (
         <div key={l} className="contents">
           {i === 3 && <span className="w-8 h-px bg-line my-1.5" />}
@@ -86,6 +94,18 @@ function Rail({ route, tab, go, setTab, open, setOpen }: { route: Route; tab: Le
           </button>
         </div>
       ))}
+    </nav>
+  )
+}
+
+/** On a phone the studio keeps only what a host does on the go: availability and requests. */
+function MobileNav({ route, go }: { route: Route; go: (r: Route) => void }) {
+  const { state, portal } = useStore()
+  const n = state.requests.filter(r => r.portalId === portal.id && r.status === 'New').length
+  const items: [Route, string, typeof Inbox][] = [['home', 'Home', LayoutGrid], ['availability', 'Availability', ToggleRight], ['requests', 'Requests', Inbox]]
+  return (
+    <nav aria-label="Studio mobile" className="sm:hidden fixed inset-x-0 bottom-0 z-30 h-14 bg-white border-t border-line grid grid-cols-3">
+      {items.map(([r, l, I]) => <button key={r} onClick={() => go(r)} aria-current={route === r ? 'page' : undefined} className={cx('relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium cursor-pointer', route === r ? 'text-forest' : 'text-mute')}><I size={19} />{l}{r === 'requests' && n > 0 && <span className="absolute top-1.5 left-1/2 ml-2 min-w-4 h-4 px-1 rounded-full bg-forest text-white text-[10px] grid place-items-center">{n}</span>}</button>)}
     </nav>
   )
 }
@@ -156,10 +176,11 @@ export default function App() {
         <TopBar route={route} go={go} pageName={page.name} onPublish={() => setPublish(true)} />
         <div className="flex-1 min-h-0 flex">
           {route !== 'home' && <Rail route={route} tab={tab} go={go} setTab={setTab} open={leftOpen} setOpen={setLeftOpen} />}
-          <main className="flex-1 min-w-0 min-h-0">
+          <main className="flex-1 min-w-0 min-h-0 pb-14 sm:pb-0">
             {route === 'home' && <Dashboard openBuilder={() => { setTab('add'); go('builder') }} openPreview={() => go('preview')} />}
             {route === 'dining' && <DiningConfigurator />}
             {route === 'requests' && <RequestsView />}
+            {route === 'availability' && <AvailabilityView />}
             {route === 'builder' && (
               <div className={cx('h-full grid', leftOpen ? 'grid-cols-[228px_minmax(0,1fr)_300px] 2xl:grid-cols-[240px_minmax(0,1fr)_320px]' : 'grid-cols-[minmax(0,1fr)_300px] 2xl:grid-cols-[minmax(0,1fr)_320px]')}>
                 {leftOpen && <aside className="border-r border-line bg-cream min-h-0">
@@ -174,6 +195,7 @@ export default function App() {
           </main>
         </div>
       </>}
+      {route !== 'preview' && <MobileNav route={route} go={go} />}
       {publish && <PublishModal onClose={() => setPublish(false)} onView={() => go('preview')} />}
       {newPage && <NewPageModal onClose={() => setNewPage(false)} onCreated={id => { setPageId(id); setSel(null); go('builder') }} />}
       <Toaster />
