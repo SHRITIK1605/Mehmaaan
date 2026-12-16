@@ -175,7 +175,8 @@ export function RequestsView() {
 
 /* ---------------- Dashboard ---------------- */
 export function Dashboard({ openBuilder, openPreview }: { openBuilder: () => void; openPreview: () => void }) {
-  const { state, set } = useStore()
+  const { state, set, reset } = useStore()
+  const [confirmReset, setConfirmReset] = useState(false)
   const brand = state.brand || 'Your brand'
   const props = state.properties || []
   const [tpl, setTpl] = useState<string | null>(null)
@@ -198,12 +199,12 @@ export function Dashboard({ openBuilder, openPreview }: { openBuilder: () => voi
   return (
     <div className="h-full overflow-y-auto scroll-thin">
       <div className="max-w-6xl mx-auto p-4 sm:p-6 xl:p-10">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-3 gap-2 sm:gap-3">
           {[[IndianRupee, inr(revenue), 'Upsell revenue confirmed'], [Inbox, String(reqs.filter(r => r.status === 'New').length), 'Requests waiting'], [MessageCircle, String(reqs.filter(r => r.kind === 'Feedback').length), 'Feedback received']].map(([I, v, l]) => { const Ic = I as typeof Inbox; return (
-            <div key={l as string} className="rounded-2xl bg-white border border-line p-4 flex items-center gap-3"><span className="size-10 rounded-xl bg-forest-50 text-forest grid place-items-center"><Ic size={18} /></span><div><b className="text-[20px] font-semibold block leading-tight">{v as string}</b><span className="text-[12.5px] text-mute">{l as string}</span></div></div>) })}
+            <div key={l as string} className="rounded-2xl bg-white border border-line p-3 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 min-w-0"><span className="size-8 sm:size-10 rounded-xl bg-forest-50 text-forest grid place-items-center shrink-0"><Ic size={17} /></span><div className="min-w-0"><b className="text-[17px] sm:text-[20px] font-semibold block leading-tight truncate">{v as string}</b><span className="text-[11.5px] sm:text-[12.5px] text-mute leading-tight block">{l as string}</span></div></div>) })}
         </div>
 
-        <div className="flex items-end justify-between mt-9 mb-3 gap-3"><h2 className="text-[17px] font-semibold">{brand} guest portals</h2><span className="text-[12.5px] text-mute">One portal can serve many properties. Each guest sees their own property’s name and details.</span></div>
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between mt-7 sm:mt-9 mb-3 gap-1 sm:gap-3"><h2 className="text-[17px] font-semibold shrink-0">{brand} guest portals</h2><span className="text-[12.5px] text-mute">One portal can serve many properties. Each guest sees their own property’s name and details.</span></div>
         <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
           {state.portals.map(p => { const [s, tone] = status(p); const hero = p.pages[0]?.blocks.find(b => b.type === 'hero'); const mine = props.filter(x => x.portalId === p.id); return (
             <div key={p.id} className="rounded-2xl bg-white border border-line overflow-hidden flex flex-col">
@@ -233,7 +234,7 @@ export function Dashboard({ openBuilder, openPreview }: { openBuilder: () => voi
             <div key={x.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
               <span className="size-9 rounded-xl bg-forest-50 text-forest grid place-items-center shrink-0"><Building2 size={16} /></span>
               <div className="flex-1 min-w-[160px]"><b className="text-[14px] block">{x.name}</b><span className="text-[12px] text-mute">{x.location} · {x.phone}</span></div>
-              <div className="w-56"><Select value={x.portalId} onChange={v => { set(s => { const y = s.properties?.find(z => z.id === x.id); if (y) y.portalId = v }); toast(`${x.name} now uses ${portalLabel(state.portals.find(p => p.id === v)!)}`) }} options={state.portals.map(p => [p.id, portalLabel(p)])} /></div>
+              <div className="w-full sm:w-56 order-last sm:order-none"><Select value={x.portalId} onChange={v => { set(s => { const y = s.properties?.find(z => z.id === x.id); if (y) y.portalId = v }); toast(`${x.name} now uses ${portalLabel(state.portals.find(p => p.id === v)!)}`) }} options={state.portals.map(p => [p.id, portalLabel(p)])} /></div>
               <Button size="sm" variant="ghost" icon={<Eye size={14} />} onClick={() => { previewAs(x.portalId, x); openPreview() }}>Preview</Button>
             </div>
           ))}
@@ -249,7 +250,9 @@ export function Dashboard({ openBuilder, openPreview }: { openBuilder: () => voi
             </button>
           ))}
         </div>
+        <div className="mt-10 mb-2 text-center"><button onClick={() => setConfirmReset(true)} className="text-[12.5px] text-mute hover:text-ink underline underline-offset-2 cursor-pointer">Reset sample data</button></div>
       </div>
+      {confirmReset && <Modal title="Reset sample data?" onClose={() => setConfirmReset(false)} footer={<><Button variant="ghost" onClick={() => setConfirmReset(false)}>Cancel</Button><Button variant="danger" onClick={() => { reset(); setConfirmReset(false) }}>Reset</Button></>}><p className="text-sm text-mute">Every portal, page and request goes back to the Palm Stays sample. Changes you made in this browser are lost.</p></Modal>}
       {tpl && (
         <Modal title={`New portal · ${TEMPLATES.find(t => t.id === tpl)?.name} template`} onClose={() => setTpl(null)} footer={<><Button variant="ghost" onClick={() => setTpl(null)}>Cancel</Button><Button onClick={create}>Create portal</Button></>}>
           <div className="space-y-4">

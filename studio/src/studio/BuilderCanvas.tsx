@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef,
 import { DndContext, PointerSensor, KeyboardSensor, closestCenter, useSensor, useSensors, type DragEndEvent, type Modifier } from '@dnd-kit/core'
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { GripVertical, ArrowUp, ArrowDown, Copy, Eye, EyeOff, Trash2, Plus, Smartphone, Monitor, ChevronDown, UserRound, FilePlus2, Search, CalendarClock, RefreshCw, RefreshCwOff, Check } from 'lucide-react'
+import { GripVertical, ArrowUp, ArrowDown, Copy, Eye, EyeOff, Trash2, Plus, Smartphone, Monitor, ChevronDown, UserRound, FilePlus2, Search, CalendarClock, RefreshCw, RefreshCwOff, Check, Rocket } from 'lucide-react'
 import type { Block, BlockType, Page, Portal, Stage } from '../types'
 import { CATEGORIES, DEFS, DEF } from '../data/registry'
 import { iconFor } from '../data/icons'
@@ -260,7 +260,7 @@ function SyncMenu({ device }: { device: Device }) {
   )
 }
 
-export function BuilderCanvas({ pageId, setPage, selected, onSelect, device, setDevice, onNewPage }: { pageId: string; setPage: (id: string) => void; selected: string | null; onSelect: (id: string | null) => void; device: Device; setDevice: (d: Device) => void; onNewPage: () => void }) {
+export function BuilderCanvas({ pageId, setPage, selected, onSelect, device, setDevice, onNewPage, onPreview, onPublish }: { pageId: string; setPage: (id: string) => void; selected: string | null; onSelect: (id: string | null) => void; device: Device; setDevice: (d: Device) => void; onNewPage: () => void; onPreview: () => void; onPublish: () => void }) {
   const { portal } = useStore()
   const page = useMemo(() => portal.pages.find(p => p.id === pageId) || portal.pages[0], [portal, pageId])
   return (
@@ -272,6 +272,10 @@ export function BuilderCanvas({ pageId, setPage, selected, onSelect, device, set
         <SimControls />
         <SyncMenu device={device} />
         <Segmented value={device} onChange={setDevice} options={[['mobile', <><Smartphone size={14} /><span className="sr-only">Mobile</span></>], ['desktop', <><Monitor size={14} /><span className="sr-only">Desktop</span></>]]} />
+        <span className="w-px h-6 bg-line mx-1" />
+        <button onClick={onPreview} title="Preview as a guest" aria-label="Preview as a guest" className="size-8 grid place-items-center rounded-lg border border-line bg-white text-ink hover:bg-cream cursor-pointer"><Eye size={15} /></button>
+        <button onClick={onPublish} className="relative h-8 px-3 rounded-lg bg-forest text-white text-[13px] font-semibold inline-flex items-center gap-1.5 hover:bg-forest/90 cursor-pointer"><Rocket size={14} />Publish
+          {portal.published && portal.changedSincePublish && <span className="absolute -top-1 -right-1 size-2.5 rounded-full bg-amber-500 ring-2 ring-cream" title="Unpublished changes" />}</button>
       </div>
       <div className="flex-1 min-h-0 p-5" onClick={e => { if (!(e.target as HTMLElement).closest('.g-root, [data-chrome]')) onSelect(null) }}>
         <DeviceFrame device={device}>
