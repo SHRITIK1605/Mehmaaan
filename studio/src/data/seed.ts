@@ -62,7 +62,7 @@ export function palmRetreat(): Portal {
   const pages: Page[] = [
     P('Home', 'home', [], 'home'),
     P('Dining', 'utensils', [makeBlock('hero', { title: 'Food & dining', subtitle: 'The Verandah Kitchen', description: 'Breakfast with a view, room service till 11 PM, and a Saturday buffet by the pool.', image: un('1414235077428-338989a2e8c0'), showLogo: false, cta: '', ctaAction: 'none' }, 2), makeBlock('buffet', {}, 0), makeBlock('menu', {}, 0)], 'dining'),
-    P('Facilities', 'building', [makeBlock('facilities', {}, 2), makeBlock('gallery', {}, 2)], 'facilities'),
+    P('Facilities', 'building', [makeBlock('breadcrumb', { show: { title: false } }, 0), makeBlock('facilities', {}, 2), makeBlock('gallery', {}, 2)], 'facilities'),
     P('Room Directory', 'book', [makeBlock('directory', { title: 'Room directory' }, 1)], 'directory'),
     P('Experiences', 'mountain', [makeBlock('experiences', {}, 2)], 'experiences', false),
     P('Transportation', 'car', [makeBlock('transfers', {}, 0), makeBlock('trip', {}, 0), makeBlock('rentals', {}, 0)], 'transport', false),
@@ -94,7 +94,13 @@ export function palmRetreat(): Portal {
     booking: { guest: 'Riya', fullName: 'Riya Sharma', room: '204', roomType: 'Garden Room', checkIn: isoDay(0), checkOut: isoDay(3), guests: 2, code: '7KQ2MX',
       stage: 'during_stay', breakfast: true, upgrade: true, checkedIn: true },
     published: { at: Date.now() - 2 * 864e5, version: 3 }, changedSincePublish: true,
+    header: chromeBlock('header'), footer: chromeBlock('footer'),
   }
+}
+
+/** Header and footer: one each per portal, shown on every page. */
+export function chromeBlock(type: 'header' | 'footer'): Block {
+  const b = makeBlock(type); b.id = type; return b
 }
 
 export function isoDay(n: number) {

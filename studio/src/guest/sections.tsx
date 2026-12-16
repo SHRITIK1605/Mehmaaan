@@ -8,7 +8,7 @@ import { useStore } from '../store'
 import { cx, fdate, fill, inr, nights, uid } from '../lib'
 import { iconFor } from '../data/icons'
 import { DEF } from '../data/registry'
-import { Logo, Photo, useGuest } from './context'
+import { BlockGate, Logo, Photo, useGuest } from './context'
 import { BuffetSection, MenuSection } from './dining'
 import { Rentals, Transfers, Trip } from './transport'
 
@@ -619,12 +619,42 @@ function Feedback({ block }: P) {
   )
 }
 
+/* ---------------- Breadcrumb ---------------- */
+function Breadcrumb({ block }: P) {
+  const { portal, pageId, go, mode } = useGuest()
+  const c = block.content, L = block.layout
+  const home = portal.pages[0], cur = portal.pages.find(p => p.id === pageId) || home
+  const mid = portal.pages.find(p => p.id === c.parent && p.id !== home.id && p.id !== cur.id)
+  const trail = cur.id === home.id ? [home] : [home, ...(mid ? [mid] : []), cur]
+  const label = (p: typeof home) => p.id === home.id ? (c.title?.trim() || home.name) : p.name
+  const title = c.show?.title !== false && cur.id !== home.id && <h1 className="g-h text-[24px] @2xl:text-[32px] mt-1.5">{cur.name}</h1>
+  if (cur.id === home.id && mode === 'guest') return null
+  if (cur.id === home.id) return <Section block={block} className="!py-3"><p className="text-[12px] g-mute">Breadcrumb · shows on inner pages, such as Home › Dining</p></Section>
+  const crumbs = (
+    <nav aria-label="Breadcrumb"><ol className="flex flex-wrap items-center gap-1 text-[12.5px]">
+      {trail.map((p, n) => { const last = n === trail.length - 1; return (
+        <li key={p.id} className="inline-flex items-center gap-1">
+          {last ? <span aria-current="page" className="font-semibold">{label(p)}</span> : <button onClick={() => go(p.id)} className="g-mute hover:underline cursor-pointer">{label(p)}</button>}
+          {!last && <ChevronRight size={13} className="opacity-40" />}
+        </li>) })}
+    </ol></nav>
+  )
+  if (L === 1) { const back = trail[trail.length - 2]; return (
+    <Section block={block} className="!pb-2">
+      <button onClick={() => go(back.id)} className="inline-flex items-center gap-1 text-[13px] font-semibold g-brand cursor-pointer -ml-1"><ChevronLeft size={16} />Back to {label(back)}</button>
+      {title}
+    </Section>) }
+  if (L === 2) return <Section block={block} className="g-soft">{crumbs}{title}</Section>
+  return <Section block={block} className="!pb-2">{crumbs}{title}</Section>
+}
+
 export const RENDER: Record<Block['type'], (p: P) => ReactNode> = {
   hero: Hero, quicknav: QuickNav, promo: Promo, gallery: Gallery, services: Bookable, booking: Booking, directory: Directory,
   facilities: Facilities, buffet: BuffetSection, menu: MenuSection, upgrade: Upgrade, experiences: Bookable, transfers: Transfers, trip: Trip, rentals: Rentals, assistance: Assistance,
-  announcement: Announcement, feedback: Feedback,
+  announcement: Announcement, feedback: Feedback, breadcrumb: Breadcrumb,
+  header: () => null, footer: () => null,
 }
 export function BlockView({ block }: P) {
   const R = RENDER[block.type]
-  return R ? <R block={block} /> : <div className="p-4 text-sm">Unknown component: {DEF[block.type]?.name || block.type}</div>
+  return R ? <BlockGate block={block}><R block={block} /></BlockGate> : <div className="p-4 text-sm">Unknown component: {DEF[block.type]?.name || block.type}</div>
 }

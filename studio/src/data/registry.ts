@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 import {
   PanelTop, LayoutGrid, Megaphone, Images, Rows3, CalendarCheck, BookOpen, Building2, UtensilsCrossed, ArrowUpCircle,
-  Mountain, Car, ConciergeBell, BellRing, MessageSquareHeart, Soup, Route, Navigation, KeyRound,
+  Mountain, Car, ConciergeBell, BellRing, MessageSquareHeart, Soup, Route, Navigation, KeyRound, PanelTopOpen, PanelBottom, ChevronsRight,
 } from 'lucide-react'
 import type { BlockType, Content, Item } from '../types'
 import { uid, un } from '../lib'
@@ -30,6 +30,12 @@ export interface Def {
   /** What a booking from this component is filed as in Requests */
   kind?: 'Experience' | 'Transport' | 'Room upgrade' | 'Assistance' | 'Service'
   defaults: () => Content
+  /** Name of this component's action buttons, when the host can switch them off or disable them. */
+  btn?: string
+  /** Parts the host can switch on or off (stored in content.show). */
+  parts?: [string, string][]
+  /** Shown on every page (header, footer): one per portal, not per page. */
+  global?: boolean
 }
 
 export const CATEGORIES = [
@@ -46,7 +52,32 @@ export const DEFS: Def[] = [
     layouts: [['Immersive', 'hero-full'], ['Split', 'hero-split'], ['Compact', 'hero-compact']],
     fields: [T('title', 'Heading', 'text', 'Use {guest_name} to greet the guest by name'), T('subtitle', 'Subtitle'), T('description', 'Description', 'textarea'),
       T('image', 'Cover image', 'image'), T('showLogo', 'Show property logo', 'logo'), T('cta', 'Button', 'cta'), T('align', 'Text alignment', 'align')],
+    btn: 'Button',
     defaults: () => ({ title: 'Welcome, {guest_name}', subtitle: 'Palm Retreat · Lonavala', description: 'Slow mornings, misty valleys and everything you need for your stay, in one place.', image: un('1566073771259-6a8506099945'), showLogo: true, cta: 'Explore your stay', ctaAction: 'page:dining', align: 'left' }),
+  },
+  {
+    type: 'header', short: 'Header', name: 'Header', desc: 'Logo, name and quick buttons at the top of every page', icon: PanelTopOpen, category: 'Layout', multi: false, global: true,
+    layouts: [['Solid bar', 'strip'], ['Over the hero', 'hero-full'], ['Minimal', 'list']],
+    fields: [T('title', 'Name shown', 'text', 'Leave empty to use the property name'), T('showLogo', 'Show logo', 'logo')],
+    parts: [['requests', 'My requests button'], ['call', 'Call button'], ['whatsapp', 'WhatsApp button'], ['links', 'Page links (desktop)']],
+    defaults: () => ({ title: '', showLogo: true, show: { requests: true, call: true, whatsapp: false, links: true } }),
+  },
+  {
+    type: 'breadcrumb', short: 'Breadcrumb', name: 'Breadcrumb', desc: 'Shows where the guest is and leads back home', icon: ChevronsRight, category: 'Layout', multi: false,
+    layouts: [['Trail', 'strip'], ['Back link', 'list'], ['Title bar', 'banner']],
+    fields: [T('title', 'Home label')],
+    parts: [['title', 'Show page title']],
+    defaults: () => ({ title: 'Home', show: { title: true } }),
+  },
+  {
+    type: 'footer', short: 'Footer', name: 'Footer', desc: 'Contact, quick links and address at the bottom of every page', icon: PanelBottom, category: 'Layout', multi: false, global: true,
+    layouts: [['Simple', 'strip'], ['Contact buttons', 'cards'], ['Columns', 'grid']],
+    fields: [T('title', 'Name and place', 'text', 'Leave empty to use the property name and location'), T('description', 'About line', 'textarea')],
+    parts: [['call', 'Call button'], ['whatsapp', 'WhatsApp button'], ['directions', 'Directions'], ['links', 'Quick links'], ['credit', '“Guest portal by Mehmaaan”']],
+    items: { label: 'Quick links', fields: ['title', 'link'], add: () => it('New link', { link: '' }) },
+    defaults: () => ({ title: '', description: 'A quiet valley retreat, 5 minutes from Lonavala market.', show: { call: true, whatsapp: true, directions: true, links: true, credit: true }, items: [
+      it('House rules', { link: 'page:directory' }), it('Dining', { link: 'page:dining' }), it('Need help', { link: 'page:assistance' }),
+    ] }),
   },
   {
     type: 'quicknav', short: 'Quick nav', name: 'Quick navigation', desc: 'Shortcuts to pages and services', icon: LayoutGrid, category: 'Layout', multi: false,
@@ -59,6 +90,7 @@ export const DEFS: Def[] = [
     type: 'promo', short: 'Promo banner', name: 'Promotional banner', desc: 'Offers, announcements, featured services', icon: Megaphone, category: 'Layout', multi: true,
     layouts: [['Image banner', 'banner'], ['Split card', 'split'], ['Text strip', 'strip']],
     fields: [T('title', 'Headline'), T('subtitle', 'Eyebrow'), T('description', 'Description', 'textarea'), T('image', 'Image', 'image'), T('cta', 'Button', 'cta')],
+    btn: 'Button',
     defaults: () => ({ title: 'Couples spa evening', subtitle: '20% off this week', description: 'Two 60-minute aromatherapy massages with herbal tea, in our valley-view spa.', image: un('1544161515-4ab6ce6db874'), cta: 'Book now', ctaAction: 'request' }),
   },
   {
@@ -76,6 +108,7 @@ export const DEFS: Def[] = [
     layouts: [['Two-column grid', 'grid'], ['Scrolling cards', 'hscroll'], ['List with thumbnails', 'list']],
     fields: head,
     items: { label: 'Services', fields: ['title', 'desc', 'price', 'unit', 'image', 'link', 'available'], add: () => it('New service', { price: 0, unit: '', link: 'request', image: un('1495474472287-4d71bcdd2085') }) },
+    btn: 'Request buttons',
     defaults: () => ({ title: 'Make it special', subtitle: 'Little extras for your stay', items: [
       it('Birthday décor', { desc: 'Balloons, flowers and a cake in your room', price: 2499, image: un('1530103862676-de8c9debad1d'), link: 'request' }),
       it('Early check-in', { desc: 'Room ready from 10 AM', price: 1200, image: un('1590490360182-c33d57733427'), link: 'request' }),
@@ -119,12 +152,14 @@ export const DEFS: Def[] = [
     type: 'buffet', short: 'Buffet', name: 'Buffet', desc: 'Buffet timings, what’s included, table reservations', icon: Soup, category: 'Food & Dining', multi: false, kind: 'Service',
     layouts: [['Session cards', 'cards'], ['Day schedule', 'list'], ['Feature banner', 'banner']],
     fields: head,
+    btn: 'Reserve buttons',
     defaults: () => ({ title: 'Buffet', subtitle: 'Breakfast and weekend dinners by the valley' }),
   },
   {
     type: 'menu', short: 'Food menu', name: 'Food menu & ordering', desc: 'Menu with cart for in-room dining or pickup', icon: UtensilsCrossed, category: 'Food & Dining', multi: false, kind: 'Service',
     layouts: [['Full menu', 'stack'], ['Featured dishes', 'hscroll'], ['Order banner', 'banner']],
     fields: head,
+    btn: 'Add and order buttons',
     defaults: () => ({ title: 'Order food', subtitle: 'In-room dining till 11 PM' }),
   },
   {
@@ -133,6 +168,7 @@ export const DEFS: Def[] = [
     fields: [...head, T('currentRoom', 'Guest’s current room category'), T('confirm', 'Confirmation', 'confirm')],
     items: { label: 'Upgrade options', fields: ['title', 'desc', 'price', 'image', 'extra', 'available'], priceLabel: 'Extra per night (₹)', extraLabel: 'Highlights (comma separated)',
       add: () => it('New room', { price: 2000, image: un('1618773928121-c32242e63f39'), extra: '' }) },
+    btn: 'Upgrade buttons',
     defaults: () => ({ title: 'Upgrade your stay', subtitle: 'Limited rooms available for your dates', currentRoom: 'Garden Room', confirm: 'host', items: [
       it('Valley View Suite', { desc: 'Private balcony facing the Sahyadris', price: 2500, image: un('1578683010236-d716f9a3f461'), extra: '480 sq ft, Balcony, Bathtub, King bed' }),
       it('Pool Villa', { desc: 'Your own plunge pool and sundeck', price: 6500, image: un('1584132967334-10e028bd69f7'), extra: '900 sq ft, Plunge pool, Outdoor shower, Butler' }),
@@ -143,6 +179,7 @@ export const DEFS: Def[] = [
     layouts: [['Image grid', 'grid'], ['Carousel', 'carousel'], ['Detailed list', 'list']],
     fields: head,
     items: { label: 'Experiences', fields: ['title', 'desc', 'price', 'unit', 'image', 'tag', 'available'], add: () => it('New experience', { price: 0, unit: 'per person', image: un('1501785888041-af3ef285b470') }) },
+    btn: 'Book buttons',
     defaults: () => ({ title: 'Experiences', subtitle: 'Book in a tap, pay at checkout', items: [
       it('Sunrise yoga', { desc: 'Guided session on the valley deck, mats provided', price: 0, unit: 'complimentary', image: un('1506126613408-eca07ce68773'), tag: 'Daily 6:30 AM' }),
       it('Tiger Point trek', { desc: '3-hour guided trek with breakfast on the ridge', price: 1200, unit: 'per person', image: un('1551632811-561732d1e306'), tag: '3 hrs' }),
@@ -155,6 +192,7 @@ export const DEFS: Def[] = [
     layouts: [['Route cards', 'cards'], ['Photo cards', 'split'], ['Compact list', 'list']],
     fields: head,
     items: { label: 'Routes', fields: ['title', 'from', 'to', 'desc', 'price', 'unit', 'icon', 'image', 'available'], add: () => it('New transfer', { from: 'Railway station', to: '{property}', icon: 'cab', price: 0, unit: 'one way', desc: 'Sedan · up to 4 guests' }) },
+    btn: 'Book buttons',
     defaults: () => ({ title: 'Airport & station transfers', subtitle: 'Fixed prices, trusted local drivers', items: [
       it('Pune airport pickup', { from: 'Pune Airport (PNQ)', to: '{property}', desc: 'Sedan · up to 4 guests · 1.5 hrs', price: 3200, unit: 'one way', icon: 'plane', image: un('1436491865332-7a61a109cc05') }),
       it('Lonavala station pickup', { from: 'Lonavala Railway Station', to: '{property}', desc: 'Hatchback · up to 3 guests · 15 min', price: 450, unit: 'one way', icon: 'train', image: un('1474487548417-781cb71495f3') }),
@@ -165,6 +203,7 @@ export const DEFS: Def[] = [
     type: 'trip', short: 'Own trip', name: 'Guest’s own trip', desc: 'Guest enters A to B, your stay filled in; you send the fare', icon: Navigation, category: 'Transportation', multi: false, kind: 'Transport',
     layouts: [['Search box', 'form'], ['Image banner', 'banner'], ['Compact row', 'strip']],
     fields: [T('title', 'Heading'), T('description', 'Short note', 'textarea'), T('image', 'Banner image', 'image')],
+    btn: 'Request button',
     defaults: () => ({ title: 'Plan your own trip', description: 'Tell us where you want to go. We send the fare on WhatsApp.', image: un('1469854523086-cc02fe5d8800'), trip: { vehicles: ['Hatchback', 'Sedan', 'SUV'], fare: 800 } }),
   },
   {
@@ -172,6 +211,7 @@ export const DEFS: Def[] = [
     layouts: [['Scrolling cards', 'hscroll'], ['Grid', 'grid'], ['Compact list', 'list']],
     fields: head,
     items: { label: 'Vehicles', fields: ['title', 'desc', 'price', 'unit', 'icon', 'image', 'extra', 'available'], extraLabel: 'What the guest needs', priceLabel: 'Price per day (₹)', add: () => it('New vehicle', { icon: 'scooter', price: 0, unit: 'per day', desc: '' }) },
+    btn: 'Book buttons',
     defaults: () => ({ title: 'Rentals', subtitle: 'Explore Lonavala at your own pace', items: [
       it('Scooter', { desc: 'Activa 125 with two helmets', price: 600, unit: 'per day', icon: 'scooter', image: un('1558981806-ec527fa84c39'), extra: 'Two-wheeler driving licence' }),
       it('Motorbike', { desc: 'Royal Enfield Classic 350', price: 1400, unit: 'per day', icon: 'motorbike', image: un('1558981403-c5f9899a28bc'), extra: 'Two-wheeler driving licence' }),
@@ -183,6 +223,7 @@ export const DEFS: Def[] = [
     layouts: [['Icon grid', 'grid'], ['Request cards', 'cards'], ['Compact list', 'list']],
     fields: head,
     items: { label: 'Requests', fields: ['title', 'desc', 'icon', 'available'], add: () => it('New request', { icon: 'concierge', desc: '' }) },
+    btn: 'Request buttons',
     defaults: () => ({ title: 'Need anything?', subtitle: 'We usually respond within 10 minutes', items: [
       it('Housekeeping', { icon: 'sparkles', desc: 'Room cleaning at a time you choose' }),
       it('Extra towels', { icon: 'towel', desc: 'Bath and pool towels' }),
@@ -196,6 +237,7 @@ export const DEFS: Def[] = [
     type: 'announcement', short: 'Announcement', name: 'Announcement bar', desc: 'Short notice for every guest', icon: BellRing, category: 'Engagement', multi: true,
     layouts: [['Full-width colour', 'banner'], ['Compact strip', 'strip'], ['With image', 'split']],
     fields: [T('title', 'Message'), T('description', 'Details', 'textarea'), T('image', 'Image', 'image'), T('cta', 'Link', 'cta')],
+    btn: 'Link',
     defaults: () => ({ title: 'Pool closed for cleaning on Thursday, 10 AM–1 PM', description: 'The spa jacuzzi stays open for in-house guests.', image: un('1576013551627-0cc20b96c2a7'), cta: '', ctaAction: 'none' }),
   },
   {
@@ -228,5 +270,8 @@ export const ABOUT: Record<BlockType, { info: string; flow: string[] }> = {
   rentals: { info: 'Scooters, bikes and cars for hire, priced per day, with what the guest must bring.', flow: ['Guest picks a vehicle', 'Chooses start date, days and how many', 'Chooses delivery to the stay or pickup', 'Books it, it lands in Requests', 'You confirm, guest sees it in My requests'] },
   assistance: { info: 'Free requests such as housekeeping, towels or maintenance.', flow: ['Guest taps what they need', 'Picks when', 'Sends it, it lands in Requests', 'You mark it done'] },
   announcement: { info: 'A short notice for every guest, such as pool maintenance or a festival dinner.', flow: ['Guest reads the notice', 'Optionally taps the link'] },
+  header: { info: 'The bar at the top of every page: your logo and name, page links on desktop, and quick Call, WhatsApp and My requests buttons. Its style follows Header style in Design.', flow: ['Guest sees your logo on every page', 'Taps Call or WhatsApp to reach you', 'Opens My requests to track bookings'] },
+  footer: { info: 'The bottom of every page: your name and place, a short about line, contact buttons, directions and quick links.', flow: ['Guest scrolls to the end of a page', 'Calls, messages or gets directions', 'Or jumps to a page from the quick links'] },
+  breadcrumb: { info: 'A small trail such as Home › Dining, so guests know where they are and can go back in one tap. Add it to inner pages; pick a middle page if this page sits under another.', flow: ['Guest sees where they are', 'Taps Home or the middle page to go back'] },
   feedback: { info: 'A quick rating and comment, best shown after check-out.', flow: ['Guest rates the stay', 'Adds a comment', 'Feedback lands in Requests'] },
 }

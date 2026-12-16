@@ -3,7 +3,7 @@ import { DndContext, PointerSensor, KeyboardSensor, closestCenter, useSensor, us
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { GripVertical, ArrowUp, ArrowDown, Copy, Eye, EyeOff, Trash2, Plus, Smartphone, Monitor, ChevronDown, UserRound, FilePlus2, Search, CalendarClock } from 'lucide-react'
-import type { Block, BlockType, Page, Stage } from '../types'
+import type { Block, BlockType, Page, Portal, Stage } from '../types'
 import { CATEGORIES, DEFS, DEF } from '../data/registry'
 import { iconFor } from '../data/icons'
 import { STAGES, TIMING, cx, ruleLabel, shows, uid, clone } from '../lib'
@@ -15,7 +15,14 @@ import { makeBlock } from '../data/seed'
 
 export type Device = 'mobile' | 'desktop'
 
-export function canAdd(page: Page, type: BlockType) { return DEF[type].multi || !page.blocks.some(b => b.type === type) }
+export function canAdd(page: Page, type: BlockType) { return !DEF[type].global && (DEF[type].multi || !page.blocks.some(b => b.type === type)) }
+
+/** A page component, or the portal's header / footer (shared by every page). */
+export function findBlock(portal: Portal, page: Page, id: string | null): Block | undefined {
+  if (id === 'header') return portal.header
+  if (id === 'footer') return portal.footer
+  return page.blocks.find(b => b.id === id)
+}
 
 /** Components added in this session: their settings open with the guide expanded. */
 export const justAdded = new Set<string>()
@@ -36,7 +43,7 @@ export function useAddBlock() {
 function QuickAdd({ page, at, onAdded, trigger }: { page: Page; at: number; onAdded: (id: string) => void; trigger: (open: boolean, t: () => void) => React.ReactNode }) {
   const add = useAddBlock()
   const [q, setQ] = useState('')
-  const list = DEFS.filter(d => (d.name + d.desc + d.category).toLowerCase().includes(q.toLowerCase()))
+  const list = DEFS.filter(d => !d.global && (d.name + d.desc + d.category).toLowerCase().includes(q.toLowerCase()))
   return (
     <Menu width={300} trigger={trigger}>
       {close => (
@@ -236,7 +243,7 @@ export function BuilderCanvas({ pageId, setPage, selected, onSelect, device, set
       </div>
       <div className="flex-1 min-h-0 p-5" onClick={e => { if (!(e.target as HTMLElement).closest('.g-root, [data-chrome]')) onSelect(null) }}>
         <DeviceFrame device={device}>
-          <GuestShell portal={portal} pageId={page.id} go={id => { setPage(id); onSelect(null) }} mode="builder" desktop={device === 'desktop'}>
+          <GuestShell portal={portal} pageId={page.id} go={id => { setPage(id); onSelect(null) }} mode="builder" desktop={device === 'desktop'} pick={{ selected, onSelect }}>
             <BuilderBody page={page} selected={selected} onSelect={onSelect} />
           </GuestShell>
         </DeviceFrame>

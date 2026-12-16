@@ -5,10 +5,10 @@ import { ABOUT, DEF, type FieldDef } from '../data/registry'
 import { iconFor } from '../data/icons'
 import { cx, ruleLabel, shows, navFull, NAV_FULL_MSG } from '../lib'
 import { useStore } from '../store'
-import { Button, ColorField, Field, Input, Segmented, Textarea, Toggle, ImageField, toast } from '../ui'
+import { Button, ColorField, Field, Input, Segmented, Select, Textarea, Toggle, ImageField, toast } from '../ui'
 import { LayoutSelector } from './LayoutSelector'
 import { VisibilitySettings } from './VisibilitySettings'
-import { justAdded } from './BuilderCanvas'
+import { justAdded, findBlock } from './BuilderCanvas'
 import { ItemsEditor, IconPicker, LinkSelect } from './ItemsEditor'
 
 type Tab = 'content' | 'style' | 'display'
@@ -66,6 +66,47 @@ function TripEditor({ block, onChange }: { block: Block; onChange: (fn: (b: Bloc
     </div>
   )
 }
+
+const BTN_HELP = { on: 'Guests can book and request as usual.', off: 'Buttons stay visible but greyed out, with your note. Nothing can be booked.', hidden: 'Buttons are removed. The component shows as information only.' }
+
+function ButtonsPanel({ block, label, onChange }: { block: Block; label: string; onChange: (fn: (b: Block) => void) => void }) {
+  const st = block.content.btn || 'on'
+  return (
+    <div className="rounded-xl border border-line p-3 space-y-2.5 bg-cream/50">
+      <span className="block text-[12.5px] font-medium text-ink/80">{label}</span>
+      <Segmented full value={st} onChange={v => onChange(b => { b.content.btn = v })} options={[['on', 'On'], ['off', 'Disabled'], ['hidden', 'Hidden']]} />
+      <p className="text-xs text-mute">{BTN_HELP[st]}</p>
+      {st === 'off' && <Field label="Note for guests"><Input value={block.content.btnNote || ''} onChange={e => onChange(b => { b.content.btnNote = e.target.value })} placeholder="Bookings are paused for now" /></Field>}
+    </div>
+  )
+}
+
+function PartsPanel({ block, parts, onChange }: { block: Block; parts: [string, string][]; onChange: (fn: (b: Block) => void) => void }) {
+  const show = block.content.show || {}
+  return (
+    <div><span className="block text-[12.5px] font-medium text-ink/80 mb-1.5">Show</span>
+      <div className="rounded-xl border border-line bg-white divide-y divide-line">
+        {parts.map(([k, l]) => (
+          <label key={k} className="flex items-center justify-between gap-3 px-3 h-11 text-[13px]">{l}
+            <Toggle size="sm" on={show[k] !== false} onChange={v => onChange(b => { b.content.show = { ...(b.content.show || {}), [k]: v } })} label={l} /></label>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function ParentPage({ block, page, onChange }: { block: Block; page: Page; onChange: (fn: (b: Block) => void) => void }) {
+  const { portal } = useStore()
+  const home = portal.pages[0]
+  const opts = portal.pages.filter(p => p.id !== home.id && p.id !== page.id)
+  return (
+    <Field label="Page in between" hint={`Trail: ${block.content.title?.trim() || home.name} › ${opts.find(p => p.id === block.content.parent) ? opts.find(p => p.id === block.content.parent)!.name + ' › ' : ''}${page.name}`}>
+      <Select value={block.content.parent || ''} onChange={v => onChange(b => { b.content.parent = v })} options={[['', 'None'], ...opts.map(p => [p.id, p.name] as [string, string])]} />
+    </Field>
+  )
+}
+
+const HEADER_STYLES = ['solid', 'transparent', 'minimal'] as const
 
 export function AboutBox({ type, compact }: { type: Block['type']; compact?: boolean }) {
   const a = ABOUT[type]
@@ -134,18 +175,19 @@ function PageSettings({ page, select }: { page: Page; select: (id: string) => vo
 export function ComponentSettings({ page, blockId, select, goDining }: { page: Page; blockId: string | null; select: (id: string | null) => void; goDining: () => void }) {
   const { portal, edit } = useStore()
   const [tab, setTab] = useState<Tab>('content')
-  const block = page.blocks.find(b => b.id === blockId)
+  const block = findBlock(portal, page, blockId)
   const fresh = !!block && justAdded.has(block.id)
   if (!block) return <PageSettings page={page} select={id => { select(id); setTab('content') }} />
   const def = DEF[block.type], Icon = def.icon
-  const change = (fn: (b: Block) => void) => edit(p => { const b = p.pages.find(x => x.id === page.id)?.blocks.find(x => x.id === block.id); if (b) fn(b) })
+  const change = (fn: (b: Block) => void) => edit(p => { const b = block.id === 'header' ? p.header : block.id === 'footer' ? p.footer : p.pages.find(x => x.id === page.id)?.blocks.find(x => x.id === block.id); if (b) fn(b) })
+  const isHeader = block.type === 'header'
   const t = portal.theme
   return (
     <div className="flex flex-col h-full">
       <div className="px-4 pt-4 pb-3 border-b border-line">
         <div className="flex items-center gap-3">
           <span className="size-9 rounded-xl bg-forest text-white grid place-items-center"><Icon size={17} /></span>
-          <div className="flex-1"><h2 className="font-semibold text-ink text-[15px] leading-tight">{def.name}</h2><p className="text-xs text-mute">{ruleLabel(block) || 'Always visible'}</p></div>
+          <div className="flex-1"><h2 className="font-semibold text-ink text-[15px] leading-tight">{def.name}</h2><p className="text-xs text-mute">{def.global ? 'Shared by every page' : ruleLabel(block) || 'Always visible'}</p></div>
           <button aria-label="Close settings" onClick={() => select(null)} className="size-8 grid place-items-center rounded-lg text-mute hover:bg-black/5 cursor-pointer"><X size={17} /></button>
         </div>
         <div className="mt-3.5"><Segmented full value={tab} onChange={setTab} options={[['content', 'Content'], ['style', 'Style'], ['display', 'Visibility']]} /></div>
@@ -153,8 +195,15 @@ export function ComponentSettings({ page, blockId, select, goDining }: { page: P
       <div className="flex-1 overflow-y-auto scroll-thin px-4 py-4 space-y-5">
         {tab === 'content' && <>
           <AboutBox key={block.id} type={block.type} compact={!fresh} />
-          <div><span className="block text-[12.5px] font-medium text-ink/80 mb-2">Layout</span><LayoutSelector value={block.layout} options={def.layouts} onChange={l => change(b => { b.layout = l })} /></div>
+          <div><span className="block text-[12.5px] font-medium text-ink/80 mb-2">Layout</span>
+            {isHeader
+              ? <LayoutSelector value={Math.max(0, HEADER_STYLES.indexOf(t.header)) as 0 | 1 | 2} options={def.layouts} onChange={l => edit(p => { p.theme.header = HEADER_STYLES[l] })} />
+              : <LayoutSelector value={block.layout} options={def.layouts} onChange={l => change(b => { b.layout = l })} />}
+            {isHeader && <p className="text-xs text-mute mt-1.5">Same as Header style in Design. {'“'}Over the hero{'”'} applies on pages that open with a full-screen hero.</p>}</div>
           {def.fields.map(f => <FieldInput key={String(f.key) + f.kind} f={f} block={block} onChange={change} />)}
+          {block.type === 'breadcrumb' && <ParentPage block={block} page={page} onChange={change} />}
+          {def.parts && <PartsPanel block={block} parts={def.parts} onChange={change} />}
+          {def.btn && <ButtonsPanel block={block} label={def.btn} onChange={change} />}
           {(block.type === 'buffet' || block.type === 'menu') && <DiningLink which={block.type} goDining={goDining} />}
           {block.type === 'trip' && <TripEditor block={block} onChange={change} />}
           {block.type === 'booking' && <BookingSample />}

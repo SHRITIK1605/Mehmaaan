@@ -8,7 +8,7 @@ import { FONT_LABEL } from '../guest/context'
 import { cx, uid, clone, navFull, NAV_FULL_MSG, NAV_MAX } from '../lib'
 import { useStore } from '../store'
 import { Button, ColorField, Field, IconBtn, ImageField, Input, Menu, MenuItem, Modal, Segmented, Select, Toggle, toast } from '../ui'
-import { canAdd, useAddBlock } from './BuilderCanvas'
+import { canAdd, findBlock, useAddBlock } from './BuilderCanvas'
 import { IconPicker } from './ItemsEditor'
 
 export function PanelHead({ title, sub, onMinimize, action }: { title: string; sub?: React.ReactNode; onMinimize: () => void; action?: React.ReactNode }) {
@@ -25,8 +25,9 @@ export function PanelHead({ title, sub, onMinimize, action }: { title: string; s
 }
 
 export function ComponentLibrary({ page, selected, onAdded, onMinimize }: { page: Page; selected: string | null; onAdded: (id: string) => void; onMinimize: () => void }) {
+  const { portal, edit } = useStore()
   const [closed, setClosed] = useState<string[]>([])
-  const selType = page.blocks.find(b => b.id === selected)?.type
+  const selType = findBlock(portal, page, selected)?.type
   const selCat = selType && DEFS.find(d => d.type === selType)?.category
   useEffect(() => {
     if (!selType) return
@@ -55,14 +56,14 @@ export function ComponentLibrary({ page, selected, onAdded, onMinimize }: { page
               </button>
               {!shut && <div className="grid grid-cols-2 gap-1.5 px-1">{ds.map(d => {
                 const ok = canAdd(page, d.type), I = d.icon, on = d.type === selType
-                const pick = () => { if (ok) { const id = add(page, d.type, at()); if (id) onAdded(id) } else { const b = page.blocks.find(x => x.type === d.type); if (b) onAdded(b.id) } }
+                const pick = () => { if (d.global) { const g = d.type as 'header' | 'footer'; if (portal[g].vis.hidden) { edit(p => { p[g].vis.hidden = false }); toast(`${d.name} switched on for every page`) } onAdded(g); return } if (ok) { const id = add(page, d.type, at()); if (id) onAdded(id) } else { const b = page.blocks.find(x => x.type === d.type); if (b) onAdded(b.id) } }
                 return (
                   <button key={d.type} data-lib={d.type} aria-current={on ? 'true' : undefined} onClick={pick}
-                    aria-label={ok ? `Add ${d.name}` : `${d.name} is on this page. Select it`} title={`${d.name}: ${d.desc}${ok ? '' : ' (already on this page)'}`}
+                    aria-label={d.global ? `Edit ${d.name} (every page)` : ok ? `Add ${d.name}` : `${d.name} is on this page. Select it`} title={`${d.name}: ${d.desc}${d.global ? ' (shared by every page)' : ok ? '' : ' (already on this page)'}`}
                     className={cx('group relative flex flex-col items-center gap-1.5 pt-3 pb-2 px-1 rounded-xl border transition cursor-pointer', on ? 'bg-white border-forest ring-1 ring-forest shadow-sm' : 'bg-white border-line hover:border-sage hover:shadow-sm')}>
                     <span className={cx('size-9 rounded-[10px] grid place-items-center', on ? 'bg-forest text-white' : 'bg-forest-50 text-forest')}><I size={18} /></span>
                     <span className="text-[11.5px] font-medium leading-tight text-center text-ink">{d.short}</span>
-                    {ok ? <Plus size={13} className="absolute top-1.5 right-1.5 text-mute opacity-0 group-hover:opacity-100" /> : <Check size={13} className="absolute top-1.5 right-1.5 text-forest" aria-hidden="true" />}
+                    {d.global ? (portal[d.type as 'header'].vis.hidden ? <Plus size={13} className="absolute top-1.5 right-1.5 text-mute opacity-0 group-hover:opacity-100" /> : <Check size={13} className="absolute top-1.5 right-1.5 text-forest" aria-hidden="true" />) : ok ? <Plus size={13} className="absolute top-1.5 right-1.5 text-mute opacity-0 group-hover:opacity-100" /> : <Check size={13} className="absolute top-1.5 right-1.5 text-forest" aria-hidden="true" />}
                   </button>
                 )
               })}</div>}

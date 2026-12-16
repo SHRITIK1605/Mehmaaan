@@ -76,7 +76,7 @@ export function Trip({ block }: { block: Block }) {
   const go = () => open({ kind: 'trip', block })
   const guide = [t.fare ? `Fares from ${inr(t.fare)}` : '', t.vehicles.join(', ')].filter(Boolean).join(' · ')
   const box = (
-    <button onClick={go} className="w-full rounded-xl border border-black/10 bg-white text-left cursor-pointer hover:border-[var(--g-brand)] transition">
+    <button onClick={go} className="g-act w-full rounded-xl border border-black/10 bg-white text-left cursor-pointer hover:border-[var(--g-brand)] transition">
       <div className="flex items-center gap-2.5 px-3 h-11 border-b border-black/5"><span className="size-2 rounded-full border-2 border-[var(--g-brand)] shrink-0" /><span className="text-[13px] truncate flex-1 text-[#1f2622]">{stayName(portal)}</span><span className="text-[11px] text-black/45">From</span></div>
       <div className="flex items-center gap-2.5 px-3 h-11"><MapPin size={13} className="g-brand shrink-0" /><span className="text-[13px] text-black/45 flex-1">Where to?</span><ArrowRight size={15} className="g-brand" /></div>
     </button>
@@ -105,7 +105,7 @@ export function Trip({ block }: { block: Block }) {
   )
   return (
     <Section block={block} className="!py-3">
-      <button onClick={go} className="w-full g-card flex items-center gap-3 px-4 py-3.5 text-left cursor-pointer">
+      <button onClick={go} className="g-act w-full g-card flex items-center gap-3 px-4 py-3.5 text-left cursor-pointer">
         <span className="g-bgbrand size-11 rounded-2xl grid place-items-center shrink-0"><RouteIcon size={20} /></span>
         <div className="flex-1 min-w-0"><b className="text-[14.5px] block">{fill(c.title, portal)}</b><span className="text-[12px] g-mute block truncate">From {stayName(portal)} to anywhere{t.fare ? ` · from ${inr(t.fare)}` : ''}</span></div>
         <ChevronRight size={18} className="g-mute" />

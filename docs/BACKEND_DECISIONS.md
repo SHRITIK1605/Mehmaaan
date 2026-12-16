@@ -200,6 +200,8 @@ The prototype state is one JSON document (`AppState`, see `studio/src/types.ts`)
   - Columns: id, workspace_id, property_id, name, theme jsonb, published_version, published_at, draft jsonb.
   - Hosts edit the **draft**. **Publish** copies the draft to a published snapshot (`portal_versions`) that guests read.
   - The page/component tree is naturally JSON: keep it as jsonb (pages → blocks with type, layout 0–2, content, design, visibility rules). Validate it in the RPC.
+  - Header and footer are single blocks on the portal (`header`, `footer`), shared by every page, not stored per page. The header's layout is `theme.header` (solid / transparent / minimal).
+  - Action buttons per block: `content.btn` = `on | off | hidden` (+ `btnNote`). Enforce it server-side too: the request RPC must reject a request from a block whose buttons are `off` or `hidden`, not just trust the UI.
 - `portal_media`: images (see §5a) and uploaded icons, referenced by id from the JSON.
 - Dining is shared by Buffet and Food menu components and needs real tables (prices, availability and orders depend on it):
   - `buffet_sessions`: name, meal, days, start/end, location, mode included/paid, eligible plans, adult/child price, reservation, capacity.

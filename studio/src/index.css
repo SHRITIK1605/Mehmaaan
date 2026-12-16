@@ -42,6 +42,8 @@
 .g-btn.sm { height: 34px; padding: 0 14px; font-size: 13px; }
 .g-btn.ghost { background: transparent; color: var(--g-brand); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--g-brand) 35%, transparent); }
 .g-btn.light { background: #fff; color: var(--g-brand); }
+.g-btns-hidden .g-btn, .g-btns-hidden .g-act { display: none !important; }
+.g-btns-off .g-btn, .g-btns-off .g-act { opacity: .4; filter: grayscale(1); cursor: not-allowed; }
 .g-btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
 .g-soft { background: color-mix(in srgb, var(--g-brand) 9%, white); color: var(--g-brand); }
 .g-sec { background: color-mix(in srgb, var(--g-sec) 28%, white); }

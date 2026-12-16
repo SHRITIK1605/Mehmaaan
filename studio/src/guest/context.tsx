@@ -1,4 +1,6 @@
 import { createContext, useContext, useState, type CSSProperties, type ReactNode } from 'react'
+import { Lock } from 'lucide-react'
+import { DEF } from '../data/registry'
 import type { Block, BuffetSession, FoodItem, Item, Portal, Theme } from '../types'
 import { iconFor } from '../data/icons'
 import { cx } from '../lib'
@@ -46,6 +48,23 @@ export function GuestProvider({ portal, mode, desktop, pageId, go, children }: {
     if (link === 'call' || link === 'whatsapp') open({ kind: 'info', item: { id: 'c', title: link === 'call' ? 'Call reception' : 'WhatsApp us', desc: portal.phone, icon: 'phone' } })
   }
   return <Ctx.Provider value={{ portal, mode, desktop, pageId, go, sheet, open, cart, setCart: fn => setCartState(fn), act }}>{children}</Ctx.Provider>
+}
+
+/** Sheets that only show information; everything else books, orders or requests. */
+const INFO_SHEETS: Sheet['kind'][] = ['info', 'mine', 'cart', 'more']
+
+/** Applies a component's button setting: on, disabled (greyed with a note) or hidden (information only). */
+export function BlockGate({ block, children }: { block: Block; children: ReactNode }) {
+  const api = useGuest()
+  const st = DEF[block.type]?.btn ? block.content.btn || 'on' : 'on'
+  if (st === 'on') return <>{children}</>
+  const value: Api = { ...api, open: s => { if (!s || INFO_SHEETS.includes(s.kind)) api.open(s) }, act: () => {}, setCart: () => {} }
+  return (
+    <div className={st === 'off' ? 'g-btns-off' : 'g-btns-hidden'}>
+      {st === 'off' && <div className="flex items-center gap-2 px-4 @2xl:px-10 pt-3 -mb-1 text-[12.5px] font-medium g-mute"><Lock size={13} />{block.content.btnNote?.trim() || 'Bookings are paused for now'}</div>}
+      <Ctx.Provider value={value}>{children}</Ctx.Provider>
+    </div>
+  )
 }
 
 const FONTS: Record<Theme['font'], [string, number]> = {

@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { AppState, Portal } from './types'
-import { seed, makeBlock } from './data/seed'
+import { seed, makeBlock, chromeBlock } from './data/seed'
 import { clone } from './lib'
 import { toast } from './ui'
 
@@ -32,6 +32,8 @@ function load(): AppState {
           if (t === 'transport') return [makeBlock('transfers', {}, 0), makeBlock('trip', {}, 0), makeBlock('rentals', {}, 0)]
           return [b]
         })
+        // Header and footer became components: add them to older saves.
+        for (const p of s.portals) { p.header ||= chromeBlock('header'); p.footer ||= chromeBlock('footer') }
         return s
       }
     }

@@ -68,7 +68,7 @@ function FoodRow({ f }: { f: FoodItem }) {
                 <b className="text-[13px]">{qty}</b>
                 <button aria-label="Add one" onClick={add} className="size-7 grid place-items-center cursor-pointer"><Plus size={14} /></button>
               </div>
-            ) : <button onClick={add} className="w-full bg-white g-brand rounded-lg h-8 text-[13px] font-bold shadow cursor-pointer">ADD{f.addOns.length ? '+' : ''}</button>}
+            ) : <button onClick={add} className="g-act w-full bg-white g-brand rounded-lg h-8 text-[13px] font-bold shadow cursor-pointer">ADD{f.addOns.length ? '+' : ''}</button>}
         </div>
       </div>
     </div>
@@ -180,7 +180,7 @@ function DishCard({ f }: { f: FoodItem }) {
       <div className="p-3 flex flex-col flex-1">
         <div className="flex items-start gap-1.5"><span className="mt-[3px]"><VegMark veg={f.veg} /></span><b className="text-[13.5px] leading-snug line-clamp-2">{f.name}</b></div>
         <div className="flex items-center justify-between mt-auto pt-2"><b className="text-[13.5px]">{inr(f.price)}</b>
-          <button onClick={add} className={cx('h-8 px-3 rounded-lg text-[12.5px] font-bold cursor-pointer', qty ? 'g-bgbrand' : 'g-soft')}>{qty ? `${qty} added` : 'ADD'}</button></div>
+          <button onClick={add} className={cx('g-act h-8 px-3 rounded-lg text-[12.5px] font-bold cursor-pointer', qty ? 'g-bgbrand' : 'g-soft')}>{qty ? `${qty} added` : 'ADD'}</button></div>
       </div>
     </article>
   )

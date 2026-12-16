@@ -3,6 +3,7 @@ export type BlockType =
   | 'booking' | 'directory' | 'facilities'
   | 'buffet' | 'menu' | 'upgrade' | 'experiences' | 'transfers' | 'trip' | 'rentals' | 'assistance'
   | 'announcement' | 'feedback'
+  | 'header' | 'footer' | 'breadcrumb'
 
 export type Timing = 'always' | 'before_arrival' | 'during_stay' | 'after_checkout'
 export type Stage = Exclude<Timing, 'always'>
@@ -44,6 +45,13 @@ export interface Content {
   question?: string
   /** Guest's own trip: vehicles offered and a guide fare. */
   trip?: TripSettings
+  /** Action buttons: on, shown but disabled (with a note), or hidden. */
+  btn?: 'on' | 'off' | 'hidden'
+  btnNote?: string
+  /** Header / footer parts the host can switch on or off (call, whatsapp, requests, links, directions, credit). */
+  show?: Record<string, boolean>
+  /** Breadcrumb: optional page between Home and this page. */
+  parent?: string
 }
 
 /** Guest-entered A to B trip (quote on request). */
@@ -164,6 +172,9 @@ export interface Portal {
   changedSincePublish: boolean
   /** Icons the host uploaded: 'img:' or 'mask:' keys. */
   customIcons?: string[]
+  /** Shown on every page. Header layout follows theme.header. */
+  header: Block
+  footer: Block
 }
 
 export interface GuestRequest {
