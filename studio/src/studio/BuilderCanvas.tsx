@@ -82,7 +82,7 @@ function SortableBlock({ block, page, index, selected, onSelect }: { block: Bloc
   const vis = shows(block, portal), rule = ruleLabel(block)
   const ch = (fn: (blocks: Block[]) => void) => edit(p => fn(p.pages.find(x => x.id === page.id)!.blocks))
   return (
-    <div ref={setNodeRef} data-block-id={block.id} style={{ transform: CSS.Translate.toString(transform), transition, zIndex: isDragging ? 30 : undefined }}
+    <div ref={setNodeRef} data-block-id={block.id} style={{ transform: CSS.Translate.toString(transform && { ...transform, x: 0, scaleX: 1, scaleY: 1 }), transition, zIndex: isDragging ? 30 : undefined }}
       className={cx('relative group/blk', isDragging && 'opacity-80 shadow-2xl')}
       {...attributes} {...listeners} tabIndex={-1}
       onClickCapture={e => { if ((e.target as HTMLElement).closest('[data-chrome]')) return; e.preventDefault(); e.stopPropagation(); onSelect(block.id) }}>
@@ -114,7 +114,8 @@ function TB({ label, children, onClick, disabled, danger }: { label: string; chi
 function BuilderBody({ page, selected, onSelect }: { page: Page; selected: string | null; onSelect: (id: string | null) => void }) {
   const { edit } = useStore()
   const k = useFrameScale()
-  const unscale: Modifier = ({ transform }) => ({ ...transform, x: transform.x / k, y: transform.y / k })
+  // Components only ever move up or down: lock the horizontal axis.
+  const unscale: Modifier = ({ transform }) => ({ ...transform, x: 0, y: transform.y / k })
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }))
   const end = (e: DragEndEvent) => {
     if (!e.over || e.active.id === e.over.id) return

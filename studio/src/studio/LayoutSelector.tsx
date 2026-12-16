@@ -41,13 +41,13 @@ export function LayoutThumb({ kind }: { kind: Thumb }) {
   return <svg viewBox="0 0 72 72" className="w-full h-full" aria-hidden="true"><g>{SHAPES[kind]}</g></svg>
 }
 
-export function LayoutSelector({ value, options, onChange }: { value: number; options: [string, Thumb][]; onChange: (i: 0 | 1 | 2) => void }) {
+export function LayoutSelector({ value, options, onChange, preview }: { value: number; options: [string, Thumb][]; onChange: (i: 0 | 1 | 2) => void; preview?: (i: 0 | 1 | 2) => ReactNode }) {
   return (
     <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Layout">
       {options.map(([name, kind], i) => (
         <button key={name} role="radio" aria-checked={value === i} onClick={() => onChange(i as 0 | 1 | 2)}
           className={cx('group rounded-xl border p-1.5 text-left transition cursor-pointer', value === i ? 'border-forest bg-forest-50 ring-1 ring-forest' : 'border-line bg-white hover:border-sage')}>
-          <div className={cx('aspect-square rounded-lg overflow-hidden bg-cream', value === i ? 'text-forest' : 'text-ink/70')}><LayoutThumb kind={kind} /></div>
+          <div className={cx('aspect-square rounded-lg overflow-hidden bg-cream', value === i ? 'text-forest' : 'text-ink/70')}>{preview ? preview(i as 0 | 1 | 2) : <LayoutThumb kind={kind} />}</div>
           <span className={cx('block text-[11.5px] font-medium mt-1.5 px-0.5 leading-tight', value === i ? 'text-forest' : 'text-ink/75')}><span className="text-mute mr-0.5">{'ABC'[i]}.</span> {name}</span>
         </button>
       ))}

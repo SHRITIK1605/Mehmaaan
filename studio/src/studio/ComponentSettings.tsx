@@ -7,6 +7,7 @@ import { cx, ruleLabel, shows, navFull, NAV_FULL_MSG } from '../lib'
 import { useStore } from '../store'
 import { Button, ColorField, Field, Input, Segmented, Select, Textarea, Toggle, ImageField, toast } from '../ui'
 import { LayoutSelector } from './LayoutSelector'
+import { MiniPreview } from './MiniPreview'
 import { VisibilitySettings } from './VisibilitySettings'
 import { justAdded, findBlock } from './BuilderCanvas'
 import { ItemsEditor, IconPicker, LinkSelect } from './ItemsEditor'
@@ -199,8 +200,8 @@ export function ComponentSettings({ page, blockId, select, goDining }: { page: P
           <AboutBox key={block.id} type={block.type} compact={!fresh} />
           <div><span className="block text-[12.5px] font-medium text-ink/80 mb-2">Layout</span>
             {isHeader
-              ? <LayoutSelector value={Math.max(0, HEADER_STYLES.indexOf(t.header)) as 0 | 1 | 2} options={def.layouts} onChange={l => edit(p => { p.theme.header = HEADER_STYLES[l] })} />
-              : <LayoutSelector value={block.layout} options={def.layouts} onChange={l => change(b => { b.layout = l })} />}
+              ? <LayoutSelector value={Math.max(0, HEADER_STYLES.indexOf(t.header)) as 0 | 1 | 2} options={def.layouts} onChange={l => edit(p => { p.theme.header = HEADER_STYLES[l] })} preview={l => <MiniPreview portal={portal} block={block} layout={l} pageId={page.id} />} />
+              : <LayoutSelector value={block.layout} options={def.layouts} onChange={l => change(b => { b.layout = l })} preview={l => <MiniPreview portal={portal} block={block} layout={l} pageId={page.id} />} />}
             {isHeader && <p className="text-xs text-mute mt-1.5">Same as Header style in Design. {'“'}Over the hero{'”'} applies on pages that open with a full-screen hero.</p>}</div>
           {def.fields.map(f => <FieldInput key={String(f.key) + f.kind} f={f} block={block} onChange={change} />)}
           {block.type === 'breadcrumb' && <ParentPage block={block} page={page} onChange={change} />}

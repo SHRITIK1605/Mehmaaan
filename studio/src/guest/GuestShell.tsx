@@ -44,7 +44,7 @@ function Pick({ id, label, children, abs }: { id: 'header' | 'footer'; label: st
   )
 }
 
-function Header({ overlay }: { overlay: boolean }) {
+export function Header({ overlay }: { overlay: boolean }) {
   const { portal, desktop, pageId, go, act, mode } = useGuest()
   const blk = portal.header, c = blk.content, show = c.show || {}
   const off = blk.vis.hidden || (mode === 'guest' && !shows(blk, portal))
@@ -95,7 +95,7 @@ function TabBar() {
   )
 }
 
-function Footer() {
+export function Footer() {
   const { portal, act, mode } = useGuest()
   const blk = portal.footer, c = blk.content, show = c.show || {}
   const off = blk.vis.hidden || (mode === 'guest' && !shows(blk, portal))
