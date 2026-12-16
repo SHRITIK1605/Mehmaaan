@@ -43,7 +43,7 @@ export function GuestProvider({ portal, mode, desktop, pageId, go, children }: {
   const [cart, setCartState] = useState<CartLine[]>([])
   const act: Api['act'] = (link, block, item) => {
     if (!link || link === 'none') return
-    if (link.startsWith('page:')) { const id = link.slice(5); if (portal.pages.some(p => p.id === id)) { open(null); go(id) } return }
+    if (link.startsWith('page:')) { const id = link.slice(5); const pg = portal.pages.find(p => p.id === id); if (pg && !(pg.disabled && mode === 'guest')) { open(null); go(id) } return }
     if (link === 'request' && block) open({ kind: 'request', block, item: item || { id: block.id, title: block.content.title || '', desc: block.content.description, image: block.content.image } })
     if (link === 'call' || link === 'whatsapp') open({ kind: 'info', item: { id: 'c', title: link === 'call' ? 'Call reception' : 'WhatsApp us', desc: portal.phone, icon: 'phone' } })
   }

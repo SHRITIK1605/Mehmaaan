@@ -46,7 +46,7 @@ export function IconPicker({ value, onChange }: { value?: string; onChange: (k: 
 export function LinkSelect({ value, onChange, allowRequest = true }: { value?: string; onChange: (v: string) => void; allowRequest?: boolean }) {
   const { portal } = useStore()
   const opts: [string, string][] = [['none', 'Does nothing'], ...(allowRequest ? [['request', 'Opens booking / request sheet']] as [string, string][] : []),
-    ...portal.pages.map(p => ['page:' + p.id, 'Opens page: ' + p.name] as [string, string]), ['call', 'Calls reception'], ['whatsapp', 'WhatsApp reception']]
+    ...portal.pages.map(p => ['page:' + p.id, 'Opens page: ' + p.name + (p.disabled ? ' (disabled)' : '')] as [string, string]), ['call', 'Calls reception'], ['whatsapp', 'WhatsApp reception']]
   return <Select value={value || 'none'} onChange={onChange} options={opts} />
 }
 

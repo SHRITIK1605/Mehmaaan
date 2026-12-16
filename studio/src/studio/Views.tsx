@@ -18,6 +18,7 @@ export function checks(p: Portal) {
       if (b.content.items?.some(i => !i.title.trim())) errors.push(`${d.name} on “${pg.name}” has an item without a name`)
       if (d.items && b.type !== 'quicknav' && b.content.items && !b.content.items.length) warnings.push(`${d.name} on “${pg.name}” is empty`)
       if (b.content.ctaAction?.startsWith('page:') && !p.pages.some(x => 'page:' + x.id === b.content.ctaAction)) errors.push(`A button on “${pg.name}” links to a deleted page`)
+      if (b.content.ctaAction?.startsWith('page:') && p.pages.some(x => x.disabled && 'page:' + x.id === b.content.ctaAction)) errors.push(`A button on “${pg.name}” opens a disabled page, so guests won’t see it`)
     })
   })
   const { buffet, ordering } = p.dining
@@ -130,19 +131,7 @@ export function Dashboard({ openBuilder, openPreview }: { openBuilder: () => voi
   return (
     <div className="h-full overflow-y-auto scroll-thin">
       <div className="max-w-6xl mx-auto p-6 xl:p-10">
-        <div className="rounded-3xl bg-forest text-white p-8 xl:p-10 relative overflow-hidden">
-          <svg viewBox="0 0 400 200" className="absolute right-0 top-0 h-full opacity-[.12]" aria-hidden="true"><path d="M120 200V90c0-44 36-80 80-80s80 36 80 80v110M165 200v-70a35 35 0 0 1 70 0v70" fill="none" stroke="#fff" strokeWidth="3" /></svg>
-          <p className="text-[12.5px] font-medium text-white/70">Mehmaaan Studio</p>
-          <h1 className="text-[30px] xl:text-[36px] font-semibold tracking-tight mt-1 max-w-xl leading-tight">Turn every check-in into a stay guests explore</h1>
-          <p className="text-white/75 mt-2 max-w-xl text-[15px]">Build a branded guest portal once. Guests land on it right after web check-in, on the same link, and book upgrades, food, experiences and transfers.</p>
-          <ol className="mt-6 grid grid-cols-4 gap-2 max-w-3xl">
-            {[['Booking added', 'You enter the guest’s phone'], ['Web check-in', 'Guest uploads ID on the link'], ['Explore the stay', 'Same link opens your portal'], ['Upsell', 'Requests land in Studio']].map(([t, d], i) => (
-              <li key={t} className="rounded-xl bg-white/10 p-3"><span className="text-[11px] text-white/60">Step {i + 1}</span><b className="block text-[13.5px] mt-0.5">{t}</b><span className="text-[12px] text-white/70">{d}</span></li>
-            ))}
-          </ol>
-        </div>
-
-        <div className="grid grid-cols-3 gap-3 mt-6">
+        <div className="grid grid-cols-3 gap-3">
           {[[IndianRupee, inr(revenue), 'Upsell revenue confirmed'], [Inbox, String(reqs.filter(r => r.status === 'New').length), 'Requests waiting'], [MessageCircle, String(reqs.filter(r => r.kind === 'Feedback').length), 'Feedback received']].map(([I, v, l]) => { const Ic = I as typeof Inbox; return (
             <div key={l as string} className="rounded-2xl bg-white border border-line p-4 flex items-center gap-3"><span className="size-10 rounded-xl bg-forest-50 text-forest grid place-items-center"><Ic size={18} /></span><div><b className="text-[20px] font-semibold block leading-tight">{v as string}</b><span className="text-[12.5px] text-mute">{l as string}</span></div></div>) })}
         </div>
@@ -164,7 +153,6 @@ export function Dashboard({ openBuilder, openPreview }: { openBuilder: () => voi
                 </div>
               </div>
             </div>) })}
-          <button onClick={() => setTpl('resort')} className="rounded-2xl border-2 border-dashed border-line hover:border-sage grid place-items-center min-h-[240px] text-mute hover:text-forest cursor-pointer"><span className="text-center"><Plus size={22} className="mx-auto" /><b className="block text-sm mt-1.5">New portal</b><span className="text-xs">Start from a template</span></span></button>
         </div>
 
         <h2 className="text-[17px] font-semibold mt-9 mb-1">Start from a template</h2>

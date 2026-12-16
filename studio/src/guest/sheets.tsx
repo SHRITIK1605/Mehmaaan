@@ -262,7 +262,7 @@ export function SheetHost() {
     case 'mine': return <MineSheet onClose={close} />
     case 'more': return (
       <Frame title="More" onClose={close}>
-        <div className="g-card divide-y divide-black/5">{portal.pages.filter(p => p.inNav).slice(4).map(p => { const I = iconFor(p.icon); return (
+        <div className="g-card divide-y divide-black/5">{portal.pages.filter(p => p.inNav && !p.disabled).slice(4).map(p => { const I = iconFor(p.icon); return (
           <button key={p.id} onClick={() => { close(); go(p.id) }} className="w-full flex items-center gap-3 px-4 h-12 text-left cursor-pointer"><I size={18} className="g-brand" /><span className="flex-1 text-[14px] font-medium">{p.name}</span><ChevronRight size={16} className="g-mute" /></button>) })}</div>
       </Frame>)
   }

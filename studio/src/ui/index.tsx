@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { X, Upload, ImageIcon, Link2, Crop } from 'lucide-react'
 import { ImageCropper, SLOTS, focalOf, imageInfo, type ImageSlot } from './ImageCropper'
-import { ColorPicker, norm, useSavedColors } from './ColorPicker'
+import { ColorPicker } from './ColorPicker'
 import { cx, readImage } from '../lib'
 
 type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'ghost' | 'quiet' | 'danger' | 'soft'; size?: 'sm' | 'md'; icon?: ReactNode }
@@ -183,22 +183,21 @@ export function ImageField({ value, onChange, label = 'Image', slot, phone, onPh
   )
 }
 
-export function ColorField({ label, value, onChange, swatches, allowDefault }: { label: string; value: string; onChange: (v: string) => void; swatches?: string[]; allowDefault?: boolean }) {
+export function ColorField({ label, value, onChange, allowDefault }: { label: string; value: string; onChange: (v: string) => void; swatches?: string[]; allowDefault?: boolean }) {
   const [open, setOpen] = useState(false)
   const sw = useRef<HTMLButtonElement>(null)
-  const { list } = useSavedColors()
-  // Quick picks next to the field: theme colours first, then the host's saved colours.
-  const quick = [...new Set([...(swatches || []), ...list].map(norm).filter(Boolean))].slice(0, 8)
+  // One field: colour box on the left, its code on the right. Palette, portal colours and saved colours open from the box.
   return (
     <div>
       <span className="block text-[12.5px] font-medium text-ink/80 mb-1.5">{label}</span>
-      <div className="relative flex items-center gap-2 flex-wrap">
-        <button ref={sw} type="button" onClick={() => setOpen(o => !o)} aria-label={'Pick ' + label.toLowerCase()} aria-expanded={open} className="size-9 rounded-[9px] border border-line cursor-pointer shrink-0" style={{ background: value || 'repeating-conic-gradient(#eee 0 25%, #fff 0 50%) 0 0/10px 10px' }} />
-        <Input value={value} placeholder={allowDefault ? 'Default' : ''} onChange={e => onChange(e.target.value)} className="w-24 font-mono text-[13px] uppercase" />
-        {allowDefault && value && <button type="button" onClick={() => onChange('')} className="text-xs text-mute hover:text-ink underline cursor-pointer">Reset</button>}
-        {open && <ColorPicker value={value} onChange={onChange} theme={swatches} onClose={() => setOpen(false)} anchor={sw} />}
+      <div className="flex items-center gap-2">
+        <div className="flex-1 min-w-0 h-10 flex items-center gap-2 pl-1 pr-2.5 rounded-[10px] border border-line bg-white focus-within:border-forest">
+          <button ref={sw} type="button" onClick={() => setOpen(o => !o)} aria-label={'Pick ' + label.toLowerCase()} aria-expanded={open} className="size-8 rounded-[7px] border border-black/10 cursor-pointer shrink-0" style={{ background: value || 'repeating-conic-gradient(#eee 0 25%, #fff 0 50%) 0 0/10px 10px' }} />
+          <input value={value} placeholder={allowDefault ? 'Default' : '#000000'} onChange={e => onChange(e.target.value)} aria-label={label + ' code'} className="flex-1 min-w-0 bg-transparent outline-none font-mono text-[13px] uppercase" />
+        </div>
+        {allowDefault && value && <button type="button" onClick={() => onChange('')} className="text-xs text-mute hover:text-ink underline cursor-pointer shrink-0">Reset</button>}
       </div>
-      {quick.length > 0 && <div className="flex flex-wrap gap-1.5 mt-2">{quick.map(s => <button key={s} type="button" onClick={() => onChange(s)} title={s.toUpperCase()} aria-label={'Use ' + s} className={cx('size-6 rounded-md border border-black/10 cursor-pointer', norm(value) === s && 'ring-2 ring-offset-1 ring-forest')} style={{ background: s }} />)}</div>}
+      {open && <ColorPicker value={value} onChange={onChange} onClose={() => setOpen(false)} anchor={sw} />}
     </div>
   )
 }

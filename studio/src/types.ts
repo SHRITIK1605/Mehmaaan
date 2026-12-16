@@ -77,11 +77,14 @@ export interface Page {
   name: string
   icon: string
   inNav: boolean
+  /** Switched off: guests can't open it and links to it are hidden. Pages are never deleted. */
+  disabled?: boolean
   blocks: Block[]
 }
 
 export interface Theme {
-  preset: 'forest' | 'coastal' | 'minimal' | 'custom'
+  /** A key of PRESETS, or 'custom' once the host changes anything. */
+  preset: string
   logo: string
   brand: string
   secondary: string

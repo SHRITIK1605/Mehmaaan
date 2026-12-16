@@ -50,7 +50,7 @@ export function Header({ overlay }: { overlay: boolean }) {
   const off = blk.vis.hidden || (mode === 'guest' && !shows(blk, portal))
   if (off && mode === 'guest') return null
   const h = headerOf(portal.theme, desktop)
-  const nav = portal.pages.filter(p => p.inNav)
+  const nav = portal.pages.filter(p => p.inNav && !p.disabled)
   const light = overlay || h === 'solid'
   const round = cx('size-9 rounded-full grid place-items-center cursor-pointer shrink-0', light ? 'bg-white/15' : 'g-soft')
   const name = fill(c.title || '', portal).trim() || portal.name
@@ -82,7 +82,7 @@ export function Header({ overlay }: { overlay: boolean }) {
 function TabBar() {
   const { portal, pageId, go, open, desktop } = useGuest()
   if (desktop) return null
-  const nav = portal.pages.filter(p => p.inNav).slice(0, 5)
+  const nav = portal.pages.filter(p => p.inNav && !p.disabled).slice(0, 5)
   if (nav.length < 2) return null
   const shown = nav
   return (
@@ -146,7 +146,8 @@ function Body({ children, overlayRef }: { children: ReactNode; overlayRef: React
 /** The guest-facing portal frame. Pass the page body as children (guest view or builder view). */
 export function GuestShell({ portal, pageId, go, mode, desktop, children, pick = null }: { portal: Portal; pageId: string; go: (id: string) => void; mode: 'builder' | 'guest'; desktop: boolean; children: ReactNode; pick?: { selected: string | null; onSelect: (id: string) => void } | null }) {
   const scroll = useRef<HTMLDivElement>(null)
-  const page = portal.pages.find(p => p.id === pageId) || portal.pages[0]
+  const found = portal.pages.find(p => p.id === pageId)
+  const page = found && !(found.disabled && mode === 'guest') ? found : portal.pages[0]
   const first = page.blocks.find(b => mode === 'builder' ? !b.vis.hidden : shows(b, portal))
   const overlay = headerOf(portal.theme, desktop) === 'transparent' && !portal.header.vis.hidden && first?.type === 'hero' && layoutOf(first, desktop) === 0
   return (

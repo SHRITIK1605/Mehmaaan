@@ -2,6 +2,15 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, typ
 import { createPortal } from 'react-dom'
 import { Pipette, Plus, X } from 'lucide-react'
 import { cx } from '../lib'
+import { useStore } from '../store'
+import type { Portal } from '../types'
+
+/** Colours that are actually on the portal: the theme, the base text and card colours, and every colour set on a component. */
+export function portalColors(p: Portal): string[] {
+  const t = p.theme, out = [t.brand, t.secondary, t.bg, t.iconColor || '', '#FFFFFF', '#1F2622']
+  for (const b of [p.header, p.footer, ...p.pages.flatMap(pg => pg.blocks)]) { const d = b?.design; if (d) out.push(d.bg, d.text, d.icon || '', d.head || '', d.sub || '') }
+  return [...new Set(out.map(c => norm(c || '')).filter(Boolean))].slice(0, 18)
+}
 
 /* ---------- saved colours: shared by every colour field in the Studio ---------- */
 const KEY = 'mehmaaan-studio-colors'
@@ -45,7 +54,9 @@ function Swatch({ c, on, onPick, onRemove }: { c: string; on: boolean; onPick: (
 }
 
 /** Figma-style picker: colour area, hue slider, hex input, eyedropper, theme colours and saved colours. */
-export function ColorPicker({ value, onChange, theme = [], onClose, anchor }: { value: string; onChange: (v: string) => void; theme?: string[]; onClose: () => void; anchor: RefObject<HTMLElement | null> }) {
+export function ColorPicker({ value, onChange, onClose, anchor }: { value: string; onChange: (v: string) => void; onClose: () => void; anchor: RefObject<HTMLElement | null> }) {
+  const store = useStore() as ReturnType<typeof useStore> | null
+  const theme = store?.portal ? portalColors(store.portal) : []
   // Drawn above everything at the swatch's position, so narrow side panels never clip it.
   const [pos, setPos] = useState({ left: 0, top: 0 })
   useLayoutEffect(() => {
@@ -74,7 +85,7 @@ export function ColorPicker({ value, onChange, theme = [], onClose, anchor }: { 
   const cur = norm(value)
   const dropper = typeof window !== 'undefined' && 'EyeDropper' in window
   const pickScreen = async () => { try { const r = await new (window as unknown as { EyeDropper: new () => { open: () => Promise<{ sRGBHex: string }> } }).EyeDropper().open(); const n = norm(r.sRGBHex); if (n) { onChange(n); setHsv(hexToHsv(n)); setHex(n.toUpperCase()) } } catch { /* cancelled */ } }
-  const uniqTheme = [...new Set(theme.map(norm).filter(Boolean))]
+  const uniqTheme = theme
   return createPortal(
     <div ref={box} style={{ left: pos.left, top: pos.top }} className="fixed z-[70] w-[232px] rounded-xl bg-white border border-line shadow-xl p-3 space-y-3 anim-pop" onClick={e => e.stopPropagation()}>
       <div ref={area} className="relative h-[140px] rounded-lg cursor-crosshair touch-none" style={{ background: `linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, hsl(${hsv[0]} 100% 50%))` }}
@@ -87,12 +98,12 @@ export function ColorPicker({ value, onChange, theme = [], onClose, anchor }: { 
       <div className="flex items-center gap-1.5">
         <span className="size-8 rounded-md border border-line shrink-0" style={{ background: cur || '#fff' }} />
         <div className="flex-1 flex items-center h-8 rounded-md border border-line px-2 focus-within:border-forest">
-          <span className="text-mute text-[12px] mr-1">HEX</span>
+          <span className="text-mute text-[12px] mr-1.5">HEX</span>
           <input value={hex.replace(/^#/, '')} maxLength={7} onChange={e => { const t = e.target.value.toUpperCase(); setHex(t); const n = norm(t); if (n) { onChange(n); setHsv(hexToHsv(n)) } }} className="w-full min-w-0 font-mono text-[12.5px] outline-none uppercase" aria-label="Hex colour" />
         </div>
         {dropper && <button type="button" onClick={pickScreen} aria-label="Pick a colour from the screen" title="Pick from screen" className="size-8 grid place-items-center rounded-md border border-line text-mute hover:text-ink cursor-pointer"><Pipette size={14} /></button>}
       </div>
-      {uniqTheme.length > 0 && <div><p className="text-[11px] font-semibold text-mute uppercase tracking-wide mb-1.5">Theme</p><div className="flex flex-wrap gap-1.5">{uniqTheme.map(c => <Swatch key={c} c={c} on={cur === c} onPick={() => onChange(c)} />)}</div></div>}
+      {uniqTheme.length > 0 && <div><p className="text-[11px] font-semibold text-mute uppercase tracking-wide mb-1.5">In this portal</p><div className="flex flex-wrap gap-1.5">{uniqTheme.map(c => <Swatch key={c} c={c} on={cur === c} onPick={() => onChange(c)} />)}</div></div>}
       <div>
         <p className="text-[11px] font-semibold text-mute uppercase tracking-wide mb-1.5">Saved colours</p>
         <div className="flex flex-wrap gap-1.5">

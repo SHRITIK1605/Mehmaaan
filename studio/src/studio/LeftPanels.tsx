@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ChevronsDownUp, ChevronsUpDown, PanelLeftClose, Search, ChevronDown, Plus, Check, Navigation, MoreHorizontal, Pencil, Copy, Trash2, ArrowUp, ArrowDown, Home, Eye } from 'lucide-react'
+import { ChevronsDownUp, ChevronsUpDown, PanelLeftClose, Search, ChevronDown, Plus, Check, Navigation, MoreHorizontal, Pencil, Copy, Power, PowerOff, ArrowUp, ArrowDown, Home, Eye } from 'lucide-react'
 import type { Page, Theme } from '../types'
 import { CATEGORIES, DEFS } from '../data/registry'
 import { iconFor } from '../data/icons'
@@ -106,8 +106,7 @@ export function NewPageModal({ onClose, onCreated }: { onClose: () => void; onCr
 export function PageManager({ pageId, setPage, onNew, onMinimize }: { pageId: string; setPage: (id: string) => void; onNew: () => void; onMinimize: () => void }) {
   const { portal, edit } = useStore()
   const [renaming, setRenaming] = useState<string | null>(null)
-  const [del, setDel] = useState<Page | null>(null)
-  const navCount = portal.pages.filter(p => p.inNav).length
+  const navCount = portal.pages.filter(p => p.inNav && !p.disabled).length
   return (
     <div className="flex flex-col h-full">
       <div className="p-4 pb-3"><PanelHead title="Pages" onMinimize={onMinimize} sub={`${portal.pages.length} pages · ${navCount} of ${NAV_MAX} in the bottom bar`} action={<Button size="sm" icon={<Plus size={14} />} onClick={onNew}>New</Button>} /></div>
@@ -115,12 +114,12 @@ export function PageManager({ pageId, setPage, onNew, onMinimize }: { pageId: st
         {portal.pages.map((p, i) => {
           const I = iconFor(p.icon), on = p.id === pageId
           return (
-            <div key={p.id} className={cx('group flex items-center gap-2 pl-2 pr-1 h-11 rounded-xl transition', on ? 'bg-white shadow-sm ring-1 ring-line' : 'hover:bg-white/70')}>
+            <div key={p.id} className={cx('group flex items-center gap-2 pl-2 pr-1 h-11 rounded-xl transition', on ? 'bg-white shadow-sm ring-1 ring-line' : 'hover:bg-white/70', p.disabled && 'opacity-60')}>
               <span className={cx('size-7 rounded-lg grid place-items-center shrink-0', on ? 'bg-forest text-white' : 'bg-white text-forest border border-line')}><I size={14} /></span>
               {renaming === p.id
                 ? <Input autoFocus defaultValue={p.name} className="h-8" onBlur={e => { const v = e.target.value.trim(); if (v) edit(x => { x.pages[i].name = v }); setRenaming(null) }} onKeyDown={e => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); if (e.key === 'Escape') setRenaming(null) }} />
-                : <button onClick={() => setPage(p.id)} onDoubleClick={() => setRenaming(p.id)} className="flex-1 text-left min-w-0 cursor-pointer"><span className="block text-[13.5px] font-medium truncate">{p.name}</span><span className="block text-[11px] text-mute">{p.blocks.length} components{i === 0 ? ' · Home' : ''}</span></button>}
-              <IconBtn label={p.inNav ? 'In navigation (click to remove)' : 'Not in navigation (click to add)'} active={p.inNav} onClick={() => { if (!p.inNav && navFull(portal)) { toast(NAV_FULL_MSG); return } edit(x => { x.pages[i].inNav = !x.pages[i].inNav }) }}><Navigation size={14} /></IconBtn>
+                : <button onClick={() => setPage(p.id)} onDoubleClick={() => setRenaming(p.id)} className="flex-1 text-left min-w-0 cursor-pointer"><span className="block text-[13.5px] font-medium truncate">{p.name}</span><span className="block text-[11px] text-mute">{p.disabled ? 'Disabled' : `${p.blocks.length} components${i === 0 ? ' · Home' : ''}`}</span></button>}
+              {!p.disabled && <IconBtn label={p.inNav ? 'In navigation (click to remove)' : 'Not in navigation (click to add)'} active={p.inNav} onClick={() => { if (!p.inNav && navFull(portal)) { toast(NAV_FULL_MSG); return } edit(x => { x.pages[i].inNav = !x.pages[i].inNav }) }}><Navigation size={14} /></IconBtn>}
               <Menu align="right" width={190} trigger={(_, t) => <IconBtn label="Page actions" onClick={t}><MoreHorizontal size={16} /></IconBtn>}>
                 {close => <>
                   <MenuItem icon={<Eye size={15} />} onClick={() => { setPage(p.id); close() }}>Open</MenuItem>
@@ -128,26 +127,16 @@ export function PageManager({ pageId, setPage, onNew, onMinimize }: { pageId: st
                   <MenuItem icon={<Copy size={15} />} onClick={() => { const id = uid('p'); edit(x => { x.pages.splice(i + 1, 0, { ...clone(p), id, name: p.name + ' copy', blocks: clone(p.blocks).map(b => ({ ...b, id: uid('b') })) }) }); setPage(id); toast('Page duplicated'); close() }}>Duplicate</MenuItem>
                   {i > 1 && <MenuItem icon={<ArrowUp size={15} />} onClick={() => { edit(x => { [x.pages[i - 1], x.pages[i]] = [x.pages[i], x.pages[i - 1]] }); close() }}>Move up</MenuItem>}
                   {i > 0 && i < portal.pages.length - 1 && <MenuItem icon={<ArrowDown size={15} />} onClick={() => { edit(x => { [x.pages[i + 1], x.pages[i]] = [x.pages[i], x.pages[i + 1]] }); close() }}>Move down</MenuItem>}
-                  {i > 0 && <><div className="h-px bg-line my-1" /><MenuItem danger icon={<Trash2 size={15} />} onClick={() => { setDel(p); close() }}>Delete</MenuItem></>}
+                  {i > 0 && <><div className="h-px bg-line my-1" />{p.disabled
+                    ? <MenuItem icon={<Power size={15} />} onClick={() => { edit(x => { delete x.pages[i].disabled }); toast(`${p.name} enabled`); close() }}>Enable page</MenuItem>
+                    : <MenuItem icon={<PowerOff size={15} />} onClick={() => { edit(x => { x.pages[i].disabled = true; x.pages[i].inNav = false }); toast(`${p.name} disabled. Guests can’t open it`); close() }}>Disable page</MenuItem>}</>}
                 </>}
               </Menu>
             </div>
           )
         })}
       </div>
-      <div className="m-3 p-3 rounded-xl bg-white border border-line text-[12px] text-mute flex gap-2"><Home size={14} className="shrink-0 mt-0.5 text-forest" />Home opens first and can’t be deleted. The bottom bar shows up to 5 pages. Other pages open from buttons and links.</div>
-      {del && (
-        <Modal title={`Delete “${del.name}”?`} onClose={() => setDel(null)} footer={<><Button variant="ghost" onClick={() => setDel(null)}>Keep page</Button><Button variant="danger" onClick={() => {
-          edit(x => {
-            x.pages = x.pages.filter(pg => pg.id !== del.id)
-            x.pages.forEach(pg => pg.blocks.forEach(b => { if (b.content.ctaAction === 'page:' + del.id) b.content.ctaAction = 'none'; b.content.items?.forEach(it => { if (it.link === 'page:' + del.id) it.link = '' }) }))
-          })
-          if (pageId === del.id) setPage(portal.pages[0].id)
-          toast('Page deleted'); setDel(null)
-        }}>Delete page</Button></>}>
-          <p className="text-sm text-mute">Its {del.blocks.length} component{del.blocks.length === 1 ? '' : 's'} will be removed, and buttons that open this page will stop linking to it.</p>
-        </Modal>
-      )}
+      <div className="m-3 p-3 rounded-xl bg-white border border-line text-[12px] text-mute flex gap-2"><Home size={14} className="shrink-0 mt-0.5 text-forest" />Home opens first and is always on. Pages are never deleted: disable one to hide it from guests (links to it hide too). The bottom bar shows up to 5 pages. Other pages open from buttons and links.</div>
     </div>
   )
 }
@@ -156,6 +145,10 @@ export function ThemeEditor({ onMinimize }: { onMinimize: () => void }) {
   const { portal, edit } = useStore()
   const t = portal.theme
   const set = (fn: (t: Theme) => void) => edit(p => { fn(p.theme); p.theme.preset = 'custom' })
+  // 3 presets up front; the rest behind "View more" (opened already when the active one is further down).
+  const keys = Object.keys(PRESETS) as (keyof typeof PRESETS)[]
+  const [more, setMore] = useState(() => keys.indexOf(t.preset as keyof typeof PRESETS) > 2)
+  const shownPresets = more ? keys : keys.slice(0, 3)
   return (
     <div className="flex flex-col h-full">
       <div className="p-4 pb-2"><PanelHead title="Design" sub="Applies to every page of the portal." onMinimize={onMinimize} /></div>
@@ -163,7 +156,7 @@ export function ThemeEditor({ onMinimize }: { onMinimize: () => void }) {
         <div>
           <span className="block text-[12.5px] font-medium text-ink/80 mb-2">Theme presets</span>
           <div className="grid gap-1.5">
-            {(Object.keys(PRESETS) as (keyof typeof PRESETS)[]).map(k => { const P = PRESETS[k], on = t.preset === k; return (
+            {shownPresets.map(k => { const P = PRESETS[k], on = t.preset === k; return (
               <button key={k} aria-pressed={on} onClick={() => edit(p => { p.theme = { ...P.theme, logo: p.theme.logo } })} className={cx('rounded-xl border p-1.5 text-left cursor-pointer transition grid grid-cols-[56px_1fr] gap-x-2.5 items-center', on ? 'border-forest ring-1 ring-forest bg-white' : 'border-line hover:border-sage bg-white')}>
                 <div className="h-11 row-span-2 rounded-lg overflow-hidden flex flex-col" style={{ background: P.theme.bg }}>
                   <div className="h-4" style={{ background: P.theme.brand }} />
@@ -172,14 +165,15 @@ export function ThemeEditor({ onMinimize }: { onMinimize: () => void }) {
                 <b className="block text-[12.5px] font-semibold self-end">{P.name}</b><span className="block text-[11px] text-mute leading-tight self-start">{P.desc}</span>
               </button>) })}
           </div>
+          {keys.length > 3 && <button type="button" onClick={() => setMore(m => !m)} className="mt-1.5 w-full h-8 rounded-lg text-[12.5px] font-medium text-forest hover:bg-forest-50 inline-flex items-center justify-center gap-1 cursor-pointer">{more ? 'Show less' : `View more (${keys.length - 3})`}<ChevronDown size={14} className={cx('transition', more && 'rotate-180')} /></button>}
           {t.preset === 'custom' && <p className="text-[11.5px] text-mute mt-1.5">Custom theme. Pick a preset to start over.</p>}
         </div>
         <ImageField logo label="Property logo" value={t.logo} onChange={v => edit(p => { p.theme.logo = v })} />
         {!t.logo && <p className="text-[11.5px] text-mute -mt-3">Without a logo, guests see your initials in a square badge.</p>}
-        <ColorField label="Brand colour" value={t.brand} onChange={v => set(x => { x.brand = v })} swatches={['#244D39', '#1F5F8B', '#2D2A26', '#7A3E2E']} />
-        <ColorField label="Secondary colour" value={t.secondary} onChange={v => set(x => { x.secondary = v })} swatches={['#91A88F', '#8EC5E0', '#C9B79C', '#E3B68A']} />
-        <ColorField label="Page background" value={t.bg} onChange={v => set(x => { x.bg = v })} swatches={['#F8F7F2', '#FFFFFF', '#F4F8FB', '#F3EFE8']} />
-        <ColorField label="Icon colour" allowDefault value={t.iconColor || ''} onChange={v => set(x => { x.iconColor = v })} swatches={[t.brand, t.secondary, '#C2703D', '#1F2622']} />
+        <ColorField label="Brand colour" value={t.brand} onChange={v => set(x => { x.brand = v })} />
+        <ColorField label="Secondary colour" value={t.secondary} onChange={v => set(x => { x.secondary = v })} />
+        <ColorField label="Page background" value={t.bg} onChange={v => set(x => { x.bg = v })} />
+        <ColorField label="Icon colour" allowDefault value={t.iconColor || ''} onChange={v => set(x => { x.iconColor = v })} />
         <Field label="Font"><Select value={t.font} onChange={v => set(x => { x.font = v as Theme['font'] })} options={(Object.keys(FONT_LABEL) as Theme['font'][]).map(k => [k, FONT_LABEL[k]])} /></Field>
         <div><span className="block text-[12.5px] font-medium text-ink/80 mb-1.5">Button style</span><Segmented full value={t.button} onChange={v => set(x => { x.button = v })} options={[['rounded', 'Rounded'], ['pill', 'Pill'], ['square', 'Square']]} /></div>
         <div>

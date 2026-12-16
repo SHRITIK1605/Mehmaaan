@@ -101,8 +101,9 @@ function Hero({ block }: P) {
 
 /* ---------------- Quick navigation ---------------- */
 function QuickNav({ block }: P) {
-  const { act } = useGuest()
-  const items = block.content.items || []
+  const { act, portal, mode } = useGuest()
+  // Shortcuts to a disabled page are hidden from guests.
+  const items = (block.content.items || []).filter(i => mode !== 'guest' || !portal.pages.some(p => p.disabled && i.link === 'page:' + p.id))
   const cols = block.content.columns === 2 ? 'grid-cols-2' : 'grid-cols-3'
   if (!items.length) return <Section block={block}><Head c={block.content} /><p className="text-sm g-mute">Add shortcuts in the settings panel.</p></Section>
   return (
@@ -621,7 +622,7 @@ function Breadcrumb({ block }: P) {
   const { portal, pageId, go, mode } = useGuest()
   const c = block.content, L = block.layout
   const home = portal.pages[0], cur = portal.pages.find(p => p.id === pageId) || home
-  const mid = portal.pages.find(p => p.id === c.parent && p.id !== home.id && p.id !== cur.id)
+  const mid = portal.pages.find(p => p.id === c.parent && p.id !== home.id && p.id !== cur.id && !p.disabled)
   const trail = cur.id === home.id ? [home] : [home, ...(mid ? [mid] : []), cur]
   const label = (p: typeof home) => p.id === home.id ? (c.title?.trim() || home.name) : p.name
   const title = c.show?.title !== false && cur.id !== home.id && <h1 className="g-h text-[24px] @2xl:text-[32px] mt-1.5">{cur.name}</h1>

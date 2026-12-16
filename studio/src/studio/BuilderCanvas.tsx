@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef,
 import { DndContext, PointerSensor, KeyboardSensor, closestCenter, useSensor, useSensors, type DragEndEvent, type Modifier } from '@dnd-kit/core'
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { GripVertical, ArrowUp, ArrowDown, Copy, Eye, EyeOff, Trash2, Plus, Smartphone, Monitor, ChevronDown, UserRound, FilePlus2, Search, CalendarClock, Link2, Unlink2, Check } from 'lucide-react'
+import { GripVertical, ArrowUp, ArrowDown, Copy, Eye, EyeOff, Trash2, Plus, Smartphone, Monitor, ChevronDown, UserRound, FilePlus2, Search, CalendarClock, RefreshCw, RefreshCwOff, Check } from 'lucide-react'
 import type { Block, BlockType, Page, Portal, Stage } from '../types'
 import { CATEGORIES, DEFS, DEF } from '../data/registry'
 import { iconFor } from '../data/icons'
@@ -184,7 +184,7 @@ export function PageSelect({ pageId, setPage, onNew }: { pageId: string; setPage
       </button>
     )}>
       {close => <>
-        {portal.pages.map(p => { const PI = iconFor(p.icon); return <MenuItem key={p.id} active={p.id === page.id} icon={<PI size={15} />} onClick={() => { setPage(p.id); close() }}>{p.name}{!p.inNav && <span className="text-[11px] text-mute ml-1.5">not in nav</span>}</MenuItem> })}
+        {portal.pages.map(p => { const PI = iconFor(p.icon); return <MenuItem key={p.id} active={p.id === page.id} icon={<PI size={15} />} onClick={() => { setPage(p.id); close() }}>{p.name}{p.disabled ? <span className="text-[11px] text-amber-700 ml-1.5">disabled</span> : !p.inNav && <span className="text-[11px] text-mute ml-1.5">not in nav</span>}</MenuItem> })}
         {onNew && <><div className="h-px bg-line my-1" /><MenuItem icon={<Plus size={15} />} onClick={() => { onNew(); close() }}>New page</MenuItem></>}
       </>}
     </Menu>
@@ -245,8 +245,9 @@ function SyncMenu({ device }: { device: Device }) {
   return (
     <Menu align="right" width={300} trigger={(open, toggle) => (
       <button onClick={toggle} aria-expanded={open} title="Sync phone and desktop layouts"
-        className={cx('h-8 px-2.5 inline-flex items-center gap-1.5 rounded-lg border text-[12.5px] font-medium cursor-pointer', synced ? 'border-line bg-white text-ink hover:bg-cream' : 'border-forest/40 bg-forest-50 text-forest')}>
-        {synced ? <Link2 size={14} /> : <Unlink2 size={14} />}<span className="hidden lg:inline">{synced ? 'Synced' : 'Separate'}</span>
+        aria-label={synced ? 'Layouts synced across phone and desktop' : 'Separate phone and desktop layouts'}
+        className={cx('size-8 grid place-items-center rounded-lg border cursor-pointer', synced ? 'border-line bg-white text-ink hover:bg-cream' : 'border-forest/40 bg-forest-50 text-forest')}>
+        {synced ? <RefreshCw size={15} /> : <RefreshCwOff size={15} />}
       </button>
     )}>
       {close => <>
@@ -266,7 +267,7 @@ export function BuilderCanvas({ pageId, setPage, selected, onSelect, device, set
     <div className="flex flex-col h-full min-h-0">
       <div className="h-12 shrink-0 flex items-center gap-2 px-4 border-b border-line bg-cream/80">
         <PageSelect pageId={page.id} setPage={id => { setPage(id); onSelect(null) }} onNew={onNewPage} />
-        <span className="text-xs text-mute hidden xl:inline">{page.blocks.length} component{page.blocks.length === 1 ? '' : 's'}</span>
+        {page.disabled ? <span className="h-6 px-2 inline-flex items-center rounded-full bg-amber-50 text-amber-800 text-[11.5px] font-medium">Disabled · guests can’t open this page</span> : <span className="text-xs text-mute hidden xl:inline">{page.blocks.length} component{page.blocks.length === 1 ? '' : 's'}</span>}
         <span className="flex-1" />
         <SimControls />
         <SyncMenu device={device} />

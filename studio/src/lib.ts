@@ -89,7 +89,7 @@ export function readImage(file: File, max = 1000, type = 'image/jpeg'): Promise<
 }
 
 /** Whether this page may be switched on in the bottom navigation. */
-export const navFull = (p: Portal, pageId?: string) => p.pages.filter(x => x.inNav && x.id !== pageId).length >= NAV_MAX
+export const navFull = (p: Portal, pageId?: string) => p.pages.filter(x => x.inNav && !x.disabled && x.id !== pageId).length >= NAV_MAX
 export const NAV_FULL_MSG = `The bottom bar holds up to ${NAV_MAX} pages. Remove one first.`
 
 /** The layout a block uses on this device (phone and desktop can differ when layouts are not synced). */

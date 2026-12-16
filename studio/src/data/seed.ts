@@ -2,10 +2,17 @@ import type { Block, BlockType, Content, Dining, FoodItem, Page, Portal, Theme }
 import { DEF } from './registry'
 import { uid, un } from '../lib'
 
-export const PRESETS: Record<'forest' | 'coastal' | 'minimal', { name: string; desc: string; theme: Theme }> = {
+export const PRESETS: Record<'forest' | 'coastal' | 'minimal' | 'terracotta' | 'monsoon' | 'heritage' | 'desert' | 'himalaya' | 'tea' | 'midnight', { name: string; desc: string; theme: Theme }> = {
   forest: { name: 'Forest', desc: 'Premium green and cream', theme: { preset: 'forest', logo: '', brand: '#244D39', secondary: '#91A88F', bg: '#F8F7F2', font: 'classic', button: 'rounded', radius: 14, header: 'solid' } },
   coastal: { name: 'Coastal', desc: 'Ocean blue and white', theme: { preset: 'coastal', logo: '', brand: '#1F5F8B', secondary: '#8EC5E0', bg: '#F4F8FB', font: 'clean', button: 'pill', radius: 18, header: 'transparent' } },
   minimal: { name: 'Minimal', desc: 'Neutral beige and charcoal', theme: { preset: 'minimal', logo: '', brand: '#2D2A26', secondary: '#C9B79C', bg: '#F3EFE8', font: 'modern', button: 'square', radius: 6, header: 'minimal' } },
+  terracotta: { name: 'Terracotta', desc: 'Warm clay and sand', theme: { preset: 'terracotta', logo: '', brand: '#9A4A2F', secondary: '#E3B68A', bg: '#FBF6F0', font: 'warm', button: 'rounded', radius: 12, header: 'solid' } },
+  monsoon: { name: 'Monsoon', desc: 'Deep teal and mist', theme: { preset: 'monsoon', logo: '', brand: '#155E63', secondary: '#A7D3CF', bg: '#F2F7F6', font: 'clean', button: 'pill', radius: 16, header: 'transparent' } },
+  heritage: { name: 'Heritage', desc: 'Royal maroon and gold', theme: { preset: 'heritage', logo: '', brand: '#6E1F2B', secondary: '#D9A441', bg: '#FBF7F0', font: 'classic', button: 'square', radius: 4, header: 'solid' } },
+  desert: { name: 'Desert', desc: 'Sandstone and camel', theme: { preset: 'desert', logo: '', brand: '#8B5E34', secondary: '#E6CBA8', bg: '#FAF5EC', font: 'warm', button: 'rounded', radius: 10, header: 'solid' } },
+  himalaya: { name: 'Himalaya', desc: 'Slate blue and snow', theme: { preset: 'himalaya', logo: '', brand: '#2F4858', secondary: '#9FB8C8', bg: '#F5F7F8', font: 'modern', button: 'rounded', radius: 12, header: 'transparent' } },
+  tea: { name: 'Tea estate', desc: 'Olive leaf and fresh green', theme: { preset: 'tea', logo: '', brand: '#4E6B2E', secondary: '#C8D5A3', bg: '#F7F8F0', font: 'classic', button: 'pill', radius: 18, header: 'minimal' } },
+  midnight: { name: 'Midnight', desc: 'Navy and brass', theme: { preset: 'midnight', logo: '', brand: '#1E2A44', secondary: '#C9A86A', bg: '#F6F5F1', font: 'modern', button: 'square', radius: 6, header: 'solid' } },
 }
 
 export function makeBlock(type: BlockType, content: Partial<Content> = {}, layout: 0 | 1 | 2 = 0, vis: Partial<Block['vis']> = {}): Block {
