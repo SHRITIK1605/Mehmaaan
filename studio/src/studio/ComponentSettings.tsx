@@ -78,7 +78,7 @@ function PageSettings({ page, select }: { page: Page; select: (id: string) => vo
   const { portal, edit } = useStore()
   const I = iconFor(page.icon)
   return (
-    <div className="p-5 space-y-5">
+    <div className="p-4 space-y-5">
       <div className="flex items-center gap-3">
         <span className="size-10 rounded-xl bg-forest-50 text-forest grid place-items-center"><I size={19} /></span>
         <div><p className="text-xs text-mute">Page</p><h2 className="font-semibold text-ink">{page.name}</h2></div>
@@ -115,7 +115,7 @@ export function ComponentSettings({ page, blockId, select, goDining }: { page: P
   const t = portal.theme
   return (
     <div className="flex flex-col h-full">
-      <div className="px-5 pt-4 pb-3 border-b border-line">
+      <div className="px-4 pt-4 pb-3 border-b border-line">
         <div className="flex items-center gap-3">
           <span className="size-9 rounded-xl bg-forest text-white grid place-items-center"><Icon size={17} /></span>
           <div className="flex-1"><h2 className="font-semibold text-ink text-[15px] leading-tight">{def.name}</h2><p className="text-xs text-mute">{ruleLabel(block) || 'Always visible'}</p></div>
@@ -123,7 +123,7 @@ export function ComponentSettings({ page, blockId, select, goDining }: { page: P
         </div>
         <div className="mt-3.5"><Segmented full value={tab} onChange={setTab} options={[['content', 'Content'], ['style', 'Style'], ['display', 'Visibility']]} /></div>
       </div>
-      <div className="flex-1 overflow-y-auto scroll-thin px-5 py-4 space-y-5">
+      <div className="flex-1 overflow-y-auto scroll-thin px-4 py-4 space-y-5">
         {tab === 'content' && <>
           <div><span className="block text-[12.5px] font-medium text-ink/80 mb-2">Layout</span><LayoutSelector value={block.layout} options={def.layouts} onChange={l => change(b => { b.layout = l })} /></div>
           {def.fields.map(f => <FieldInput key={String(f.key) + f.kind} f={f} block={block} onChange={change} />)}

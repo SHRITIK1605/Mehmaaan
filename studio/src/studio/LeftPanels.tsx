@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { PanelLeftClose, Search, ChevronDown, Plus, Check, Navigation, MoreHorizontal, Pencil, Copy, Trash2, ArrowUp, ArrowDown, Home, Eye } from 'lucide-react'
+import { ChevronsDownUp, ChevronsUpDown, PanelLeftClose, Search, ChevronDown, Plus, Check, Navigation, MoreHorizontal, Pencil, Copy, Trash2, ArrowUp, ArrowDown, Home, Eye } from 'lucide-react'
 import type { Page, Theme } from '../types'
 import { CATEGORIES, DEFS } from '../data/registry'
 import { iconFor } from '../data/icons'
@@ -42,8 +42,8 @@ export function ComponentLibrary({ page, selected, onAdded, onMinimize }: { page
   return (
     <div className="flex flex-col h-full">
       <div className="p-4 pb-3">
-        <PanelHead title="Components" onMinimize={onMinimize} sub={<>Adding to <b className="text-ink font-medium">{page.name}</b>{selected ? ', below the selected one' : ''}</>}
-          action={<button onClick={() => setClosed(allShut ? [] : [...CATEGORIES])} className="h-8 px-2 rounded-lg text-[12px] font-medium text-mute hover:text-ink hover:bg-black/5 cursor-pointer whitespace-nowrap">{allShut ? 'Expand all' : 'Collapse all'}</button>} />
+        <PanelHead title="Components" onMinimize={onMinimize} sub={<>Adding to <b className="text-ink font-medium">{page.name}</b>{selected ? ', below selection' : ''}</>}
+          action={<IconBtn label={allShut ? 'Expand all groups' : 'Collapse all groups'} onClick={() => setClosed(allShut ? [] : [...CATEGORIES])}>{allShut ? <ChevronsUpDown size={16} /> : <ChevronsDownUp size={16} />}</IconBtn>} />
         <div className="relative mt-3"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-mute" /><Input value={q} onChange={e => setQ(e.target.value)} placeholder="Search components" className="pl-9" aria-label="Search components" /></div>
       </div>
       <div className="flex-1 overflow-y-auto scroll-thin px-2 pb-4">
@@ -56,18 +56,19 @@ export function ComponentLibrary({ page, selected, onAdded, onMinimize }: { page
               <button onClick={() => setClosed(x => shut ? x.filter(y => y !== c) : [...x, c])} aria-expanded={!shut} className={cx('w-full flex items-center gap-1.5 px-2 h-8 text-[12px] font-semibold uppercase tracking-wide cursor-pointer', hot ? 'text-forest' : 'text-mute hover:text-ink')}>
                 <ChevronDown size={14} className={cx('transition', shut && '-rotate-90')} />{c}<span className="ml-auto font-normal normal-case tracking-normal">{ds.length}</span>
               </button>
-              {!shut && ds.map(d => {
+              {!shut && <div className="grid grid-cols-2 gap-1.5 px-1">{ds.map(d => {
                 const ok = canAdd(page, d.type), I = d.icon, on = d.type === selType
+                const pick = () => { if (ok) { const id = add(page, d.type, at()); if (id) onAdded(id) } else { const b = page.blocks.find(x => x.type === d.type); if (b) onAdded(b.id) } }
                 return (
-                  <div key={d.type} data-lib={d.type} aria-current={on ? 'true' : undefined} className={cx('group flex items-center gap-3 p-2 mx-1 rounded-xl transition', on ? 'bg-white shadow-sm ring-2 ring-forest' : 'hover:bg-white')}>
-                    <span className={cx('size-10 rounded-[10px] grid place-items-center shrink-0', on ? 'bg-forest text-white' : 'bg-white border border-line text-forest group-hover:border-sage')}><I size={18} /></span>
-                    <div className="flex-1 min-w-0"><b className="text-[13px] font-medium block truncate">{d.name}</b><span className="text-[11.5px] text-mute block truncate">{d.desc}</span></div>
-                    {ok
-                      ? <button aria-label={'Add ' + d.name} onClick={() => { const id = add(page, d.type, at()); if (id) onAdded(id) }} className="h-7 px-2.5 rounded-lg bg-forest-50 text-forest text-[12px] font-semibold inline-flex items-center gap-1 hover:bg-forest hover:text-white transition cursor-pointer"><Plus size={13} />Add</button>
-                      : <button onClick={() => { const b = page.blocks.find(x => x.type === d.type); if (b) onAdded(b.id) }} className="h-7 px-2 rounded-lg text-[11.5px] text-mute inline-flex items-center gap-1 hover:text-ink cursor-pointer" title="Already on this page (one per page). Click to select it."><Check size={13} />Added</button>}
-                  </div>
+                  <button key={d.type} data-lib={d.type} aria-current={on ? 'true' : undefined} onClick={pick}
+                    aria-label={ok ? `Add ${d.name}` : `${d.name} is on this page. Select it`} title={`${d.name}: ${d.desc}${ok ? '' : ' (already on this page)'}`}
+                    className={cx('group relative flex flex-col items-center gap-1.5 pt-3 pb-2 px-1 rounded-xl border transition cursor-pointer', on ? 'bg-white border-forest ring-1 ring-forest shadow-sm' : 'bg-white border-line hover:border-sage hover:shadow-sm')}>
+                    <span className={cx('size-9 rounded-[10px] grid place-items-center', on ? 'bg-forest text-white' : 'bg-forest-50 text-forest')}><I size={18} /></span>
+                    <span className="text-[11.5px] font-medium leading-tight text-center text-ink">{d.short}</span>
+                    {ok ? <Plus size={13} className="absolute top-1.5 right-1.5 text-mute opacity-0 group-hover:opacity-100" /> : <Check size={13} className="absolute top-1.5 right-1.5 text-forest" aria-hidden="true" />}
+                  </button>
                 )
-              })}
+              })}</div>}
             </div>
           )
         })}
@@ -163,14 +164,14 @@ export function ThemeEditor({ onMinimize }: { onMinimize: () => void }) {
       <div className="flex-1 overflow-y-auto scroll-thin px-4 pb-6 space-y-5">
         <div>
           <span className="block text-[12.5px] font-medium text-ink/80 mb-2">Theme presets</span>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid gap-1.5">
             {(Object.keys(PRESETS) as (keyof typeof PRESETS)[]).map(k => { const P = PRESETS[k], on = t.preset === k; return (
-              <button key={k} aria-pressed={on} onClick={() => edit(p => { p.theme = { ...P.theme, logo: p.theme.logo } })} className={cx('rounded-xl border p-1.5 text-left cursor-pointer transition', on ? 'border-forest ring-1 ring-forest' : 'border-line hover:border-sage bg-white')}>
-                <div className="h-14 rounded-lg overflow-hidden flex flex-col" style={{ background: P.theme.bg }}>
+              <button key={k} aria-pressed={on} onClick={() => edit(p => { p.theme = { ...P.theme, logo: p.theme.logo } })} className={cx('rounded-xl border p-1.5 text-left cursor-pointer transition grid grid-cols-[56px_1fr] gap-x-2.5 items-center', on ? 'border-forest ring-1 ring-forest bg-white' : 'border-line hover:border-sage bg-white')}>
+                <div className="h-11 row-span-2 rounded-lg overflow-hidden flex flex-col" style={{ background: P.theme.bg }}>
                   <div className="h-4" style={{ background: P.theme.brand }} />
                   <div className="flex-1 p-1.5 flex gap-1"><span className="flex-1 bg-white" style={{ borderRadius: P.theme.radius / 3 }} /><span className="flex-1" style={{ background: P.theme.secondary, borderRadius: P.theme.radius / 3 }} /></div>
                 </div>
-                <b className="block text-[12px] font-semibold mt-1.5 px-0.5">{P.name}</b><span className="block text-[10.5px] text-mute px-0.5 leading-tight">{P.desc}</span>
+                <b className="block text-[12.5px] font-semibold self-end">{P.name}</b><span className="block text-[11px] text-mute leading-tight self-start">{P.desc}</span>
               </button>) })}
           </div>
           {t.preset === 'custom' && <p className="text-[11.5px] text-mute mt-1.5">Custom theme. Pick a preset to start over.</p>}

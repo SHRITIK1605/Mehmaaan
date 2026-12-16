@@ -76,11 +76,11 @@ function Rail({ route, tab, go, setTab, open, setOpen }: { route: Route; tab: Le
     ['Requests', Inbox, route === 'requests', () => go('requests'), newReq],
   ]
   return (
-    <nav aria-label="Studio" className="w-[76px] shrink-0 bg-white border-r border-line flex flex-col items-center gap-1 py-3">
+    <nav aria-label="Studio" className="w-[68px] shrink-0 bg-white border-r border-line flex flex-col items-center gap-1 py-3">
       {items.map(([l, I, on, f, n], i) => (
         <div key={l} className="contents">
           {i === 3 && <span className="w-8 h-px bg-line my-1.5" />}
-          <button onClick={f} aria-current={on ? 'page' : undefined} className={cx('relative w-[64px] py-2 rounded-xl flex flex-col items-center gap-1 text-[11px] font-medium transition cursor-pointer', on ? 'bg-forest-50 text-forest' : 'text-mute hover:text-ink hover:bg-cream')}>
+          <button onClick={f} aria-current={on ? 'page' : undefined} className={cx('relative w-[58px] py-2 rounded-xl flex flex-col items-center gap-1 text-[11px] font-medium transition cursor-pointer', on ? 'bg-forest-50 text-forest' : 'text-mute hover:text-ink hover:bg-cream')}>
             <I size={19} strokeWidth={on ? 2.1 : 1.8} />{l}
             {!!n && <span className="absolute top-1 right-2.5 min-w-4 h-4 px-1 rounded-full bg-forest text-white text-[10px] grid place-items-center">{n}</span>}
           </button>
@@ -161,7 +161,7 @@ export default function App() {
             {route === 'dining' && <DiningConfigurator />}
             {route === 'requests' && <RequestsView />}
             {route === 'builder' && (
-              <div className={cx('h-full grid', leftOpen ? 'grid-cols-[288px_minmax(0,1fr)_340px] 2xl:grid-cols-[300px_minmax(0,1fr)_360px]' : 'grid-cols-[minmax(0,1fr)_340px] 2xl:grid-cols-[minmax(0,1fr)_360px]')}>
+              <div className={cx('h-full grid', leftOpen ? 'grid-cols-[228px_minmax(0,1fr)_300px] 2xl:grid-cols-[240px_minmax(0,1fr)_320px]' : 'grid-cols-[minmax(0,1fr)_300px] 2xl:grid-cols-[minmax(0,1fr)_320px]')}>
                 {leftOpen && <aside className="border-r border-line bg-cream min-h-0">
                   {tab === 'add' && <ComponentLibrary page={page} selected={sel} onAdded={setSel} onMinimize={() => setLeftOpen(false)} />}
                   {tab === 'pages' && <PageManager pageId={page.id} setPage={id => { setPageId(id); setSel(null) }} onNew={() => setNewPage(true)} onMinimize={() => setLeftOpen(false)} />}
