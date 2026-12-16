@@ -203,6 +203,7 @@ The prototype state is one JSON document (`AppState`, see `studio/src/types.ts`)
   - Hosts edit the **draft**. **Publish** copies the draft to a published snapshot (`portal_versions`) that guests read.
   - The page/component tree is naturally JSON: keep it as jsonb (pages → blocks with type, layout 0–2, content, design, visibility rules). Validate it in the RPC.
   - Header and footer are single blocks on the portal (`header`, `footer`), shared by every page, not stored per page. The header's layout is `theme.header` (solid / transparent / minimal).
+  - Saved colours (16 Dec): a host's colour palette is shared by every colour field and every property. Store it per workspace (e.g. `workspaces.saved_colors text[]`, max 24 hex values); the prototype keeps it in localStorage `mehmaaan-studio-colors`.
   - Action buttons per block: `content.btn` = `on | off | hidden` (+ `btnNote`). Enforce it server-side too: the request RPC must reject a request from a block whose buttons are `off` or `hidden`, not just trust the UI.
 - `portal_media`: images (see §5a) and uploaded icons, referenced by id from the JSON.
 - Dining is shared by Buffet and Food menu components and needs real tables (prices, availability and orders depend on it):
