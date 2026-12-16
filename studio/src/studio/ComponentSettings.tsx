@@ -214,7 +214,10 @@ export function ComponentSettings({ page, blockId, select, goDining }: { page: P
         </>}
         {tab === 'style' && <>
           <ColorField label="Background colour" allowDefault value={block.design.bg} onChange={v => change(b => { b.design.bg = v })} swatches={['#FFFFFF', t.bg, t.brand, t.secondary]} />
-          <ColorField label="Text colour" allowDefault value={block.design.text} onChange={v => change(b => { b.design.text = v })} swatches={['#1F2622', '#FFFFFF', t.brand]} />
+          <ColorField label="Text colour (all text)" allowDefault value={block.design.text} onChange={v => change(b => { b.design.text = v })} swatches={['#1F2622', '#FFFFFF', t.brand]} />
+          <ColorField label="Heading colour" allowDefault value={block.design.head || ''} onChange={v => change(b => { b.design.head = v })} swatches={['#1F2622', '#FFFFFF', t.brand, t.secondary]} />
+          <ColorField label="Subtitle and small text colour" allowDefault value={block.design.sub || ''} onChange={v => change(b => { b.design.sub = v })} swatches={['#69716C', '#FFFFFF', t.secondary, t.brand]} />
+          <p className="text-xs text-mute -mt-2">Text colour changes every line. Heading and subtitle colours override it when set.</p>
           <ColorField label="Icon colour" allowDefault value={block.design.icon || ''} onChange={v => change(b => { b.design.icon = v })} swatches={[t.iconColor || t.brand, t.secondary, '#C2703D', '#1F2622']} />
           <p className="text-xs text-mute">Leave empty to follow the theme in the Design tab.</p>
         </>}

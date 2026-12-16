@@ -4,7 +4,7 @@ import { useStore } from '../store'
 import type { Portal } from '../types'
 import { cx, fill, shows } from '../lib'
 import { iconFor } from '../data/icons'
-import { GuestProvider, Logo, themeVars, useGuest } from './context'
+import { GuestProvider, Logo, designStyle, themeVars, useGuest } from './context'
 import { BlockView } from './sections'
 import { CartBar, SheetHost } from './sheets'
 
@@ -57,7 +57,7 @@ export function Header({ overlay }: { overlay: boolean }) {
   const minimal = h === 'minimal' && !overlay
   return (
     <Pick id="header" label="Header" abs={overlay}>
-      <header style={{ background: !overlay && blk.design.bg ? blk.design.bg : undefined, color: blk.design.text || undefined }}
+      <header style={designStyle(blk.design, !overlay)}
         className={cx('z-10 flex items-center gap-3 px-4 @2xl:px-10', off && 'opacity-35',
           overlay ? 'absolute inset-x-0 top-0 h-16 text-white bg-gradient-to-b from-black/40 to-transparent'
             : h === 'solid' ? 'relative h-14 g-bgbrand shrink-0' : 'relative h-14 bg-white/90 backdrop-blur border-b border-black/5 shrink-0',
@@ -112,7 +112,7 @@ export function Footer() {
   const L = blk.layout
   return (
     <Pick id="footer" label="Footer">
-      <footer style={{ background: blk.design.bg || undefined, color: blk.design.text || undefined }} className={cx('px-4 @2xl:px-10 pt-7 pb-8 text-[13px] border-t border-black/5', off && 'opacity-35', L !== 2 && 'text-center')}>
+      <footer style={designStyle(blk.design)} className={cx('px-4 @2xl:px-10 pt-7 pb-8 text-[13px] border-t border-black/5', off && 'opacity-35', L !== 2 && 'text-center')}>
         {L === 2 ? (
           <div className="grid gap-6 @2xl:grid-cols-3 text-left">
             <div><div className="flex items-center gap-2.5"><Logo size={32} /><b className="g-h text-[16px]">{portal.name}</b></div>

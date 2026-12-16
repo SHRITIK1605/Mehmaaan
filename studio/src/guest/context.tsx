@@ -67,6 +67,17 @@ export function BlockGate({ block, children }: { block: Block; children: ReactNo
   )
 }
 
+/** Colours a host sets on one component: text applies to everything (headings, subtitles, body); heading and subtext can override. */
+export function designStyle(d: Block['design'], withBg = true): CSSProperties {
+  const v: Record<string, string> = {}
+  if (withBg && d.bg) v.background = d.bg
+  if (d.text) { v.color = d.text; v['--g-sub'] = `color-mix(in srgb, ${d.text} 72%, transparent)` }
+  if (d.sub) v['--g-sub'] = d.sub
+  if (d.head) v['--g-head'] = d.head
+  if (d.icon) v['--g-icon'] = d.icon
+  return v as CSSProperties
+}
+
 const FONTS: Record<Theme['font'], [string, number]> = {
   classic: ['"Playfair Display", Georgia, serif', 600],
   warm: ['Lora, Georgia, serif', 600],
@@ -97,7 +108,7 @@ export function Photo({ src: desk, phone, alt = '', className, icon, children }:
       {src && !bad
         ? <img src={src} alt={alt} loading="lazy" decoding="async" onError={() => setBad(src)} className="absolute inset-0 size-full object-cover" style={focalOf(src) ? { objectPosition: focalOf(src)!.join('% ') + '%' } : undefined} />
         : (
-          <div className="absolute inset-0" style={{ background: 'linear-gradient(160deg, color-mix(in srgb, var(--g-sec,#91A88F) 55%, white) 0%, color-mix(in srgb, var(--g-brand,#244D39) 70%, var(--g-sec,#91A88F)) 100%)' }}>
+          <div className="g-ph absolute inset-0" style={{ background: 'linear-gradient(160deg, color-mix(in srgb, var(--g-sec,#91A88F) 55%, white) 0%, color-mix(in srgb, var(--g-brand,#244D39) 70%, var(--g-sec,#91A88F)) 100%)' }}>
             <svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 size-full opacity-40" aria-hidden="true">
               <path d="M0 95 L40 60 L70 80 L110 40 L150 75 L175 58 L200 72 L200 120 L0 120Z" fill="#fff" fillOpacity=".35" />
               <path d="M0 105 L50 82 L95 98 L140 76 L200 95 L200 120 L0 120Z" fill="#fff" fillOpacity=".45" />

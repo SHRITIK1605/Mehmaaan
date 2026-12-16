@@ -1,13 +1,15 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { Block, Portal } from '../types'
-import { GuestProvider, Photo, themeVars } from '../guest/context'
+import { GuestProvider, themeVars } from '../guest/context'
 import { BlockView } from '../guest/sections'
 import { Footer, Header } from '../guest/GuestShell'
 
-const W = 390 // drawn at real phone width, then zoomed down to the tile
+const PHONE = 390 // drawn at real phone width, then zoomed down to the tile
 
-/** The real component, rendered at a given layout and shrunk into a layout tile, so the tile always matches the portal. */
+/** A low-fidelity wireframe of the component in a given layout: drawn from the real component (so the structure always matches), with text as grey bars and photos as crossed boxes. */
 export function MiniPreview({ portal, block, layout, pageId }: { portal: Portal; block: Block; layout: 0 | 1 | 2; pageId: string }) {
+  // Thin bars (header, announcement) are drawn narrower so they stay readable in a small tile.
+  const W = block.type === 'header' || block.type === 'announcement' || block.type === 'breadcrumb' ? 250 : PHONE
   const box = useRef<HTMLDivElement>(null)
   const inner = useRef<HTMLDivElement>(null)
   const [k, setK] = useState(0.2)
@@ -16,18 +18,15 @@ export function MiniPreview({ portal, block, layout, pageId }: { portal: Portal;
     const el = box.current, body = inner.current; if (!el || !body) return
     const fit = () => { const natural = body.scrollHeight || 1; setK(Math.min(el.clientWidth / W, el.clientHeight / natural)) }
     const ro = new ResizeObserver(fit); ro.observe(el); ro.observe(body); return () => ro.disconnect()
-  }, [])
+  }, [W])
   const p: Portal = { ...portal, theme: { ...portal.theme } } // shallow: nothing below is mutated deeply
   const b: Block = { ...block, layout }
   const styles = ['solid', 'transparent', 'minimal'] as const
   let body
   if (block.type === 'header') {
+    // Only the header: "over the hero" sits on an image placeholder so the see-through bar reads.
     p.theme.header = styles[layout]; p.header = { ...b, vis: { ...b.vis, hidden: false } }
-    const hero = portal.pages.flatMap(x => x.blocks).find(x => x.type === 'hero')
-    body = <div className="relative">
-      <Header overlay={layout === 1} />
-      <Photo src={hero?.content.image} phone={hero?.content.imageMobile} icon="mountain" className={layout === 1 ? 'aspect-[4/5]' : 'aspect-[16/10]'} />
-    </div>
+    body = layout === 1 ? <div className="g-photo relative h-16"><Header overlay /></div> : <Header overlay={false} />
   } else if (block.type === 'footer') {
     p.footer = { ...b, vis: { ...b.vis, hidden: false } }
     body = <Footer />
@@ -37,7 +36,7 @@ export function MiniPreview({ portal, block, layout, pageId }: { portal: Portal;
   return (
     <div ref={box} className="w-full h-full overflow-hidden pointer-events-none select-none grid place-items-center" inert aria-hidden="true">
       <GuestProvider portal={p} mode="guest" desktop={false} pageId={pid} go={() => {}}>
-        <div style={{ zoom: k }}><div ref={inner} className="g-root" style={{ ...themeVars(p.theme), width: W }}>{body}</div></div>
+        <div style={{ zoom: k }}><div ref={inner} className="g-root wire" style={{ ...themeVars(p.theme), width: W }}>{body}</div></div>
       </GuestProvider>
     </div>
   )

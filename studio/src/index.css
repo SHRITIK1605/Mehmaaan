@@ -34,7 +34,7 @@
 
 /* ---------- guest portal primitives (themed with CSS variables) ---------- */
 .g-root { background: var(--g-bg); color: #1f2622; font-family: "Inter", sans-serif; container-type: inline-size; }
-.g-h { font-family: var(--g-hfont); font-weight: var(--g-hw); letter-spacing: -0.01em; line-height: 1.15; }
+.g-h { color: var(--g-head, inherit); font-family: var(--g-hfont); font-weight: var(--g-hw); letter-spacing: -0.01em; line-height: 1.15; }
 .g-card { background: #fff; border-radius: var(--g-r); box-shadow: 0 1px 2px #1f26220d, 0 6px 20px #1f26220a; }
 .g-img { border-radius: calc(var(--g-r) * .8); }
 .g-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 42px; padding: 0 18px; font-weight: 600; font-size: 14px; border-radius: var(--g-br); background: var(--g-brand); color: #fff; transition: filter .15s; cursor: pointer; white-space: nowrap; }
@@ -56,4 +56,21 @@
 .g-snap { scroll-snap-type: x mandatory; overflow-x: auto; scrollbar-width: none; }
 .g-snap::-webkit-scrollbar { display: none; }
 .g-snap > * { scroll-snap-align: start; flex: none; }
-.g-mute { color: #69716c; }
+.g-mute { color: var(--g-sub, #69716c); }
+
+/* Low-fidelity wireframe of a component, used in the layout picker tiles. */
+.wire { --wf: #b4bab4; --wf2: #e2e5e0; background: #fff !important; }
+.wire * { color: transparent !important; text-shadow: none !important; box-shadow: none !important; border-color: var(--wf2) !important; }
+.wire section, .wire header, .wire footer, .wire nav { background: #fff !important; }
+.wire .g-card, .wire .g-chip { background: #fff !important; outline: 3px solid var(--wf2); }
+.wire .g-soft, .wire .g-sec { background: var(--wf2) !important; }
+.wire .g-bgbrand { background: #c2c8c2 !important; }
+.wire .g-bgbrand :is(h1, h2, h3, p, b, span):not(:has(*)):not(:empty) { background: #eef0ec !important; }
+.wire :is(h1, h2, h3, h4, p, b, span, a, label, li, small, strong, em):not(:has(*)):not(:empty) { background: var(--wf) !important; border-radius: 99px; width: fit-content; max-width: 100%; }
+.wire .g-h:not(:has(*)) { background: #8f968f !important; }
+.wire .g-btn { background: #7f8680 !important; box-shadow: none !important; }
+.wire .g-btn > * { background: transparent !important; }
+.wire svg { color: #9ea49e !important; }
+.wire .g-photo { background: linear-gradient(to top right, transparent calc(50% - 2px), #c3c8c2 calc(50% - 2px), #c3c8c2 calc(50% + 2px), transparent calc(50% + 2px)), linear-gradient(to top left, transparent calc(50% - 2px), #c3c8c2 calc(50% - 2px), #c3c8c2 calc(50% + 2px), transparent calc(50% + 2px)), var(--wf2) !important; }
+.wire .g-photo > img, .wire .g-ph, .wire [class*="bg-gradient"] { display: none !important; }
+.wire input, .wire textarea { background: #fff !important; }

@@ -66,7 +66,7 @@ export interface Block {
   type: BlockType
   layout: 0 | 1 | 2
   content: Content
-  design: { bg: string; text: string; icon?: string }
+  design: { bg: string; text: string; icon?: string; head?: string; sub?: string }
   vis: Visibility
 }
 

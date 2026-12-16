@@ -8,16 +8,15 @@ import { useStore } from '../store'
 import { cx, fdate, fill, inr, nights, uid } from '../lib'
 import { iconFor } from '../data/icons'
 import { DEF } from '../data/registry'
-import { BlockGate, Logo, Photo, useGuest } from './context'
+import { BlockGate, Logo, Photo, designStyle, useGuest } from './context'
 import { BuffetSection, MenuSection } from './dining'
 import { Rentals, Transfers, Trip } from './transport'
 
 type P = { block: Block }
 
 export function Section({ block, children, pad = true, className }: P & { children: ReactNode; pad?: boolean; className?: string }) {
-  const { bg, text } = block.design
   return (
-    <section style={{ background: bg || undefined, color: text || undefined, ...(block.design.icon ? { ['--g-icon' as string]: block.design.icon } : {}) }} className={cx(pad && 'px-4 py-5 @2xl:px-10 @2xl:py-8', className)}>
+    <section style={designStyle(block.design)} className={cx(pad && 'px-4 py-5 @2xl:px-10 @2xl:py-8', className)}>
       {children}
     </section>
   )
@@ -69,7 +68,7 @@ function Hero({ block }: P) {
       <Photo src={c.image} phone={c.imageMobile} icon="mountain" className="aspect-[4/5] @2xl:aspect-[16/9] @2xl:max-h-[640px] w-full">
         <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/35 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-black/75 via-black/35 to-transparent" />
-        <div className={cx('absolute inset-x-0 bottom-0 p-5 @2xl:p-12 text-white flex flex-col gap-2.5', center ? 'items-center text-center' : 'items-start')} style={{ color: block.design.text || undefined }}>
+        <div className={cx('absolute inset-x-0 bottom-0 p-5 @2xl:p-12 text-white flex flex-col gap-2.5', center ? 'items-center text-center' : 'items-start')} style={designStyle(block.design, false)}>
           {text(false)}
           {c.cta && <div className="mt-1.5">{cta('light')}</div>}
         </div>
@@ -558,13 +557,13 @@ function Announcement({ block }: P) {
   if (gone && mode === 'guest') return null
   const link = c.cta && c.ctaAction !== 'none' && <button onClick={() => act(c.ctaAction, block)} className="font-semibold underline underline-offset-2 whitespace-nowrap cursor-pointer">{c.cta}</button>
   if (block.layout === 0) return (
-    <section className="g-bgbrand px-5 py-4 @2xl:px-10 flex gap-3 items-start" style={{ background: block.design.bg || undefined, color: block.design.text || undefined }}>
+    <section className="g-bgbrand px-5 py-4 @2xl:px-10 flex gap-3 items-start" style={designStyle(block.design)}>
       <Megaphone size={18} className="shrink-0 mt-0.5 opacity-85" />
       <div className="flex-1"><b className="text-[14px] block leading-snug">{fill(c.title, portal)}</b>{c.description && <p className="text-[12.5px] opacity-85 mt-0.5">{c.description}</p>}{link && <div className="text-[13px] mt-1.5">{link}</div>}</div>
     </section>
   )
   if (block.layout === 1) return (
-    <section className="g-sec px-4 h-10 @2xl:px-10 flex items-center gap-2 text-[12.5px]" style={{ background: block.design.bg || undefined, color: block.design.text || undefined }}>
+    <section className="g-sec px-4 h-10 @2xl:px-10 flex items-center gap-2 text-[12.5px]" style={designStyle(block.design)}>
       <span className="size-1.5 rounded-full bg-[var(--g-brand)] shrink-0" />
       <span className="flex-1 truncate font-medium">{fill(c.title, portal)}</span>{link}
       <button aria-label="Dismiss" onClick={() => setGone(true)} className="opacity-60 hover:opacity-100 cursor-pointer"><X size={14} /></button>
