@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
-import { DndContext, PointerSensor, KeyboardSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { DndContext, PointerSensor, KeyboardSensor, closestCenter, useSensor, useSensors, type DragEndEvent, type Modifier } from '@dnd-kit/core'
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { GripVertical, ArrowUp, ArrowDown, Copy, Eye, EyeOff, Trash2, Plus, Smartphone, Monitor, ChevronDown, UserRound, FilePlus2, Search, CalendarClock } from 'lucide-react'
@@ -102,6 +102,8 @@ function TB({ label, children, onClick, disabled, danger }: { label: string; chi
 
 function BuilderBody({ page, selected, onSelect }: { page: Page; selected: string | null; onSelect: (id: string | null) => void }) {
   const { edit } = useStore()
+  const k = useFrameScale()
+  const unscale: Modifier = ({ transform }) => ({ ...transform, x: transform.x / k, y: transform.y / k })
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }))
   const end = (e: DragEndEvent) => {
     if (!e.over || e.active.id === e.over.id) return
@@ -117,7 +119,7 @@ function BuilderBody({ page, selected, onSelect }: { page: Page; selected: strin
     </div>
   )
   return (
-    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={end}>
+    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={end} modifiers={[unscale]}>
       <SortableContext items={page.blocks.map(b => b.id)} strategy={verticalListSortingStrategy}>
         {page.blocks.map((b, i) => (
           <div key={b.id}>
@@ -175,15 +177,45 @@ export function PageSelect({ pageId, setPage, onNew }: { pageId: string; setPage
   )
 }
 
+export const DEVICES: Record<Device, { w: number; h: number; label: string }> = {
+  mobile: { w: 390, h: 844, label: 'Mobile · 390 × 844' },
+  desktop: { w: 1440, h: 900, label: 'Desktop · 1440 × 900' },
+}
+const ScaleCtx = createContext(1)
+export const useFrameScale = () => useContext(ScaleCtx)
+
+/** A device at a fixed, standard size, scaled down (never up) to fit the space it's given. */
 export function DeviceFrame({ device, children }: { device: Device; children: React.ReactNode }) {
-  return device === 'mobile'
-    ? <div className="w-[390px] max-w-full h-full max-h-[844px] rounded-[44px] bg-[#151816] p-[10px] shadow-[0_30px_60px_-20px_#1d262155] shrink-0"><div className="h-full rounded-[34px] overflow-hidden bg-white relative">{children}</div></div>
-    : (
-      <div className="w-full max-w-[1180px] h-full rounded-xl bg-white shadow-[0_30px_60px_-24px_#1d262140] border border-line overflow-hidden flex flex-col">
-        <div className="h-9 shrink-0 bg-[#f1f0ea] flex items-center gap-1.5 px-3 border-b border-line"><i className="size-2.5 rounded-full bg-[#e2786c]" /><i className="size-2.5 rounded-full bg-[#e8c062]" /><i className="size-2.5 rounded-full bg-[#7fbf73]" /><span className="ml-3 h-6 flex-1 max-w-sm rounded-md bg-white text-[11.5px] text-mute grid place-items-center">mehmaaan.in/c/7KQ2MX</span></div>
-        <div className="flex-1 min-h-0">{children}</div>
+  const box = useRef<HTMLDivElement>(null)
+  const [avail, setAvail] = useState({ w: 0, h: 0 })
+  useLayoutEffect(() => {
+    const el = box.current; if (!el) return
+    const ro = new ResizeObserver(() => setAvail({ w: el.clientWidth, h: el.clientHeight }))
+    ro.observe(el); return () => ro.disconnect()
+  }, [])
+  const d = DEVICES[device]
+  const bezel = device === 'mobile' ? 20 : 0, chrome = device === 'mobile' ? 0 : 36
+  const W = d.w + bezel, H = d.h + bezel + chrome
+  const k = avail.w ? Math.min(1, avail.w / W, (avail.h - 26) / H) : 0
+  return (
+    <div ref={box} className="w-full h-full min-h-0 flex flex-col items-center">
+      <div style={{ width: W * k, height: H * k }} className="relative shrink-0">
+        <div style={{ width: W, height: H, transform: `scale(${k})` }} className="absolute left-0 top-0 origin-top-left">
+          <ScaleCtx.Provider value={k || 1}>
+            {device === 'mobile'
+              ? <div className="w-full h-full rounded-[44px] bg-[#151816] p-[10px] shadow-[0_30px_60px_-20px_#1d262155]"><div className="h-full rounded-[34px] overflow-hidden bg-white relative">{children}</div></div>
+              : (
+                <div className="w-full h-full rounded-xl bg-white shadow-[0_30px_60px_-24px_#1d262140] border border-line overflow-hidden flex flex-col">
+                  <div className="h-9 shrink-0 bg-[#f1f0ea] flex items-center gap-1.5 px-3 border-b border-line"><i className="size-2.5 rounded-full bg-[#e2786c]" /><i className="size-2.5 rounded-full bg-[#e8c062]" /><i className="size-2.5 rounded-full bg-[#7fbf73]" /><span className="ml-3 h-6 flex-1 max-w-sm rounded-md bg-white text-[11.5px] text-mute grid place-items-center">mehmaaan.in/c/7KQ2MX</span></div>
+                  <div className="flex-1 min-h-0">{children}</div>
+                </div>
+              )}
+          </ScaleCtx.Provider>
+        </div>
       </div>
-    )
+      {k > 0 && <p className="text-[11.5px] text-mute mt-2 shrink-0">{d.label} · {Math.round(k * 100)}%</p>}
+    </div>
+  )
 }
 
 export function BuilderCanvas({ pageId, setPage, selected, onSelect, device, setDevice, onNewPage }: { pageId: string; setPage: (id: string) => void; selected: string | null; onSelect: (id: string | null) => void; device: Device; setDevice: (d: Device) => void; onNewPage: () => void }) {
@@ -198,7 +230,7 @@ export function BuilderCanvas({ pageId, setPage, selected, onSelect, device, set
         <SimControls />
         <Segmented value={device} onChange={setDevice} options={[['mobile', <><Smartphone size={14} /><span className="sr-only">Mobile</span></>], ['desktop', <><Monitor size={14} /><span className="sr-only">Desktop</span></>]]} />
       </div>
-      <div className="flex-1 min-h-0 flex justify-center items-start p-5 overflow-auto" onClick={e => { if (e.target === e.currentTarget) onSelect(null) }}>
+      <div className="flex-1 min-h-0 p-5" onClick={e => { if (!(e.target as HTMLElement).closest('.g-root, [data-chrome]')) onSelect(null) }}>
         <DeviceFrame device={device}>
           <GuestShell portal={portal} pageId={page.id} go={id => { setPage(id); onSelect(null) }} mode="builder" desktop={device === 'desktop'}>
             <BuilderBody page={page} selected={selected} onSelect={onSelect} />

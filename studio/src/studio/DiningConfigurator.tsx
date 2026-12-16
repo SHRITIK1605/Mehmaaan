@@ -315,7 +315,7 @@ export function DiningConfigurator() {
           <b className="text-[13px] flex-1">Guest preview</b>
           <Segmented value={String(layout) as '0' | '1' | '2'} onChange={v => setLayout(+v as 0 | 1 | 2)} options={[['0', 'Split'], ['1', 'Tabs'], ['2', 'Cards']]} />
         </div>
-        <div className="flex-1 min-h-0 p-5 flex justify-center">
+        <div className="flex-1 min-h-0 p-5">
           <DeviceFrame device="mobile">
             <GuestShell portal={portal} pageId={diningPage?.id || portal.pages[0].id} go={() => {}} mode="guest" desktop={false}>
               <BlockView block={previewBlock} />

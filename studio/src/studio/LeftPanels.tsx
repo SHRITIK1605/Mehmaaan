@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Search, ChevronDown, Plus, Check, Navigation, MoreHorizontal, Pencil, Copy, Trash2, ArrowUp, ArrowDown, Home, Eye } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { PanelLeftClose, Search, ChevronDown, Plus, Check, Navigation, MoreHorizontal, Pencil, Copy, Trash2, ArrowUp, ArrowDown, Home, Eye } from 'lucide-react'
 import type { Page, Theme } from '../types'
 import { CATEGORIES, DEFS } from '../data/registry'
 import { iconFor } from '../data/icons'
@@ -11,34 +11,56 @@ import { Button, ColorField, Field, IconBtn, ImageField, Input, Menu, MenuItem, 
 import { canAdd, useAddBlock } from './BuilderCanvas'
 import { IconPicker } from './ItemsEditor'
 
-export function ComponentLibrary({ page, selected, onAdded }: { page: Page; selected: string | null; onAdded: (id: string) => void }) {
+export function PanelHead({ title, sub, onMinimize, action }: { title: string; sub?: React.ReactNode; onMinimize: () => void; action?: React.ReactNode }) {
+  return (
+    <div>
+      <div className="flex items-center gap-1.5">
+        <h2 className="font-semibold text-[15px] flex-1">{title}</h2>
+        {action}
+        <IconBtn label="Minimize panel" onClick={onMinimize}><PanelLeftClose size={16} /></IconBtn>
+      </div>
+      {sub && <p className="text-xs text-mute mt-0.5">{sub}</p>}
+    </div>
+  )
+}
+
+export function ComponentLibrary({ page, selected, onAdded, onMinimize }: { page: Page; selected: string | null; onAdded: (id: string) => void; onMinimize: () => void }) {
   const [q, setQ] = useState('')
   const [closed, setClosed] = useState<string[]>([])
+  const selType = page.blocks.find(b => b.id === selected)?.type
+  const selCat = selType && DEFS.find(d => d.type === selType)?.category
+  useEffect(() => {
+    if (!selType) return
+    if (selCat) setClosed(x => x.filter(c => c !== selCat))
+    const t = setTimeout(() => document.querySelector(`[data-lib="${selType}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 60)
+    return () => clearTimeout(t)
+  }, [selType, selCat])
+  const allShut = closed.length === CATEGORIES.length
   const add = useAddBlock()
   const list = DEFS.filter(d => (d.name + ' ' + d.desc + ' ' + d.category).toLowerCase().includes(q.trim().toLowerCase()))
   const at = () => { const i = page.blocks.findIndex(b => b.id === selected); return i < 0 ? page.blocks.length : i + 1 }
   return (
     <div className="flex flex-col h-full">
       <div className="p-4 pb-3">
-        <h2 className="font-semibold text-[15px]">Components</h2>
-        <p className="text-xs text-mute mt-0.5">Adding to <b className="text-ink font-medium">{page.name}</b>{selected ? ', below the selected one' : ''}</p>
+        <PanelHead title="Components" onMinimize={onMinimize} sub={<>Adding to <b className="text-ink font-medium">{page.name}</b>{selected ? ', below the selected one' : ''}</>}
+          action={<button onClick={() => setClosed(allShut ? [] : [...CATEGORIES])} className="h-8 px-2 rounded-lg text-[12px] font-medium text-mute hover:text-ink hover:bg-black/5 cursor-pointer whitespace-nowrap">{allShut ? 'Expand all' : 'Collapse all'}</button>} />
         <div className="relative mt-3"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-mute" /><Input value={q} onChange={e => setQ(e.target.value)} placeholder="Search components" className="pl-9" aria-label="Search components" /></div>
       </div>
       <div className="flex-1 overflow-y-auto scroll-thin px-2 pb-4">
         {!list.length && <p className="text-sm text-mute text-center py-8">No component matches “{q}”.</p>}
         {CATEGORIES.map(c => {
           const ds = list.filter(d => d.category === c); if (!ds.length) return null
-          const shut = closed.includes(c) && !q
+          const shut = closed.includes(c) && !q, hot = c === selCat
           return (
-            <div key={c} className="mb-1">
-              <button onClick={() => setClosed(x => shut ? x.filter(y => y !== c) : [...x, c])} aria-expanded={!shut} className="w-full flex items-center gap-1.5 px-2 h-8 text-[12px] font-semibold text-mute uppercase tracking-wide hover:text-ink cursor-pointer">
+            <div key={c} className={cx('mb-1 rounded-xl transition', hot && 'bg-forest-50 ring-1 ring-forest/25 pb-1')}>
+              <button onClick={() => setClosed(x => shut ? x.filter(y => y !== c) : [...x, c])} aria-expanded={!shut} className={cx('w-full flex items-center gap-1.5 px-2 h-8 text-[12px] font-semibold uppercase tracking-wide cursor-pointer', hot ? 'text-forest' : 'text-mute hover:text-ink')}>
                 <ChevronDown size={14} className={cx('transition', shut && '-rotate-90')} />{c}<span className="ml-auto font-normal normal-case tracking-normal">{ds.length}</span>
               </button>
               {!shut && ds.map(d => {
-                const ok = canAdd(page, d.type), I = d.icon
+                const ok = canAdd(page, d.type), I = d.icon, on = d.type === selType
                 return (
-                  <div key={d.type} className="group flex items-center gap-3 p-2 rounded-xl hover:bg-white transition">
-                    <span className="size-10 rounded-[10px] bg-white border border-line text-forest grid place-items-center shrink-0 group-hover:border-sage"><I size={18} /></span>
+                  <div key={d.type} data-lib={d.type} aria-current={on ? 'true' : undefined} className={cx('group flex items-center gap-3 p-2 mx-1 rounded-xl transition', on ? 'bg-white shadow-sm ring-2 ring-forest' : 'hover:bg-white')}>
+                    <span className={cx('size-10 rounded-[10px] grid place-items-center shrink-0', on ? 'bg-forest text-white' : 'bg-white border border-line text-forest group-hover:border-sage')}><I size={18} /></span>
                     <div className="flex-1 min-w-0"><b className="text-[13px] font-medium block truncate">{d.name}</b><span className="text-[11.5px] text-mute block truncate">{d.desc}</span></div>
                     {ok
                       ? <button aria-label={'Add ' + d.name} onClick={() => { const id = add(page, d.type, at()); if (id) onAdded(id) }} className="h-7 px-2.5 rounded-lg bg-forest-50 text-forest text-[12px] font-semibold inline-flex items-center gap-1 hover:bg-forest hover:text-white transition cursor-pointer"><Plus size={13} />Add</button>
@@ -82,17 +104,14 @@ export function NewPageModal({ onClose, onCreated }: { onClose: () => void; onCr
   )
 }
 
-export function PageManager({ pageId, setPage, onNew }: { pageId: string; setPage: (id: string) => void; onNew: () => void }) {
+export function PageManager({ pageId, setPage, onNew, onMinimize }: { pageId: string; setPage: (id: string) => void; onNew: () => void; onMinimize: () => void }) {
   const { portal, edit } = useStore()
   const [renaming, setRenaming] = useState<string | null>(null)
   const [del, setDel] = useState<Page | null>(null)
   const navCount = portal.pages.filter(p => p.inNav).length
   return (
     <div className="flex flex-col h-full">
-      <div className="p-4 pb-3 flex items-start gap-2">
-        <div className="flex-1"><h2 className="font-semibold text-[15px]">Pages</h2><p className="text-xs text-mute mt-0.5">{portal.pages.length} pages · {navCount} in guest navigation</p></div>
-        <Button size="sm" icon={<Plus size={14} />} onClick={onNew}>New</Button>
-      </div>
+      <div className="p-4 pb-3"><PanelHead title="Pages" onMinimize={onMinimize} sub={`${portal.pages.length} pages · ${navCount} in guest navigation`} action={<Button size="sm" icon={<Plus size={14} />} onClick={onNew}>New</Button>} /></div>
       <div className="flex-1 overflow-y-auto scroll-thin px-2 pb-4 space-y-0.5">
         {portal.pages.map((p, i) => {
           const I = iconFor(p.icon), on = p.id === pageId
@@ -134,13 +153,13 @@ export function PageManager({ pageId, setPage, onNew }: { pageId: string; setPag
   )
 }
 
-export function ThemeEditor() {
+export function ThemeEditor({ onMinimize }: { onMinimize: () => void }) {
   const { portal, edit } = useStore()
   const t = portal.theme
   const set = (fn: (t: Theme) => void) => edit(p => { fn(p.theme); p.theme.preset = 'custom' })
   return (
     <div className="flex flex-col h-full">
-      <div className="p-4 pb-2"><h2 className="font-semibold text-[15px]">Design</h2><p className="text-xs text-mute mt-0.5">Applies to every page of the portal.</p></div>
+      <div className="p-4 pb-2"><PanelHead title="Design" sub="Applies to every page of the portal." onMinimize={onMinimize} /></div>
       <div className="flex-1 overflow-y-auto scroll-thin px-4 pb-6 space-y-5">
         <div>
           <span className="block text-[12.5px] font-medium text-ink/80 mb-2">Theme presets</span>

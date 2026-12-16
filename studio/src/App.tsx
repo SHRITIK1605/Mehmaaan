@@ -64,13 +64,14 @@ function TopBar({ route, go, pageName, onPublish }: { route: Route; go: (r: Rout
   )
 }
 
-function Rail({ route, tab, go, setTab }: { route: Route; tab: LeftTab; go: (r: Route) => void; setTab: (t: LeftTab) => void }) {
+function Rail({ route, tab, go, setTab, open, setOpen }: { route: Route; tab: LeftTab; go: (r: Route) => void; setTab: (t: LeftTab) => void; open: boolean; setOpen: (v: boolean) => void }) {
+  const pick = (t: LeftTab) => { if (route === 'builder' && tab === t) setOpen(!open); else { setTab(t); setOpen(true); go('builder') } }
   const { state, portal } = useStore()
   const newReq = state.requests.filter(r => r.portalId === portal.id && r.status === 'New').length
   const items: [string, typeof Inbox, boolean, () => void, number?][] = [
-    ['Add', LayoutGrid, route === 'builder' && tab === 'add', () => { setTab('add'); go('builder') }],
-    ['Pages', FileStack, route === 'builder' && tab === 'pages', () => { setTab('pages'); go('builder') }],
-    ['Design', Palette, route === 'builder' && tab === 'design', () => { setTab('design'); go('builder') }],
+    ['Add', LayoutGrid, route === 'builder' && tab === 'add' && open, () => pick('add')],
+    ['Pages', FileStack, route === 'builder' && tab === 'pages' && open, () => pick('pages')],
+    ['Design', Palette, route === 'builder' && tab === 'design' && open, () => pick('design')],
     ['Dining', UtensilsCrossed, route === 'dining', () => go('dining')],
     ['Requests', Inbox, route === 'requests', () => go('requests'), newReq],
   ]
@@ -104,7 +105,7 @@ function Preview({ back }: { back: () => void }) {
         <SimControls />
         <Segmented value={device} onChange={setDevice} options={[['mobile', <><Smartphone size={14} />Mobile</>], ['desktop', <><Monitor size={14} />Desktop</>]]} />
       </div>
-      <div className="flex-1 min-h-0 p-6 flex justify-center">
+      <div className="flex-1 min-h-0 p-6">
         <DeviceFrame device={device}>
           <GuestShell portal={portal} pageId={pageId} go={setPageId} mode="guest" desktop={device === 'desktop'}>
             <GuestPage portal={portal} pageId={pageId} />
@@ -140,6 +141,8 @@ export default function App() {
   const [device, setDevice] = useState<Device>('mobile')
   const [publish, setPublish] = useState(false)
   const [newPage, setNewPage] = useState(false)
+  const [leftOpen, setLeftOpenState] = useState(() => { try { return localStorage.getItem('mehmaaan-studio-left') !== '0' } catch { return true } })
+  const setLeftOpen = (v: boolean) => { setLeftOpenState(v); try { localStorage.setItem('mehmaaan-studio-left', v ? '1' : '0') } catch { /* blocked */ } }
 
   useEffect(() => { const h = () => setRoute(readRoute()); window.addEventListener('hashchange', h); return () => window.removeEventListener('hashchange', h) }, [])
   useEffect(() => { if (!portal.pages.some(p => p.id === pageId)) { setPageId(portal.pages[0].id); setSel(null) } }, [portal, pageId])
@@ -152,18 +155,18 @@ export default function App() {
       {route === 'preview' ? <Preview back={() => go('builder')} /> : <>
         <TopBar route={route} go={go} pageName={page.name} onPublish={() => setPublish(true)} />
         <div className="flex-1 min-h-0 flex">
-          {route !== 'home' && <Rail route={route} tab={tab} go={go} setTab={setTab} />}
+          {route !== 'home' && <Rail route={route} tab={tab} go={go} setTab={setTab} open={leftOpen} setOpen={setLeftOpen} />}
           <main className="flex-1 min-w-0 min-h-0">
             {route === 'home' && <Dashboard openBuilder={() => { setTab('add'); go('builder') }} openPreview={() => go('preview')} />}
             {route === 'dining' && <DiningConfigurator />}
             {route === 'requests' && <RequestsView />}
             {route === 'builder' && (
-              <div className="h-full grid grid-cols-[288px_minmax(0,1fr)_340px] 2xl:grid-cols-[300px_minmax(0,1fr)_360px]">
-                <aside className="border-r border-line bg-cream min-h-0">
-                  {tab === 'add' && <ComponentLibrary page={page} selected={sel} onAdded={setSel} />}
-                  {tab === 'pages' && <PageManager pageId={page.id} setPage={id => { setPageId(id); setSel(null) }} onNew={() => setNewPage(true)} />}
-                  {tab === 'design' && <ThemeEditor />}
-                </aside>
+              <div className={cx('h-full grid', leftOpen ? 'grid-cols-[288px_minmax(0,1fr)_340px] 2xl:grid-cols-[300px_minmax(0,1fr)_360px]' : 'grid-cols-[minmax(0,1fr)_340px] 2xl:grid-cols-[minmax(0,1fr)_360px]')}>
+                {leftOpen && <aside className="border-r border-line bg-cream min-h-0">
+                  {tab === 'add' && <ComponentLibrary page={page} selected={sel} onAdded={setSel} onMinimize={() => setLeftOpen(false)} />}
+                  {tab === 'pages' && <PageManager pageId={page.id} setPage={id => { setPageId(id); setSel(null) }} onNew={() => setNewPage(true)} onMinimize={() => setLeftOpen(false)} />}
+                  {tab === 'design' && <ThemeEditor onMinimize={() => setLeftOpen(false)} />}
+                </aside>}
                 <section className="min-h-0 bg-[#efeee7]" aria-label="Page builder"><BuilderCanvas pageId={page.id} setPage={setPageId} selected={sel} onSelect={setSel} device={device} setDevice={setDevice} onNewPage={() => setNewPage(true)} /></section>
                 <aside className="border-l border-line bg-white min-h-0 overflow-y-auto scroll-thin" aria-label="Settings"><ComponentSettings page={page} blockId={sel} select={setSel} goDining={() => go('dining')} /></aside>
               </div>
