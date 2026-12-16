@@ -57,47 +57,45 @@ function Scroller({ children, label }: { children: ReactNode; label: string }) {
 function Hero({ block }: P) {
   const { portal, act } = useGuest()
   const c = block.content, center = c.align === 'center'
-  const cta = c.cta && <button className={cx('g-btn', block.layout === 0 && 'light')} onClick={() => act(c.ctaAction, block)}>{c.cta}<ArrowRight size={16} /></button>
+  const cta = (cls = '') => c.cta && <button className={cx('g-btn', cls)} onClick={() => act(c.ctaAction, block)}>{c.cta}<ArrowRight size={16} /></button>
+  const text = (dark: boolean) => <>
+    {c.subtitle && <p className={cx('text-[12px] font-semibold uppercase tracking-[.14em]', dark ? 'g-brand' : 'opacity-90')}>{fill(c.subtitle, portal)}</p>}
+    <h1 className={cx('g-h leading-[1.08]', dark ? 'text-[26px] @2xl:text-[44px]' : 'text-[32px] @2xl:text-[52px] max-w-[16ch]')}>{fill(c.title, portal)}</h1>
+    {c.description && <p className={cx('leading-relaxed max-w-[46ch]', dark ? 'text-[14px] @2xl:text-[16px] g-mute' : 'text-[14.5px] opacity-90')}>{fill(c.description, portal)}</p>}
+  </>
+  // A. Cover: the photo fills the screen at its own phone (4:5) or desktop (16:9) crop; text sits on a soft fade at the bottom.
   if (block.layout === 0) return (
     <Section block={block} pad={false}>
-      <Photo src={c.image} icon="mountain" className="h-[460px] @2xl:h-[540px]">
-        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-black/25" />
-        <div className={cx('absolute inset-x-0 bottom-0 p-6 @2xl:p-12 text-white flex flex-col gap-3', center ? 'items-center text-center' : 'items-start')} style={{ color: block.design.text || undefined }}>
-          {c.showLogo && <Logo size={46} light />}
-          {c.subtitle && <p className="text-[12.5px] font-semibold uppercase tracking-[.14em] opacity-85">{fill(c.subtitle, portal)}</p>}
-          <h1 className="g-h text-[34px] @2xl:text-[52px] leading-[1.05] max-w-[16ch]">{fill(c.title, portal)}</h1>
-          {c.description && <p className="text-[15px] opacity-90 max-w-[42ch] leading-relaxed">{fill(c.description, portal)}</p>}
-          {cta && <div className="mt-1">{cta}</div>}
+      <Photo src={c.image} phone={c.imageMobile} icon="mountain" className="aspect-[4/5] @2xl:aspect-[16/9] @2xl:max-h-[640px] w-full">
+        <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/35 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-black/75 via-black/35 to-transparent" />
+        <div className={cx('absolute inset-x-0 bottom-0 p-5 @2xl:p-12 text-white flex flex-col gap-2.5', center ? 'items-center text-center' : 'items-start')} style={{ color: block.design.text || undefined }}>
+          {text(false)}
+          {c.cta && <div className="mt-1.5">{cta('light')}</div>}
         </div>
       </Photo>
     </Section>
   )
+  // B. Image + text: the whole photo is shown (no text on top), text below on phones and beside it on desktop.
   if (block.layout === 1) return (
     <Section block={block}>
-      <div className="g-card overflow-hidden grid grid-cols-[42%_1fr] @2xl:grid-cols-2 min-h-[280px] @2xl:min-h-[420px]">
-        <Photo src={c.image} icon="mountain" className="h-full" />
-        <div className={cx('p-4 @2xl:p-12 flex flex-col justify-center gap-2.5', center && 'items-center text-center')}>
-          {c.showLogo && <Logo size={36} />}
-          {c.subtitle && <p className="text-[11.5px] font-semibold uppercase tracking-[.12em] g-brand">{fill(c.subtitle, portal)}</p>}
-          <h1 className="g-h text-[24px] @2xl:text-[44px] leading-[1.08]">{fill(c.title, portal)}</h1>
-          {c.description && <p className="text-[13.5px] @2xl:text-[16px] g-mute leading-relaxed">{fill(c.description, portal)}</p>}
-          {cta && <div className="mt-1">{cta}</div>}
+      <div className="grid gap-4 @2xl:grid-cols-2 @2xl:gap-12 @2xl:items-center">
+        <Photo src={c.image} phone={c.imageMobile} icon="mountain" className="g-img aspect-[4/5] @2xl:aspect-[16/9] w-full" />
+        <div className={cx('flex flex-col gap-2.5', center && 'items-center text-center')}>
+          {text(true)}
+          {c.cta && <div className="mt-1">{cta()}</div>}
         </div>
       </div>
     </Section>
   )
+  // C. Card overlap: full photo, with a white card that overlaps only its bottom edge.
   return (
     <Section block={block}>
-      <Photo src={c.image} icon="mountain" className="h-32 @2xl:h-48 g-img" />
-      <div className={cx('flex gap-3 mt-4', center ? 'flex-col items-center text-center' : 'items-center')}>
-        {c.showLogo && <Logo size={42} />}
-        <div className="flex-1">
-          <h1 className="g-h text-[24px] @2xl:text-[32px]">{fill(c.title, portal)}</h1>
-          {c.subtitle && <p className="text-[13px] g-mute mt-0.5">{fill(c.subtitle, portal)}</p>}
-        </div>
+      <Photo src={c.image} phone={c.imageMobile} icon="mountain" className="g-img aspect-[4/5] @2xl:aspect-[16/9] @2xl:max-h-[560px] w-full" />
+      <div className={cx('g-card relative -mt-14 mx-3 @2xl:-mt-24 @2xl:mx-auto @2xl:max-w-[640px] p-5 @2xl:p-8 flex flex-col gap-2 shadow-[0_12px_30px_-12px_#0003]', center && 'items-center text-center')}>
+        {text(true)}
+        {c.cta && <div className="mt-1.5">{cta('sm')}</div>}
       </div>
-      {c.description && <p className={cx('text-[14px] g-mute mt-2.5 leading-relaxed', center && 'text-center')}>{fill(c.description, portal)}</p>}
-      {c.cta && <button className={cx('g-btn ghost sm mt-3', center && 'mx-auto flex')} onClick={() => act(c.ctaAction, block)}>{c.cta}<ArrowRight size={14} /></button>}
     </Section>
   )
 }

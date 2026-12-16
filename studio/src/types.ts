@@ -33,6 +33,8 @@ export interface Content {
   subtitle?: string
   description?: string
   image?: string
+  /** Hero: separate 4:5 crop for phones. */
+  imageMobile?: string
   showLogo?: boolean
   cta?: string
   /** 'page:<id>' | 'request' | 'call' | 'whatsapp' | 'none' */

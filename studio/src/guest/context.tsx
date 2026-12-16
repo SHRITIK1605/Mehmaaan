@@ -86,7 +86,9 @@ export function themeVars(t: Theme): CSSProperties {
 }
 
 /** Photo with a calm illustrated fallback when the image can't load (offline, blocked host). */
-export function Photo({ src, alt = '', className, icon, children }: { src?: string; alt?: string; className?: string; icon?: string; children?: ReactNode }) {
+export function Photo({ src: desk, phone, alt = '', className, icon, children }: { src?: string; phone?: string; alt?: string; className?: string; icon?: string; children?: ReactNode }) {
+  const g = useContext(Ctx)
+  const src = phone && g && !g.desktop ? phone : desk // the hero's own phone crop
   const [badSrc, setBad] = useState<string | undefined>()
   const bad = badSrc === src // a new src gets a fresh try
   const Icon = iconFor(icon)
@@ -116,9 +118,15 @@ export function VegMark({ veg }: { veg: boolean }) {
 export const logoInitials = (name: string) => name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase()
 export function Logo({ size = 40, light }: { size?: number; light?: boolean }) {
   const { portal } = useGuest()
-  if (portal.theme.logo) return <img src={portal.theme.logo} alt={portal.name} style={{ height: size }} className="w-auto max-w-[140px] object-contain" />
+  // Uploaded logos keep their own shape: square ones stay square, wide ones get wider (up to 4:1).
+  // On dark bars a white chip keeps dark or transparent logos readable.
+  if (portal.theme.logo) return (
+    <span className={cx('inline-flex items-center shrink-0', light && 'bg-white rounded-md px-1.5 py-1')}>
+      <img src={portal.theme.logo} alt={portal.name} style={{ height: light ? size - 8 : size, maxWidth: size * 4 }} className="w-auto object-contain" />
+    </span>
+  )
   return (
-    <span style={{ width: size, height: size, fontSize: size * 0.36 }} className={cx('g-h grid place-items-center rounded-full shrink-0', light ? 'bg-white/20 text-white ring-1 ring-white/40 backdrop-blur' : 'g-bgbrand')}>
+    <span style={{ width: size, height: size, fontSize: size * 0.36, borderRadius: Math.round(size * 0.22) }} className={cx('g-h grid place-items-center shrink-0', light ? 'bg-white/20 text-white ring-1 ring-white/40 backdrop-blur' : 'g-bgbrand')}>
       {logoInitials(portal.name)}
     </span>
   )

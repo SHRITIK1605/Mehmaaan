@@ -49,9 +49,9 @@ const it = (title: string, o: Partial<Item> = {}): Item => ({ id: uid('i'), titl
 export const DEFS: Def[] = [
   {
     type: 'hero', short: 'Hero', name: 'Hero / Welcome', desc: 'Greet the guest and set the tone', icon: PanelTop, category: 'Layout', multi: false,
-    layouts: [['Immersive', 'hero-full'], ['Split', 'hero-split'], ['Compact', 'hero-compact']],
+    layouts: [['Cover', 'hero-full'], ['Image + text', 'hero-split'], ['Card overlap', 'hero-compact']],
     fields: [T('title', 'Heading', 'text', 'Use {guest_name} to greet the guest by name'), T('subtitle', 'Subtitle'), T('description', 'Description', 'textarea'),
-      T('image', 'Cover image', 'image'), T('showLogo', 'Show property logo', 'logo'), T('cta', 'Button', 'cta'), T('align', 'Text alignment', 'align')],
+      T('image', 'Cover image', 'image'), T('cta', 'Button', 'cta'), T('align', 'Text alignment', 'align')],
     btn: 'Button',
     defaults: () => ({ title: 'Welcome, {guest_name}', subtitle: 'Palm Retreat · Lonavala', description: 'Slow mornings, misty valleys and everything you need for your stay, in one place.', image: un('1566073771259-6a8506099945'), showLogo: true, cta: 'Explore your stay', ctaAction: 'page:dining', align: 'left' }),
   },
@@ -59,7 +59,7 @@ export const DEFS: Def[] = [
     type: 'header', short: 'Header', name: 'Header', desc: 'Logo, name and quick buttons at the top of every page', icon: PanelTopOpen, category: 'Layout', multi: false, global: true,
     layouts: [['Solid bar', 'strip'], ['Over the hero', 'hero-full'], ['Minimal', 'list']],
     fields: [T('title', 'Name shown', 'text', 'Leave empty to use the property name'), T('showLogo', 'Show logo', 'logo')],
-    parts: [['requests', 'My requests button'], ['call', 'Call button'], ['whatsapp', 'WhatsApp button'], ['links', 'Page links (desktop)']],
+    parts: [['name', 'Property name'], ['requests', 'My requests button'], ['call', 'Call button'], ['whatsapp', 'WhatsApp button'], ['links', 'Page links (desktop)']],
     defaults: () => ({ title: '', showLogo: true, show: { requests: true, call: true, whatsapp: false, links: true } }),
   },
   {

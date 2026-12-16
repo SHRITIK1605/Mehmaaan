@@ -174,8 +174,8 @@ export function ThemeEditor({ onMinimize }: { onMinimize: () => void }) {
           </div>
           {t.preset === 'custom' && <p className="text-[11.5px] text-mute mt-1.5">Custom theme. Pick a preset to start over.</p>}
         </div>
-        <ImageField label="Property logo" value={t.logo} onChange={v => edit(p => { p.theme.logo = v })} />
-        {!t.logo && <p className="text-[11.5px] text-mute -mt-3">Without a logo, guests see your initials in a circle.</p>}
+        <ImageField logo label="Property logo" value={t.logo} onChange={v => edit(p => { p.theme.logo = v })} />
+        {!t.logo && <p className="text-[11.5px] text-mute -mt-3">Without a logo, guests see your initials in a square badge.</p>}
         <ColorField label="Brand colour" value={t.brand} onChange={v => set(x => { x.brand = v })} swatches={['#244D39', '#1F5F8B', '#2D2A26', '#7A3E2E']} />
         <ColorField label="Secondary colour" value={t.secondary} onChange={v => set(x => { x.secondary = v })} swatches={['#91A88F', '#8EC5E0', '#C9B79C', '#E3B68A']} />
         <ColorField label="Page background" value={t.bg} onChange={v => set(x => { x.bg = v })} swatches={['#F8F7F2', '#FFFFFF', '#F4F8FB', '#F3EFE8']} />

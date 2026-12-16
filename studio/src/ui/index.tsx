@@ -118,46 +118,65 @@ export function MenuItem({ icon, children, onClick, danger, active }: { icon?: R
   )
 }
 
-export function ImageField({ value, onChange, label = 'Image', slot }: { value?: string; onChange: (v: string) => void; label?: string; slot?: ImageSlot }) {
+export function ImageField({ value, onChange, label = 'Image', slot, phone, onPhone, logo }: { value?: string; onChange: (v: string) => void; label?: string; slot?: ImageSlot; phone?: string; onPhone?: (v: string) => void; logo?: boolean }) {
   const [url, setUrl] = useState(false)
   const [busy, setBusy] = useState(false)
   const [raw, setRaw] = useState<string | null>(null)
+  /** Hero: desktop crop first, then a phone crop from the same photo. */
+  const [step, setStep] = useState<'desktop' | 'phone'>('desktop')
+  const [fresh, setFresh] = useState(false)
   const [err, setErr] = useState('')
   const [note, setNote] = useState('')
   const file = useRef<HTMLInputElement>(null)
+  const dual = !!slot && !!SLOTS[slot].phoneWidth && !!onPhone
   const pick = async (f: File) => {
     setErr('')
     if (!/^image\//.test(f.type) && !/\.hei[cf]$/i.test(f.name)) return setErr('Choose a JPG, PNG, WebP or HEIC image')
     if (f.size > 10 * 1024 * 1024) return setErr('Upload file should be less than 10 MB')
     setBusy(true)
     try {
+      if (logo) { onChange(await readImage(f, 800, 'image/png')); return } // keeps transparency and the logo's own shape
       // Keep enough pixels to crop from (large desktop slots save up to 2400px wide).
       const big = await readImage(f, slot ? 3600 : 1000, slot ? 'image/webp' : 'image/jpeg')
-      if (slot) setRaw(big); else onChange(big)
+      if (slot) { setStep('desktop'); setFresh(true); setRaw(big) } else onChange(big)
     } catch { setErr('This image could not be read. Try a JPG or PNG.') } finally { setBusy(false) }
   }
   const canAdjust = !!slot && !!value?.startsWith('data:')
+  const thumb = (v: string | undefined, cls: string) => v
+    ? <img key={v} src={v} alt="" className={cls} style={focalOf(v) ? { objectPosition: focalOf(v)!.join('% ') + '%' } : undefined} onError={e => (e.currentTarget.style.opacity = '0')} />
+    : <ImageIcon size={18} className="text-mute" />
   return (
     <div>
-      <span className="block text-[12.5px] font-medium text-ink/80 mb-1.5">{label}{slot && <span className="font-normal text-mute"> · {SLOTS[slot].ratio}</span>}</span>
-      <div className="flex gap-3 items-start">
-        <div className="size-16 rounded-[10px] bg-cream border border-line overflow-hidden shrink-0 grid place-items-center">
-          {value ? <img key={value} src={value} alt="" className="size-full object-cover" style={focalOf(value) ? { objectPosition: focalOf(value)!.join('% ') + '%' } : undefined} onError={e => (e.currentTarget.style.opacity = '0')} /> : <ImageIcon size={18} className="text-mute" />}
-        </div>
-        <div className="flex-1 min-w-0 space-y-1.5">
-          <div className="flex gap-1.5 flex-wrap">
+      <span className="block text-[12.5px] font-medium text-ink/80 mb-1.5">{label}{slot && <span className="font-normal text-mute"> · {dual ? '16:9 + phone 4:5' : SLOTS[slot].ratio}</span>}</span>
+      <div className="space-y-2">
+        {logo
+          ? <div className="h-16 min-w-16 w-fit max-w-full px-2 rounded-[10px] border border-line overflow-hidden shrink-0 grid place-items-center bg-[repeating-conic-gradient(#f1f0ea_0_25%,#fff_0_50%)] bg-[length:12px_12px]">{thumb(value, 'h-12 w-auto max-w-full object-contain')}</div>
+          : <div className="flex gap-1.5">
+              <div className="size-16 rounded-[10px] bg-cream border border-line overflow-hidden grid place-items-center" title="Desktop">{thumb(value, 'size-full object-cover')}</div>
+              {dual && value && <div className="w-[52px] h-16 rounded-[10px] relative bg-cream border border-line overflow-hidden grid place-items-center" title="Phone">{thumb(phone || value, 'size-full object-cover')}</div>}
+            </div>}
+        <div className="min-w-0 space-y-1.5">
+          <div className="flex gap-1 flex-wrap">
             <Button size="sm" variant="ghost" type="button" icon={<Upload size={14} />} onClick={() => file.current?.click()}>{busy ? 'Reading…' : 'Upload'}</Button>
-            {canAdjust && <Button size="sm" variant="quiet" type="button" icon={<Crop size={14} />} onClick={() => setRaw(value!)}>Adjust</Button>}
-            <Button size="sm" variant="quiet" type="button" icon={<Link2 size={14} />} onClick={() => setUrl(u => !u)}>URL</Button>
-            {value && <Button size="sm" variant="quiet" type="button" onClick={() => { onChange(''); setNote('') }}>Remove</Button>}
+            {canAdjust && <Button size="sm" variant="quiet" type="button" icon={<Crop size={14} />} onClick={() => { setStep('desktop'); setRaw(value!) }}>{dual ? 'Desktop' : 'Adjust'}</Button>}
+            {dual && value && <Button size="sm" variant="quiet" type="button" icon={<Crop size={14} />} onClick={() => { setStep('phone'); setRaw(value!) }}>Phone</Button>}
+            {!logo && <Button size="sm" variant="quiet" type="button" icon={<Link2 size={14} />} onClick={() => setUrl(u => !u)}>URL</Button>}
+            {value && <Button size="sm" variant="quiet" type="button" onClick={() => { onChange(''); onPhone?.(''); setNote('') }}>Remove</Button>}
           </div>
-          {url && <Input placeholder="https://images.unsplash.com/…" defaultValue={value?.startsWith('data:') ? '' : value} onBlur={e => e.target.value && onChange(e.target.value)} />}
-          {err ? <p className="text-xs text-red-700">{err}</p> : (note || imageInfo(value)) && <p className="text-[11.5px] text-mute">{note || imageInfo(value)}</p>}
+          {url && <Input placeholder="https://images.unsplash.com/…" defaultValue={value?.startsWith('data:') ? '' : value} onBlur={e => { if (e.target.value) { onChange(e.target.value); onPhone?.('') } }} />}
+          {err ? <p className="text-xs text-red-700">{err}</p> : logo ? <p className="text-[11.5px] text-mute">{value ? imageInfo(value) + ' · ' : ''}Square or wide logos both fit. PNG or SVG with a clear background looks best.</p>
+            : (note || imageInfo(value)) && <p className="text-[11.5px] text-mute">{note || imageInfo(value)}</p>}
         </div>
       </div>
-      <input ref={file} type="file" accept="image/*,.heic,.heif" hidden onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) pick(f) }} />
-      {raw && slot && <Modal wide title={`Crop ${SLOTS[slot].label.toLowerCase()}`} onClose={() => setRaw(null)}>
-        <ImageCropper src={raw} slot={slot} onCancel={() => setRaw(null)} onDone={(u, n) => { onChange(u); setNote(n); setRaw(null) }} />
+      <input ref={file} type="file" accept={logo ? 'image/png,image/svg+xml,image/webp,image/jpeg' : 'image/*,.heic,.heif'} hidden onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) pick(f) }} />
+      {raw && slot && <Modal wide title={dual ? (step === 'desktop' ? 'Step 1 of 2 · Frame for desktop' : 'Frame for phones') : `Crop ${SLOTS[slot].label.toLowerCase()}`} onClose={() => { setRaw(null); setFresh(false) }}>
+        <ImageCropper key={step} src={raw} slot={slot} step={dual ? step : undefined} onCancel={() => setRaw(null)}
+          onDone={(u, n) => {
+            if (dual && step === 'phone') { onPhone!(u); setNote(n); setRaw(null); return }
+            onChange(u); setNote(n)
+            if (dual && fresh) { setFresh(false); setStep('phone'); return } // new upload: go on to the phone crop from the original photo
+            setRaw(null)
+          }} />
       </Modal>}
     </div>
   )

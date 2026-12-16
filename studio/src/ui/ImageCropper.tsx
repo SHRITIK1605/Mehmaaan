@@ -4,8 +4,9 @@ import { cx } from '../lib'
 
 /** Where an image is used decides its shape and how large it is saved. */
 export type ImageSlot = 'hero' | 'banner' | 'card' | 'gallery' | 'dish'
-export const SLOTS: Record<ImageSlot, { label: string; aspect: number; phone: number; width: number; ratio: string }> = {
-  hero: { label: 'Cover image', aspect: 16 / 9, phone: 4 / 5, width: 2400, ratio: '16:9' },
+export const SLOTS: Record<ImageSlot, { label: string; aspect: number; phone: number; width: number; ratio: string; phoneWidth?: number }> = {
+  /** The hero gets its own phone crop (4:5), so nothing important is cut off on mobile. */
+  hero: { label: 'Cover image', aspect: 16 / 9, phone: 4 / 5, width: 2400, ratio: '16:9 desktop · 4:5 phone', phoneWidth: 1080 },
   banner: { label: 'Banner', aspect: 16 / 9, phone: 2 / 1, width: 1920, ratio: '16:9' },
   card: { label: 'Card photo', aspect: 4 / 3, phone: 4 / 3, width: 1280, ratio: '4:3' },
   gallery: { label: 'Gallery photo', aspect: 3 / 2, phone: 3 / 2, width: 1920, ratio: '3:2' },
@@ -34,8 +35,11 @@ function encode(c: HTMLCanvasElement) {
   return w.startsWith('data:image/webp') ? w : c.toDataURL('image/jpeg', 0.82) // Safari without WebP encoding
 }
 
-export function ImageCropper({ src, slot, onDone, onCancel }: { src: string; slot: ImageSlot; onDone: (url: string, note: string) => void; onCancel: () => void }) {
-  const S = SLOTS[slot]
+export function ImageCropper({ src, slot, onDone, onCancel, step }: { src: string; slot: ImageSlot; onDone: (url: string, note: string) => void; onCancel: () => void; step?: 'desktop' | 'phone' }) {
+  const S0 = SLOTS[slot]
+  // A hero is cropped twice: once for desktop, once for phone.
+  const S = step === 'phone' ? { ...S0, aspect: S0.phone, width: S0.phoneWidth || S0.width, ratio: '4:5' } : S0
+  const dual = !!S0.phoneWidth
   const stage = useRef<HTMLDivElement>(null)
   const [img, setImg] = useState<HTMLImageElement | null>(null)
   const [box, setBox] = useState({ w: 520, h: 520 / S.aspect })
@@ -122,16 +126,18 @@ export function ImageCropper({ src, slot, onDone, onCancel }: { src: string; slo
         <p className="text-xs text-mute mt-2">{mode === 'move' ? 'Drag to frame the photo and zoom in if needed.' : 'Tap the most important spot. Smaller screens keep it in view.'}</p>
       </div>
       <div className="space-y-3">
-        <Prev aspect={S.aspect} w={200} label="Desktop" icon={<Monitor size={12} />} />
-        <Prev aspect={S.phone} w={S.phone < 1 ? 130 : 160} label="Phone" icon={<Smartphone size={12} />} />
+        {step !== 'phone' && <Prev aspect={S.aspect} w={200} label="Desktop" icon={<Monitor size={12} />} />}
+        {!dual && <Prev aspect={S.phone} w={S.phone < 1 ? 130 : 160} label="Phone" icon={<Smartphone size={12} />} />}
+        {step === 'phone' && <Prev aspect={S.aspect} w={150} label="Phone" icon={<Smartphone size={12} />} />}
+        {dual && step === 'desktop' && <p className="text-[11.5px] text-mute flex gap-1.5"><Smartphone size={13} className="shrink-0 mt-px" />Next, you frame the phone version.</p>}
         <div className="rounded-lg bg-cream border border-line p-2.5 text-[11.5px] text-ink/75 space-y-0.5">
-          <p><b>{S.label}</b> · {S.ratio}</p>
+          <p><b>{step === 'phone' ? 'Phone version' : step === 'desktop' ? 'Desktop version' : S.label}</b> · {step ? (step === 'phone' ? '4:5' : '16:9') : S.ratio}</p>
           <p>Saved at {outW} × {Math.round(outW / S.aspect)} as WebP</p>
           {soft && <p className="text-amber-800 flex gap-1 pt-0.5"><AlertTriangle size={12} className="shrink-0 mt-px" />Under 1200px wide after cropping. It may look soft on large screens.</p>}
         </div>
         <div className="flex gap-2 pt-1">
           <button type="button" onClick={onCancel} className="flex-1 h-9 rounded-[9px] border border-line text-sm font-medium cursor-pointer hover:bg-cream">Cancel</button>
-          <button type="button" onClick={save} disabled={!img} className="flex-1 h-9 rounded-[9px] bg-forest text-white text-sm font-semibold cursor-pointer disabled:opacity-50">Save</button>
+          <button type="button" onClick={save} disabled={!img} className="flex-1 h-9 rounded-[9px] bg-forest text-white text-sm font-semibold cursor-pointer disabled:opacity-50">{dual && step === 'desktop' ? 'Next' : 'Save'}</button>
         </div>
       </div>
     </div>

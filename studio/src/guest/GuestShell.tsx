@@ -63,7 +63,7 @@ function Header({ overlay }: { overlay: boolean }) {
             : h === 'solid' ? 'relative h-14 g-bgbrand shrink-0' : 'relative h-14 bg-white/90 backdrop-blur border-b border-black/5 shrink-0',
           minimal && 'justify-center')}>
         {c.showLogo !== false && !minimal && <Logo size={30} light={light} />}
-        <b className={cx('g-h text-[16px] truncate', minimal ? 'tracking-[.18em] uppercase text-[13px] font-semibold' : '')}>{name}</b>
+        {(show.name !== false || minimal) && <b className={cx('g-h text-[16px] truncate', minimal ? 'tracking-[.18em] uppercase text-[13px] font-semibold' : '')}>{name}</b>}
         {desktop && show.links !== false && (
           <nav className={cx('flex gap-1', !minimal && 'ml-auto')} aria-label="Portal pages">
             {nav.map(p => <button key={p.id} onClick={() => go(p.id)} className={cx('px-3 h-8 rounded-full text-[13px] font-medium cursor-pointer', p.id === pageId ? (light ? 'bg-white/20' : 'g-soft') : 'opacity-80 hover:opacity-100')}>{p.name}</button>)}

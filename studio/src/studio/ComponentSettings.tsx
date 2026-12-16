@@ -19,7 +19,9 @@ function FieldInput({ f, block, onChange }: { f: FieldDef; block: Block; onChang
   switch (f.kind) {
     case 'text': return <Field label={f.label} hint={f.hint}><Input value={(c[f.key] as string) || ''} onChange={e => setK(e.target.value)} /></Field>
     case 'textarea': return <Field label={f.label}><Textarea value={(c[f.key] as string) || ''} onChange={e => setK(e.target.value)} /></Field>
-    case 'image': return <ImageField label={f.label} value={c.image} onChange={setK} slot={block.type === 'hero' ? 'hero' : 'banner'} />
+    case 'image': return block.type === 'hero'
+      ? <ImageField label={f.label} value={c.image} onChange={setK} slot="hero" phone={c.imageMobile} onPhone={v => onChange(b => { b.content.imageMobile = v })} />
+      : <ImageField label={f.label} value={c.image} onChange={setK} slot="banner" />
     case 'logo': return <label className="flex items-center justify-between gap-3 text-sm"><span className="text-[12.5px] font-medium text-ink/80">{f.label}</span><Toggle on={!!c.showLogo} onChange={setK} label={f.label} /></label>
     case 'align': return <div><span className="block text-[12.5px] font-medium text-ink/80 mb-1.5">{f.label}</span><Segmented value={c.align || 'left'} onChange={setK} options={[['left', 'Left'], ['center', 'Centre']]} /></div>
     case 'columns': return block.layout === 0 ? <div><span className="block text-[12.5px] font-medium text-ink/80 mb-1.5">{f.label}</span><Segmented value={String(c.columns || 3) as '2' | '3'} onChange={v => setK(+v)} options={[['2', '2 columns'], ['3', '3 columns']]} /></div> : null

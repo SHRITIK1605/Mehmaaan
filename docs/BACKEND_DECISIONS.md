@@ -122,7 +122,8 @@ Upload rules:
 
   | Slot | Shape | Target size |
   |---|---|---|
-  | Hero, full-width banners | 16:9 desktop, 4:5 phone | 2400px |
+  | Hero (two files: desktop + its own phone crop, `content.imageMobile`) | 16:9 desktop, 4:5 phone | 2400px desktop, 1080×1350 phone |
+  | Property logo (no crop, keeps its own shape, transparent PNG) | square to 4:1 | 800px long edge |
   | Promo and dining banners | 16:9 | 1920px |
   | Cards (experiences, rentals, transfers) | 4:3 | 1280px |
   | Gallery | 3:2 | 1920px |
@@ -130,6 +131,7 @@ Upload rules:
   | Icons | 1:1 | 128px |
 
   Desktop previews show big images large, so hero and gallery need the higher sizes.
+  The hero is cropped twice (16 Dec): phones get a separate 4:5 file so nothing important is cut off. Store both in `portal_media` and serve the phone one with `<picture>`/`media` queries.
 - Accept JPG, PNG, WebP and HEIC up to 10 MB in. Warn below 1200px wide.
 - **Proposed pipeline:**
   - Encode in the browser to **WebP** at 640 / 1280 / 1920 / 2400 widths, as the slot needs, at quality ~0.82.
