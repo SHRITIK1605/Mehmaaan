@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { X, Check, Minus, Plus, ShoppingBag, ChevronRight } from 'lucide-react'
+import { X, Check, Minus, Plus, ShoppingBag, ChevronRight, ChevronLeft } from 'lucide-react'
 import type { GuestRequest, Item } from '../types'
 import { useStore } from '../store'
 import { cx, inr, nights, uid, fdate } from '../lib'
@@ -234,9 +234,18 @@ export function SheetHost() {
     case 'buffet': return <BuffetSheet s={s.session} onClose={close} />
     case 'food': return <FoodSheet f={s.item} onClose={close} />
     case 'cart': return <CartSheet onClose={close} />
-    case 'info': { const I = iconFor(s.item.icon); return (
-      <Frame title={s.item.title} onClose={close}>
-        <div className="flex gap-3 items-start"><span className="g-soft size-11 rounded-xl grid place-items-center shrink-0"><I size={20} /></span><p className="text-[14.5px] whitespace-pre-line leading-relaxed pt-1">{s.item.desc}</p></div>
+    case 'info': {
+      const I = iconFor(s.item.icon), list = s.list || [], n = list.findIndex(x => x.id === s.item.id)
+      const prev = n > 0 ? list[n - 1] : null, next = n >= 0 && n < list.length - 1 ? list[n + 1] : null
+      const step = (x: Item) => open({ kind: 'info', item: x, list })
+      return (
+      <Frame title={s.item.title} onClose={close} footer={list.length > 1 && n >= 0 ? (
+        <div className="flex items-center gap-2">
+          <button disabled={!prev} onClick={() => prev && step(prev)} className="flex-1 min-w-0 h-11 px-3 rounded-xl bg-black/[.04] text-left flex items-center gap-1.5 cursor-pointer disabled:opacity-35 disabled:cursor-default"><ChevronLeft size={16} className="shrink-0" /><span className="min-w-0"><span className="block text-[10.5px] g-mute">Previous</span><b className="block text-[13px] truncate">{prev?.title || '—'}</b></span></button>
+          <span className="text-[11.5px] g-mute shrink-0 px-1">{n + 1} / {list.length}</span>
+          <button disabled={!next} onClick={() => next && step(next)} className="flex-1 min-w-0 h-11 px-3 rounded-xl g-soft text-right flex items-center justify-end gap-1.5 cursor-pointer disabled:opacity-35 disabled:cursor-default"><span className="min-w-0"><span className="block text-[10.5px] opacity-70">Next</span><b className="block text-[13px] truncate">{next?.title || '—'}</b></span><ChevronRight size={16} className="shrink-0" /></button>
+        </div>) : undefined}>
+        <div key={s.item.id} className="flex gap-3 items-start anim-fade"><span className="g-soft size-11 rounded-xl grid place-items-center shrink-0"><I size={20} /></span><p className="text-[14.5px] whitespace-pre-line leading-relaxed pt-1">{s.item.desc}</p></div>
       </Frame>) }
     case 'dining': return (
       <Frame title={s.view === 'buffet' ? 'Buffet' : portal.dining.ordering.name} onClose={close}>

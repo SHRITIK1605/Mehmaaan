@@ -71,7 +71,7 @@ export const DEFS: Def[] = [
   },
   {
     type: 'footer', short: 'Footer', name: 'Footer', desc: 'Contact, quick links and address at the bottom of every page', icon: PanelBottom, category: 'Layout', multi: false, global: true,
-    layouts: [['Simple', 'strip'], ['Contact buttons', 'cards'], ['Columns', 'grid']],
+    layouts: [['Simple', 'strip'], ['Contact buttons', 'cards'], ['Two columns', 'grid']],
     fields: [T('title', 'Name and place', 'text', 'Leave empty to use the property name and location'), T('description', 'About line', 'textarea')],
     parts: [['call', 'Call button'], ['whatsapp', 'WhatsApp button'], ['directions', 'Directions'], ['links', 'Quick links'], ['credit', '“Guest portal by Mehmaaan”']],
     items: { label: 'Quick links', fields: ['title', 'link'], add: () => it('New link', { link: '' }) },

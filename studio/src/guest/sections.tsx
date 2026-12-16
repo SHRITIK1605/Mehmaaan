@@ -368,7 +368,7 @@ function Directory({ block }: P) {
       {block.layout === 0 && (
         <div className="grid grid-cols-2 @2xl:grid-cols-3 gap-2.5">
           {items.map(i => { const I = iconFor(i.icon); return (
-            <button key={i.id} onClick={() => open({ kind: 'info', item: i })} className="g-card p-3.5 text-left flex flex-col gap-2.5 cursor-pointer hover:-translate-y-0.5 transition">
+            <button key={i.id} onClick={() => open({ kind: 'info', item: i, list: items })} className="g-card p-3.5 text-left flex flex-col gap-2.5 cursor-pointer hover:-translate-y-0.5 transition">
               <span className="g-soft size-9 rounded-lg grid place-items-center"><I size={18} /></span>
               <b className="text-[13.5px]">{i.title}</b>
               <span className="text-[12px] g-mute line-clamp-2 -mt-1.5 whitespace-pre-line">{i.desc}</span>

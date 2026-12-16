@@ -114,12 +114,14 @@ export function Footer() {
     <Pick id="footer" label="Footer">
       <footer style={designStyle(blk.design)} className={cx('px-4 @2xl:px-10 pt-7 pb-8 text-[13px] border-t border-black/5', off && 'opacity-35', L !== 2 && 'text-center')}>
         {L === 2 ? (
-          <div className="grid gap-6 @2xl:grid-cols-3 text-left">
-            <div><div className="flex items-center gap-2.5"><Logo size={32} /><b className="g-h text-[16px]">{portal.name}</b></div>
-              <p className="g-mute mt-2 leading-relaxed">{line}</p>{c.description && <p className="g-mute mt-1 leading-relaxed">{fill(c.description, portal)}</p>}</div>
-            {links.length > 0 && <div><p className="font-semibold mb-2">Quick links</p><ul className="space-y-1.5">{links.map(i => <li key={i.id}><button onClick={() => act(i.link)} className="g-mute hover:underline cursor-pointer">{i.title}</button></li>)}</ul></div>}
-            {contact.length > 0 && <div><p className="font-semibold mb-2">Contact</p><ul className="space-y-1.5">{contact.map(([l, ic, f]) => <li key={l}><button onClick={f} className="g-mute inline-flex items-center gap-2 hover:underline cursor-pointer">{ic}{l === 'Call' ? portal.phone : l}</button></li>)}</ul></div>}
-            {credit && <div className="@2xl:col-span-3 -mt-2">{credit}</div>}
+          <div className="text-left">
+            <div className="grid grid-cols-2 gap-5 @2xl:gap-12">
+              <div className="min-w-0"><div className="flex items-center gap-2.5"><Logo size={30} /><b className="g-h text-[15px] truncate">{portal.name}</b></div>
+                <p className="g-mute mt-2 leading-relaxed">{line}</p>{c.description && <p className="g-mute mt-1 leading-relaxed">{fill(c.description, portal)}</p>}</div>
+              <div className="min-w-0">{links.length > 0 && <><p className="font-semibold mb-2">Quick links</p><ul className="space-y-1.5">{links.map(i => <li key={i.id}><button onClick={() => act(i.link)} className="g-mute hover:underline cursor-pointer text-left">{i.title}</button></li>)}</ul></>}</div>
+            </div>
+            {contact.length > 0 && <div className="flex gap-2 mt-5">{contact.map(([l, ic, f]) => <button key={l} onClick={f} className="g-btn sm ghost flex-1 @2xl:flex-none @2xl:min-w-[140px]">{ic}{l}</button>)}</div>}
+            {credit}
           </div>
         ) : <>
           <b className="g-h text-[15px] block">{line}</b>

@@ -8,7 +8,7 @@ import { focalOf } from '../ui/ImageCropper'
 
 export type Sheet =
   | { kind: 'request'; item: Item; block: Block }
-  | { kind: 'info'; item: Item }
+  | { kind: 'info'; item: Item; list?: Item[] }
   | { kind: 'buffet'; session: BuffetSession }
   | { kind: 'food'; item: FoodItem }
   | { kind: 'cart' }
