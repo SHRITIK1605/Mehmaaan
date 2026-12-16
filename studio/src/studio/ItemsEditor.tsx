@@ -100,7 +100,7 @@ export function ItemsEditor({ block, def, onChange, cfg: own, hideHeader }: { bl
                   )}
                   {has('tag') && <Field label="Tag" hint="Short label such as a time or duration"><Input value={it.tag || ''} onChange={e => upd(it.id, x => { x.tag = e.target.value })} /></Field>}
                   {has('extra') && <Field label={cfg.extraLabel || 'Extra'}><Input value={it.extra || ''} onChange={e => upd(it.id, x => { x.extra = e.target.value })} /></Field>}
-                  {has('image') && <ImageField value={it.image} onChange={v => upd(it.id, x => { x.image = v })} />}
+                  {has('image') && <ImageField value={it.image} onChange={v => upd(it.id, x => { x.image = v })} slot={block.type === 'gallery' ? 'gallery' : 'card'} />}
                   {has('icon') && <div><span className="block text-[12.5px] font-medium text-ink/80 mb-1.5">Icon</span><IconPicker value={it.icon} onChange={k => upd(it.id, x => { x.icon = k })} /></div>}
                   {has('link') && <Field label="When tapped"><LinkSelect value={it.link} onChange={v => upd(it.id, x => { x.link = v })} allowRequest={block.type !== 'quicknav'} /></Field>}
                   <div className="flex items-center gap-1 pt-1">

@@ -2,6 +2,7 @@ import { createContext, useContext, useState, type CSSProperties, type ReactNode
 import type { Block, BuffetSession, FoodItem, Item, Portal, Theme } from '../types'
 import { iconFor } from '../data/icons'
 import { cx } from '../lib'
+import { focalOf } from '../ui/ImageCropper'
 
 export type Sheet =
   | { kind: 'request'; item: Item; block: Block }
@@ -67,12 +68,13 @@ export function themeVars(t: Theme): CSSProperties {
 
 /** Photo with a calm illustrated fallback when the image can't load (offline, blocked host). */
 export function Photo({ src, alt = '', className, icon, children }: { src?: string; alt?: string; className?: string; icon?: string; children?: ReactNode }) {
-  const [bad, setBad] = useState(false)
+  const [badSrc, setBad] = useState<string | undefined>()
+  const bad = badSrc === src // a new src gets a fresh try
   const Icon = iconFor(icon)
   return (
     <div className={cx('g-photo relative overflow-hidden bg-[color-mix(in_srgb,var(--g-sec,#91A88F)_35%,white)]', className)}>
       {src && !bad
-        ? <img src={src} alt={alt} loading="lazy" onError={() => setBad(true)} className="absolute inset-0 size-full object-cover" />
+        ? <img src={src} alt={alt} loading="lazy" decoding="async" onError={() => setBad(src)} className="absolute inset-0 size-full object-cover" style={focalOf(src) ? { objectPosition: focalOf(src)!.join('% ') + '%' } : undefined} />
         : (
           <div className="absolute inset-0" style={{ background: 'linear-gradient(160deg, color-mix(in srgb, var(--g-sec,#91A88F) 55%, white) 0%, color-mix(in srgb, var(--g-brand,#244D39) 70%, var(--g-sec,#91A88F)) 100%)' }}>
             <svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 size-full opacity-40" aria-hidden="true">

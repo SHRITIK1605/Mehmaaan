@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import type { AppState, Portal } from './types'
 import { seed, makeBlock } from './data/seed'
 import { clone } from './lib'
+import { toast } from './ui'
 
 
 const KEY = 'mehmaaan-studio-v1'
@@ -61,7 +62,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (first.current) { first.current = false; return }
     setSaving('saving')
     const t = setTimeout(() => {
-      try { localStorage.setItem(KEY, JSON.stringify(state)) } catch { /* quota or blocked */ }
+      try { localStorage.setItem(KEY, JSON.stringify(state)) } catch { toast('Browser storage is full, so the last change wasn’t saved. Remove a few uploaded photos. (Prototype only; the real app stores images online.)') }
       setSaving('saved'); setSavedAt(Date.now())
     }, 450)
     return () => clearTimeout(t)

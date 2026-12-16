@@ -67,7 +67,7 @@ export const ago = (t: number) => {
 }
 
 /** Reads an image file, scales it down and returns a JPEG data URL. */
-export function readImage(file: File, max = 1000): Promise<string> {
+export function readImage(file: File, max = 1000, type = 'image/jpeg'): Promise<string> {
   return new Promise((res, rej) => {
     const r = new FileReader()
     r.onerror = rej
@@ -79,7 +79,8 @@ export function readImage(file: File, max = 1000): Promise<string> {
         const c = document.createElement('canvas')
         c.width = Math.round(img.width * k); c.height = Math.round(img.height * k)
         c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height)
-        res(c.toDataURL('image/jpeg', 0.8))
+        const out = c.toDataURL(type, type === 'image/jpeg' ? 0.8 : 0.9)
+        res(out.startsWith('data:' + type) ? out : c.toDataURL('image/jpeg', 0.85))
       }
       img.src = r.result as string
     }

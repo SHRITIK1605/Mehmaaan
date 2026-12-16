@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
-import { X, Upload, ImageIcon, Link2 } from 'lucide-react'
+import { X, Upload, ImageIcon, Link2, Crop } from 'lucide-react'
+import { ImageCropper, SLOTS, focalOf, imageInfo, type ImageSlot } from './ImageCropper'
 import { cx, readImage } from '../lib'
 
 type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'ghost' | 'quiet' | 'danger' | 'soft'; size?: 'sm' | 'md'; icon?: ReactNode }
@@ -117,31 +118,47 @@ export function MenuItem({ icon, children, onClick, danger, active }: { icon?: R
   )
 }
 
-export function ImageField({ value, onChange, label = 'Image' }: { value?: string; onChange: (v: string) => void; label?: string }) {
+export function ImageField({ value, onChange, label = 'Image', slot }: { value?: string; onChange: (v: string) => void; label?: string; slot?: ImageSlot }) {
   const [url, setUrl] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [raw, setRaw] = useState<string | null>(null)
+  const [err, setErr] = useState('')
+  const [note, setNote] = useState('')
   const file = useRef<HTMLInputElement>(null)
+  const pick = async (f: File) => {
+    setErr('')
+    if (!/^image\//.test(f.type) && !/\.hei[cf]$/i.test(f.name)) return setErr('Choose a JPG, PNG, WebP or HEIC image')
+    if (f.size > 10 * 1024 * 1024) return setErr('Upload file should be less than 10 MB')
+    setBusy(true)
+    try {
+      // Keep enough pixels to crop from (large desktop slots save up to 2400px wide).
+      const big = await readImage(f, slot ? 3600 : 1000, slot ? 'image/webp' : 'image/jpeg')
+      if (slot) setRaw(big); else onChange(big)
+    } catch { setErr('This image could not be read. Try a JPG or PNG.') } finally { setBusy(false) }
+  }
+  const canAdjust = !!slot && !!value?.startsWith('data:')
   return (
     <div>
-      <span className="block text-[12.5px] font-medium text-ink/80 mb-1.5">{label}</span>
+      <span className="block text-[12.5px] font-medium text-ink/80 mb-1.5">{label}{slot && <span className="font-normal text-mute"> · {SLOTS[slot].ratio}</span>}</span>
       <div className="flex gap-3 items-start">
         <div className="size-16 rounded-[10px] bg-cream border border-line overflow-hidden shrink-0 grid place-items-center">
-          {value ? <img src={value} alt="" className="size-full object-cover" onError={e => (e.currentTarget.style.opacity = '0')} /> : <ImageIcon size={18} className="text-mute" />}
+          {value ? <img key={value} src={value} alt="" className="size-full object-cover" style={focalOf(value) ? { objectPosition: focalOf(value)!.join('% ') + '%' } : undefined} onError={e => (e.currentTarget.style.opacity = '0')} /> : <ImageIcon size={18} className="text-mute" />}
         </div>
         <div className="flex-1 min-w-0 space-y-1.5">
           <div className="flex gap-1.5 flex-wrap">
-            <Button size="sm" variant="ghost" type="button" icon={<Upload size={14} />} onClick={() => file.current?.click()}>{busy ? 'Uploading…' : 'Upload'}</Button>
+            <Button size="sm" variant="ghost" type="button" icon={<Upload size={14} />} onClick={() => file.current?.click()}>{busy ? 'Reading…' : 'Upload'}</Button>
+            {canAdjust && <Button size="sm" variant="quiet" type="button" icon={<Crop size={14} />} onClick={() => setRaw(value!)}>Adjust</Button>}
             <Button size="sm" variant="quiet" type="button" icon={<Link2 size={14} />} onClick={() => setUrl(u => !u)}>URL</Button>
-            {value && <Button size="sm" variant="quiet" type="button" onClick={() => onChange('')}>Remove</Button>}
+            {value && <Button size="sm" variant="quiet" type="button" onClick={() => { onChange(''); setNote('') }}>Remove</Button>}
           </div>
           {url && <Input placeholder="https://images.unsplash.com/…" defaultValue={value?.startsWith('data:') ? '' : value} onBlur={e => e.target.value && onChange(e.target.value)} />}
+          {err ? <p className="text-xs text-red-700">{err}</p> : (note || imageInfo(value)) && <p className="text-[11.5px] text-mute">{note || imageInfo(value)}</p>}
         </div>
       </div>
-      <input ref={file} type="file" accept="image/*" hidden onChange={async e => {
-        const f = e.target.files?.[0]; if (!f) return
-        setBusy(true)
-        try { onChange(await readImage(f)) } finally { setBusy(false); e.target.value = '' }
-      }} />
+      <input ref={file} type="file" accept="image/*,.heic,.heif" hidden onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) pick(f) }} />
+      {raw && slot && <Modal wide title={`Crop ${SLOTS[slot].label.toLowerCase()}`} onClose={() => setRaw(null)}>
+        <ImageCropper src={raw} slot={slot} onCancel={() => setRaw(null)} onDone={(u, n) => { onChange(u); setNote(n); setRaw(null) }} />
+      </Modal>}
     </div>
   )
 }

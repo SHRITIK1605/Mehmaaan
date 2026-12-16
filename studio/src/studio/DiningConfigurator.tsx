@@ -65,7 +65,7 @@ function SessionModal({ initial, onSave, onClose }: { initial: BuffetSession; on
         </div>
         <Field label="Restaurant location"><Input value={s.location} onChange={x => up({ location: x.target.value })} placeholder="e.g. Poolside lawn" /></Field>
         <Field label="Description"><Textarea value={s.description} onChange={x => up({ description: x.target.value })} placeholder="What's on the spread?" /></Field>
-        <ImageField label="Menu or food photo" value={s.images[0]} onChange={v => up({ images: v ? [v] : [] })} />
+        <ImageField label="Menu or food photo" value={s.images[0]} onChange={v => up({ images: v ? [v] : [] })} slot="banner" />
         {s.mode === 'included' ? (
           <div>
             <span className="block text-[12.5px] font-medium text-ink/80 mb-1.5">Included with these booking plans</span>
@@ -145,7 +145,7 @@ function ItemModal({ initial, onSave, onClose }: { initial: FoodItem; onSave: (f
           <Field label="Price (₹)" error={(tried && bad.price) || undefined}><Input type="number" min={0} value={f.price} onChange={e => up({ price: Math.max(0, +e.target.value) })} /></Field>
         </div>
         <Field label="Description"><Textarea rows={2} value={f.desc} onChange={e => up({ desc: e.target.value })} /></Field>
-        <ImageField label="Food photo" value={f.image} onChange={v => up({ image: v })} />
+        <ImageField label="Food photo" value={f.image} onChange={v => up({ image: v })} slot="dish" />
         <div className="grid grid-cols-3 gap-3">
           <div><span className="block text-[12.5px] font-medium text-ink/80 mb-1.5">Type</span><Segmented value={f.veg ? 'veg' : 'non'} onChange={v => up({ veg: v === 'veg' })} options={[['veg', 'Veg'], ['non', 'Non-veg']]} /></div>
           <Field label="Prep time (min)"><Input type="number" min={0} value={f.prep} onChange={e => up({ prep: Math.max(0, +e.target.value) })} /></Field>
