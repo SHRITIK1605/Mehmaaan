@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 import {
   PanelTop, LayoutGrid, Megaphone, Images, Rows3, CalendarCheck, BookOpen, Building2, UtensilsCrossed, ArrowUpCircle,
-  Mountain, Car, ConciergeBell, Handshake, BellRing, MessageSquareHeart, Soup, Route, Navigation, KeyRound, PanelTopOpen, PanelBottom, ChevronsRight,
+  Mountain, Car, ConciergeBell, Handshake, Heart, CalendarHeart, MapPinned, BellRing, MessageSquareHeart, Soup, Route, Navigation, KeyRound, PanelTopOpen, PanelBottom, ChevronsRight,
 } from 'lucide-react'
 import type { BlockType, Content, Item } from '../types'
 import { uid, un } from '../lib'
@@ -28,7 +28,7 @@ export interface Def {
   fields: FieldDef[]
   items?: ItemsCfg
   /** What a booking from this component is filed as in Requests */
-  kind?: 'Experience' | 'Transport' | 'Room upgrade' | 'Assistance' | 'Service' | 'Partner'
+  kind?: 'Experience' | 'Transport' | 'Room upgrade' | 'Assistance' | 'Service' | 'Partner' | 'Stay'
   defaults: () => Content
   /** Name of this component's action buttons, when the host can switch them off or disable them. */
   btn?: string
@@ -41,12 +41,12 @@ export interface Def {
 /** Default text on each component's action buttons. Hosts can change it (content.btnText). */
 export const BTN_TEXT: Partial<Record<BlockType, string>> = {
   services: 'Request', experiences: 'Book', upgrade: 'Upgrade', transfers: 'Book', trip: 'Request fare', rentals: 'Rent',
-  assistance: 'Request', partners: 'Reserve through us', menu: 'ADD',
+  assistance: 'Request', partners: 'Reserve through us', menu: 'ADD', rebook: 'Request dates', explore: 'Request a stay',
 }
 export const btnText = (c: Content, type: BlockType) => c.btnText?.trim() || BTN_TEXT[type] || ''
 
 export const CATEGORIES = [
-  'Layout', 'Hospitality', 'Food & Dining', 'Rooms & Upgrades', 'Experiences', 'Transportation', 'Guest Assistance', 'Local & partners', 'Engagement',
+  'Layout', 'Hospitality', 'Food & Dining', 'Rooms & Upgrades', 'Experiences', 'Transportation', 'Guest Assistance', 'Local & partners', 'After the stay', 'Engagement',
 ]
 
 const T = (key: keyof Content, label: string, kind: FieldKind = 'text', hint?: string): FieldDef => ({ key, label, kind, hint })
@@ -66,7 +66,7 @@ export const DEFS: Def[] = [
     type: 'header', short: 'Header', name: 'Header', desc: 'Logo, name and quick buttons at the top of every page', icon: PanelTopOpen, category: 'Layout', multi: false, global: true,
     layouts: [['Solid bar', 'strip'], ['Over the hero', 'hero-full'], ['Minimal', 'list']],
     fields: [T('title', 'Name shown', 'text', 'Leave empty to use your brand name. {property} shows the property instead.')],
-    parts: [['requests', 'My requests button'], ['call', 'Call button'], ['whatsapp', 'WhatsApp button'], ['links', 'Page links (desktop)']],
+    parts: [['requests', 'My requests button'], ['call', 'Call button'], ['whatsapp', 'Floating WhatsApp button (bottom right)'], ['links', 'Page links (desktop)']],
     defaults: () => ({ title: '', brandMode: 'both', align: 'left', sticky: true, show: { requests: true, call: true, whatsapp: true, links: true } }),
   },
   {
@@ -262,6 +262,32 @@ export const DEFS: Def[] = [
     ] }),
   },
   {
+    type: 'thanks', short: 'Thank you', name: 'Thank-you note', desc: 'A personal note after checkout', icon: Heart, category: 'After the stay', multi: false,
+    layouts: [['Letter card', 'cards'], ['Photo + note', 'split'], ['Simple banner', 'strip']],
+    fields: [T('title', 'Heading', 'text', 'Use {guest_name} to greet the guest by name'), T('description', 'Message', 'textarea'), T('subtitle', 'Signed by'), T('image', 'Photo', 'image'), T('cta', 'Button', 'cta')],
+    btn: 'Button',
+    defaults: () => ({ title: 'Thank you for staying with us, {guest_name}', description: 'It was a joy having you at {property}. We hope the misty mornings stay with you for a while. Safe travels home, and do come back when the hills call again.', subtitle: 'Anjali and the team at {property}', image: un('1445019980597-93fa8acb246c'), cta: 'Share your feedback', ctaAction: 'page:home' }),
+  },
+  {
+    type: 'rebook', short: 'Rebook', name: 'Book again', desc: 'Invite guests back with a direct-booking offer', icon: CalendarHeart, category: 'After the stay', multi: false, kind: 'Stay',
+    layouts: [['Offer card', 'cards'], ['Image banner', 'banner'], ['Compact row', 'strip']],
+    fields: [T('title', 'Heading'), T('subtitle', 'Offer', 'text', 'Shown as a tag, e.g. 15% off when you book direct'), T('description', 'Short note', 'textarea'), T('image', 'Banner image', 'image')],
+    btn: 'Request button',
+    defaults: () => ({ title: 'Come back soon', subtitle: '15% off your next stay when you book direct', description: 'Pick your dates and we’ll hold the best direct rate for you. No OTA fees.', image: un('1566073771259-6a8506099945') }),
+  },
+  {
+    type: 'explore', short: 'Explore stays', name: 'Our other stays', desc: 'Your sister properties for the next trip', icon: MapPinned, category: 'After the stay', multi: false, kind: 'Stay',
+    layouts: [['Photo cards', 'grid'], ['Carousel', 'carousel'], ['Compact list', 'list']],
+    fields: head,
+    items: { label: 'Properties', fields: ['title', 'tag', 'desc', 'image', 'available'], tagLabel: 'Location', tagHint: 'Town and state, e.g. Alibaug, Maharashtra', add: () => it('New property', { tag: '', desc: '', image: un('1571896349842-33c89424de2d') }) },
+    btn: 'Request buttons',
+    defaults: () => ({ title: 'Explore our other stays', subtitle: 'Same warm welcome, new views', items: [
+      it('Palm Bay Villa', { tag: 'Alibaug, Maharashtra', desc: 'A four-bedroom villa with a private pool, ten minutes from the beach.', image: un('1582719508461-905c673771fd') }),
+      it('Palm Heights', { tag: 'Mahabaleshwar, Maharashtra', desc: 'Strawberry farms, valley sunsets and a fireplace in every room.', image: un('1470770841072-f978cf4d019e') }),
+      it('Palm Retreat', { tag: 'Lonavala, Maharashtra', desc: 'Garden suites and an infinity pool above the Sahyadri valley.', image: un('1566073771259-6a8506099945') }),
+    ] }),
+  },
+  {
     type: 'announcement', short: 'Announcement', name: 'Announcement bar', desc: 'Short notice for every guest', icon: BellRing, category: 'Engagement', multi: true,
     layouts: [['Full-width colour', 'banner'], ['Compact strip', 'strip'], ['With image', 'split']],
     fields: [T('title', 'Message'), T('description', 'Details', 'textarea'), T('image', 'Image', 'image'), T('cta', 'Link', 'cta')],
@@ -282,6 +308,9 @@ export const DEF = Object.fromEntries(DEFS.map(d => [d.type, d])) as Record<Bloc
 /** What each component is for and what the guest goes through, shown when adding and editing. */
 export const ABOUT: Record<BlockType, { info: string; flow: string[] }> = {
   hero: { info: 'The first thing guests see. Greets them by name and points to the most useful page.', flow: ['Guest opens the portal link after web check-in', 'Sees the welcome with their name', 'Taps the button to go to a page or contact you'] },
+  thanks: { info: 'A warm, personal note from you once the guest has checked out, with an optional button such as leaving feedback. Best set to show After checkout.', flow: ['Guest opens the link after checking out', 'Reads your note', 'Taps the button you set, such as feedback'] },
+  rebook: { info: 'Invite the guest back with a direct-booking offer. They pick dates and guests; it reaches you as a stay request and you reply with availability and rate. Nothing is booked automatically.', flow: ['Guest sees the offer after checkout', 'Picks dates, guests and a note', 'Raises a stay request', 'You confirm availability and the rate in Requests'] },
+  explore: { info: 'Show your other properties so the guest’s next trip stays with your brand. The property they just stayed at is hidden from the list automatically.', flow: ['Guest browses your other stays', 'Picks one and chooses dates', 'Raises a stay request', 'You confirm in Requests'] },
   partners: { info: 'Restaurants, attractions and shops you partner with. Guests get the partner’s offer when they reserve through you, and each request carries a referral code so the partner knows you sent them and can pay your commission. Commission stays private to you.', flow: ['Guest browses places by category', 'Opens one: details, distance and the offer for booking through you', 'Reserves through you: day, time and guests', 'Gets a referral code to show at the partner', 'You confirm in Requests and settle your commission with the partner'] },
   quicknav: { info: 'Shortcut tiles to your pages and services, so guests find things in one tap.', flow: ['Guest taps a shortcut', 'The linked page or sheet opens'] },
   promo: { info: 'Highlight offers such as a spa discount or a weekend buffet. Add several banners: they slide sideways on their own and guests can swipe.', flow: ['Guest sees the offers slide by', 'Taps a banner’s button', 'Opens the page, booking sheet or contact you linked'] },
@@ -299,7 +328,7 @@ export const ABOUT: Record<BlockType, { info: string; flow: string[] }> = {
   rentals: { info: 'Scooters, bikes and cars for hire, priced per day, with what the guest must bring.', flow: ['Guest picks a vehicle', 'Chooses start date, days and how many', 'Chooses delivery to the stay or pickup', 'Books it, it lands in Requests', 'You confirm, guest sees it in My requests'] },
   assistance: { info: 'Free requests such as housekeeping, towels or maintenance.', flow: ['Guest taps what they need', 'Picks when', 'Sends it, it lands in Requests', 'You mark it done'] },
   announcement: { info: 'A short notice for every guest, such as pool maintenance or a festival dinner.', flow: ['Guest reads the notice', 'Optionally taps the link'] },
-  header: { info: 'The bar at the top of every page: your logo, your brand name or both, on the left or in the centre, with page links on desktop and quick Call, WhatsApp and My requests buttons. Sticky keeps it on screen while guests scroll. Its style follows Header style in Design.', flow: ['Guest sees your logo on every page', 'Taps Call or WhatsApp to reach you', 'Opens My requests to track bookings'] },
+  header: { info: 'The bar at the top of every page: your logo, your brand name or both, on the left or in the centre, with page links on desktop and quick Call and My requests buttons. WhatsApp floats at the bottom right of every page. Sticky keeps it on screen while guests scroll. Its style follows Header style in Design.', flow: ['Guest sees your logo on every page', 'Taps Call or WhatsApp to reach you', 'Opens My requests to track bookings'] },
   footer: { info: 'The bottom of every page: your brand, address and about line, quick links, Call, WhatsApp and Directions buttons, and your social profiles. “Powered by Mehmaaan” always shows.', flow: ['Guest scrolls to the end of a page', 'Calls, messages or gets directions', 'Or jumps to a page from the quick links'] },
   breadcrumb: { info: 'A small trail such as Home › Dining, so guests know where they are and can go back in one tap. Add it to inner pages; pick a middle page if this page sits under another.', flow: ['Guest sees where they are', 'Taps Home or the middle page to go back'] },
   feedback: { info: 'A quick rating and comment, best shown after check-out.', flow: ['Guest rates the stay', 'Adds a comment', 'Feedback lands in Requests'] },

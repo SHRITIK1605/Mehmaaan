@@ -24,6 +24,7 @@ export type Sheet =
   | { kind: 'photos'; list: Item[]; index: number }
   | { kind: 'contact'; via: 'call' | 'whatsapp' }
   | { kind: 'pay' }
+  | { kind: 'stay'; block: Block; property?: string }
 
 export interface CartLine { key: string; item: FoodItem; addOns: string[]; qty: number }
 

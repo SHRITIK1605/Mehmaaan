@@ -67,7 +67,7 @@ export function PublishModal({ onClose, onView }: { onClose: () => void; onView:
 }
 
 /* ---------------- Requests ---------------- */
-const KIND_TONE: Record<GuestRequest['kind'], string> = { Experience: 'bg-emerald-50 text-emerald-800', Transport: 'bg-sky-50 text-sky-800', 'Room upgrade': 'bg-violet-50 text-violet-800', Assistance: 'bg-stone-100 text-stone-700', 'Food order': 'bg-amber-50 text-amber-800', Buffet: 'bg-orange-50 text-orange-800', Service: 'bg-teal-50 text-teal-800', Feedback: 'bg-rose-50 text-rose-800', Partner: 'bg-indigo-50 text-indigo-800' }
+const KIND_TONE: Record<GuestRequest['kind'], string> = { Experience: 'bg-emerald-50 text-emerald-800', Transport: 'bg-sky-50 text-sky-800', 'Room upgrade': 'bg-violet-50 text-violet-800', Assistance: 'bg-stone-100 text-stone-700', 'Food order': 'bg-amber-50 text-amber-800', Buffet: 'bg-orange-50 text-orange-800', Service: 'bg-teal-50 text-teal-800', Feedback: 'bg-rose-50 text-rose-800', Partner: 'bg-indigo-50 text-indigo-800', Stay: 'bg-pink-50 text-pink-800' }
 const STATUS_TXT: Record<GuestRequest['status'], [string, string]> = {
   New: ['New', 'text-amber-700'], Quoted: ['Fare sent, waiting for guest', 'text-amber-700'], Confirmed: ['Confirmed', 'text-forest'],
   Completed: ['Done', 'text-ink'], Declined: ['Declined', 'text-mute'], Cancelled: ['Cancelled by guest', 'text-mute'],
@@ -177,8 +177,7 @@ export function RequestsView() {
 
 /* ---------------- Dashboard ---------------- */
 export function Dashboard({ openBuilder, openPreview }: { openBuilder: () => void; openPreview: () => void }) {
-  const { state, set, reset } = useStore()
-  const [confirmReset, setConfirmReset] = useState(false)
+  const { state, set } = useStore()
   const brand = state.brand || 'Your brand'
   const props = state.properties || []
   const [tpl, setTpl] = useState<string | null>(null)
@@ -197,7 +196,6 @@ export function Dashboard({ openBuilder, openPreview }: { openBuilder: () => voi
   }
   // Preview a portal as one of its properties: name, location and phone fill in everywhere.
   const previewAs = (pid: string, prop?: Property) => set(s => { s.currentId = pid; const p = s.portals.find(x => x.id === pid); if (p && prop) { p.name = prop.name; p.location = prop.location; p.phone = prop.phone } })
-  const status = (p: Portal) => !p.published ? ['Draft', 'bg-stone-100 text-stone-700'] : p.changedSincePublish ? [`Live v${p.published.version} · unpublished edits`, 'bg-amber-50 text-amber-800'] : [`Live v${p.published.version}`, 'bg-forest-50 text-forest']
   return (
     <div className="h-full overflow-y-auto scroll-thin">
       <div className="max-w-6xl mx-auto p-4 sm:p-6 xl:p-10">
@@ -206,40 +204,26 @@ export function Dashboard({ openBuilder, openPreview }: { openBuilder: () => voi
             <div key={l as string} className="rounded-2xl bg-white border border-line p-3 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 min-w-0"><span className="size-8 sm:size-10 rounded-xl bg-forest-50 text-forest grid place-items-center shrink-0"><Ic size={17} /></span><div className="min-w-0"><b className="text-[17px] sm:text-[20px] font-semibold block leading-tight truncate">{v as string}</b><span className="text-[11.5px] sm:text-[12.5px] text-mute leading-tight block">{l as string}</span></div></div>) })}
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between mt-7 sm:mt-9 mb-3 gap-1 sm:gap-3"><h2 className="text-[17px] font-semibold shrink-0">{brand} guest portals</h2><span className="text-[12.5px] text-mute">One portal can serve many properties. Each guest sees their own property’s name and details.</span></div>
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between mt-7 sm:mt-9 mb-3 gap-1 sm:gap-3"><h2 className="text-[17px] font-semibold shrink-0">{brand} guest portals</h2></div>
         <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
-          {state.portals.map(p => { const [s, tone] = status(p); const hero = p.pages[0]?.blocks.find(b => b.type === 'hero'); const mine = props.filter(x => x.portalId === p.id); return (
-            <div key={p.id} className="rounded-2xl bg-white border border-line overflow-hidden flex flex-col">
-              <div className="h-32 relative" style={{ background: p.theme.brand }}>
-                {hero?.content.image && <img src={hero.content.image} alt="" className="absolute inset-0 size-full object-cover" onError={e => (e.currentTarget.style.display = 'none')} />}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/55 to-transparent" />
-                <span className="absolute top-3 right-3 text-[11px] font-medium px-2 h-5 inline-flex items-center rounded-full bg-white/90 text-ink">{TEMPLATES.find(t => t.id === p.template)?.name || 'Custom'} template</span>
+          {state.portals.map(p => { const hero = p.pages[0]?.blocks.find(b => b.type === 'hero'); const mine = props.filter(x => x.portalId === p.id); const openIt = () => { previewAs(p.id, mine.find(x => x.name === p.name) || mine[0]); openBuilder() }; return (
+            <div key={p.id} role="button" tabIndex={0} aria-label={`Open ${portalLabel(p)} in the builder`} onClick={openIt} onKeyDown={e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) { e.preventDefault(); openIt() } }}
+              className="group rounded-2xl bg-white border border-line overflow-hidden flex flex-col text-left cursor-pointer transition hover:border-sage hover:shadow-lg hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-forest outline-none">
+              <div className="h-36 relative" style={{ background: p.theme.brand }}>
+                {hero?.content.image && <img src={hero.content.image} alt="" className="absolute inset-0 size-full object-cover transition group-hover:scale-[1.03]" onError={e => (e.currentTarget.style.display = 'none')} />}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                <span className="absolute top-3 left-3 text-[11px] font-medium px-2 h-5 inline-flex items-center rounded-full bg-white/90 text-ink">{TEMPLATES.find(t => t.id === p.template)?.name || 'Custom'} template</span>
+                {p.changedSincePublish && p.published && <span title="Unpublished changes" className="absolute top-3.5 right-3.5 size-2.5 rounded-full bg-amber-400 ring-2 ring-white/80" />}
                 {renaming === p.id
-                  ? <input autoFocus defaultValue={portalLabel(p)} aria-label="Portal name" onBlur={e => { const v = e.target.value.trim(); if (v) set(x => { x.portals.find(y => y.id === p.id)!.label = v }); setRenaming(null) }} onKeyDown={e => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); if (e.key === 'Escape') setRenaming(null) }} className="absolute bottom-2.5 left-3 right-3 h-9 px-2.5 rounded-lg bg-white text-ink font-semibold outline-none" />
-                  : <button onClick={() => setRenaming(p.id)} title="Rename portal" className="absolute bottom-3 left-4 right-4 text-left text-white font-semibold text-lg drop-shadow inline-flex items-center gap-2 cursor-text">{portalLabel(p)}<Pencil size={14} className="opacity-80" /></button>}
+                  ? <input autoFocus defaultValue={portalLabel(p)} aria-label="Portal name" onClick={e => e.stopPropagation()} onBlur={e => { const v = e.target.value.trim(); if (v) set(x => { x.portals.find(y => y.id === p.id)!.label = v }); setRenaming(null) }} onKeyDown={e => { e.stopPropagation(); if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); if (e.key === 'Escape') setRenaming(null) }} className="absolute bottom-2.5 left-3 right-3 h-9 px-2.5 rounded-lg bg-white text-ink font-semibold outline-none" />
+                  : <div className="absolute bottom-3 left-4 right-4 flex items-center gap-2 text-white"><b className="text-lg drop-shadow truncate">{portalLabel(p)}</b>
+                      <button onClick={e => { e.stopPropagation(); setRenaming(p.id) }} aria-label="Rename portal" title="Rename" className="size-7 rounded-md grid place-items-center bg-white/15 opacity-0 group-hover:opacity-100 focus:opacity-100 transition cursor-pointer"><Pencil size={13} /></button></div>}
               </div>
-              <div className="p-4 flex-1 flex flex-col gap-3">
-                <div className="flex items-center gap-2 text-[12.5px] text-mute"><span className="flex-1">{p.pages.length} pages · {mine.length} propert{mine.length === 1 ? 'y' : 'ies'}</span><span className={cx('px-2 h-5 inline-flex items-center rounded-full font-medium text-[11px]', tone)}>{s}</span></div>
-                <div className="flex flex-wrap gap-1.5">{mine.length ? mine.map(x => <span key={x.id} className="h-6 px-2 rounded-full bg-cream text-[11.5px] inline-flex items-center gap-1"><Building2 size={11} className="text-forest" />{x.name}</span>) : <span className="text-[12px] text-amber-700">No property uses this portal yet</span>}</div>
-                <div className="flex gap-2 mt-auto">
-                  <Button className="flex-1" onClick={() => { previewAs(p.id, mine.find(x => x.name === p.name) || mine[0]); openBuilder() }}>Open builder</Button>
-                  <Button variant="ghost" onClick={() => { previewAs(p.id, mine.find(x => x.name === p.name) || mine[0]); openPreview() }}>Preview</Button>
-                </div>
+              <div className="px-4 py-3.5 flex items-center gap-3">
+                <div className="flex flex-wrap gap-1.5 flex-1 min-w-0">{mine.length ? mine.map(x => <span key={x.id} className="h-6 px-2 rounded-full bg-cream text-[11.5px] inline-flex items-center gap-1"><Building2 size={11} className="text-forest" />{x.name}</span>) : <span className="text-[12px] text-mute">No property yet</span>}</div>
+                <span className="size-8 rounded-full bg-forest-50 text-forest grid place-items-center shrink-0 transition group-hover:bg-forest group-hover:text-white"><ArrowRight size={16} /></span>
               </div>
             </div>) })}
-        </div>
-
-        <h2 className="text-[17px] font-semibold mt-9 mb-1">Properties</h2>
-        <p className="text-sm text-mute mb-3">Choose which portal each property uses. Guests see the property’s own name, location and phone.</p>
-        <div className="rounded-2xl bg-white border border-line divide-y divide-line">
-          {props.map(x => (
-            <div key={x.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-              <span className="size-9 rounded-xl bg-forest-50 text-forest grid place-items-center shrink-0"><Building2 size={16} /></span>
-              <div className="flex-1 min-w-[160px]"><b className="text-[14px] block">{x.name}</b><span className="text-[12px] text-mute">{x.location} · {x.phone}</span></div>
-              <div className="w-full sm:w-56 order-last sm:order-none"><Select value={x.portalId} onChange={v => { set(s => { const y = s.properties?.find(z => z.id === x.id); if (y) y.portalId = v }); toast(`${x.name} now uses ${portalLabel(state.portals.find(p => p.id === v)!)}`) }} options={state.portals.map(p => [p.id, portalLabel(p)])} /></div>
-              <Button size="sm" variant="ghost" icon={<Eye size={14} />} onClick={() => { previewAs(x.portalId, x); openPreview() }}>Preview</Button>
-            </div>
-          ))}
         </div>
 
         <h2 className="text-[17px] font-semibold mt-9 mb-1">Start from a template</h2>
@@ -252,9 +236,7 @@ export function Dashboard({ openBuilder, openPreview }: { openBuilder: () => voi
             </button>
           ))}
         </div>
-        <div className="mt-10 mb-2 text-center"><button onClick={() => setConfirmReset(true)} className="text-[12.5px] text-mute hover:text-ink underline underline-offset-2 cursor-pointer">Reset sample data</button></div>
       </div>
-      {confirmReset && <Modal title="Reset sample data?" onClose={() => setConfirmReset(false)} footer={<><Button variant="ghost" onClick={() => setConfirmReset(false)}>Cancel</Button><Button variant="danger" onClick={() => { reset(); setConfirmReset(false) }}>Reset</Button></>}><p className="text-sm text-mute">Every portal, page and request goes back to the Palm Stays sample. Changes you made in this browser are lost.</p></Modal>}
       {tpl && (
         <Modal title={`New portal · ${TEMPLATES.find(t => t.id === tpl)?.name} template`} onClose={() => setTpl(null)} footer={<><Button variant="ghost" onClick={() => setTpl(null)}>Cancel</Button><Button onClick={create}>Create portal</Button></>}>
           <div className="space-y-4">
@@ -262,7 +244,7 @@ export function Dashboard({ openBuilder, openPreview }: { openBuilder: () => voi
             <Field label="Portal name" hint={`Named around your brand, not a property. Guests see their property’s name inside.`} error={err}><Input autoFocus value={label} onChange={e => { setLabel(e.target.value); setErr('') }} /></Field>
             {props.length > 0 && <div><span className="block text-[12.5px] font-medium text-ink/80 mb-1.5">Use it for</span>
               <div className="rounded-xl border border-line divide-y divide-line">{props.map(x => <label key={x.id} className="flex items-center gap-3 px-3 h-11 text-sm cursor-pointer"><input type="checkbox" className="size-4 accent-forest" checked={assign.includes(x.id)} onChange={e => setAssign(a => e.target.checked ? [...a, x.id] : a.filter(y => y !== x.id))} /><span className="flex-1">{x.name}</span><span className="text-[12px] text-mute">now: {portalLabel(state.portals.find(p => p.id === x.portalId) || state.portals[0])}</span></label>)}</div>
-              <p className="text-xs text-mute mt-1.5">You can change this any time under Properties.</p></div>}
+              <p className="text-xs text-mute mt-1.5">You can change this any time in the builder, under Properties.</p></div>}
           </div>
         </Modal>
       )}

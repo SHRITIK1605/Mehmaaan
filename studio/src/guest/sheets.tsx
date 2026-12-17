@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { StaySheet } from './afterstay'
 import { X, Check, Minus, Plus, ShoppingBag, ChevronRight, ChevronLeft } from 'lucide-react'
 import type { GuestRequest, Item } from '../types'
 import { useStore } from '../store'
@@ -234,6 +235,7 @@ export function SheetHost() {
     case 'request': return <RequestSheet item={s.item} blockType={s.block.type} onClose={close} />
     case 'route': return <RouteSheet item={s.item} onClose={close} />
     case 'trip': return <TripSheet block={s.block} onClose={close} />
+    case 'stay': return <StaySheet block={s.block} property={s.property} onClose={close} />
     case 'rental': return <RentalSheet item={s.item} onClose={close} />
     case 'buffet': return <BuffetSheet s={s.session} onClose={close} />
     case 'food': return <FoodSheet f={s.item} onClose={close} />

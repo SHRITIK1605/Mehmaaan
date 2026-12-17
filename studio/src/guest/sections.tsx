@@ -12,6 +12,7 @@ import { BlockGate, Logo, Photo, designStyle, useGuest } from './context'
 import { BuffetSection, MenuSection } from './dining'
 import { Rentals, Transfers, Trip } from './transport'
 import { Partners } from './partners'
+import { Explore, Rebook, Thanks } from './afterstay'
 
 type P = { block: Block }
 
@@ -706,7 +707,7 @@ function Breadcrumb({ block }: P) {
 }
 
 export const RENDER: Record<Block['type'], (p: P) => ReactNode> = {
-  partners: Partners,
+  partners: Partners, thanks: Thanks, rebook: Rebook, explore: Explore,
   hero: Hero, quicknav: QuickNav, promo: Promo, gallery: Gallery, services: Bookable, booking: Booking, directory: Directory,
   facilities: Facilities, buffet: BuffetSection, menu: MenuSection, upgrade: Upgrade, experiences: Bookable, transfers: Transfers, trip: Trip, rentals: Rentals, assistance: Assistance,
   announcement: Announcement, feedback: Feedback, breadcrumb: Breadcrumb,

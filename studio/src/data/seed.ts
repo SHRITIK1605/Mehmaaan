@@ -93,10 +93,11 @@ export function palmRetreat(): Portal {
     makeBlock('experiences', {}, 1),
     makeBlock('facilities', {}, 1),
     makeBlock('assistance', {}, 0, { condition: 'checked_in' }),
+    ...afterStay(),
     makeBlock('feedback', {}, 1, { timing: 'after_checkout' }),
   ]
   return {
-    id: 'palm', migrated: ['partners', 'dec17'], label: 'Palm Stays · Resort', name: 'Palm Retreat', location: 'Lonavala, Maharashtra', phone: '+91 98200 11223', template: 'resort',
+    id: 'palm', migrated: ['partners', 'dec17', 'afterstay'], label: 'Palm Stays · Resort', name: 'Palm Retreat', location: 'Lonavala, Maharashtra', phone: '+91 98200 11223', template: 'resort',
     theme: { ...PRESETS.forest.theme }, pages, dining: seedDining(),
     booking: { guest: 'Riya', fullName: 'Riya Sharma', room: '204', roomType: 'Garden Room', checkIn: isoDay(0), checkOut: isoDay(3), guests: 2, code: '7KQ2MX',
       stage: 'during_stay', breakfast: true, upgrade: true, checkedIn: true },
@@ -106,6 +107,13 @@ export function palmRetreat(): Portal {
 }
 
 /** Header and footer: one each per portal, shown on every page. */
+/** Thank-you note, book again and sister properties: shown once the guest has checked out. */
+export const afterStay = () => [
+  makeBlock('thanks', {}, 0, { timing: 'after_checkout' }),
+  makeBlock('rebook', {}, 1, { timing: 'after_checkout' }),
+  makeBlock('explore', {}, 1, { timing: 'after_checkout' }),
+]
+
 export function chromeBlock(type: 'header' | 'footer'): Block {
   const b = makeBlock(type); b.id = type; return b
 }
@@ -133,7 +141,7 @@ export function fromTemplate(tpl: string, name: string, location: string): Porta
     base.dining.ordering.name = 'Home kitchen'
     base.dining.ordering.description = 'Home-cooked meals made by our family. Order two hours ahead.'
     base.pages = [
-      P('Home', 'home', [makeBlock('hero', { subtitle: sub, image: un('1470770841072-f978cf4d019e') }, 2), makeBlock('promo', {}, 1), makeBlock('booking', {}, 2), makeBlock('directory', { title: 'House guide' }, 1), makeBlock('menu', { title: 'Meals at home', subtitle: 'Order two hours ahead' }, 1), makeBlock('assistance', {}, 2), makeBlock('feedback', {}, 0, { timing: 'after_checkout' })], 'home'),
+      P('Home', 'home', [makeBlock('hero', { subtitle: sub, image: un('1470770841072-f978cf4d019e') }, 2), makeBlock('promo', {}, 1), makeBlock('booking', {}, 2), makeBlock('directory', { title: 'House guide' }, 1), makeBlock('menu', { title: 'Meals at home', subtitle: 'Order two hours ahead' }, 1), makeBlock('assistance', {}, 2), ...afterStay(), makeBlock('feedback', {}, 0, { timing: 'after_checkout' })], 'home'),
       P('Dining', 'utensils', [makeBlock('menu', { title: 'Home kitchen', subtitle: '' }, 0)], 'dining'),
       P('Around us', 'compass', [makeBlock('experiences', { title: 'Things to do nearby' }, 2), makeBlock('rentals', {}, 2), makeBlock('partners', { title: 'Nearby places' }, 0)], 'experiences'),
     ]

@@ -56,22 +56,22 @@ function MobileNav({ route, go }: { route: Route; go: (r: Route) => void }) {
   )
 }
 
-/** Builder needs room for three panels. On a phone, suggest a desktop and offer what works here. */
-function DesktopNudge({ go }: { go: (r: Route) => void }) {
-  const [narrow, setNarrow] = useState(() => window.innerWidth < 900)
+/** On a phone the builder is too cramped: point the host to what works there, managing availability. */
+function PhoneNudge({ go }: { go: (r: Route) => void }) {
+  const phone = () => window.innerWidth < 640
+  const [narrow, setNarrow] = useState(phone)
   const [dismissed, setDismissed] = useState(false)
-  useEffect(() => { const h = () => setNarrow(window.innerWidth < 900); window.addEventListener('resize', h); return () => window.removeEventListener('resize', h) }, [])
+  useEffect(() => { const h = () => setNarrow(phone()); window.addEventListener('resize', h); return () => window.removeEventListener('resize', h) }, [])
   if (!narrow || dismissed) return null
   return (
-    <div className="fixed inset-0 z-40 bg-black/40 grid place-items-end sm:place-items-center p-0 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="nudge-title">
-      <div className="w-full sm:max-w-sm bg-white rounded-t-2xl sm:rounded-2xl p-6 pb-8 sm:pb-6 shadow-xl">
-        <span className="size-12 rounded-2xl bg-forest-50 text-forest grid place-items-center"><Monitor size={22} /></span>
-        <h2 id="nudge-title" className="text-[18px] font-semibold mt-4">Builder works best on a desktop</h2>
-        <p className="text-[13.5px] text-mute mt-1.5">Open Studio on a laptop or desktop to add components, edit pages and change the design. On your phone you can switch services on or off and answer requests.</p>
+    <div className="fixed inset-0 z-40 bg-black/40 grid place-items-end" role="dialog" aria-modal="true" aria-labelledby="nudge-title">
+      <div className="w-full bg-white rounded-t-2xl p-6 pb-8 shadow-xl">
+        <span className="size-12 rounded-2xl bg-forest-50 text-forest grid place-items-center"><ToggleRight size={22} /></span>
+        <h2 id="nudge-title" className="text-[18px] font-semibold mt-4">Manage availability from your phone</h2>
+        <p className="text-[13.5px] text-mute mt-1.5">Dish finished or scooter out? Switch it off in a tap so guests can’t request it. Editing pages works best on a bigger screen.</p>
         <div className="mt-5 grid gap-2">
-          <Button icon={<ToggleRight size={16} />} onClick={() => go('availability')}>Go to Availability</Button>
-          <Button variant="ghost" onClick={() => go('home')}>Back to home</Button>
-          <button onClick={() => setDismissed(true)} className="h-9 text-[13px] text-mute hover:text-ink underline underline-offset-2 cursor-pointer">Open builder anyway</button>
+          <Button icon={<ToggleRight size={16} />} onClick={() => go('availability')}>Manage availability</Button>
+          <button onClick={() => setDismissed(true)} className="h-10 text-[13px] text-mute hover:text-ink underline underline-offset-2 cursor-pointer">Continue to builder</button>
         </div>
       </div>
     </div>
@@ -163,7 +163,7 @@ export default function App() {
         </div>
       </>}
       {route !== 'preview' && <MobileNav route={route} go={go} />}
-      {route === 'builder' && <DesktopNudge go={go} />}
+      {route === 'builder' && <PhoneNudge go={go} />}
       {publish && <PublishModal onClose={() => setPublish(false)} onView={() => go('preview')} />}
       {newPage && <NewPageModal onClose={() => setNewPage(false)} onCreated={id => { setPageId(id); setSel(null); go('builder') }} />}
       <Toaster />

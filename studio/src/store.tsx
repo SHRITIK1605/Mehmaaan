@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { AppState, Portal } from './types'
-import { seed, makeBlock, chromeBlock, BRAND, seedProperties } from './data/seed'
+import { seed, makeBlock, chromeBlock, BRAND, seedProperties, afterStay } from './data/seed'
 import { clone, uid } from './lib'
 import { toast } from './ui'
 
@@ -73,6 +73,17 @@ function load(): AppState {
           }
           const home = p.pages[0], pi = home.blocks.findIndex(b => b.type === 'promo'), hi = home.blocks.findIndex(b => b.type === 'hero')
           if (p.id === 'palm' && pi > hi + 1 && hi >= 0) { const [pr] = home.blocks.splice(pi, 1); home.blocks.splice(hi + 1, 0, pr) }
+        }
+        // 17 Dec: after-stay components (thank-you note, book again, other stays) on the sample portal's home page.
+        for (const p of s.portals) {
+          const seen = (p.migrated ||= [])
+          if (p.id !== 'palm' || seen.includes('afterstay')) continue
+          seen.push('afterstay')
+          const home = p.pages[0]
+          if (!home.blocks.some(b => b.type === 'thanks' || b.type === 'rebook' || b.type === 'explore')) {
+            const fi = home.blocks.findIndex(b => b.type === 'feedback')
+            home.blocks.splice(fi < 0 ? home.blocks.length : fi, 0, ...afterStay())
+          }
         }
         return s
       }

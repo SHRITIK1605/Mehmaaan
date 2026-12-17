@@ -4,6 +4,7 @@ export type BlockType =
   | 'buffet' | 'menu' | 'upgrade' | 'experiences' | 'transfers' | 'trip' | 'rentals' | 'assistance' | 'partners'
   | 'announcement' | 'feedback'
   | 'header' | 'footer' | 'breadcrumb'
+  | 'thanks' | 'rebook' | 'explore'
 
 export type Timing = 'always' | 'before_arrival' | 'during_stay' | 'after_checkout'
 export type Stage = Exclude<Timing, 'always'>
@@ -219,7 +220,7 @@ export interface GuestRequest {
   at: number
   guest: string
   room: string
-  kind: 'Experience' | 'Transport' | 'Room upgrade' | 'Assistance' | 'Food order' | 'Buffet' | 'Service' | 'Feedback' | 'Partner'
+  kind: 'Experience' | 'Transport' | 'Room upgrade' | 'Assistance' | 'Food order' | 'Buffet' | 'Service' | 'Feedback' | 'Partner' | 'Stay'
   title: string
   detail: string
   amount: number

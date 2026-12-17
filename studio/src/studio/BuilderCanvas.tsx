@@ -2,8 +2,8 @@ import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef,
 import { DndContext, PointerSensor, KeyboardSensor, closestCenter, useSensor, useSensors, type DragEndEvent, type Modifier } from '@dnd-kit/core'
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { ArrowUp, ArrowDown, Copy, Eye, EyeOff, Trash2, Plus, Smartphone, Monitor, ChevronDown, UserRound, FilePlus2, Search, CalendarClock, RefreshCw, RefreshCwOff, Check, Rocket } from 'lucide-react'
-import type { Block, BlockType, Page, Portal, Stage } from '../types'
+import { ArrowUp, ArrowDown, Copy, Eye, EyeOff, Trash2, Plus, Smartphone, Monitor, ChevronDown, UserRound, FilePlus2, Search, CalendarClock, RefreshCw, RefreshCwOff, Check, Rocket, Building2 } from 'lucide-react'
+import type { Block, BlockType, Page, Portal, Property, Stage } from '../types'
 import { CATEGORIES, DEFS, DEF } from '../data/registry'
 import { iconFor } from '../data/icons'
 import { STAGES, TIMING, cx, ruleLabel, shows, uid, clone, isSynced, layoutOf, layoutDiffs, syncLayouts, unsyncLayouts } from '../lib'
@@ -203,8 +203,8 @@ export function SimControls() {
   const b = portal.booking
   return (
     <Menu align="right" width={290} trigger={(open, t) => (
-      <button onClick={t} aria-expanded={open} className="h-8 pl-2 pr-2.5 rounded-[9px] bg-white border border-line text-[13px] inline-flex items-center gap-1.5 hover:border-sage cursor-pointer">
-        <UserRound size={14} className="text-forest" /><span className="text-mute">Viewing as</span><b className="font-medium">{b.guest} · {TIMING[b.stage]}</b><ChevronDown size={14} className="text-mute" />
+      <button onClick={t} aria-expanded={open} title="Viewing as" className="h-8 pl-2 pr-2 rounded-[9px] bg-white border border-line text-[13px] inline-flex items-center gap-1.5 hover:border-sage cursor-pointer whitespace-nowrap shrink min-w-0 max-w-[230px]">
+        <UserRound size={14} className="text-forest shrink-0" /><span className="text-mute hidden 2xl:inline">Viewing as</span><b className="font-medium truncate">{b.guest} · {TIMING[b.stage]}</b><ChevronDown size={14} className="text-mute shrink-0" />
       </button>
     )}>
       {() => (
@@ -223,14 +223,51 @@ export function SimControls() {
   )
 }
 
+/** Which properties use this portal, and which one the builder previews. Managed here, not on Studio home. */
+function PropertiesMenu() {
+  const { state, portal, set } = useStore()
+  const props = state.properties || []
+  const mine = props.filter(x => x.portalId === portal.id)
+  const label = (id: string) => { const p = state.portals.find(x => x.id === id); return p ? (p.label || p.name) : '' }
+  const preview = (x: Property) => set(s => { const p = s.portals.find(y => y.id === portal.id)!; p.name = x.name; p.location = x.location; p.phone = x.phone })
+  return (
+    <Menu width={320} trigger={(open, t) => (
+      <button onClick={t} aria-expanded={open} title="Properties using this portal" className="h-8 pl-2.5 pr-2 rounded-[9px] bg-white border border-line text-[13px] font-medium inline-flex items-center gap-1.5 hover:border-sage cursor-pointer whitespace-nowrap max-w-[190px]">
+        <Building2 size={14} className="text-forest shrink-0" /><span className="truncate">{portal.name}</span>{mine.length > 1 && <span className="text-[11px] text-mute">+{mine.length - 1}</span>}<ChevronDown size={14} className="text-mute shrink-0" />
+      </button>
+    )}>
+      {() => (
+        <div className="p-1">
+          <p className="text-[11px] font-semibold text-mute uppercase tracking-wide px-1.5 pt-1 pb-2">Properties</p>
+          <div className="space-y-1">
+            {props.map(x => { const here = x.portalId === portal.id, viewing = here && x.name === portal.name; return (
+              <div key={x.id} className={cx('flex items-center gap-2.5 rounded-lg px-2 py-2', viewing && 'bg-forest-50')}>
+                <button disabled={!here} onClick={() => preview(x)} className="flex-1 min-w-0 text-left cursor-pointer disabled:cursor-default">
+                  <b className="text-[13px] block truncate">{x.name}</b>
+                  <span className="text-[11.5px] text-mute block truncate">{here ? (viewing ? 'Previewing now' : 'Tap to preview') : `Uses ${label(x.portalId)}`}</span>
+                </button>
+                <Toggle size="sm" on={here} label={`${x.name} uses this portal`} onChange={v => {
+                  if (!v && state.portals.length < 2) { toast('Every property needs a portal. Create another portal from a template on Studio home first.'); return }
+                  set(s => { const y = s.properties?.find(z => z.id === x.id); if (!y) return; y.portalId = v ? portal.id : (s.portals.find(p => p.id !== portal.id)?.id || portal.id) })
+                  toast(v ? `${x.name} now uses this portal` : `${x.name} moved to ${label(state.portals.find(p => p.id !== portal.id)?.id || '')}`)
+                }} />
+              </div>) })}
+          </div>
+          <p className="text-[11.5px] text-mute px-1.5 pt-2 pb-1 leading-snug">Guests see their own property’s name, location and phone. Switch a property on to use this portal’s pages and design.</p>
+        </div>
+      )}
+    </Menu>
+  )
+}
+
 export function PageSelect({ pageId, setPage, onNew }: { pageId: string; setPage: (id: string) => void; onNew?: () => void }) {
   const { portal } = useStore()
   const page = portal.pages.find(p => p.id === pageId) || portal.pages[0]
   const I = iconFor(page.icon)
   return (
     <Menu width={240} trigger={(open, t) => (
-      <button onClick={t} aria-expanded={open} className="h-8 pl-2.5 pr-2 rounded-[9px] bg-white border border-line text-[13px] font-medium inline-flex items-center gap-1.5 hover:border-sage cursor-pointer">
-        <I size={14} className="text-forest" />{page.name}<ChevronDown size={14} className="text-mute" />
+      <button onClick={t} aria-expanded={open} className="h-8 pl-2.5 pr-2 rounded-[9px] bg-white border border-line text-[13px] font-medium inline-flex items-center gap-1.5 hover:border-sage cursor-pointer whitespace-nowrap min-w-0 max-w-[180px]">
+        <I size={14} className="text-forest shrink-0" /><span className="truncate">{page.name}</span><ChevronDown size={14} className="text-mute shrink-0" />
       </button>
     )}>
       {close => <>
@@ -316,16 +353,17 @@ export function BuilderCanvas({ pageId, setPage, selected, onSelect, device, set
   const wrap = useRef<HTMLDivElement>(null)
   return (
     <div className="flex flex-col h-full min-h-0">
-      <div className="h-12 shrink-0 flex items-center gap-2 px-4 border-b border-line bg-cream/80">
+      <div className="h-12 shrink-0 flex items-center gap-2 px-3 border-b border-line bg-cream/80 [&>*]:shrink-0 [&>button]:shrink-0">
         <PageSelect pageId={page.id} setPage={id => { setPage(id); onSelect(null) }} onNew={onNewPage} />
-        {page.disabled ? <span className="h-6 px-2 inline-flex items-center rounded-full bg-amber-50 text-amber-800 text-[11.5px] font-medium">Disabled · guests can’t open this page</span> : <span className="text-xs text-mute hidden xl:inline">{page.blocks.length} component{page.blocks.length === 1 ? '' : 's'}</span>}
+        <PropertiesMenu />
+        {page.disabled ? <span title="Guests can’t open this page" className="h-6 px-2 inline-flex items-center rounded-full bg-amber-50 text-amber-800 text-[11.5px] font-medium whitespace-nowrap">Disabled</span> : <span className="text-xs text-mute hidden 2xl:inline whitespace-nowrap">{page.blocks.length} component{page.blocks.length === 1 ? '' : 's'}</span>}
         <span className="flex-1" />
         <SimControls />
         <SyncMenu device={device} />
         <Segmented value={device} onChange={setDevice} options={[['mobile', <><Smartphone size={14} /><span className="sr-only">Mobile</span></>], ['desktop', <><Monitor size={14} /><span className="sr-only">Desktop</span></>]]} />
-        <span className="w-px h-6 bg-line mx-1" />
-        <button onClick={onPreview} title="Preview as a guest" aria-label="Preview as a guest" className="size-8 grid place-items-center rounded-lg border border-line bg-white text-ink hover:bg-cream cursor-pointer"><Eye size={15} /></button>
-        <button onClick={onPublish} className="relative h-8 px-3 rounded-lg bg-forest text-white text-[13px] font-semibold inline-flex items-center gap-1.5 hover:bg-forest/90 cursor-pointer"><Rocket size={14} />Publish
+        <span className="w-px h-6 bg-line mx-0.5 shrink-0" />
+        <button onClick={onPreview} title="Preview as a guest" aria-label="Preview as a guest" className="size-8 shrink-0 grid place-items-center rounded-lg border border-line bg-white text-ink hover:bg-cream cursor-pointer"><Eye size={15} /></button>
+        <button onClick={onPublish} className="relative h-8 px-3 shrink-0 whitespace-nowrap rounded-lg bg-forest text-white text-[13px] font-semibold inline-flex items-center gap-1.5 hover:bg-forest/90 cursor-pointer"><Rocket size={15} className="shrink-0" />Publish
           {portal.published && portal.changedSincePublish && <span className="absolute -top-1 -right-1 size-2.5 rounded-full bg-amber-500 ring-2 ring-cream" title="Unpublished changes" />}</button>
       </div>
       <div ref={wrap} className="flex-1 min-h-0 p-5 relative" onClick={e => { if (!(e.target as HTMLElement).closest('.g-root, [data-chrome]')) onSelect(null) }}>

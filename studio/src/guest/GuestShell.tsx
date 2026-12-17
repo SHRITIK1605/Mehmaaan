@@ -87,7 +87,6 @@ export function Header({ overlay }: { overlay: boolean }) {
   const btns = (
     <span className="flex items-center gap-2 justify-end">
       {show.requests !== false && <MineBtn light={light} />}
-      {show.whatsapp && <WaButton onClick={() => act('whatsapp')} />}
       {show.call !== false && <button aria-label="Call reception" onClick={() => act('call')} className={round}><Phone size={16} /></button>}
     </span>
   )
@@ -100,6 +99,19 @@ export function Header({ overlay }: { overlay: boolean }) {
         {center ? <><span className="min-w-0 flex">{links}</span>{id}{btns}</> : <>{id}<span className="flex-1" />{links}{btns}</>}
       </header>
     </Pick>
+  )
+}
+
+/** WhatsApp reception: a floating button at the bottom right of every page (switched on in Header settings). */
+function WaFloat() {
+  const { portal, act, mode, desktop } = useGuest()
+  const h = portal.header
+  if (!h.content.show?.whatsapp || (mode === 'guest' && h.vis.hidden)) return null
+  return (
+    <button aria-label="WhatsApp us" onClick={() => act('whatsapp')} style={{ background: WA_GREEN }}
+      className={cx('absolute z-20 rounded-full grid place-items-center text-white shadow-[0_8px_24px_-6px_rgba(0,0,0,.35)] cursor-pointer hover:scale-105 transition', desktop ? 'right-6 bottom-6 size-14' : 'right-4 bottom-4 size-[52px]')}>
+      <WhatsAppIcon size={desktop ? 28 : 26} />
+    </button>
   )
 }
 
@@ -211,7 +223,10 @@ export function GuestShell({ portal, pageId, go, mode, desktop, children, pick =
       <PickCtx.Provider value={pick}>
       <div className="g-root relative h-full flex flex-col overflow-hidden" style={themeVars(portal.theme)}>
         {sticky && <Header overlay={overlay} />}
-        <Body overlayRef={scroll} top={!sticky && <Header overlay={overlay} />}>{children}</Body>
+        <div className="relative flex-1 min-h-0 flex flex-col">
+          <Body overlayRef={scroll} top={!sticky && <Header overlay={overlay} />}>{children}</Body>
+          <WaFloat />
+        </div>
         <CartBar />
         <TabBar />
         <SheetHost />
