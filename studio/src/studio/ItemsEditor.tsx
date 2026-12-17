@@ -109,6 +109,20 @@ export function ItemsEditor({ block, def, onChange, cfg: own, hideHeader }: { bl
                     {has('url') && <Field label="Website"><Input value={it.url || ''} placeholder="https://" onChange={e => upd(it.id, x => { x.url = e.target.value })} /></Field>}
                   </div>}
                   {has('image') && <ImageField value={it.image} onChange={v => upd(it.id, x => { x.image = v })} slot={block.type === 'gallery' ? 'gallery' : 'card'} />}
+                  {has('images') && <div>
+                    <span className="block text-[12.5px] font-medium text-ink/80 mb-1.5">More photos <span className="text-mute font-normal">· {(it.images || []).length}</span></span>
+                    <div className="space-y-2">
+                      {(it.images || []).map((src, k) => (
+                        <div key={k} className="relative">
+                          <ImageField label={`Photo ${k + 2}`} value={src} onChange={v => upd(it.id, x => { x.images![k] = v })} slot="card" />
+                          <button type="button" onClick={() => upd(it.id, x => { x.images!.splice(k, 1) })} className="absolute top-0 right-0 text-[12px] text-red-700 font-medium cursor-pointer">Remove</button>
+                        </div>
+                      ))}
+                      {(it.images || []).length < 8 && <Button size="sm" variant="ghost" className="w-full" icon={<Plus size={14} />} onClick={() => upd(it.id, x => { (x.images ||= []).push('') })}>Add photo</Button>}
+                    </div>
+                    <p className="text-xs text-mute mt-1.5">Guests swipe through these after the main photo. Up to 9 in all.</p>
+                  </div>}
+                  {has('commission') && <Field label="Your commission (%)" hint="Private. Shown only to you in Requests, to settle up with the partner."><Input type="number" min={0} max={100} value={it.commission ?? 0} onChange={e => upd(it.id, x => { x.commission = Math.min(100, Math.max(0, +e.target.value)) })} /></Field>}
                   {has('icon') && <div><span className="block text-[12.5px] font-medium text-ink/80 mb-1.5">Icon</span><IconPicker value={it.icon} onChange={k => upd(it.id, x => { x.icon = k })} /></div>}
                   {has('link') && (block.type === 'partners'
                     ? <label className="flex items-center justify-between text-sm gap-3"><span>Guests can reserve through you<span className="block text-xs text-mute">Off: guests see details, offer, directions and contact only.</span></span><Toggle on={it.link === 'request'} onChange={v => upd(it.id, x => { x.link = v ? 'request' : 'none' })} label="Reserve through you" /></label>

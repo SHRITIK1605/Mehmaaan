@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   ChevronRight, ChevronLeft, ArrowRight, Check, Star, X, Megaphone, MapPin, Phone, CalendarDays, BedDouble, Users, Moon,
   Angry, Frown, Meh, Smile, Laugh, ChevronDown, ArrowUpRight,
@@ -7,7 +7,7 @@ import type { Block, Content, Item } from '../types'
 import { useStore } from '../store'
 import { cx, fdate, fill, inr, layoutOf, nights, uid } from '../lib'
 import { iconFor } from '../data/icons'
-import { DEF } from '../data/registry'
+import { DEF, btnText } from '../data/registry'
 import { BlockGate, Logo, Photo, designStyle, useGuest } from './context'
 import { BuffetSection, MenuSection } from './dining'
 import { Rentals, Transfers, Trip } from './transport'
@@ -144,44 +144,60 @@ function QuickNav({ block }: P) {
 }
 
 /* ---------------- Promotional banner ---------------- */
+/** One or more offers that slide sideways on their own; guests can swipe too. */
 function Promo({ block }: P) {
   const { act, portal, mode } = useGuest()
   const c = block.content
-  const btn = (cls = '') => c.cta && live(c, mode) && <button className={cx('g-btn sm', cls)} onClick={() => act(c.ctaAction, block)}>{c.cta}</button>
-  if (block.layout === 0) return (
-    <Section block={block}>
-      <Photo src={c.image} icon="gift" className="h-56 @2xl:h-72" >
-        <div className="absolute inset-0 bg-gradient-to-r from-black/70 to-black/0" style={{ borderRadius: 'inherit' }} />
-        <div className="absolute inset-0 p-5 @2xl:p-10 flex flex-col justify-end items-start gap-2 text-white max-w-[80%] @2xl:max-w-[50%]">
-          {c.subtitle && <span className="g-chip bg-white/90 g-brand">{c.subtitle}</span>}
-          <h3 className="g-h text-[23px] @2xl:text-[32px]">{fill(c.title, portal)}</h3>
-          {c.description && <p className="text-[13px] opacity-90 line-clamp-2">{c.description}</p>}
-          {btn('light mt-1')}
-        </div>
-      </Photo>
-    </Section>
-  )
-  if (block.layout === 1) return (
-    <Section block={block}>
-      <div className="g-card overflow-hidden grid grid-cols-[38%_1fr]">
-        <Photo src={c.image} icon="gift" className="min-h-[170px]" />
-        <div className="p-4 @2xl:p-8 flex flex-col gap-1.5 items-start justify-center">
-          {c.subtitle && <span className="g-chip g-soft">{c.subtitle}</span>}
-          <h3 className="g-h text-[18px] @2xl:text-[26px]">{fill(c.title, portal)}</h3>
-          {c.description && <p className="text-[12.5px] g-mute line-clamp-3">{c.description}</p>}
-          {btn('mt-1.5')}
-        </div>
+  const slides = (c.items?.length ? c.items : [{ id: 'one', title: c.title || '', tag: c.subtitle, desc: c.description, image: c.image, extra: c.cta, link: c.ctaAction }]).filter(i => i.available !== false)
+  const ref = useRef<HTMLDivElement>(null)
+  const [cur, setCur] = useState(0)
+  const [hold, setHold] = useState(false)
+  const auto = c.show?.auto !== false && slides.length > 1
+  useEffect(() => {
+    if (!auto || hold) return
+    const t = setInterval(() => { const el = ref.current; if (!el) return; const n = (Math.round(el.scrollLeft / el.clientWidth) + 1) % slides.length; el.scrollTo({ left: n * el.clientWidth, behavior: 'smooth' }) }, 4500)
+    return () => clearInterval(t)
+  }, [auto, hold, slides.length])
+  const to = (n: number) => ref.current?.scrollTo({ left: n * ref.current.clientWidth, behavior: 'smooth' })
+  if (!slides.length) return null
+  const btn = (i: Item, cls = '') => i.extra && (mode !== 'guest' || (i.link && i.link !== 'none')) && <button className={cx('g-btn sm', cls)} onClick={() => act(i.link, block, i)}>{i.extra}</button>
+  const L = block.layout
+  const slide = (i: Item) => L === 0 ? (
+    <Photo src={i.image} icon="gift" className="h-56 @2xl:h-72">
+      <div className="absolute inset-0 bg-gradient-to-r from-black/70 to-black/0" style={{ borderRadius: 'inherit' }} />
+      <div className="absolute inset-0 p-5 @2xl:p-10 flex flex-col justify-end items-start gap-2 text-white max-w-[80%] @2xl:max-w-[50%]">
+        {i.tag && <span className="g-chip bg-white/90 g-brand">{i.tag}</span>}
+        <h3 className="g-h text-[23px] @2xl:text-[32px]">{fill(i.title, portal)}</h3>
+        {i.desc && <p className="text-[13px] opacity-90 line-clamp-2">{fill(i.desc, portal)}</p>}
+        {btn(i, 'light mt-1')}
       </div>
-    </Section>
+    </Photo>
+  ) : L === 1 ? (
+    <div className="g-card overflow-hidden grid grid-cols-[38%_1fr] h-full">
+      <Photo src={i.image} icon="gift" className="min-h-[170px]" />
+      <div className="p-4 @2xl:p-8 flex flex-col gap-1.5 items-start justify-center">
+        {i.tag && <span className="g-chip g-soft">{i.tag}</span>}
+        <h3 className="g-h text-[18px] @2xl:text-[26px]">{fill(i.title, portal)}</h3>
+        {i.desc && <p className="text-[12.5px] g-mute line-clamp-3">{fill(i.desc, portal)}</p>}
+        {btn(i, 'mt-1.5')}
+      </div>
+    </div>
+  ) : (
+    <div className="g-bgbrand flex items-center gap-3 px-4 py-3.5 @2xl:px-8 h-full" style={{ borderRadius: 'var(--g-r)' }}>
+      <div className="flex-1 min-w-0">
+        {i.tag && <p className="text-[11.5px] font-semibold uppercase tracking-wider opacity-75">{i.tag}</p>}
+        <p className="font-semibold text-[15px] leading-snug">{fill(i.title, portal)}</p>
+      </div>
+      {btn(i, 'light')}
+    </div>
   )
   return (
-    <Section block={block} className="!py-3">
-      <div className="g-bgbrand flex items-center gap-3 px-4 py-3.5 @2xl:px-8" style={{ borderRadius: 'var(--g-r)' }}>
-        <div className="flex-1">
-          {c.subtitle && <p className="text-[11.5px] font-semibold uppercase tracking-wider opacity-75">{c.subtitle}</p>}
-          <p className="font-semibold text-[15px] leading-snug">{fill(c.title, portal)}</p>
+    <Section block={block} className={L === 2 ? '!py-3' : ''}>
+      <div onPointerEnter={() => setHold(true)} onPointerLeave={() => setHold(false)} onTouchStart={() => setHold(true)} onTouchEnd={() => setTimeout(() => setHold(false), 6000)}>
+        <div ref={ref} onScroll={e => setCur(Math.round(e.currentTarget.scrollLeft / Math.max(1, e.currentTarget.clientWidth)))} className="flex overflow-x-auto snap-x snap-mandatory no-bar" aria-roledescription="carousel" aria-label="Offers">
+          {slides.map((i, n) => <div key={i.id} className="w-full shrink-0 snap-center" aria-roledescription="slide" aria-label={`${n + 1} of ${slides.length}`}>{slide(i)}</div>)}
         </div>
-        {btn('light')}
+        {slides.length > 1 && <div className="flex justify-center gap-1.5 mt-2.5">{slides.map((i, n) => <button key={i.id} aria-label={`Show offer ${n + 1}`} onClick={() => to(n)} className={cx('h-1.5 rounded-full transition-all cursor-pointer', n === cur ? 'w-5 bg-[var(--g-brand)]' : 'w-1.5 bg-black/20')} />)}</div>}
       </div>
     </Section>
   )
@@ -236,6 +252,7 @@ function Bookable({ block }: P) {
   const open = (i: Item) => act(i.link || 'request', block, i)
   const L = block.layout
   const isExp = block.type === 'experiences'
+  const bt = btnText(block.content, block.type)
   if (!items.length) return <Section block={block}><Head c={block.content} /><p className="text-sm g-mute">Nothing available right now.</p></Section>
   return (
     <Section block={block}>
@@ -264,7 +281,7 @@ function Bookable({ block }: P) {
                 <div className="absolute inset-x-0 bottom-0 p-4 text-white">
                   <b className="g-h text-[20px] block">{i.title}</b>
                   <span className="text-[12.5px] opacity-85 line-clamp-1">{i.desc}</span>
-                  <div className="flex items-center justify-between mt-3"><span className="text-[13px] [&_*]:!text-white">{price(i)}</span><span className="g-btn sm light">Book</span></div>
+                  <div className="flex items-center justify-between mt-3"><span className="text-[13px] [&_*]:!text-white">{price(i)}</span><span className="g-btn sm light">{bt}</span></div>
                 </div>
               </Photo>
             </button>
@@ -272,7 +289,7 @@ function Bookable({ block }: P) {
             <button key={i.id} onClick={() => open(i)} className="g-card w-[230px] overflow-hidden text-left cursor-pointer">
               <Photo src={i.image} icon="sparkles" className="h-32" />
               <div className="p-3.5"><b className="text-[14px]">{i.title}</b><p className="text-[12px] g-mute line-clamp-2 mt-0.5 min-h-[32px]">{i.desc}</p>
-                <div className="flex items-center justify-between mt-2.5 text-[13px]">{price(i)}<span className="g-btn sm ghost !h-8">Add</span></div></div>
+                <div className="flex items-center justify-between mt-2.5 text-[13px]">{price(i)}<span className="g-btn sm ghost !h-8">{bt}</span></div></div>
             </button>
           ))}
         </Scroller>
@@ -285,7 +302,7 @@ function Bookable({ block }: P) {
               <div className="flex-1 flex flex-col py-0.5">
                 <div className="flex items-start gap-2"><b className="text-[14.5px] flex-1 leading-snug">{i.title}</b>{i.tag && <span className="g-chip g-soft !h-5 text-[10.5px]">{i.tag}</span>}</div>
                 {i.desc && <p className="text-[12.5px] g-mute mt-0.5 line-clamp-2">{i.desc}</p>}
-                <div className="flex items-center justify-between mt-auto pt-2 text-[13px]">{price(i)}<button className="g-btn sm" onClick={() => open(i)}>{isExp ? 'Book' : 'Request'}</button></div>
+                <div className="flex items-center justify-between mt-auto pt-2 text-[13px]">{price(i)}<button className="g-btn sm" onClick={() => open(i)}>{bt}</button></div>
               </div>
             </div>
           ))}
@@ -301,8 +318,7 @@ export function stayStatus(b: { stage: string; checkedIn: boolean }) {
 }
 function Booking({ block }: P) {
   const { portal, act } = useGuest()
-  const b = portal.booking, n = nights(b.checkIn, b.checkOut), st = stayStatus(b)
-  const chip = <span className="g-chip g-soft"><span className="size-1.5 rounded-full bg-[var(--g-brand)]" />{st}</span>
+  const b = portal.booking, n = nights(b.checkIn, b.checkOut)
   if (block.layout === 0) return (
     <Section block={block} className="!py-3">
       <div className="g-card px-4 py-3.5 flex items-center gap-3">
@@ -311,7 +327,6 @@ function Booking({ block }: P) {
           <b className="text-[14.5px] block">Room {b.room} · {b.roomType}</b>
           <span className="text-[12.5px] g-mute">{fdate(b.checkIn)} – {fdate(b.checkOut)} · {n} night{n > 1 ? 's' : ''}</span>
         </div>
-        {chip}
       </div>
     </Section>
   )
@@ -319,13 +334,10 @@ function Booking({ block }: P) {
     <Section block={block}>
       <Head c={block.content} />
       <div className="g-card overflow-hidden">
-        <div className="g-bgbrand px-4 py-3.5 flex items-center justify-between">
-          <div><p className="text-[11.5px] uppercase tracking-wider opacity-75">Booking {b.code}</p><b className="text-[16px]">{b.fullName}</b></div>
-          <span className="g-chip bg-white/20 text-white">{st}</span>
-        </div>
+        <div className="g-bgbrand px-4 py-3.5"><p className="text-[11.5px] uppercase tracking-wider opacity-75">Your stay</p><b className="text-[16px]">{b.fullName}</b></div>
         <dl className="grid grid-cols-2 @2xl:grid-cols-3 gap-x-4 gap-y-3.5 p-4 text-[13px]">
           {[[CalendarDays, 'Check-in', fdate(b.checkIn) + ', 2 PM'], [CalendarDays, 'Check-out', fdate(b.checkOut) + ', 11 AM'], [BedDouble, 'Room', `${b.room} · ${b.roomType}`],
-            [Moon, 'Nights', String(n)], [Users, 'Guests', String(b.guests)], [Check, 'Meal plan', b.breakfast ? 'Bed & breakfast' : 'Room only']].map(([I, k, v]) => {
+            [Moon, 'Nights', String(n)], [Users, 'Guests', String(b.guests)]].map(([I, k, v]) => {
             const Ic = I as typeof Moon
             return <div key={k as string}><dt className="g-mute text-[11.5px] flex items-center gap-1"><Ic size={12} />{k as string}</dt><dd className="m-0 font-semibold mt-0.5">{v as string}</dd></div>
           })}
@@ -342,11 +354,11 @@ function Booking({ block }: P) {
   return (
     <Section block={block}>
       <Head c={{ ...block.content, subtitle: undefined }} />
-      <div className="grid grid-cols-[1.35fr_1fr] gap-2.5">
-        <div className="g-card p-4 flex items-center justify-between">
+      <div className="grid grid-cols-[1.45fr_1fr] gap-2.5">
+        <div className="g-card p-4 flex items-center justify-between gap-2">
           {[a, z].map((x, i) => (
             <div key={i} className={cx('text-center', i > 0 && 'order-3')}>
-              <p className="text-[11px] g-mute uppercase tracking-wider">{i ? 'Out' : 'In'}</p>
+              <p className="text-[10.5px] g-mute uppercase tracking-wider font-semibold">{i ? 'Check-out' : 'Check-in'}</p>
               <p className="g-h text-[30px] leading-none mt-1">{x[0]}</p>
               <p className="text-[12px] g-mute mt-1">{x[1]} · {x[2]}</p>
             </div>
@@ -359,7 +371,6 @@ function Booking({ block }: P) {
           <p className="text-[12px] opacity-80">{b.roomType} · {b.guests} guests</p>
         </div>
       </div>
-      <div className="mt-2.5 flex items-center justify-between text-[12.5px]"><span className="g-mute">Booking {b.code}</span>{chip}</div>
     </Section>
   )
 }
@@ -452,6 +463,25 @@ function Facilities({ block }: P) {
 
 /* ---------------- Room upgrade ---------------- */
 const feats = (i: Item) => (i.extra || '').split(',').map(s => s.trim()).filter(Boolean)
+/** Several photos of one thing (a room): swipe sideways, dots below, tap for full screen. */
+export function PhotoStrip({ item, icon, className, children }: { item: Item; icon: string; className?: string; children?: ReactNode }) {
+  const { open } = useGuest()
+  const pics = [item.image, ...(item.images || [])].filter(Boolean) as string[]
+  const [cur, setCur] = useState(0)
+  if (pics.length < 2) return <Photo src={item.image} icon={icon} className={className}>{children}</Photo>
+  const list: Item[] = pics.map((src, n) => ({ id: item.id + '-' + n, title: `${item.title} · ${n + 1} of ${pics.length}`, image: src }))
+  return (
+    <div className={cx('relative overflow-hidden', className)}>
+      <div onScroll={e => setCur(Math.round(e.currentTarget.scrollLeft / Math.max(1, e.currentTarget.clientWidth)))} className="absolute inset-0 flex overflow-x-auto snap-x snap-mandatory no-bar">
+        {pics.map((src, n) => <button key={n} onClick={e => { e.stopPropagation(); open({ kind: 'photos', list, index: n }) }} aria-label={`Photo ${n + 1} of ${pics.length}`} className="w-full h-full shrink-0 snap-center cursor-zoom-in"><Photo src={src} icon={icon} className="w-full h-full" /></button>)}
+      </div>
+      {children}
+      <span className="absolute top-3 right-3 g-chip bg-black/55 text-white !h-6 text-[11px] pointer-events-none">{cur + 1} / {pics.length}</span>
+      <div className="absolute bottom-2.5 inset-x-0 flex justify-center gap-1 pointer-events-none">{pics.map((_, n) => <span key={n} className={cx('h-1.5 rounded-full transition-all', n === cur ? 'w-4 bg-white' : 'w-1.5 bg-white/60')} />)}</div>
+    </div>
+  )
+}
+
 function Upgrade({ block }: P) {
   const { act, open, portal } = useGuest()
   const items = avail(block), c = block.content
@@ -465,12 +495,12 @@ function Upgrade({ block }: P) {
       <div className="flex flex-col gap-3.5 @2xl:grid @2xl:grid-cols-2">
         {items.map(i => (
           <article key={i.id} className="g-card overflow-hidden">
-            <Photo src={i.image} icon="bed" className="h-48"><span className="absolute top-3 left-3 g-chip bg-white/90 g-brand">Upgrade from {c.currentRoom}</span></Photo>
+            <PhotoStrip item={i} icon="bed" className="h-48"><span className="absolute top-3 left-3 g-chip bg-white/90 g-brand pointer-events-none">Upgrade from {c.currentRoom}</span></PhotoStrip>
             <div className="p-4">
               <h3 className="g-h text-[20px]">{i.title}</h3>
               {i.desc && <p className="text-[13px] g-mute mt-0.5">{i.desc}</p>}
               <div className="flex flex-wrap gap-1.5 mt-2.5">{feats(i).map(f => <span key={f} className="g-chip g-sec text-[11.5px] font-medium">{f}</span>)}</div>
-              <div className="flex items-center justify-between mt-3.5">{per(i)}<button className="g-btn sm" onClick={() => go(i)}>Upgrade</button></div>
+              <div className="flex items-center justify-between mt-3.5">{per(i)}<button className="g-btn sm" onClick={() => go(i)}>{btnText(c, 'upgrade')}</button></div>
             </div>
           </article>
         ))}
@@ -484,6 +514,7 @@ function Upgrade({ block }: P) {
       <Section block={block}>
         <Head c={c} />
         {items.length > 1 && <div className="flex gap-1.5 mb-3 overflow-x-auto no-bar">{items.map((x, n) => <button key={x.id} onClick={() => setSel(n)} className={cx('g-chip h-8 px-3 cursor-pointer', n === sel ? 'g-bgbrand' : 'bg-white')}>{x.title}</button>)}</div>}
+        <PhotoStrip key={i.id} item={i} icon="bed" className="h-44 g-img mb-2.5" />
         <div className="grid grid-cols-2 gap-2.5">
           <div className="g-card p-3.5 opacity-90">
             <p className="text-[11px] g-mute uppercase tracking-wider">Your room</p>
@@ -498,7 +529,7 @@ function Upgrade({ block }: P) {
             <div className="mt-3">{per(i)}</div>
           </div>
         </div>
-        <button className="g-btn w-full mt-3" onClick={() => go(i)}>Upgrade to {i.title}</button>
+        <button className="g-btn w-full mt-3" onClick={() => go(i)}>{c.btnText?.trim() ? `${c.btnText.trim()} · ${i.title}` : `Upgrade to ${i.title}`}</button>
       </Section>
     )
   }
@@ -542,7 +573,7 @@ function Assistance({ block }: P) {
               <I size={20} className="g-brand" />
               <b className="text-[13.5px]">{i.title}</b>
               <span className="text-[12px] g-mute -mt-1 flex-1">{i.desc}</span>
-              <button className="g-btn sm ghost w-full" onClick={() => go(i)}>Request</button>
+              <button className="g-btn sm ghost w-full" onClick={() => go(i)}>{btnText(block.content, block.type)}</button>
             </div>) })}
         </div>
       )}
@@ -633,25 +664,45 @@ function Breadcrumb({ block }: P) {
   const mid = portal.pages.find(p => p.id === c.parent && p.id !== home.id && p.id !== cur.id && !p.disabled)
   const trail = cur.id === home.id ? [home] : [home, ...(mid ? [mid] : []), cur]
   const label = (p: typeof home) => p.id === home.id ? (c.title?.trim() || home.name) : p.name
-  const title = c.show?.title !== false && cur.id !== home.id && <h1 className="g-h text-[24px] @2xl:text-[32px] mt-1.5">{cur.name}</h1>
+  const withTitle = c.show?.title !== false && cur.id !== home.id
   if (cur.id === home.id && mode === 'guest') return null
   if (cur.id === home.id) return <Section block={block} className="!py-3"><p className="text-[12px] g-mute">Breadcrumb · shows on inner pages, such as Home › Dining</p></Section>
-  const crumbs = (
-    <nav aria-label="Breadcrumb"><ol className="flex flex-wrap items-center gap-1 text-[12.5px]">
-      {trail.map((p, n) => { const last = n === trail.length - 1; return (
-        <li key={p.id} className="inline-flex items-center gap-1">
-          {last ? <span aria-current="page" className="font-semibold">{label(p)}</span> : <button onClick={() => go(p.id)} className="g-mute hover:underline cursor-pointer">{label(p)}</button>}
-          {!last && <ChevronRight size={13} className="opacity-40" />}
+  const HomeI = iconFor(home.icon), CurI = iconFor(cur.icon)
+  const back = trail[trail.length - 2]
+  const crumbs = (onDark?: boolean) => (
+    <nav aria-label="Breadcrumb"><ol className="flex flex-wrap items-center gap-0.5 text-[12.5px]">
+      {trail.map((p, n) => { const last = n === trail.length - 1, first = n === 0; return (
+        <li key={p.id} className="inline-flex items-center gap-0.5">
+          {last
+            ? <span aria-current="page" className={cx('h-7 px-2.5 rounded-full inline-flex items-center font-semibold', onDark ? 'bg-white/20' : 'g-soft')}>{label(p)}</span>
+            : <button onClick={() => go(p.id)} className={cx('h-7 px-2 rounded-full inline-flex items-center gap-1.5 font-medium cursor-pointer transition', onDark ? 'hover:bg-white/15 opacity-85' : 'g-mute hover:bg-black/5 hover:text-[var(--g-brand)]')}>{first && <HomeI size={14} />}{label(p)}</button>}
+          {!last && <ChevronRight size={14} className="opacity-35" />}
         </li>) })}
     </ol></nav>
   )
-  if (L === 1) { const back = trail[trail.length - 2]; return (
-    <Section block={block} className="!pb-2">
-      <button onClick={() => go(back.id)} className="inline-flex items-center gap-1 text-[13px] font-semibold g-brand cursor-pointer -ml-1"><ChevronLeft size={16} />Back to {label(back)}</button>
-      {title}
-    </Section>) }
-  if (L === 2) return <Section block={block} className="g-soft">{crumbs}{title}</Section>
-  return <Section block={block} className="!pb-2">{crumbs}{title}</Section>
+  if (L === 1) return (
+    <Section block={block} className="!py-3">
+      <div className="flex items-center gap-3">
+        <button onClick={() => go(back.id)} aria-label={`Back to ${label(back)}`} className="size-10 rounded-full bg-white border border-black/10 shadow-sm grid place-items-center cursor-pointer hover:border-[var(--g-brand)] shrink-0"><ChevronLeft size={19} className="g-brand" /></button>
+        <div className="min-w-0">
+          <button onClick={() => go(back.id)} className="text-[11.5px] g-mute font-medium cursor-pointer hover:underline block">Back to {label(back)}</button>
+          {withTitle ? <h1 className="g-h text-[21px] @2xl:text-[26px] leading-tight truncate">{cur.name}</h1> : <b className="text-[14px]">{cur.name}</b>}
+        </div>
+      </div>
+    </Section>
+  )
+  if (L === 2) return (
+    <Section block={block} className="g-bgbrand !py-5 @2xl:!py-8">
+      {crumbs(true)}
+      {withTitle && <div className="flex items-center gap-3 mt-3"><span className="size-11 rounded-xl bg-white/15 grid place-items-center shrink-0"><CurI size={21} /></span><h1 className="g-h text-[26px] @2xl:text-[34px] leading-tight">{cur.name}</h1></div>}
+    </Section>
+  )
+  return (
+    <Section block={block} className="!pb-2 !pt-4">
+      {crumbs()}
+      {withTitle && <h1 className="g-h text-[25px] @2xl:text-[32px] mt-2 leading-tight">{cur.name}</h1>}
+    </Section>
+  )
 }
 
 export const RENDER: Record<Block['type'], (p: P) => ReactNode> = {

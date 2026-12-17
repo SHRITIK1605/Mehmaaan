@@ -51,6 +51,29 @@ function load(): AppState {
             if (!p.pages.some(x => x.blocks.some(b => b.type === 'partners'))) pg.blocks.push(makeBlock('partners', {}, 1))
           }
         }
+        // 17 Dec: footer layouts reordered (two columns first), social links, header logo/name choice,
+        // promo banners became a sliding list, and partner commissions.
+        for (const p of s.portals) {
+          const seen = (p.migrated ||= [])
+          if (seen.includes('dec17')) continue
+          seen.push('dec17')
+          const f = p.footer, remap = { 0: 1, 1: 2, 2: 0 } as const
+          f.layout = remap[f.layout]; if (f.layoutDesktop !== undefined) f.layoutDesktop = remap[f.layoutDesktop]
+          f.content.social ||= { instagram: 'instagram.com/palmstays', facebook: 'facebook.com/palmstays', google: 'g.page/palmstays' }
+          f.content.show = { ...(f.content.show || {}), socialNames: false }; delete f.content.show.credit
+          const h = p.header.content
+          h.brandMode ||= h.showLogo === false ? 'name' : 'both'
+          if (h.show) delete h.show.name
+          for (const pg of p.pages) for (const b of pg.blocks) {
+            if (b.type === 'promo' && !b.content.items?.length) {
+              const c = b.content, fresh = makeBlock('promo').content
+              b.content = { ...fresh, items: [{ id: uid('i'), title: c.title || 'Offer', tag: c.subtitle, desc: c.description, image: c.image, extra: c.cta, link: c.ctaAction, available: true }, ...fresh.items!.slice(1)] }
+            }
+            if (b.type === 'partners') for (const i of b.content.items || []) if (i.offer && i.commission === undefined) i.commission = 10
+          }
+          const home = p.pages[0], pi = home.blocks.findIndex(b => b.type === 'promo'), hi = home.blocks.findIndex(b => b.type === 'hero')
+          if (p.id === 'palm' && pi > hi + 1 && hi >= 0) { const [pr] = home.blocks.splice(pi, 1); home.blocks.splice(hi + 1, 0, pr) }
+        }
         return s
       }
     }

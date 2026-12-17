@@ -68,7 +68,7 @@ export function Done({ title = 'Request raised', text, onClose, raised = true }:
 export function useSubmit() {
   const { portal, mode } = useGuest()
   const { set } = useStore()
-  return (r: Pick<GuestRequest, 'kind' | 'title' | 'detail' | 'amount' | 'quote'> & { status?: GuestRequest['status'] }) => {
+  return (r: Pick<GuestRequest, 'kind' | 'title' | 'detail' | 'amount' | 'quote' | 'ref' | 'commission' | 'route'> & { status?: GuestRequest['status'] }) => {
     if (mode !== 'guest') return
     const now = Date.now(), status = r.status || 'New'
     set(s => { s.requests.unshift({ id: uid('r'), portalId: portal.id, at: now, guest: portal.booking.fullName, room: portal.booking.room, property: portal.name, ...r, status, log: [[now, 'Request raised']] }) })
@@ -263,7 +263,7 @@ export function SheetHost() {
       <Frame title="Upgrade your room" onClose={close}>
         <div className="flex flex-col gap-3">{(s.block.content.items || []).filter(i => i.available !== false).map(i => (
           <button key={i.id} onClick={() => open({ kind: 'request', item: i, block: s.block })} className="g-card overflow-hidden flex text-left cursor-pointer">
-            <Photo src={i.image} icon="bed" className="w-28 min-h-[96px]" />
+            <Photo src={i.image} icon="bed" className="w-28 min-h-[96px]">{(i.images?.length || 0) > 0 && <span className="absolute bottom-1.5 left-1.5 g-chip bg-black/55 text-white !h-5 text-[10.5px]">+{i.images!.length} photos</span>}</Photo>
             <div className="p-3 flex-1"><b className="text-[14.5px]">{i.title}</b><p className="text-[12px] g-mute">{i.desc}</p><p className="text-[13px] mt-1"><b>+{inr(i.price || 0)}</b> <span className="g-mute">/night</span></p></div>
           </button>))}</div>
       </Frame>)

@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { X, Smartphone, Monitor, Soup, UtensilsCrossed, ArrowRight, Info, Layers, Eye, EyeOff, Navigation, ChevronDown, MapPin } from 'lucide-react'
 import type { Block, Page } from '../types'
-import { ABOUT, DEF, type FieldDef } from '../data/registry'
+import { ABOUT, BTN_TEXT, DEF, type FieldDef } from '../data/registry'
+import { SOCIAL } from '../guest/brand-icons'
+import { headerMode } from '../guest/GuestShell'
 import { iconFor } from '../data/icons'
 import { cx, ruleLabel, shows, navFull, NAV_FULL_MSG, isSynced, layoutOf, headerOf } from '../lib'
 import { useStore } from '../store'
@@ -70,13 +72,46 @@ function TripEditor({ block, onChange }: { block: Block; onChange: (fn: (b: Bloc
   )
 }
 
+function HeaderOptions({ block, onChange }: { block: Block; onChange: (fn: (b: Block) => void) => void }) {
+  const c = block.content
+  const bm = headerMode(c)
+  const lbl = (t: string) => <span className="block text-[12.5px] font-medium text-ink/80 mb-1.5">{t}</span>
+  return (
+    <div className="space-y-4">
+      <div>{lbl('Show')}<Segmented full value={bm} onChange={v => onChange(b => { b.content.brandMode = v; b.content.showLogo = v !== 'name' })} options={[['logo', 'Logo'], ['name', 'Name'], ['both', 'Both']]} /></div>
+      <div>{lbl('Position')}<Segmented full value={c.align === 'center' ? 'center' : 'left'} onChange={v => onChange(b => { b.content.align = v })} options={[['left', 'Left'], ['center', 'Centre']]} /></div>
+      <div>{lbl('While scrolling')}<Segmented full value={c.sticky === false ? 'scroll' : 'sticky'} onChange={v => onChange(b => { b.content.sticky = v === 'sticky' })} options={[['sticky', 'Sticky, always visible'], ['scroll', 'Scrolls away']]} /></div>
+    </div>
+  )
+}
+
+function SocialEditor({ block, onChange }: { block: Block; onChange: (fn: (b: Block) => void) => void }) {
+  const so = block.content.social || {}
+  return (
+    <div><span className="block text-[12.5px] font-medium text-ink/80 mb-1.5">Social profiles</span>
+      <div className="rounded-xl border border-line bg-white divide-y divide-line">
+        {SOCIAL.map(([k, l, I]) => (
+          <label key={k} className="flex items-center gap-2.5 px-3 h-11">
+            <span className="text-forest shrink-0">{I({ size: 16 })}</span>
+            <span className="sr-only">{l}</span>
+            <input value={so[k] || ''} onChange={e => onChange(b => { b.content.social = { ...(b.content.social || {}), [k]: e.target.value } })} placeholder={k === 'google' ? 'Google reviews link' : `${l} link`} className="flex-1 min-w-0 bg-transparent outline-none text-[13px] placeholder:text-mute/70" />
+          </label>
+        ))}
+      </div>
+      <p className="text-xs text-mute mt-1.5">Leave a link empty to hide that icon.</p>
+    </div>
+  )
+}
+
 const BTN_HELP = { on: 'Guests can book and request as usual.', off: 'Buttons stay visible but greyed out, with your note. Nothing can be booked.', hidden: 'Buttons are removed. The component shows as information only.' }
 
 function ButtonsPanel({ block, label, onChange }: { block: Block; label: string; onChange: (fn: (b: Block) => void) => void }) {
   const st = block.content.btn || 'on'
+  const dflt = BTN_TEXT[block.type]
   return (
     <div className="rounded-xl border border-line p-3 space-y-2.5 bg-cream/50">
       <span className="block text-[12.5px] font-medium text-ink/80">{label}</span>
+      {dflt && <Field label="Button text" hint="Leave empty to use the default"><Input value={block.content.btnText || ''} placeholder={dflt} maxLength={24} onChange={e => onChange(b => { b.content.btnText = e.target.value })} /></Field>}
       <Segmented full value={st} onChange={v => onChange(b => { b.content.btn = v })} options={[['on', 'On'], ['off', 'Disabled'], ['hidden', 'Hidden']]} />
       <p className="text-xs text-mute">{BTN_HELP[st]}</p>
       {st === 'off' && <Field label="Note for guests"><Input value={block.content.btnNote || ''} onChange={e => onChange(b => { b.content.btnNote = e.target.value })} placeholder="Bookings are paused for now" /></Field>}
@@ -208,6 +243,8 @@ export function ComponentSettings({ page, blockId, select, goDining, device = 'm
             {isHeader && <p className="text-xs text-mute mt-1.5">Same as Header style in Design. {'“'}Over the hero{'”'} applies on pages that open with a full-screen hero.</p>}</div>
           {def.fields.map(f => <FieldInput key={String(f.key) + f.kind} f={f} block={block} onChange={change} />)}
           {block.type === 'breadcrumb' && <ParentPage block={block} page={page} onChange={change} />}
+          {isHeader && <HeaderOptions block={block} onChange={change} />}
+          {block.type === 'footer' && <SocialEditor block={block} onChange={change} />}
           {def.parts && <PartsPanel block={block} parts={def.parts} onChange={change} />}
           {def.btn && <ButtonsPanel block={block} label={def.btn} onChange={change} />}
           {(block.type === 'buffet' || block.type === 'menu') && <DiningLink which={block.type} goDining={goDining} />}

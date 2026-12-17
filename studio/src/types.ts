@@ -31,6 +31,10 @@ export interface Item {
   code?: string
   phone?: string
   url?: string
+  /** More photos (room upgrade gallery). The first photo is still `image`. */
+  images?: string[]
+  /** Partners: commission the partner pays you on referred bookings (%), never shown to guests. */
+  commission?: number
 }
 
 export interface Content {
@@ -59,6 +63,14 @@ export interface Content {
   show?: Record<string, boolean>
   /** Breadcrumb: optional page between Home and this page. */
   parent?: string
+  /** Header: show the logo, the name, or both. */
+  brandMode?: 'logo' | 'name' | 'both'
+  /** Header: false = scrolls away with the page. Unset = sticky (always visible). */
+  sticky?: boolean
+  /** Footer: social profile links by network (instagram, facebook, youtube, x, google). */
+  social?: Record<string, string>
+  /** Text on this component's action buttons (Book, Upgrade, Request…). Empty = the default. */
+  btnText?: string
 }
 
 /** Guest-entered A to B trip (quote on request). */
@@ -225,6 +237,12 @@ export interface GuestRequest {
   property?: string
   /** Price is sent by the host later (guest's own trip). */
   quote?: boolean
+  /** Partners: referral code the guest shows at the partner, so the partner knows who sent them. */
+  ref?: string
+  /** Partners: commission % agreed with the partner, for settling up. */
+  commission?: number
+  /** Own trip: pickup and drop, for a map link. */
+  route?: [string, string]
 }
 
 export interface AppState {

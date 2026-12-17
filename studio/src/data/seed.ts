@@ -78,6 +78,7 @@ export function palmRetreat(): Portal {
   pages[0].blocks = [
     makeBlock('announcement', { title: 'Saturday buffet by the pool, ₹899 per person', description: '', cta: 'Reserve', ctaAction: 'page:dining' }, 1, { timing: 'during_stay' }),
     makeBlock('hero', {}, 0),
+    makeBlock('promo', {}, 0),
     makeBlock('booking', {}, 0),
     makeBlock('quicknav', { items: [
       { id: uid('i'), title: 'Dining', icon: 'utensils', link: 'page:dining' },
@@ -91,12 +92,11 @@ export function palmRetreat(): Portal {
     makeBlock('menu', { title: 'Hungry?', subtitle: 'Chef’s picks, delivered to your room' }, 1),
     makeBlock('experiences', {}, 1),
     makeBlock('facilities', {}, 1),
-    makeBlock('promo', {}, 0),
     makeBlock('assistance', {}, 0, { condition: 'checked_in' }),
     makeBlock('feedback', {}, 1, { timing: 'after_checkout' }),
   ]
   return {
-    id: 'palm', migrated: ['partners'], label: 'Palm Stays · Resort', name: 'Palm Retreat', location: 'Lonavala, Maharashtra', phone: '+91 98200 11223', template: 'resort',
+    id: 'palm', migrated: ['partners', 'dec17'], label: 'Palm Stays · Resort', name: 'Palm Retreat', location: 'Lonavala, Maharashtra', phone: '+91 98200 11223', template: 'resort',
     theme: { ...PRESETS.forest.theme }, pages, dining: seedDining(),
     booking: { guest: 'Riya', fullName: 'Riya Sharma', room: '204', roomType: 'Garden Room', checkIn: isoDay(0), checkOut: isoDay(3), guests: 2, code: '7KQ2MX',
       stage: 'during_stay', breakfast: true, upgrade: true, checkedIn: true },
@@ -133,7 +133,7 @@ export function fromTemplate(tpl: string, name: string, location: string): Porta
     base.dining.ordering.name = 'Home kitchen'
     base.dining.ordering.description = 'Home-cooked meals made by our family. Order two hours ahead.'
     base.pages = [
-      P('Home', 'home', [makeBlock('hero', { subtitle: sub, image: un('1470770841072-f978cf4d019e') }, 2), makeBlock('booking', {}, 2), makeBlock('directory', { title: 'House guide' }, 1), makeBlock('menu', { title: 'Meals at home', subtitle: 'Order two hours ahead' }, 1), makeBlock('assistance', {}, 2), makeBlock('feedback', {}, 0, { timing: 'after_checkout' })], 'home'),
+      P('Home', 'home', [makeBlock('hero', { subtitle: sub, image: un('1470770841072-f978cf4d019e') }, 2), makeBlock('promo', {}, 1), makeBlock('booking', {}, 2), makeBlock('directory', { title: 'House guide' }, 1), makeBlock('menu', { title: 'Meals at home', subtitle: 'Order two hours ahead' }, 1), makeBlock('assistance', {}, 2), makeBlock('feedback', {}, 0, { timing: 'after_checkout' })], 'home'),
       P('Dining', 'utensils', [makeBlock('menu', { title: 'Home kitchen', subtitle: '' }, 0)], 'dining'),
       P('Around us', 'compass', [makeBlock('experiences', { title: 'Things to do nearby' }, 2), makeBlock('rentals', {}, 2), makeBlock('partners', { title: 'Nearby places' }, 0)], 'experiences'),
     ]
@@ -142,7 +142,7 @@ export function fromTemplate(tpl: string, name: string, location: string): Porta
     base.theme = { ...PRESETS.coastal.theme }
     base.dining.buffet.sessions = base.dining.buffet.sessions.slice(0, 1)
     base.pages = [
-      P('Home', 'home', [makeBlock('hero', { subtitle: sub, image: un('1571896349842-33c89424de2d') }, 1), makeBlock('booking', {}, 1), makeBlock('quicknav', { items: base.pages[0].blocks.find(b => b.type === 'quicknav')!.content.items!.filter(i => !/experiences|assistance/.test(i.link || '')) }, 1), makeBlock('upgrade', {}, 1, { timing: 'before_arrival' }), makeBlock('menu', {}, 2), makeBlock('gallery', {}, 1)], 'home'),
+      P('Home', 'home', [makeBlock('hero', { subtitle: sub, image: un('1571896349842-33c89424de2d') }, 1), makeBlock('promo', {}, 0), makeBlock('booking', {}, 1), makeBlock('quicknav', { items: base.pages[0].blocks.find(b => b.type === 'quicknav')!.content.items!.filter(i => !/experiences|assistance/.test(i.link || '')) }, 1), makeBlock('upgrade', {}, 1, { timing: 'before_arrival' }), makeBlock('menu', {}, 2), makeBlock('gallery', {}, 1)], 'home'),
       P('Dining', 'utensils', [makeBlock('buffet', {}, 1), makeBlock('menu', {}, 0)], 'dining'),
       P('Transportation', 'car', [makeBlock('transfers', {}, 1), makeBlock('trip', {}, 1)], 'transport'),
       P('Room Directory', 'book', [makeBlock('directory', {}, 0)], 'directory'),

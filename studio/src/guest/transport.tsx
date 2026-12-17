@@ -1,11 +1,12 @@
-import { useState, type ReactNode } from 'react'
-import { ArrowRight, ArrowUpDown, MapPin, ChevronRight, IdCard, Route as RouteIcon, CarFront } from 'lucide-react'
+import { useEffect, useState, type ReactNode } from 'react'
+import { ArrowRight, ArrowUpDown, MapPin, ChevronRight, IdCard, Route as RouteIcon, CarFront, Map as MapIcon, LocateFixed, ArrowUpRight } from 'lucide-react'
 import type { Block, Item, Portal } from '../types'
 import { cx, fdate, fill, inr, nights } from '../lib'
 import { iconFor } from '../data/icons'
 import { Photo, useGuest } from './context'
 import { Section, Head } from './sections'
 import { Chips, Done, Frame, Stepper, useSubmit } from './sheets'
+import { btnText } from '../data/registry'
 
 /* ---------- helpers ---------- */
 const stayName = (p: Portal) => p.name
@@ -57,7 +58,7 @@ export function Transfers({ block }: { block: Block }) {
           <div className="flex items-center gap-2"><span className="g-soft size-8 rounded-lg grid place-items-center"><I size={16} /></span><b className="text-[14px] flex-1 leading-snug">{i.title}</b></div>
           <RouteLine a={a} b={b} />
           {i.desc && <p className="text-[12px] g-mute -mt-1">{i.desc}</p>}
-          <div className="flex items-center justify-between mt-auto"><span><b className="text-[15px]">{inr(i.price || 0)}</b> <span className="text-[12px] g-mute">{i.unit}</span></span><button className="g-btn sm" onClick={() => book(i)}>Book</button></div>
+          <div className="flex items-center justify-between mt-auto"><span><b className="text-[15px]">{inr(i.price || 0)}</b> <span className="text-[12px] g-mute">{i.unit}</span></span><button className="g-btn sm" onClick={() => book(i)}>{btnText(block.content, 'transfers')}</button></div>
         </article>) })}</div>}
       {block.layout === 1 && <div className="flex flex-col gap-2.5 @2xl:grid @2xl:grid-cols-2">{routes.map(i => { const { a, b } = ends(i, portal), I = iconFor(i.icon); return (
         <button key={i.id} onClick={() => book(i)} className="g-card overflow-hidden grid grid-cols-[34%_1fr] text-left cursor-pointer">
@@ -68,6 +69,23 @@ export function Transfers({ block }: { block: Block }) {
     </Section>
   )
 }
+
+/* ---------- Maps ---------- */
+/** Google Maps embed (no API key needed). Shows the route when both ends are set, else the one place. */
+export function RouteMap({ from, to, className }: { from: string; to?: string; className?: string }) {
+  const [q, setQ] = useState({ from, to })
+  useEffect(() => { const t = setTimeout(() => setQ({ from, to }), 700); return () => clearTimeout(t) }, [from, to])
+  const src = q.to?.trim() && q.from.trim()
+    ? `https://maps.google.com/maps?saddr=${encodeURIComponent(q.from)}&daddr=${encodeURIComponent(q.to)}&output=embed`
+    : `https://maps.google.com/maps?q=${encodeURIComponent(q.from || q.to || '')}&z=13&output=embed`
+  return (
+    <div className={cx('relative overflow-hidden bg-[#e8ece6] g-img', className)}>
+      <div className="absolute inset-0 grid place-items-center text-[12px] g-mute"><span className="inline-flex items-center gap-1.5"><MapIcon size={14} />Loading map…</span></div>
+      <iframe key={src} title="Map" src={src} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="absolute inset-0 w-full h-full border-0" />
+    </div>
+  )
+}
+export const dirUrl = (a: string, b: string) => `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(a)}&destination=${encodeURIComponent(b)}`
 
 /* ---------- Guest's own trip ---------- */
 export function Trip({ block }: { block: Block }) {
@@ -84,10 +102,13 @@ export function Trip({ block }: { block: Block }) {
   if (block.layout === 0) return (
     <Section block={block}>
       <Head c={{ title: c.title }} />
-      <div className="g-card p-4 @2xl:max-w-lg">
-        {c.description && <p className="text-[13px] g-mute mb-3">{fill(c.description, portal)}</p>}
-        {box}
-        {guide && <p className="text-[11.5px] g-mute mt-2">{guide}</p>}
+      <div className="g-card overflow-hidden @2xl:grid @2xl:grid-cols-2">
+        <RouteMap from={stayFull(portal)} className="h-40 @2xl:h-full !rounded-none pointer-events-none" />
+        <div className="p-4">
+          {c.description && <p className="text-[13px] g-mute mb-3">{fill(c.description, portal)}</p>}
+          {box}
+          {guide && <p className="text-[11.5px] g-mute mt-2">{guide}</p>}
+        </div>
       </div>
     </Section>
   )
@@ -125,7 +146,7 @@ export function Rentals({ block }: { block: Block }) {
       <div className="p-3 flex flex-col flex-1">
         <b className="text-[14px] leading-snug">{i.title}</b>
         <span className="text-[12px] g-mute">{i.desc}</span>
-        <div className="flex items-center justify-between mt-auto pt-2.5 gap-1"><span><b className="text-[14px]">{inr(i.price || 0)}</b><span className="text-[11.5px] g-mute"> /day</span></span><button className="g-btn sm ghost" onClick={() => rent(i)}>Rent</button></div>
+        <div className="flex items-center justify-between mt-auto pt-2.5 gap-1"><span><b className="text-[14px]">{inr(i.price || 0)}</b><span className="text-[11.5px] g-mute"> /day</span></span><button className="g-btn sm ghost" onClick={() => rent(i)}>{btnText(block.content, 'rentals')}</button></div>
       </div>
     </article>
   )
@@ -190,7 +211,7 @@ export function RouteSheet({ item, onClose }: { item: Item; onClose: () => void 
 }
 
 export function TripSheet({ block, onClose }: { block: Block; onClose: () => void }) {
-  const { portal } = useGuest()
+  const { portal, mode } = useGuest()
   const submit = useSubmit()
   const t = block.content.trip || { vehicles: [], fare: 0 }
   const title = fill(block.content.title, portal) || 'Plan your own trip', intro = fill(block.content.description, portal)
@@ -207,21 +228,36 @@ export function TripSheet({ block, onClose }: { block: Block; onClose: () => voi
   const stay = stayFull(portal)
   const other = from === stay ? to : from
   const ideas = Array.from(new Set(portal.pages.flatMap(pg => pg.blocks).filter(b => b.type === 'transfers').flatMap(b => b.content.items || []).map(i => fill(i.from, portal)).filter(Boolean).concat(['Tiger Point', 'Bhushi Dam', 'Karla Caves']))).slice(0, 5)
-  const ok = from.trim() && to.trim() && from.trim() !== to.trim()
+  const ok = !!(from.trim() && to.trim() && from.trim() !== to.trim())
+  const [locating, setLocating] = useState(false), [geoErr, setGeoErr] = useState('')
+  const locate = () => {
+    if (mode !== 'guest' || !navigator.geolocation) { setFrom('Current location'); return }
+    setLocating(true); setGeoErr('')
+    navigator.geolocation.getCurrentPosition(
+      p => { setLocating(false); const v = `${p.coords.latitude.toFixed(5)},${p.coords.longitude.toFixed(5)}`; if (from === stay) setTo(v); else setFrom(v) },
+      () => { setLocating(false); setGeoErr('Couldn’t get your location. Type the place instead.') },
+      { enableHighAccuracy: true, timeout: 10000 })
+  }
   if (sent) return <Done onClose={onClose} title="Trip request raised" text={`${from.split(',')[0]} → ${to.split(',')[0]}, ${fdate(date)} at ${hm(time)}. We’ll send the fare and driver on WhatsApp.`} />
   const send = () => {
-    submit({ kind: 'Transport', title: `${from.split(',')[0]} → ${to.split(',')[0]}${ret ? ' (return)' : ''}`, detail: ['Own trip', `${fdate(date)} ${hm(time)}`, `${pax} guest${pax > 1 ? 's' : ''}`, veh, note].filter(Boolean).join(' · '), amount: 0, quote: true })
+    submit({ kind: 'Transport', title: `${from.split(',')[0]} → ${to.split(',')[0]}${ret ? ' (return)' : ''}`, detail: ['Own trip', `${fdate(date)} ${hm(time)}`, `${pax} guest${pax > 1 ? 's' : ''}`, veh, note].filter(Boolean).join(' · '), amount: 0, quote: true, route: [from, to] })
     setSent(true)
   }
   const Pin = ({ end }: { end?: boolean }) => end ? <MapPin size={14} className="g-brand shrink-0" /> : <span className="size-2.5 rounded-full border-2 border-[var(--g-brand)] shrink-0" />
   return (
-    <Frame title={title} onClose={onClose} footer={<div><button className="g-btn w-full" disabled={!ok} onClick={send}>Request fare</button><p className="text-[11.5px] text-center mt-2 g-mute">{t.fare ? `Fares from ${inr(t.fare)}. ` : ''}Nothing is charged until you accept the fare.</p></div>}>
+    <Frame title={title} onClose={onClose} footer={<div><button className="g-btn w-full" disabled={!ok} onClick={send}>{btnText(block.content, 'trip')}</button><p className="text-[11.5px] text-center mt-2 g-mute">{t.fare ? `Fares from ${inr(t.fare)}. ` : ''}Nothing is charged until you accept the fare.</p></div>}>
       {intro && <p className="text-[13px] g-mute -mt-1 mb-3">{intro}</p>}
       <div className="relative g-card">
         <label className="flex items-center gap-3 px-3.5 h-12 border-b border-black/5"><Pin /><span className="sr-only">From</span><input value={from} onChange={e => setFrom(e.target.value)} placeholder="Pickup location" className="flex-1 bg-transparent outline-none text-[14px]" /></label>
         <label className="flex items-center gap-3 px-3.5 h-12"><Pin end /><span className="sr-only">To</span><input autoFocus value={to} onChange={e => setTo(e.target.value)} placeholder="Where to?" className="flex-1 bg-transparent outline-none text-[14px] pr-10" /></label>
         <button aria-label="Swap pickup and drop" onClick={() => { setFrom(to); setTo(from) }} className="absolute right-3 top-1/2 -translate-y-1/2 size-8 rounded-full bg-white border border-black/10 grid place-items-center shadow-sm cursor-pointer"><ArrowUpDown size={14} className="g-brand" /></button>
       </div>
+      <div className="flex items-center gap-3 mt-2">
+        <button onClick={locate} className="text-[12.5px] g-brand font-semibold inline-flex items-center gap-1 cursor-pointer"><LocateFixed size={13} />{locating ? 'Finding you…' : 'Use my current location'}</button>
+        {ok && <a href={dirUrl(from, to)} target="_blank" rel="noopener noreferrer" onClick={e => { if (mode !== 'guest') e.preventDefault() }} className="text-[12.5px] g-brand font-semibold inline-flex items-center gap-1 ml-auto">Open in Google Maps<ArrowUpRight size={13} /></a>}
+      </div>
+      {geoErr && <p className="text-[12px] text-[#b4472a] mt-1">{geoErr}</p>}
+      <RouteMap from={from || stay} to={ok ? to : ''} className="h-44 mt-3" />
       {(from !== stay && to !== stay) && <button onClick={() => (from.trim() ? setTo(stay) : setFrom(stay))} className="text-[12.5px] g-brand font-semibold mt-2 cursor-pointer">Use {stayName(portal)} as {from.trim() ? 'drop' : 'pickup'}</button>}
       {!other.trim() && <div className="flex flex-wrap gap-1.5 mt-3">{ideas.map(s => <button key={s} onClick={() => (from === stay ? setTo(s) : setFrom(s))} className="g-chip h-8 px-3 bg-white border border-black/10 cursor-pointer"><MapPin size={12} />{s}</button>)}</div>}
       <div className="mt-4 space-y-4">

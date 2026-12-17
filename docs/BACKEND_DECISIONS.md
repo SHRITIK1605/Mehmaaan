@@ -193,7 +193,7 @@ Upload rules:
   - Direct OTA APIs need connectivity-partner approval.
   - Google Sheets import was advised against.
 
-## 8. Upsell / Studio guest portal (PR 7, open; prototype in `studio/`, built to `dashboard/studio.html`)
+## 8. Upsell / Studio guest portal (PR 7 merged 16 Dec; prototype in `studio/`, built to `dashboard/studio.html`)
 
 The prototype state is one JSON document (`AppState`, see `studio/src/types.ts`) in localStorage (`mehmaaan-studio-v1`).
 **Proposed DB shape** when wiring:
@@ -214,6 +214,16 @@ The prototype state is one JSON document (`AppState`, see `studio/src/types.ts`)
   - Requests only (16 Dec, user decision): nothing a guest submits is ever confirmed automatically, because partner/restaurant/vehicle availability can't be trusted to stay up to date. Every submission is inserted as status 'New' ("request raised"); only the host moves it to Confirmed. The old instant room-upgrade option is removed. Guests are told "We'll notify you once your request is confirmed, or contact reception".
   - Availability (16 Dec): hosts switch things off from a phone-friendly Availability page. Storage: `available` on menu items and on component items (matched by type + item title across pages), `paused boolean` and `finished text` on buffet sessions, and a component's `content.btn = 'off'` (+ note) to pause all its requests. The request RPC must reject items that are unavailable, paused sessions and components with btn ≠ 'on'. Consider a nightly "turn everything back on" job later (not built).
   - Brand portals and properties (16 Dec, user decision): portals are named around the host's brand (`portals.label`, e.g. "Palm Stays · Resort"), not a property. A workspace has `brand`; each property row has `portal_id` (many properties → one portal; different properties can use different templates/portals). At render time the portal is filled with the guest's property (name, location/{city}, phone); `{property}` and `{city}` placeholders in content are replaced per property. guest_requests carry the property (property_id in the DB).
+  - Component review (17 Dec, user decisions), all inside the portal JSON unless noted:
+    - Header: `content.brandMode` = logo | name | both, `content.align` = left | center, `content.sticky` (default true; false = scrolls away). The name defaults to the workspace **brand**, not the property (`{property}` still works in the name field). The WhatsApp button uses the real WhatsApp mark.
+    - Footer: layouts reordered to Two columns (0, default) / Centred / Compact; `content.social` = { instagram, facebook, youtube, x, google } links (empty = hidden) and `show.socialNames`. "Powered by Mehmaaan" is always rendered and cannot be switched off (the old `show.credit` flag is dropped); enforce it in the public renderer, not just the editor.
+    - Promo banner: now a list of slides in `content.items` (title, tag = eyebrow, desc, image, extra = button text, link, available); `show.auto` slides them sideways. Templates place it right under the hero on Home.
+    - Booking summary shows no booking ID, no checked-in status and no meal plan to guests.
+    - Buffet is information only (timings, place, adult/child price, "included with" plans). No table requests from the portal, so buffet guest_requests are no longer created (the `Buffet` request kind can stay for old rows).
+    - Room upgrade items carry `images` (extra photos, up to 8 after the main one). Store them as portal_media ids like other images.
+    - Every bookable component has `content.btnText` (host's own button label; empty = default such as Book, Upgrade, Rent, Request fare, ADD).
+    - Own trip: maps use the Google Maps embed URL (`maps.google.com/maps?...&output=embed`, no API key) and a directions link; "Use my current location" uses the browser's geolocation and sends lat,lng as text. guest_requests gets `route text[2]` (pickup, drop) so the host can open the route. Place autocomplete needs a Google Places API key (server-side proxy, billed): **Open**, not built.
+    - Partner referrals: when a guest reserves a partner through the portal they get a referral code (`<brand initials>-<4 digits>`, e.g. PS-2318) to show at the partner; that is how the partner knows which hotel sent them. Partner offers are presented as "book with us to get the offer". Items carry `commission` (% the partner pays the hotel, private to the host). guest_requests gets `ref text unique` and `commission numeric`; later a `partner_referrals` view (ref, partner, guest, amount, commission, settled) for monthly settlement. Commission must never be in the public portal payload.
   - Action buttons per block: `content.btn` = `on | off | hidden` (+ `btnNote`). Enforce it server-side too: the request RPC must reject a request from a block whose buttons are `off` or `hidden`, not just trust the UI.
 - `portal_media`: images (see §5a) and uploaded icons, referenced by id from the JSON.
 - Dining is shared by Buffet and Food menu components and needs real tables (prices, availability and orders depend on it):

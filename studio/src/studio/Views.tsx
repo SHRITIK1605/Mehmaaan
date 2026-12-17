@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CheckCircle2, AlertTriangle, Rocket, Copy, ExternalLink, Smartphone, ClipboardCheck, Sparkles, IndianRupee, Inbox, ArrowRight, Plus, Check, X, LayoutTemplate, MessageCircle, Globe, Pencil, Building2, Eye } from 'lucide-react'
+import { CheckCircle2, AlertTriangle, Rocket, Copy, ExternalLink, Smartphone, ClipboardCheck, Sparkles, IndianRupee, Inbox, ArrowRight, Plus, Check, X, LayoutTemplate, MessageCircle, Globe, Pencil, Building2, Eye, MapPin } from 'lucide-react'
 import type { GuestRequest, Portal, Property } from '../types'
 import { useStore } from '../store'
 import { DEF } from '../data/registry'
@@ -111,6 +111,8 @@ function RequestDetail({ r, onClose, act }: { r: GuestRequest; onClose: () => vo
           {[['Guest', r.guest], ['Room', r.property ? `${r.room} · ${r.property}` : r.room], ['Asked', ago(r.at)], ['Amount', r.amount ? inr(r.amount) : r.quote ? 'Fare to send' : 'Free']].map(([k, v]) => <div key={k} className="rounded-xl bg-cream px-3 py-2"><span className="text-[11.5px] text-mute block">{k}</span><b className="text-[13.5px]">{v}</b></div>)}
         </div>
         <div><span className="text-[12px] text-mute">Details</span><p className="mt-0.5">{r.detail}</p></div>
+        {r.route && <a href={`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(r.route[0])}&destination=${encodeURIComponent(r.route[1])}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-forest hover:underline"><MapPin size={14} />View the route on Google Maps</a>}
+        {r.ref && <div className="rounded-xl border border-forest/20 bg-forest-50/60 px-3 py-2.5"><span className="text-[12px] text-mute block">Partner referral</span><p className="text-[13px] mt-0.5">Code <b className="font-mono tracking-wide">{r.ref}</b> tells the partner you sent this guest.{r.commission ? <> Your commission: <b>{r.commission}%</b>{r.amount ? <> ≈ <b>{inr(Math.round(r.amount * r.commission / 100))}</b></> : ' of the bill'}.</> : ''}</p></div>}
         {r.note && <div><span className="text-[12px] text-mute">Your message to the guest</span><p className="mt-0.5">{r.note}</p></div>}
         {r.log && r.log.length > 0 && <div><span className="text-[12px] text-mute">Timeline</span><ol className="mt-1.5 space-y-1.5 border-l-2 border-line pl-3">{r.log.map(([t, x], k) => <li key={k} className="text-[13px]"><span className="text-mute">{ago(t)} · </span>{x}</li>)}</ol></div>}
       </div>

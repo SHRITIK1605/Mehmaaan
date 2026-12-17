@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef,
 import { DndContext, PointerSensor, KeyboardSensor, closestCenter, useSensor, useSensors, type DragEndEvent, type Modifier } from '@dnd-kit/core'
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { GripVertical, ArrowUp, ArrowDown, Copy, Eye, EyeOff, Trash2, Plus, Smartphone, Monitor, ChevronDown, UserRound, FilePlus2, Search, CalendarClock, RefreshCw, RefreshCwOff, Check, Rocket } from 'lucide-react'
+import { ArrowUp, ArrowDown, Copy, Eye, EyeOff, Trash2, Plus, Smartphone, Monitor, ChevronDown, UserRound, FilePlus2, Search, CalendarClock, RefreshCw, RefreshCwOff, Check, Rocket } from 'lucide-react'
 import type { Block, BlockType, Page, Portal, Stage } from '../types'
 import { CATEGORIES, DEFS, DEF } from '../data/registry'
 import { iconFor } from '../data/icons'
@@ -76,13 +76,10 @@ function Inserter({ page, at, onAdded }: { page: Page; at: number; onAdded: (id:
   )
 }
 
-function SortableBlock({ block, page, index, selected, onSelect }: { block: Block; page: Page; index: number; selected: boolean; onSelect: (id: string | null) => void }) {
-  const { portal, edit } = useStore()
+function SortableBlock({ block, selected, onSelect }: { block: Block; selected: boolean; onSelect: (id: string | null) => void }) {
+  const { portal } = useStore()
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: block.id })
-  const def = DEF[block.type]
-  const { desktop } = useGuest(), synced = isSynced(portal)
   const vis = shows(block, portal), rule = ruleLabel(block)
-  const ch = (fn: (blocks: Block[]) => void) => edit(p => fn(p.pages.find(x => x.id === page.id)!.blocks))
   return (
     <div ref={setNodeRef} data-block-id={block.id} style={{ transform: CSS.Translate.toString(transform && { ...transform, x: 0, scaleX: 1, scaleY: 1 }), transition, zIndex: isDragging ? 30 : undefined }}
       className={cx('relative group/blk', isDragging && 'opacity-80 shadow-2xl')}
@@ -90,25 +87,78 @@ function SortableBlock({ block, page, index, selected, onSelect }: { block: Bloc
       onClickCapture={e => { if ((e.target as HTMLElement).closest('[data-chrome]')) return; e.preventDefault(); e.stopPropagation(); onSelect(block.id) }}>
       <div className={cx('transition', !vis && 'opacity-35 saturate-50')}><BlockView block={block} /></div>
       <div className={cx('pointer-events-none absolute inset-0 transition', selected ? 'ring-2 ring-inset ring-[#2f6fe4]' : 'group-hover/blk:ring-1 group-hover/blk:ring-inset group-hover/blk:ring-[#2f6fe4]/60')} />
-      {(rule || !vis) && (
+      {(rule || !vis) && !selected && (
         <span className="absolute left-2 top-2 z-10 inline-flex items-center gap-1 h-6 px-2 rounded-md text-[11px] font-semibold bg-white/95 text-ink shadow-sm pointer-events-none">
           {block.vis.hidden ? <EyeOff size={12} /> : <CalendarClock size={12} className="text-forest" />}{rule || 'Hidden'}{!vis && !block.vis.hidden && <span className="text-amber-700">· not shown now</span>}
         </span>
       )}
-      <span className={cx('absolute left-2 bottom-2 z-10 h-6 px-2 rounded-md text-[11px] font-semibold bg-[#2f6fe4] text-white items-center pointer-events-none', selected ? 'inline-flex' : 'hidden group-hover/blk:inline-flex')}>{def.name} · {'ABC'[layoutOf(block, desktop)]}{!synced && <span className="opacity-75 font-medium ml-1">{desktop ? 'desktop' : 'phone'}</span>}</span>
-      {selected && (
-        <div data-chrome className="absolute right-2 top-2 z-20 flex items-center gap-0.5 bg-white rounded-lg shadow-lg border border-line p-0.5 anim-pop" onPointerDown={e => e.stopPropagation()}>
-          <span className="size-7 grid place-items-center text-mute cursor-grab" title="Drag to reorder" {...listeners}><GripVertical size={15} /></span>
-          <TB label="Move up" disabled={index === 0} onClick={() => ch(b => { [b[index - 1], b[index]] = [b[index], b[index - 1]] })}><ArrowUp size={14} /></TB>
-          <TB label="Move down" disabled={index === page.blocks.length - 1} onClick={() => ch(b => { [b[index + 1], b[index]] = [b[index], b[index + 1]] })}><ArrowDown size={14} /></TB>
-          {def.multi && <TB label="Duplicate" onClick={() => { const c = clone(block); c.id = uid('b'); ch(b => { b.splice(index + 1, 0, c) }); onSelect(c.id); toast('Component duplicated') }}><Copy size={14} /></TB>}
-          <TB label={block.vis.hidden ? 'Show' : 'Hide'} onClick={() => ch(b => { b[index].vis.hidden = !b[index].vis.hidden })}>{block.vis.hidden ? <Eye size={14} /> : <EyeOff size={14} />}</TB>
-          <TB label="Remove" danger onClick={() => { ch(b => { b.splice(index, 1) }); onSelect(null); toast(`${def.name} removed`) }}><Trash2 size={14} /></TB>
-        </div>
-      )}
     </div>
   )
 }
+
+/**
+ * The selected component's name and tools, drawn outside the device frame so they never cover the component.
+ * Beside the phone when there is room; above or below the component on the desktop frame.
+ */
+function SelectionChrome({ wrap, page, selected, onSelect, device }: { wrap: React.RefObject<HTMLDivElement | null>; page: Page; selected: string | null; onSelect: (id: string | null) => void; device: Device }) {
+  const { portal, edit } = useStore()
+  const [pos, setPos] = useState<{ side: boolean; top: number; left: number; tagRight: number; tagTop: number; tagLeft: number } | null>(null)
+  useEffect(() => {
+    if (!selected) { setPos(null); return }
+    let raf = 0, last = ''
+    const tick = () => {
+      raf = requestAnimationFrame(tick)
+      const w = wrap.current, el = w?.querySelector<HTMLElement>(`[data-block-id="${selected}"]`), root = el?.closest('.g-root')
+      if (!w || !el || !root) { if (last !== 'none') { last = 'none'; setPos(null) } return }
+      const c = w.getBoundingClientRect(), r = el.getBoundingClientRect(), f = root.getBoundingClientRect()
+      if (r.bottom < f.top + 8 || r.top > f.bottom - 8) { if (last !== 'none') { last = 'none'; setPos(null) } return }
+      const vt = Math.max(r.top, f.top) - c.top
+      const side = c.right - f.right >= 60 && f.left - c.left >= 150
+      const next = side
+        ? { side, top: Math.min(vt, f.bottom - c.top - 200), left: f.right - c.left + 10, tagRight: c.right - f.left + 10, tagTop: vt, tagLeft: 0 }
+        : (() => { const above = r.top - c.top - 38, t = above > f.top - c.top + 4 ? above : Math.min(r.bottom - c.top + 6, c.height - 40); return { side, top: t, left: Math.min(r.right, f.right) - c.left, tagRight: 0, tagTop: t, tagLeft: Math.max(r.left, f.left) - c.left } })()
+      const key = JSON.stringify(next)
+      if (key !== last) { last = key; setPos(next) }
+    }
+    tick()
+    return () => cancelAnimationFrame(raf)
+  }, [selected, wrap, device])
+  if (!selected || !pos) return null
+  const global = selected === 'header' || selected === 'footer'
+  const block = global ? (selected === 'header' ? portal.header : portal.footer) : page.blocks.find(b => b.id === selected)
+  if (!block) return null
+  const index = page.blocks.findIndex(b => b.id === selected)
+  const def = DEF[block.type], synced = isSynced(portal), desktop = device === 'desktop'
+  const rule = ruleLabel(block)
+  const ch = (fn: (blocks: Block[]) => void) => edit(p => fn(p.pages.find(x => x.id === page.id)!.blocks))
+  const tag = (
+    <span className="inline-flex flex-col items-end gap-1 pointer-events-none">
+      <span className="h-6 px-2 rounded-md text-[11px] font-semibold bg-[#2f6fe4] text-white inline-flex items-center whitespace-nowrap shadow-sm">
+        {def.name}{global ? ' · every page' : ` · ${'ABC'[layoutOf(block, desktop)]}`}{!synced && !global && <span className="opacity-75 font-medium ml-1">{desktop ? 'desktop' : 'phone'}</span>}
+      </span>
+      {(rule || block.vis.hidden) && <span className="h-6 px-2 rounded-md text-[11px] font-semibold bg-white text-ink inline-flex items-center gap-1 whitespace-nowrap shadow-sm border border-line">{block.vis.hidden ? <EyeOff size={12} /> : <CalendarClock size={12} className="text-forest" />}{block.vis.hidden ? 'Hidden' : rule}</span>}
+    </span>
+  )
+  const tools = !global && (
+    <div data-chrome className={cx('flex gap-0.5 bg-white rounded-lg shadow-lg border border-line p-0.5 anim-pop', pos.side ? 'flex-col' : 'items-center')} onPointerDown={e => e.stopPropagation()}>
+      <TB label="Move up" disabled={index === 0} onClick={() => ch(b => { [b[index - 1], b[index]] = [b[index], b[index - 1]] })}><ArrowUp size={14} /></TB>
+      <TB label="Move down" disabled={index === page.blocks.length - 1} onClick={() => ch(b => { [b[index + 1], b[index]] = [b[index], b[index + 1]] })}><ArrowDown size={14} /></TB>
+      {def.multi && <TB label="Duplicate" onClick={() => { const c = clone(block); c.id = uid('b'); ch(b => { b.splice(index + 1, 0, c) }); onSelect(c.id); toast('Component duplicated') }}><Copy size={14} /></TB>}
+      <TB label={block.vis.hidden ? 'Show' : 'Hide'} onClick={() => ch(b => { b[index].vis.hidden = !b[index].vis.hidden })}>{block.vis.hidden ? <Eye size={14} /> : <EyeOff size={14} />}</TB>
+      <TB label="Remove" danger onClick={() => { ch(b => { b.splice(index, 1) }); onSelect(null); toast(`${def.name} removed`) }}><Trash2 size={14} /></TB>
+    </div>
+  )
+  if (pos.side) return <>
+    <div className="absolute z-30" style={{ right: pos.tagRight, top: pos.tagTop }}>{tag}</div>
+    {tools && <div className="absolute z-30" style={{ left: pos.left, top: pos.top }}>{tools}</div>}
+  </>
+  return (
+    <div className="absolute z-30 flex items-center justify-between gap-2" style={{ left: pos.tagLeft, top: pos.tagTop, width: Math.max(0, pos.left - pos.tagLeft) }}>
+      <span className="[&>span]:flex-row [&>span]:items-center">{tag}</span>{tools}
+    </div>
+  )
+}
+
 function TB({ label, children, onClick, disabled, danger }: { label: string; children: React.ReactNode; onClick: () => void; disabled?: boolean; danger?: boolean }) {
   return <button aria-label={label} title={label} disabled={disabled} onClick={e => { e.stopPropagation(); onClick() }} className={cx('size-7 grid place-items-center rounded-md cursor-pointer disabled:opacity-30', danger ? 'text-red-700 hover:bg-red-50' : 'text-ink/75 hover:bg-cream')}>{children}</button>
 }
@@ -138,7 +188,7 @@ function BuilderBody({ page, selected, onSelect }: { page: Page; selected: strin
         {page.blocks.map((b, i) => (
           <div key={b.id}>
             <Inserter page={page} at={i} onAdded={onSelect} />
-            <SortableBlock block={b} page={page} index={i} selected={selected === b.id} onSelect={onSelect} />
+            <SortableBlock block={b} selected={selected === b.id} onSelect={onSelect} />
           </div>
         ))}
         <Inserter page={page} at={page.blocks.length} onAdded={onSelect} />
@@ -263,6 +313,7 @@ function SyncMenu({ device }: { device: Device }) {
 export function BuilderCanvas({ pageId, setPage, selected, onSelect, device, setDevice, onNewPage, onPreview, onPublish }: { pageId: string; setPage: (id: string) => void; selected: string | null; onSelect: (id: string | null) => void; device: Device; setDevice: (d: Device) => void; onNewPage: () => void; onPreview: () => void; onPublish: () => void }) {
   const { portal } = useStore()
   const page = useMemo(() => portal.pages.find(p => p.id === pageId) || portal.pages[0], [portal, pageId])
+  const wrap = useRef<HTMLDivElement>(null)
   return (
     <div className="flex flex-col h-full min-h-0">
       <div className="h-12 shrink-0 flex items-center gap-2 px-4 border-b border-line bg-cream/80">
@@ -277,12 +328,13 @@ export function BuilderCanvas({ pageId, setPage, selected, onSelect, device, set
         <button onClick={onPublish} className="relative h-8 px-3 rounded-lg bg-forest text-white text-[13px] font-semibold inline-flex items-center gap-1.5 hover:bg-forest/90 cursor-pointer"><Rocket size={14} />Publish
           {portal.published && portal.changedSincePublish && <span className="absolute -top-1 -right-1 size-2.5 rounded-full bg-amber-500 ring-2 ring-cream" title="Unpublished changes" />}</button>
       </div>
-      <div className="flex-1 min-h-0 p-5" onClick={e => { if (!(e.target as HTMLElement).closest('.g-root, [data-chrome]')) onSelect(null) }}>
+      <div ref={wrap} className="flex-1 min-h-0 p-5 relative" onClick={e => { if (!(e.target as HTMLElement).closest('.g-root, [data-chrome]')) onSelect(null) }}>
         <DeviceFrame device={device}>
           <GuestShell portal={portal} pageId={page.id} go={id => { setPage(id); onSelect(null) }} mode="builder" desktop={device === 'desktop'} pick={{ selected, onSelect }}>
             <BuilderBody page={page} selected={selected} onSelect={onSelect} />
           </GuestShell>
         </DeviceFrame>
+        <SelectionChrome wrap={wrap} page={page} selected={selected} onSelect={onSelect} device={device} />
       </div>
     </div>
   )

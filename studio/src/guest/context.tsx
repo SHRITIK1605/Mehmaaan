@@ -4,6 +4,7 @@ import { DEF } from '../data/registry'
 import type { Block, BuffetSession, FoodItem, Item, Portal, Theme } from '../types'
 import { iconFor } from '../data/icons'
 import { cx } from '../lib'
+import { useStore } from '../store'
 import { focalOf } from '../ui/ImageCropper'
 
 export type Sheet =
@@ -133,16 +134,18 @@ export function VegMark({ veg }: { veg: boolean }) {
 export const logoInitials = (name: string) => name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase()
 export function Logo({ size = 40, light }: { size?: number; light?: boolean }) {
   const { portal } = useGuest()
+  const { state } = useStore()
+  const brand = state.brand?.trim() || portal.name
   // Uploaded logos keep their own shape: square ones stay square, wide ones get wider (up to 4:1).
   // On dark bars a white chip keeps dark or transparent logos readable.
   if (portal.theme.logo) return (
     <span className={cx('inline-flex items-center shrink-0', light && 'bg-white rounded-md px-1.5 py-1')}>
-      <img src={portal.theme.logo} alt={portal.name} style={{ height: light ? size - 8 : size, maxWidth: size * 4 }} className="w-auto object-contain" />
+      <img src={portal.theme.logo} alt={brand} style={{ height: light ? size - 8 : size, maxWidth: size * 4 }} className="w-auto object-contain" />
     </span>
   )
   return (
     <span style={{ width: size, height: size, fontSize: size * 0.36, borderRadius: Math.round(size * 0.22) }} className={cx('g-h grid place-items-center shrink-0', light ? 'bg-white/20 text-white ring-1 ring-white/40 backdrop-blur' : 'g-bgbrand')}>
-      {logoInitials(portal.name)}
+      {logoInitials(brand)}
     </span>
   )
 }
