@@ -1,7 +1,8 @@
 import { createContext, useContext, useEffect, useRef, type ReactNode } from 'react'
-import { Phone, ClipboardList, MessageCircle, MapPin } from 'lucide-react'
+import { Phone, ClipboardList, MapPin, ChevronRight } from 'lucide-react'
+import { SOCIAL, WA_GREEN, WhatsAppIcon } from './brand-icons'
 import { useStore } from '../store'
-import type { Portal } from '../types'
+import type { Block, Portal } from '../types'
 import { cx, fill, headerOf, layoutOf, shows } from '../lib'
 import { iconFor } from '../data/icons'
 import { GuestProvider, Logo, designStyle, themeVars, useGuest } from './context'
@@ -25,13 +26,13 @@ function MineBtn({ light }: { light: boolean }) {
   return (
     <button aria-label={`My requests, ${mine.length}`} onClick={() => open({ kind: 'mine' })} className={cx('relative size-9 rounded-full grid place-items-center cursor-pointer shrink-0', light ? 'bg-white/15' : 'g-soft')}>
       <ClipboardList size={16} />
-      <span className={cx('absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full text-[10px] font-bold grid place-items-center', waiting ? 'bg-[#d9603b] text-white' : 'bg-white text-[var(--g-brand)] ring-1 ring-black/10')}>{waiting || mine.length}</span>
+      <span className={cx('badge-pop absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full text-[10px] font-bold grid place-items-center', waiting ? 'bg-[#d9603b] text-white' : 'bg-white text-[var(--g-brand)] ring-1 ring-black/10')} key={waiting || mine.length} >{waiting || mine.length}</span>
     </button>
   )
 }
 
 /** Builder only: makes the header or footer selectable like a page component. */
-function Pick({ id, label, children, abs }: { id: 'header' | 'footer'; label: string; children: ReactNode; abs?: boolean }) {
+function Pick({ id, children, abs }: { id: 'header' | 'footer'; label: string; children: ReactNode; abs?: boolean }) {
   const pick = usePick()
   if (!pick) return <>{children}</>
   const on = pick.selected === id
@@ -39,13 +40,29 @@ function Pick({ id, label, children, abs }: { id: 'header' | 'footer'; label: st
     <div data-block-id={id} className={cx('group/chr', abs ? 'absolute inset-x-0 top-0 z-10' : 'relative', id === 'header' && 'z-10 shrink-0')} onClickCapture={e => { e.preventDefault(); e.stopPropagation(); pick.onSelect(id) }}>
       {children}
       <div className={cx('pointer-events-none absolute inset-0 z-20 transition', on ? 'ring-2 ring-inset ring-[#2f6fe4]' : 'group-hover/chr:ring-1 group-hover/chr:ring-inset group-hover/chr:ring-[#2f6fe4]/60')} />
-      <span className={cx('absolute right-2 z-20 h-6 px-2 rounded-md text-[11px] font-semibold bg-[#2f6fe4] text-white items-center pointer-events-none', id === 'header' ? '-bottom-3' : 'top-2', on ? 'inline-flex' : 'hidden group-hover/chr:inline-flex')}>{label} · every page</span>
     </div>
   )
 }
 
+/** The host's brand (portals are named after it). Falls back to the portal label, then the property. */
+export function useBrand() {
+  const { state } = useStore()
+  const { portal } = useGuest()
+  return state.brand?.trim() || (portal.label || '').split('·')[0].trim() || portal.name
+}
+
+/** Logo, name or both, as the host chose in the header settings. */
+export function headerMode(c: Block['content']): 'logo' | 'name' | 'both' {
+  return c.brandMode || (c.showLogo === false ? 'name' : c.show?.name === false ? 'logo' : 'both')
+}
+
+export function WaButton({ size = 36, onClick }: { size?: number; onClick: () => void }) {
+  return <button aria-label="WhatsApp us" onClick={onClick} style={{ width: size, height: size, background: WA_GREEN }} className="rounded-full grid place-items-center text-white cursor-pointer shrink-0 shadow-sm"><WhatsAppIcon size={Math.round(size * 0.5)} /></button>
+}
+
 export function Header({ overlay }: { overlay: boolean }) {
   const { portal, desktop, pageId, go, act, mode } = useGuest()
+  const brand = useBrand()
   const blk = portal.header, c = blk.content, show = c.show || {}
   const off = blk.vis.hidden || (mode === 'guest' && !shows(blk, portal))
   if (off && mode === 'guest') return null
@@ -53,29 +70,48 @@ export function Header({ overlay }: { overlay: boolean }) {
   const nav = portal.pages.filter(p => p.inNav && !p.disabled)
   const light = overlay || h === 'solid'
   const round = cx('size-9 rounded-full grid place-items-center cursor-pointer shrink-0', light ? 'bg-white/15' : 'g-soft')
-  const name = fill(c.title || '', portal).trim() || portal.name
+  const name = fill(c.title || '', portal).trim() || brand
   const minimal = h === 'minimal' && !overlay
+  const bm = headerMode(c), center = c.align === 'center'
+  const id = (
+    <span className={cx('flex items-center gap-2.5 min-w-0', center && 'justify-center')}>
+      {bm !== 'name' && <Logo size={bm === 'logo' ? 36 : 30} light={light} />}
+      {bm !== 'logo' && <b className={cx('g-h truncate', minimal ? 'tracking-[.18em] uppercase text-[13px] font-semibold' : 'text-[16px]')}>{name}</b>}
+    </span>
+  )
+  const links = desktop && show.links !== false && nav.length > 0 && (
+    <nav className="flex gap-1 min-w-0" aria-label="Portal pages">
+      {nav.map(p => <button key={p.id} onClick={() => go(p.id)} className={cx('px-3 h-8 rounded-full text-[13px] font-medium cursor-pointer whitespace-nowrap', p.id === pageId ? (light ? 'bg-white/20' : 'g-soft') : 'opacity-80 hover:opacity-100')}>{p.name}</button>)}
+    </nav>
+  )
+  const btns = (
+    <span className="flex items-center gap-2 justify-end">
+      {show.requests !== false && <MineBtn light={light} />}
+      {show.call !== false && <button aria-label="Call reception" onClick={() => act('call')} className={round}><Phone size={16} /></button>}
+    </span>
+  )
   return (
     <Pick id="header" label="Header" abs={overlay}>
       <header style={designStyle(blk.design, !overlay)}
-        className={cx('z-10 flex items-center gap-3 px-4 @2xl:px-10', off && 'opacity-35',
+        className={cx('z-10 px-4 @2xl:px-10', off && 'opacity-35', center ? 'grid grid-cols-[1fr_auto_1fr] items-center gap-3' : 'flex items-center gap-3',
           overlay ? 'absolute inset-x-0 top-0 h-16 text-white bg-gradient-to-b from-black/40 to-transparent'
-            : h === 'solid' ? 'relative h-14 g-bgbrand shrink-0' : 'relative h-14 bg-white/90 backdrop-blur border-b border-black/5 shrink-0',
-          minimal && 'justify-center')}>
-        {c.showLogo !== false && !minimal && <Logo size={30} light={light} />}
-        {(show.name !== false || minimal) && <b className={cx('g-h text-[16px] truncate', minimal ? 'tracking-[.18em] uppercase text-[13px] font-semibold' : '')}>{name}</b>}
-        {desktop && show.links !== false && (
-          <nav className={cx('flex gap-1', !minimal && 'ml-auto')} aria-label="Portal pages">
-            {nav.map(p => <button key={p.id} onClick={() => go(p.id)} className={cx('px-3 h-8 rounded-full text-[13px] font-medium cursor-pointer', p.id === pageId ? (light ? 'bg-white/20' : 'g-soft') : 'opacity-80 hover:opacity-100')}>{p.name}</button>)}
-          </nav>
-        )}
-        <span className={cx('flex items-center gap-2', (!desktop || show.links === false) && !minimal && 'ml-auto', minimal && 'absolute right-4 top-1/2 -translate-y-1/2', desktop && show.links !== false && !minimal && 'ml-2')}>
-          {show.requests !== false && <MineBtn light={light} />}
-          {show.whatsapp && <button aria-label="WhatsApp us" onClick={() => act('whatsapp')} className={round}><MessageCircle size={16} /></button>}
-          {show.call !== false && <button aria-label="Call reception" onClick={() => act('call')} className={round}><Phone size={16} /></button>}
-        </span>
+            : h === 'solid' ? 'relative h-14 g-bgbrand shrink-0' : cx('relative h-14 bg-white/95 backdrop-blur shrink-0', !minimal && 'border-b border-black/5'))}>
+        {center ? <><span className="min-w-0 flex">{links}</span>{id}{btns}</> : <>{id}<span className="flex-1" />{links}{btns}</>}
       </header>
     </Pick>
+  )
+}
+
+/** WhatsApp reception: a floating button at the bottom right of every page (switched on in Header settings). */
+function WaFloat() {
+  const { portal, act, mode, desktop } = useGuest()
+  const h = portal.header
+  if (!h.content.show?.whatsapp || (mode === 'guest' && h.vis.hidden)) return null
+  return (
+    <button aria-label="WhatsApp us" onClick={() => act('whatsapp')} style={{ background: WA_GREEN }}
+      className={cx('absolute z-20 rounded-full grid place-items-center text-white shadow-[0_8px_24px_-6px_rgba(0,0,0,.35)] cursor-pointer hover:scale-105 transition', desktop ? 'right-6 bottom-6 size-14' : 'right-4 bottom-4 size-[52px]')}>
+      <WhatsAppIcon size={desktop ? 28 : 26} />
+    </button>
   )
 }
 
@@ -97,50 +133,81 @@ function TabBar() {
 
 export function Footer() {
   const { portal, act, mode, desktop } = useGuest()
+  const brand = useBrand()
   const blk = portal.footer, c = blk.content, show = c.show || {}
   const off = blk.vis.hidden || (mode === 'guest' && !shows(blk, portal))
   if (off && mode === 'guest') return null
   const line = fill(c.title || '', portal).trim() || `${portal.name} · ${portal.location}`
   const links = show.links !== false ? (c.items || []).filter(i => i.title) : []
   const maps = `https://maps.google.com/?q=${encodeURIComponent(portal.name + ' ' + portal.location)}`
-  const contact: [string, ReactNode, () => void][] = [
-    ...(show.call !== false ? [['Call', <Phone size={14} />, () => act('call')] as [string, ReactNode, () => void]] : []),
-    ...(show.whatsapp !== false ? [['WhatsApp', <MessageCircle size={14} />, () => act('whatsapp')] as [string, ReactNode, () => void]] : []),
-    ...(show.directions !== false ? [['Directions', <MapPin size={14} />, () => { if (mode === 'guest') window.open(maps, '_blank', 'noopener') }] as [string, ReactNode, () => void]] : []),
-  ]
-  const credit = show.credit !== false && <p className="text-[11px] opacity-60 mt-4">Guest portal by Mehmaaan</p>
   const L = layoutOf(blk, desktop)
+  const social = SOCIAL.filter(([k]) => c.social?.[k]?.trim())
+  const named = !!show.socialNames
+  const openUrl = (u: string) => { if (mode === 'guest') window.open(/^https?:/.test(u) ? u : 'https://' + u, '_blank', 'noopener') }
+  const socials = social.length > 0 && (
+    <div className={cx('flex flex-wrap gap-2', L === 1 && 'justify-center')}>
+      {social.map(([k, l, I]) => (
+        <button key={k} onClick={() => openUrl(c.social![k])} aria-label={l} title={l} className={cx('h-9 rounded-full bg-white border border-black/10 inline-flex items-center justify-center gap-1.5 text-[12.5px] font-medium text-[#1f2622] hover:border-[var(--g-brand)] cursor-pointer', named ? 'px-3' : 'w-9')}>
+          {I({ size: 16, className: 'g-brand' })}{named && l}
+        </button>))}
+    </div>
+  )
+  const btn = 'g-btn sm w-full'
+  const contact = [
+    show.call !== false && <button key="c" onClick={() => act('call')} className={btn}><Phone size={14} />Call us</button>,
+    show.whatsapp !== false && <button key="w" onClick={() => act('whatsapp')} className={btn} style={{ background: WA_GREEN }}><WhatsAppIcon size={15} />WhatsApp</button>,
+    show.directions !== false && <button key="d" onClick={() => openUrl(maps)} className={cx(btn, '!bg-white !text-[#1f2622] border border-black/15')}><MapPin size={14} className="g-brand" />Directions</button>,
+  ].filter(Boolean)
+  const credit = (
+    <div className={cx('mt-7 pt-4 border-t border-black/10 flex items-center gap-3 text-[11.5px] g-mute', L === 1 ? 'flex-col gap-1.5' : 'justify-between')}>
+      <span>© {new Date().getFullYear()} {brand}</span>
+      <span className="inline-flex items-center gap-1.5">Powered by <b className="font-bold text-[#1f2622] tracking-tight inline-flex items-center gap-1"><span className="size-4 grid place-items-center border border-current text-[9px] leading-none" style={{ borderRadius: '8px 8px 2px 2px' }}>म</span>mehmaaan</b></span>
+    </div>
+  )
+  const brandBlock = (
+    <div className={cx('min-w-0', L === 1 && 'flex flex-col items-center')}>
+      <div className="flex items-center gap-2.5"><Logo size={32} /><b className="g-h text-[16px] truncate">{brand}</b></div>
+      <p className="g-mute mt-2.5 leading-relaxed text-[12.5px]">{line}</p>
+      {c.description && <p className={cx('g-mute mt-1 leading-relaxed text-[12.5px]', L === 1 && 'max-w-[44ch]')}>{fill(c.description, portal)}</p>}
+    </div>
+  )
   return (
     <Pick id="footer" label="Footer">
-      <footer style={designStyle(blk.design)} className={cx('px-4 @2xl:px-10 pt-7 pb-8 text-[13px] border-t border-black/5', off && 'opacity-35', L !== 2 && 'text-center')}>
-        {L === 2 ? (
-          <div className="text-left">
-            <div className="grid grid-cols-2 gap-5 @2xl:gap-12">
-              <div className="min-w-0"><div className="flex items-center gap-2.5"><Logo size={30} /><b className="g-h text-[15px] truncate">{portal.name}</b></div>
-                <p className="g-mute mt-2 leading-relaxed">{line}</p>{c.description && <p className="g-mute mt-1 leading-relaxed">{fill(c.description, portal)}</p>}</div>
-              <div className="min-w-0">{links.length > 0 && <><p className="font-semibold mb-2">Quick links</p><ul className="space-y-1.5">{links.map(i => <li key={i.id}><button onClick={() => act(i.link)} className="g-mute hover:underline cursor-pointer text-left">{i.title}</button></li>)}</ul></>}</div>
-            </div>
-            {contact.length > 0 && <div className="flex gap-2 mt-5">{contact.map(([l, ic, f]) => <button key={l} onClick={f} className="g-btn sm ghost flex-1 @2xl:flex-none @2xl:min-w-[140px]">{ic}{l}</button>)}</div>}
-            {credit}
+      <footer style={designStyle(blk.design)} className={cx('px-5 @2xl:px-10 pt-8 pb-5 text-[13px] border-t border-black/5', off && 'opacity-35', L === 1 && 'text-center')}>
+        {L === 0 && (
+          <div className="grid grid-cols-2 @2xl:grid-cols-[1.6fr_1fr_1fr] gap-x-5 gap-y-6 @2xl:gap-12">
+            <div className="min-w-0 space-y-4">{brandBlock}{socials}</div>
+            {links.length > 0 && <div className="min-w-0"><p className="text-[11px] font-semibold uppercase tracking-wider g-mute mb-2.5">Quick links</p><ul className="space-y-2">{links.map(i => <li key={i.id}><button onClick={() => act(i.link)} className="text-left font-medium hover:underline cursor-pointer inline-flex items-center gap-1">{i.title}<ChevronRight size={13} className="opacity-40" /></button></li>)}</ul></div>}
+            {contact.length > 0 && <div className={cx('min-w-0', links.length > 0 && 'col-span-2 @2xl:col-span-1')}><p className="text-[11px] font-semibold uppercase tracking-wider g-mute mb-2.5">Contact</p><div className={cx('grid gap-2', links.length > 0 ? 'grid-cols-3 @2xl:grid-cols-1' : 'grid-cols-1')}>{contact}</div></div>}
           </div>
-        ) : <>
-          <b className="g-h text-[15px] block">{line}</b>
-          {c.description && <p className="g-mute mt-1 leading-relaxed max-w-[44ch] mx-auto">{fill(c.description, portal)}</p>}
-          {contact.length > 0 && (L === 1
-            ? <div className="flex gap-2 mt-4 justify-center">{contact.map(([l, ic, f]) => <button key={l} onClick={f} className="g-btn sm ghost flex-1 max-w-[150px]">{ic}{l}</button>)}</div>
-            : <div className="flex gap-4 mt-3 justify-center font-semibold g-brand">{contact.map(([l, ic, f]) => <button key={l} onClick={f} className="inline-flex items-center gap-1.5 cursor-pointer">{ic}{l}</button>)}</div>)}
-          {links.length > 0 && <div className={cx('flex flex-wrap justify-center mt-4', L === 1 ? 'gap-1.5' : 'gap-x-4 gap-y-1 g-mute')}>{links.map(i => <button key={i.id} onClick={() => act(i.link)} className={cx('cursor-pointer', L === 1 ? 'g-chip h-8 px-3 bg-white border border-black/10' : 'hover:underline')}>{i.title}</button>)}</div>}
-          {credit}
+        )}
+        {L === 1 && <>
+          {brandBlock}
+          {contact.length > 0 && <div className="grid grid-cols-3 gap-2 mt-5 max-w-md mx-auto">{contact}</div>}
+          {socials && <div className="mt-4">{socials}</div>}
+          {links.length > 0 && <div className="flex flex-wrap justify-center gap-x-4 gap-y-1.5 mt-4 font-medium">{links.map(i => <button key={i.id} onClick={() => act(i.link)} className="hover:underline cursor-pointer">{i.title}</button>)}</div>}
         </>}
+        {L === 2 && (
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex items-center gap-2.5 min-w-0 flex-1"><Logo size={30} /><div className="min-w-0"><b className="g-h text-[15px] block truncate">{brand}</b><span className="g-mute text-[12px] block truncate">{line}</span></div></div>
+            <div className="flex items-center gap-2">
+              {show.call !== false && <button aria-label="Call us" onClick={() => act('call')} className="size-9 rounded-full g-bgbrand grid place-items-center cursor-pointer"><Phone size={15} /></button>}
+              {show.whatsapp !== false && <WaButton onClick={() => act('whatsapp')} />}
+              {show.directions !== false && <button aria-label="Directions" onClick={() => openUrl(maps)} className="size-9 rounded-full bg-white border border-black/15 grid place-items-center cursor-pointer"><MapPin size={15} className="g-brand" /></button>}
+            </div>
+            {socials && <div className="w-full">{socials}</div>}
+          </div>
+        )}
+        {credit}
       </footer>
     </Pick>
   )
 }
 
-function Body({ children, overlayRef }: { children: ReactNode; overlayRef: React.RefObject<HTMLDivElement | null> }) {
+function Body({ children, overlayRef, top }: { children: ReactNode; overlayRef: React.RefObject<HTMLDivElement | null>; top?: ReactNode }) {
   const { pageId } = useGuest()
   useEffect(() => { overlayRef.current?.scrollTo({ top: 0 }) }, [pageId, overlayRef])
-  return <div ref={overlayRef} className="flex-1 overflow-y-auto overflow-x-hidden scroll-thin relative">{children}<Footer /></div>
+  return <div ref={overlayRef} className="flex-1 overflow-y-auto overflow-x-hidden scroll-thin relative">{top}{children}<Footer /></div>
 }
 
 /** The guest-facing portal frame. Pass the page body as children (guest view or builder view). */
@@ -149,13 +216,17 @@ export function GuestShell({ portal, pageId, go, mode, desktop, children, pick =
   const found = portal.pages.find(p => p.id === pageId)
   const page = found && !(found.disabled && mode === 'guest') ? found : portal.pages[0]
   const first = page.blocks.find(b => mode === 'builder' ? !b.vis.hidden : shows(b, portal))
+  const sticky = portal.header.content.sticky !== false
   const overlay = headerOf(portal.theme, desktop) === 'transparent' && !portal.header.vis.hidden && first?.type === 'hero' && layoutOf(first, desktop) === 0
   return (
     <GuestProvider portal={portal} mode={mode} desktop={desktop} pageId={page.id} go={go}>
       <PickCtx.Provider value={pick}>
       <div className="g-root relative h-full flex flex-col overflow-hidden" style={themeVars(portal.theme)}>
-        <Header overlay={overlay} />
-        <Body overlayRef={scroll}>{children}</Body>
+        {sticky && <Header overlay={overlay} />}
+        <div className="relative flex-1 min-h-0 flex flex-col">
+          <Body overlayRef={scroll} top={!sticky && <Header overlay={overlay} />}>{children}</Body>
+          <WaFloat />
+        </div>
         <CartBar />
         <TabBar />
         <SheetHost />

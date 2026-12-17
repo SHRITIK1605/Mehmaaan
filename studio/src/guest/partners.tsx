@@ -1,11 +1,15 @@
 import { useState } from 'react'
 import { ChevronLeft, ChevronRight, Copy, Check, MapPin, Phone, Globe, Tag, Navigation, MessageCircle, X, Ticket } from 'lucide-react'
+import { CheckDraw } from '../ui'
 import type { Block, Item } from '../types'
 import { cx, fill, inr } from '../lib'
 import { iconFor } from '../data/icons'
-import { Photo, useGuest } from './context'
+import { Photo, logoInitials, useGuest } from './context'
+import { useBrand } from './GuestShell'
 import { Section, Head } from './sections'
 import { Chips, Done, Frame, Stepper, t12, useSubmit } from './sheets'
+import { btnText } from '../data/registry'
+import { WA_GREEN, WhatsAppIcon } from './brand-icons'
 
 /* ---------------- Links that leave the portal ---------------- */
 export const mapsUrl = (q: string) => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q)
@@ -23,7 +27,7 @@ function CopyCode({ code }: { code: string }) {
   const copyable = !/\s/.test(code) // "Show this screen" is an instruction, not a code
   const copy = async () => { try { await navigator.clipboard.writeText(code) } catch { /* blocked: the code is on screen anyway */ } setDone(true); setTimeout(() => setDone(false), 1800) }
   return copyable
-    ? <button onClick={copy} className="h-10 pl-3 pr-2.5 rounded-xl border-2 border-dashed border-[var(--g-brand)] bg-white inline-flex items-center gap-2 cursor-pointer"><b className="font-mono tracking-wider text-[14px]">{code}</b><span className="text-[12px] g-brand font-semibold inline-flex items-center gap-1">{done ? <><Check size={13} />Copied</> : <><Copy size={13} />Copy</>}</span></button>
+    ? <button onClick={copy} className="h-10 pl-3 pr-2.5 rounded-xl border-2 border-dashed border-[var(--g-brand)] bg-white inline-flex items-center gap-2 cursor-pointer"><b className="font-mono tracking-wider text-[14px]">{code}</b><span className="text-[12px] g-brand font-semibold inline-flex items-center gap-1">{done ? <span key="d" className="copy-flash inline-flex items-center gap-1"><Check size={13} />Copied</span> : <><Copy size={13} />Copy</>}</span></button>
     : <span className="text-[13px] font-semibold">{code}</span>
 }
 
@@ -36,7 +40,7 @@ export function Partners({ block }: { block: Block }) {
   const locked = (block.content.btn || 'on') !== 'on'
   const show = (i: Item, list = items) => open({ kind: 'partner', item: i, block, list, locked })
   if (!items.length) return <Section block={block}><Head c={block.content} /><p className="text-sm g-mute">Add partners and nearby places in the settings panel.</p></Section>
-  const offer = (i: Item, cls = '') => i.offer && <span className={cx('inline-flex items-center gap-1 text-[12px] font-semibold g-brand', cls)}><Ticket size={13} className="shrink-0" />{i.offer}</span>
+  const offer = (i: Item, cls = '') => i.offer && <span className={cx('inline-flex items-start gap-1 text-[12px] font-semibold g-brand', cls)}><Ticket size={13} className="shrink-0 mt-px" /><span>{i.offer}{i.link === 'request' && !locked && <span className="font-medium g-mute"> · book with us</span>}</span></span>
   const L = block.layout
   const list = cat === 'all' ? items : items.filter(i => i.tag === cat)
   return (
@@ -98,13 +102,31 @@ export function PartnerSheet({ item: i, block, list = [], locked, onClose }: { i
   const [time, setTime] = useState('13:00')
   const [qty, setQty] = useState(2)
   const [note, setNote] = useState('')
+  const [ref, setRef] = useState('')
+  const brand = useBrand()
   const n = list.findIndex(x => x.id === i.id), prev = n > 0 ? list[n - 1] : null, next = n >= 0 && n < list.length - 1 ? list[n + 1] : null
   const total = (i.price || 0) * qty
   const canBook = i.link === 'request' && !locked
-  if (step === 'done') return <Done onClose={onClose} text={`${portal.name} will check with ${i.title}.${i.code ? ` Your offer code ${i.code} goes with the request.` : ''}`} />
+  if (step === 'done') return (
+    <Frame onClose={onClose}>
+      <div className="text-center pt-4">
+        <CheckDraw size={60} className="mx-auto g-brand" />
+        <h3 className="g-h text-[22px] mt-4">Request raised</h3>
+        <p className="text-[13.5px] g-mute mt-1.5 max-w-[34ch] mx-auto">{brand} will check with {i.title} and confirm in My requests.</p>
+        <div className="g-card p-4 mt-4 text-left ring-1 ring-[var(--g-brand)]/30">
+          <p className="text-[11px] uppercase tracking-wider font-semibold g-brand inline-flex items-center gap-1"><Ticket size={12} />Show this at {i.title}</p>
+          <div className="mt-2 flex items-center gap-2 flex-wrap"><CopyCode code={ref} /></div>
+          <p className="text-[12px] g-mute mt-2">This code tells {i.title} that {brand} sent you{i.offer ? `, so you get ${i.offer.charAt(0).toLowerCase() + i.offer.slice(1)}` : ''}.</p>
+        </div>
+        <div className="mt-3 rounded-xl bg-black/[.04] px-3.5 py-3 text-[13px] leading-relaxed">We’ll notify you once your request is confirmed. Or contact reception on <button onClick={() => open({ kind: 'contact', via: 'call' })} className="g-brand font-semibold underline underline-offset-2 cursor-pointer">{portal.phone}</button>.</div>
+        <div className="flex flex-col items-center gap-2 mt-5"><button className="g-btn" onClick={onClose}>Back to your stay</button>{mode === 'guest' && <button className="text-[13px] font-semibold g-brand cursor-pointer h-9" onClick={() => open({ kind: 'mine' })}>Track it in My requests</button>}</div>
+      </div>
+    </Frame>
+  )
   const book = () => {
-    submit({ kind: 'Partner', title: i.title, detail: [`${qty} guest${qty > 1 ? 's' : ''} · ${day === 'later' ? 'later in stay' : day} ${t12(time)}`, i.offer && `offer ${i.code || i.offer}`, note].filter(Boolean).join(' · '), amount: total })
-    setStep('done')
+    const code = `${logoInitials(brand)}-${String(Math.floor(1000 + Math.random() * 9000))}`
+    submit({ kind: 'Partner', title: i.title, detail: [`${qty} guest${qty > 1 ? 's' : ''} · ${day === 'later' ? 'later in stay' : day} ${t12(time)}`, i.offer && `offer: ${i.offer}`, `referral ${code}`, note].filter(Boolean).join(' · '), amount: total, ref: code, commission: i.commission || undefined })
+    setRef(code); setStep('done')
   }
   if (step === 'book') return (
     <Frame title={`Request · ${i.title}`} onClose={onClose} footer={<div className="flex items-center gap-3">{total > 0 && <div className="flex-1"><span className="text-[11.5px] g-mute block">Total, added to your room</span><b className="text-[17px]">{inr(total)}</b></div>}<button className={cx('g-btn', !total && 'w-full')} onClick={book}>Raise request</button></div>}>
@@ -114,14 +136,14 @@ export function PartnerSheet({ item: i, block, list = [], locked, onClose }: { i
       <div className="flex gap-1.5 mt-2 overflow-x-auto no-bar">{['09:00', '11:00', '13:00', '16:00', '19:00', '20:00'].map(s => <button key={s} onClick={() => setTime(s)} className={cx('h-8 px-3 rounded-lg text-[12.5px] font-medium shrink-0 cursor-pointer', time === s ? 'g-soft ring-1 ring-[var(--g-brand)]' : 'bg-white border border-black/10')}>{t12(s)}</button>)}</div>
       <div className="g-card px-3.5 mt-4"><Stepper label={i.price ? `Guests · ${inr(i.price)} ${i.unit || ''}` : 'Guests'} value={qty} set={setQty} max={12} /></div>
       <textarea value={note} onChange={e => setNote(e.target.value)} placeholder="Seating preference, pickup needed…" className="mt-3 w-full min-h-[64px] p-3 rounded-xl bg-white border border-black/10 text-[14px] outline-none focus:border-[var(--g-brand)]" />
-      <p className="text-[12px] g-mute mt-2">{portal.name} checks with {i.title}{i.offer ? ' and passes on your guest offer' : ''}. You’re notified in My requests once it’s confirmed.</p>
+      <p className="text-[12px] g-mute mt-2">{brand} checks with {i.title}{i.offer ? ' and passes on your guest offer' : ''}. You get a referral code to show there, and you’re notified in My requests once it’s confirmed.</p>
     </Frame>
   )
   const btn = 'flex-1 h-11 rounded-xl bg-white border border-black/10 inline-flex items-center justify-center gap-1.5 text-[13px] font-semibold cursor-pointer'
   return (
     <Frame title={i.title} onClose={onClose} footer={
       <div className="space-y-2">
-        {canBook && <button className="g-btn w-full" onClick={() => setStep('book')}>Request through {portal.name}</button>}
+        {canBook && <button className="g-btn w-full" onClick={() => setStep('book')}>{btnText(block.content, 'partners')}</button>}
         {list.length > 1 && n >= 0 && <div className="flex items-center gap-2">
           <button disabled={!prev} onClick={() => prev && open({ kind: 'partner', item: prev, block, list, locked })} className="flex-1 h-9 rounded-lg bg-black/[.04] text-[12.5px] font-medium inline-flex items-center justify-center gap-1 cursor-pointer disabled:opacity-35"><ChevronLeft size={15} />{prev?.title || 'Previous'}</button>
           <span className="text-[11.5px] g-mute">{n + 1} / {list.length}</span>
@@ -136,14 +158,20 @@ export function PartnerSheet({ item: i, block, list = [], locked, onClose }: { i
         </div>
         {i.desc && <p className="text-[14px] mt-2.5 leading-relaxed whitespace-pre-line">{i.desc}</p>}
         {i.price ? <p className="text-[13.5px] mt-2"><b>{inr(i.price)}</b> <span className="g-mute">{i.unit}</span></p> : null}
-        {i.offer && (
+        {i.offer && (canBook ? (
+          <div className="mt-3.5 rounded-[var(--g-r)] g-bgbrand p-4">
+            <p className="text-[11px] uppercase tracking-wider font-semibold opacity-80 inline-flex items-center gap-1"><Ticket size={12} />Book with {brand}, save more</p>
+            <b className="text-[17px] block mt-1">{i.offer}</b>
+            <p className="text-[12px] opacity-85 mt-1">Only when you reserve through us. You get a referral code to show at {i.title}.</p>
+          </div>
+        ) : (
           <div className="g-card p-3.5 mt-3.5 ring-1 ring-[var(--g-brand)]/30">
-            <p className="text-[11px] uppercase tracking-wider font-semibold g-brand inline-flex items-center gap-1"><Ticket size={12} />Offer for {portal.name} guests</p>
+            <p className="text-[11px] uppercase tracking-wider font-semibold g-brand inline-flex items-center gap-1"><Ticket size={12} />Offer for {brand} guests</p>
             <b className="text-[15.5px] block mt-1">{i.offer}</b>
             {i.code && <div className="mt-2.5 flex items-center gap-2 flex-wrap"><span className="text-[12px] g-mute">Code</span><CopyCode code={i.code} /></div>}
-            <p className="text-[11.5px] g-mute mt-2">Show this at {i.title}{canBook ? ', or raise a request below and we pass it on' : ''}.</p>
+            <p className="text-[11.5px] g-mute mt-2">Show this at {i.title}. It tells them {brand} sent you.</p>
           </div>
-        )}
+        ))}
         <div className="flex gap-2 mt-3.5">
           <Out href={mapsUrl(`${i.title}, ${portal.location}`)} className={btn}><Navigation size={15} className="g-brand" />Directions</Out>
           {i.phone && <Out href={telUrl(i.phone)} className={btn}><Phone size={15} className="g-brand" />Call</Out>}
@@ -185,15 +213,15 @@ export function ContactSheet({ via, onClose }: { via: 'call' | 'whatsapp'; onClo
   return (
     <Frame title={via === 'call' ? 'Call reception' : 'WhatsApp us'} onClose={onClose}>
       <div className="text-center py-3">
-        <span className="g-soft size-14 rounded-full grid place-items-center mx-auto">{via === 'call' ? <Phone size={24} /> : <MessageCircle size={24} />}</span>
+        {via === 'call' ? <span className="g-soft size-14 rounded-full grid place-items-center mx-auto"><Phone size={24} /></span> : <span className="size-14 rounded-full grid place-items-center mx-auto text-white" style={{ background: WA_GREEN }}><WhatsAppIcon size={28} /></span>}
         <p className="text-[13px] g-mute mt-3">{portal.name} front desk · 24 hours</p>
         <b className="text-[22px] block mt-0.5 tracking-tight">{portal.phone}</b>
       </div>
       <div className="flex flex-col gap-2 mt-2">
         {via === 'call'
           ? <Out href={telUrl(portal.phone)} className="g-btn w-full"><Phone size={16} />Call now</Out>
-          : <Out href={waUrl(portal.phone, msg)} className="g-btn w-full"><MessageCircle size={16} />Open WhatsApp</Out>}
-        <Out href={via === 'call' ? waUrl(portal.phone, msg) : telUrl(portal.phone)} className="g-btn ghost w-full">{via === 'call' ? <><MessageCircle size={16} />WhatsApp instead</> : <><Phone size={16} />Call instead</>}</Out>
+          : <Out href={waUrl(portal.phone, msg)} className="g-btn w-full !bg-[#25D366]"><WhatsAppIcon size={17} />Open WhatsApp</Out>}
+        <Out href={via === 'call' ? waUrl(portal.phone, msg) : telUrl(portal.phone)} className="g-btn ghost w-full">{via === 'call' ? <><WhatsAppIcon size={16} />WhatsApp instead</> : <><Phone size={16} />Call instead</>}</Out>
       </div>
       <p className="text-[12px] g-mute text-center mt-3">{via === 'whatsapp' ? 'Your name and room number are filled in for you.' : 'For emergencies, dial 112.'}</p>
     </Frame>

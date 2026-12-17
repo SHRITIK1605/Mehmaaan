@@ -36,7 +36,7 @@ function Rail({ route, tab, go, setTab, open, setOpen }: { route: Route; tab: Le
           {(i === 1 || i === 4) && <span className="w-8 h-px bg-line my-1.5" />}
           <button onClick={f} aria-current={on ? 'page' : undefined} className={cx('relative w-[58px] py-2 rounded-xl flex flex-col items-center gap-1 text-[11px] font-medium transition cursor-pointer', on ? 'bg-forest-50 text-forest' : 'text-mute hover:text-ink hover:bg-cream')}>
             <I size={19} strokeWidth={on ? 2.1 : 1.8} />{l}
-            {!!n && <span className="absolute top-1 right-2.5 min-w-4 h-4 px-1 rounded-full bg-forest text-white text-[10px] grid place-items-center">{n}</span>}
+            {!!n && <span key={n} className="badge-pop absolute top-1 right-2.5 min-w-4 h-4 px-1 rounded-full bg-forest text-white text-[10px] grid place-items-center">{n}</span>}
           </button>
         </div>
       ))}
@@ -51,27 +51,27 @@ function MobileNav({ route, go }: { route: Route; go: (r: Route) => void }) {
   const items: [Route, string, typeof Inbox][] = [['home', 'Home', LayoutGrid], ['availability', 'Availability', ToggleRight], ['requests', 'Requests', Inbox]]
   return (
     <nav aria-label="Studio mobile" className="sm:hidden fixed inset-x-0 bottom-0 z-30 h-14 bg-white border-t border-line grid grid-cols-3">
-      {items.map(([r, l, I]) => <button key={r} onClick={() => go(r)} aria-current={route === r ? 'page' : undefined} className={cx('relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium cursor-pointer', route === r ? 'text-forest' : 'text-mute')}><I size={19} />{l}{r === 'requests' && n > 0 && <span className="absolute top-1.5 left-1/2 ml-2 min-w-4 h-4 px-1 rounded-full bg-forest text-white text-[10px] grid place-items-center">{n}</span>}</button>)}
+      {items.map(([r, l, I]) => <button key={r} onClick={() => go(r)} aria-current={route === r ? 'page' : undefined} className={cx('relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium cursor-pointer', route === r ? 'text-forest' : 'text-mute')}><I size={19} />{l}{r === 'requests' && n > 0 && <span key={n} className="badge-pop absolute top-1.5 left-1/2 ml-2 min-w-4 h-4 px-1 rounded-full bg-forest text-white text-[10px] grid place-items-center">{n}</span>}</button>)}
     </nav>
   )
 }
 
-/** Builder needs room for three panels. On a phone, suggest a desktop and offer what works here. */
-function DesktopNudge({ go }: { go: (r: Route) => void }) {
-  const [narrow, setNarrow] = useState(() => window.innerWidth < 900)
+/** On a phone the builder is too cramped: point the host to what works there, managing availability. */
+function PhoneNudge({ go }: { go: (r: Route) => void }) {
+  const phone = () => window.innerWidth < 640
+  const [narrow, setNarrow] = useState(phone)
   const [dismissed, setDismissed] = useState(false)
-  useEffect(() => { const h = () => setNarrow(window.innerWidth < 900); window.addEventListener('resize', h); return () => window.removeEventListener('resize', h) }, [])
+  useEffect(() => { const h = () => setNarrow(phone()); window.addEventListener('resize', h); return () => window.removeEventListener('resize', h) }, [])
   if (!narrow || dismissed) return null
   return (
-    <div className="fixed inset-0 z-40 bg-black/40 grid place-items-end sm:place-items-center p-0 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="nudge-title">
-      <div className="w-full sm:max-w-sm bg-white rounded-t-2xl sm:rounded-2xl p-6 pb-8 sm:pb-6 shadow-xl">
-        <span className="size-12 rounded-2xl bg-forest-50 text-forest grid place-items-center"><Monitor size={22} /></span>
-        <h2 id="nudge-title" className="text-[18px] font-semibold mt-4">Builder works best on a desktop</h2>
-        <p className="text-[13.5px] text-mute mt-1.5">Open Studio on a laptop or desktop to add components, edit pages and change the design. On your phone you can switch services on or off and answer requests.</p>
+    <div className="fixed inset-0 z-40 bg-black/40 grid place-items-end" role="dialog" aria-modal="true" aria-labelledby="nudge-title">
+      <div className="w-full bg-white rounded-t-2xl p-6 pb-8 shadow-xl">
+        <span className="size-12 rounded-2xl bg-forest-50 text-forest grid place-items-center"><ToggleRight size={22} /></span>
+        <h2 id="nudge-title" className="text-[18px] font-semibold mt-4">Manage availability from your phone</h2>
+        <p className="text-[13.5px] text-mute mt-1.5">Dish finished or scooter out? Switch it off in a tap so guests can’t request it. Editing pages works best on a bigger screen.</p>
         <div className="mt-5 grid gap-2">
-          <Button icon={<ToggleRight size={16} />} onClick={() => go('availability')}>Go to Availability</Button>
-          <Button variant="ghost" onClick={() => go('home')}>Back to home</Button>
-          <button onClick={() => setDismissed(true)} className="h-9 text-[13px] text-mute hover:text-ink underline underline-offset-2 cursor-pointer">Open builder anyway</button>
+          <Button icon={<ToggleRight size={16} />} onClick={() => go('availability')}>Manage availability</Button>
+          <button onClick={() => setDismissed(true)} className="h-10 text-[13px] text-mute hover:text-ink underline underline-offset-2 cursor-pointer">Continue to builder</button>
         </div>
       </div>
     </div>
@@ -163,7 +163,7 @@ export default function App() {
         </div>
       </>}
       {route !== 'preview' && <MobileNav route={route} go={go} />}
-      {route === 'builder' && <DesktopNudge go={go} />}
+      {route === 'builder' && <PhoneNudge go={go} />}
       {publish && <PublishModal onClose={() => setPublish(false)} onView={() => go('preview')} />}
       {newPage && <NewPageModal onClose={() => setNewPage(false)} onCreated={id => { setPageId(id); setSel(null); go('builder') }} />}
       <Toaster />

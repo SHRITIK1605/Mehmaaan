@@ -10,6 +10,9 @@ export const hours = (a: string, b: string) => `${t12(a)} – ${t12(b)}`
 const ALL = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 export const dayText = (d: string[]) => d.length === 7 ? 'Every day' : d.length === 0 ? 'No days set' : d.length === 5 && !d.includes('Sat') && !d.includes('Sun') ? 'Weekdays' : ALL.filter(x => d.includes(x)).join(', ')
 
+/** The food menu's add button text (host can rename it). */
+const addLabel = (p: Portal) => { const b = p.pages.flatMap(pg => pg.blocks).find(x => x.type === 'menu'); return b?.content.btnText?.trim() || 'ADD' }
+
 /** Whether this guest's plan includes an 'included' buffet. */
 export const included = (s: BuffetSession, p: Portal) => s.mode === 'included' && s.plans.includes(p.booking.breakfast ? 'Bed & breakfast' : 'Room only')
 
@@ -23,7 +26,7 @@ export function BuffetCard({ s, compact }: { s: BuffetSession; compact?: boolean
         <div className="flex items-start gap-2">
           <h3 className="g-h text-[17px] flex-1">{s.name}</h3>
           {s.mode === 'included'
-            ? <span className={cx('g-chip shrink-0', inc ? 'g-soft' : 'bg-black/5 g-mute')}>{inc ? <><Check size={12} />Included</> : 'Not in your plan'}</span>
+            ? <span className="g-chip g-soft shrink-0"><Check size={12} />Included</span>
             : <span className="g-chip g-sec shrink-0">{inr(s.priceAdult)} / adult</span>}
         </div>
         <div className="flex flex-wrap gap-x-3 gap-y-1 mt-1.5 text-[12.5px] g-mute">
@@ -33,20 +36,18 @@ export function BuffetCard({ s, compact }: { s: BuffetSession; compact?: boolean
         {s.description && <p className="text-[13px] mt-2 leading-relaxed">{fill(s.description, portal)}</p>}
         {s.finished && !s.paused && <p className="text-[12.5px] mt-2 rounded-lg bg-black/[.04] px-2.5 py-1.5"><b>Finished for now:</b> {s.finished}</p>}
         {s.paused && <p className="text-[12.5px] mt-2 rounded-lg bg-amber-50 text-amber-900 px-2.5 py-1.5 font-medium">Not available right now. Please check with reception.</p>}
-        {s.mode === 'paid' && !s.paused && (
-          <div className="flex items-center justify-between mt-3 gap-3">
-            <span className="text-[12px] g-mute">Children {inr(s.priceChild)}{s.reservation && s.capacity ? ` · ${s.capacity} seats` : ''}</span>
-            {s.reservation ? <button className="g-btn sm" onClick={() => open({ kind: 'buffet', session: s })}>Request a table</button> : <span className="text-[12px] font-medium">Walk in, pay at the counter</span>}
-          </div>
-        )}
-        {s.mode === 'included' && !inc && <p className="text-[12px] g-mute mt-2 flex gap-1.5"><Info size={13} className="shrink-0 mt-0.5" />Included with {s.plans.join(', ')}. Ask reception to add it to your stay.</p>}
+        <p className="text-[12.5px] mt-2.5 pt-2.5 border-t border-black/5 flex flex-wrap gap-x-3 gap-y-1">
+          {s.mode === 'paid'
+            ? <><span><b>{inr(s.priceAdult)}</b> <span className="g-mute">adult</span></span>{s.priceChild > 0 && <span><b>{inr(s.priceChild)}</b> <span className="g-mute">child</span></span>}<span className="g-mute">Pay at the counter or add to your room</span></>
+            : <span className="g-mute">Included with {s.plans.join(', ')}</span>}
+        </p>
       </div>
     </article>
   )
 }
 
 function FoodRow({ f }: { f: FoodItem }) {
-  const { cart, setCart, open } = useGuest()
+  const { cart, setCart, open, portal } = useGuest()
   const qty = cart.filter(l => l.item.id === f.id).reduce((a, l) => a + l.qty, 0)
   const add = () => f.addOns.length ? open({ kind: 'food', item: f }) : setCart(c => {
     const k = f.id; const ex = c.find(l => l.key === k)
@@ -70,7 +71,7 @@ function FoodRow({ f }: { f: FoodItem }) {
                 <b className="text-[13px]">{qty}</b>
                 <button aria-label="Add one" onClick={add} className="size-7 grid place-items-center cursor-pointer"><Plus size={14} /></button>
               </div>
-            ) : <button onClick={add} className="g-act w-full bg-white g-brand rounded-lg h-8 text-[13px] font-bold shadow cursor-pointer">ADD{f.addOns.length ? '+' : ''}</button>}
+            ) : <button onClick={add} className="g-act w-full bg-white g-brand rounded-lg h-8 text-[13px] font-bold shadow cursor-pointer">{addLabel(portal)}{f.addOns.length ? '+' : ''}</button>}
         </div>
       </div>
     </div>
@@ -148,10 +149,10 @@ export function BuffetSection({ block }: { block: Block }) {
             <div className="flex-1 min-w-0">
               <b className="text-[14px] block truncate">{s.name}</b>
               <span className="text-[12px] g-mute block truncate">{dayText(s.days)} · {s.location}</span>
-              {s.mode === 'included' ? <span className={cx('text-[12px] font-semibold', inc ? 'g-brand' : 'g-mute')}>{inc ? 'Included in your stay' : 'Not in your plan'}</span>
-                : <span className="text-[12px] font-semibold">{inr(s.priceAdult)} <span className="font-normal g-mute">/ adult</span></span>}
+              {s.mode === 'included' ? <span className="text-[12px] font-semibold g-brand">Included with {s.plans.join(', ')}</span>
+                : <span className="text-[12px] font-semibold">{inr(s.priceAdult)} <span className="font-normal g-mute">/ adult</span>{s.priceChild > 0 && <> · {inr(s.priceChild)} <span className="font-normal g-mute">/ child</span></>}</span>}
             </div>
-            {s.paused ? <span className="text-[11.5px] font-semibold g-mute">Not available</span> : s.mode === 'paid' && s.reservation && <button className="g-btn sm" onClick={() => open({ kind: 'buffet', session: s })}>Request</button>}
+            {s.paused && <span className="text-[11.5px] font-semibold g-mute">Not available</span>}
           </div>) })}
       </div>
     </Section>
@@ -176,13 +177,14 @@ function useAdd(f: FoodItem) {
 }
 function DishCard({ f }: { f: FoodItem }) {
   const { qty, add } = useAdd(f)
+  const { portal } = useGuest()
   return (
     <article className="g-card overflow-hidden w-[168px] shrink-0 @2xl:w-auto flex flex-col">
       <Photo src={f.image} icon="soup" className="h-28" />
       <div className="p-3 flex flex-col flex-1">
         <div className="flex items-start gap-1.5"><span className="mt-[3px]"><VegMark veg={f.veg} /></span><b className="text-[13.5px] leading-snug line-clamp-2">{f.name}</b></div>
         <div className="flex items-center justify-between mt-auto pt-2"><b className="text-[13.5px]">{inr(f.price)}</b>
-          <button onClick={add} className={cx('g-act h-8 px-3 rounded-lg text-[12.5px] font-bold cursor-pointer', qty ? 'g-bgbrand' : 'g-soft')}>{qty ? `${qty} added` : 'ADD'}</button></div>
+          <button onClick={add} className={cx('g-act h-8 px-3 rounded-lg text-[12.5px] font-bold cursor-pointer', qty ? 'g-bgbrand' : 'g-soft')}>{qty ? `${qty} added` : addLabel(portal)}</button></div>
       </div>
     </article>
   )

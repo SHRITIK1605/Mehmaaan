@@ -1,9 +1,10 @@
-import { createContext, useContext, useState, type CSSProperties, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Lock } from 'lucide-react'
 import { DEF } from '../data/registry'
 import type { Block, BuffetSession, FoodItem, Item, Portal, Theme } from '../types'
 import { iconFor } from '../data/icons'
 import { cx } from '../lib'
+import { useStore } from '../store'
 import { focalOf } from '../ui/ImageCropper'
 
 export type Sheet =
@@ -23,6 +24,7 @@ export type Sheet =
   | { kind: 'photos'; list: Item[]; index: number }
   | { kind: 'contact'; via: 'call' | 'whatsapp' }
   | { kind: 'pay' }
+  | { kind: 'stay'; block: Block; property?: string }
 
 export interface CartLine { key: string; item: FoodItem; addOns: string[]; qty: number }
 
@@ -106,11 +108,17 @@ export function Photo({ src: desk, phone, alt = '', className, icon, children, c
   const src = phone && g && !g.desktop ? phone : desk // the hero's own phone crop
   const [badSrc, setBad] = useState<string | undefined>()
   const bad = badSrc === src // a new src gets a fresh try
+  const [loadedSrc, setLoaded] = useState<string | undefined>()
+  const loading = !!src && !bad && loadedSrc !== src
+  const imgRef = useRef<HTMLImageElement>(null)
+  // Cached images may be complete before React attaches onLoad.
+  useEffect(() => { const el = imgRef.current; if (el && el.complete && el.naturalWidth) setLoaded(src) }, [src])
   const Icon = iconFor(icon)
   return (
     <div className={cx('g-photo relative overflow-hidden bg-[color-mix(in_srgb,var(--g-sec,#91A88F)_35%,white)]', className)}>
+      {loading && <div className="skel absolute inset-0" aria-hidden="true" />}
       {src && !bad
-        ? <img src={src} alt={alt} loading="lazy" decoding="async" onError={() => setBad(src)} className={cx('absolute inset-0 size-full', contain ? 'object-contain' : 'object-cover')} style={!contain && focalOf(src) ? { objectPosition: focalOf(src)!.join('% ') + '%' } : undefined} />
+        ? <img ref={imgRef} src={src} alt={alt} loading="lazy" decoding="async" onLoad={() => setLoaded(src)} onError={() => setBad(src)} className={cx('img-in absolute inset-0 size-full', loading && 'loading', contain ? 'object-contain' : 'object-cover')} style={!contain && focalOf(src) ? { objectPosition: focalOf(src)!.join('% ') + '%' } : undefined} />
         : (
           <div className="g-ph absolute inset-0" style={{ background: 'linear-gradient(160deg, color-mix(in srgb, var(--g-sec,#91A88F) 55%, white) 0%, color-mix(in srgb, var(--g-brand,#244D39) 70%, var(--g-sec,#91A88F)) 100%)' }}>
             <svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 size-full opacity-40" aria-hidden="true">
@@ -133,16 +141,18 @@ export function VegMark({ veg }: { veg: boolean }) {
 export const logoInitials = (name: string) => name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase()
 export function Logo({ size = 40, light }: { size?: number; light?: boolean }) {
   const { portal } = useGuest()
+  const { state } = useStore()
+  const brand = state.brand?.trim() || portal.name
   // Uploaded logos keep their own shape: square ones stay square, wide ones get wider (up to 4:1).
   // On dark bars a white chip keeps dark or transparent logos readable.
   if (portal.theme.logo) return (
     <span className={cx('inline-flex items-center shrink-0', light && 'bg-white rounded-md px-1.5 py-1')}>
-      <img src={portal.theme.logo} alt={portal.name} style={{ height: light ? size - 8 : size, maxWidth: size * 4 }} className="w-auto object-contain" />
+      <img src={portal.theme.logo} alt={brand} style={{ height: light ? size - 8 : size, maxWidth: size * 4 }} className="w-auto object-contain" />
     </span>
   )
   return (
     <span style={{ width: size, height: size, fontSize: size * 0.36, borderRadius: Math.round(size * 0.22) }} className={cx('g-h grid place-items-center shrink-0', light ? 'bg-white/20 text-white ring-1 ring-white/40 backdrop-blur' : 'g-bgbrand')}>
-      {logoInitials(portal.name)}
+      {logoInitials(brand)}
     </span>
   )
 }

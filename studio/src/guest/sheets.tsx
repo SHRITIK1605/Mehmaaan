@@ -1,5 +1,7 @@
 import { useState, type ReactNode } from 'react'
+import { StaySheet } from './afterstay'
 import { X, Check, Minus, Plus, ShoppingBag, ChevronRight, ChevronLeft } from 'lucide-react'
+import { CheckDraw, Odometer } from '../ui'
 import type { GuestRequest, Item } from '../types'
 import { useStore } from '../store'
 import { cx, inr, nights, uid, fdate } from '../lib'
@@ -52,7 +54,7 @@ export function Done({ title = 'Request raised', text, onClose, raised = true }:
   return (
     <Frame onClose={onClose}>
       <div className="text-center py-6">
-        <span className="g-bgbrand size-14 rounded-full grid place-items-center mx-auto anim-pop"><Check size={26} /></span>
+        <CheckDraw size={60} className="mx-auto g-brand" />
         <h3 className="g-h text-[22px] mt-4">{title}</h3>
         <p className="text-[13.5px] g-mute mt-1.5 max-w-[32ch] mx-auto">{text}</p>
         {raised && <div className="mt-4 mx-auto max-w-[34ch] rounded-xl bg-black/[.04] px-3.5 py-3 text-[13px] leading-relaxed">We’ll notify you once your request is confirmed. Or contact reception on <button onClick={() => open({ kind: 'contact', via: 'call' })} className="g-brand font-semibold underline underline-offset-2 cursor-pointer">{portal.phone}</button>.</div>}
@@ -68,7 +70,7 @@ export function Done({ title = 'Request raised', text, onClose, raised = true }:
 export function useSubmit() {
   const { portal, mode } = useGuest()
   const { set } = useStore()
-  return (r: Pick<GuestRequest, 'kind' | 'title' | 'detail' | 'amount' | 'quote'> & { status?: GuestRequest['status'] }) => {
+  return (r: Pick<GuestRequest, 'kind' | 'title' | 'detail' | 'amount' | 'quote' | 'ref' | 'commission' | 'route'> & { status?: GuestRequest['status'] }) => {
     if (mode !== 'guest') return
     const now = Date.now(), status = r.status || 'New'
     set(s => { s.requests.unshift({ id: uid('r'), portalId: portal.id, at: now, guest: portal.booking.fullName, room: portal.booking.room, property: portal.name, ...r, status, log: [[now, 'Request raised']] }) })
@@ -219,7 +221,7 @@ export function CartBar() {
   return (
     <div className="absolute inset-x-3 bottom-[72px] z-20 anim-pop">
       <button onClick={() => open({ kind: 'cart' })} className="w-full g-bgbrand h-13 py-3 px-4 rounded-2xl shadow-xl flex items-center gap-3 cursor-pointer">
-        <ShoppingBag size={18} /><span className="flex-1 text-left text-[14px] font-semibold">{n} item{n > 1 ? 's' : ''} · {inr(total)}</span><span className="text-[13.5px] font-semibold flex items-center">View order<ChevronRight size={16} /></span>
+        <ShoppingBag size={18} /><span className="flex-1 text-left text-[14px] font-semibold"><span key={n} className="badge-pop inline-block">{n}</span> item{n > 1 ? 's' : ''} · <Odometer value={inr(total)} /></span><span className="text-[13.5px] font-semibold flex items-center">View order<ChevronRight size={16} /></span>
       </button>
     </div>
   )
@@ -234,6 +236,7 @@ export function SheetHost() {
     case 'request': return <RequestSheet item={s.item} blockType={s.block.type} onClose={close} />
     case 'route': return <RouteSheet item={s.item} onClose={close} />
     case 'trip': return <TripSheet block={s.block} onClose={close} />
+    case 'stay': return <StaySheet block={s.block} property={s.property} onClose={close} />
     case 'rental': return <RentalSheet item={s.item} onClose={close} />
     case 'buffet': return <BuffetSheet s={s.session} onClose={close} />
     case 'food': return <FoodSheet f={s.item} onClose={close} />
@@ -263,7 +266,7 @@ export function SheetHost() {
       <Frame title="Upgrade your room" onClose={close}>
         <div className="flex flex-col gap-3">{(s.block.content.items || []).filter(i => i.available !== false).map(i => (
           <button key={i.id} onClick={() => open({ kind: 'request', item: i, block: s.block })} className="g-card overflow-hidden flex text-left cursor-pointer">
-            <Photo src={i.image} icon="bed" className="w-28 min-h-[96px]" />
+            <Photo src={i.image} icon="bed" className="w-28 min-h-[96px]">{(i.images?.length || 0) > 0 && <span className="absolute bottom-1.5 left-1.5 g-chip bg-black/55 text-white !h-5 text-[10.5px]">+{i.images!.length} photos</span>}</Photo>
             <div className="p-3 flex-1"><b className="text-[14.5px]">{i.title}</b><p className="text-[12px] g-mute">{i.desc}</p><p className="text-[13px] mt-1"><b>+{inr(i.price || 0)}</b> <span className="g-mute">/night</span></p></div>
           </button>))}</div>
       </Frame>)
