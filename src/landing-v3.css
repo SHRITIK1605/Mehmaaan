@@ -205,11 +205,17 @@
 .m3-jsteps li.in .mv-khatam { animation: m3-spin 1.2s cubic-bezier(.2,.7,.2,1); }
 @keyframes m3-spin { from { transform: rotate(-90deg) scale(.6); opacity: 0; } }
 .m3-jsteps h3 { margin: 0 0 10px; font-family: "Instrument Serif", serif; font-weight: 400; font-size: 25px; line-height: 1.1; color: var(--g); }
-.m3-jsteps p { margin: 0; font-size: 14px; line-height: 1.65; color: var(--muted); }
+.m3-jsteps p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--muted); }
+.m3-jsteps p b { display: block; margin-bottom: 2px; font-size: 10px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--t); }
+.m3-jsteps p.m3-jh { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.m3-jsteps p.m3-jh b { color: var(--g); }
+.m3-jmark small { letter-spacing: 1px !important; }
+.m3-journey { background: var(--sand); }
+.m3-journey .m3-jmark { background: var(--sand); }
 
 /* ---------- studio ---------- */
-.m3-studio-sec { position: relative; padding: 100px 0 90px; background: var(--sand); }
-.m3-studio { display: grid; grid-template-columns: 1fr 340px; gap: 56px; align-items: center; padding: 40px; border-radius: 8px; background: var(--cream); border: 1px solid #e2ddd2; }
+.m3-studio-sec { position: relative; padding: 100px 0 90px; background: var(--cream); }
+.m3-studio { display: grid; grid-template-columns: 1fr 340px; gap: 56px; align-items: center; padding: 40px; border-radius: 8px; background: #fff; border: 1px solid #e2ddd2; }
 .m3-st-group + .m3-st-group { margin-top: 28px; }
 .m3-st-group h4 { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: 13px; font-weight: 700; color: var(--g); }
 .m3-st-group h4 span { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--t); color: var(--t); display: grid; place-items: center; font-size: 11px; }
@@ -278,7 +284,7 @@
 .m3-facts b { display: block; font-family: "Instrument Serif", serif; font-weight: 400; font-size: 44px; line-height: 1; color: var(--g); margin-bottom: 6px; }
 
 /* ---------- extras ---------- */
-.m3-extras { padding: 100px 0 96px; }
+.m3-extras { padding: 100px 0 96px; background: var(--sand); }
 .m3-ex-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
 .m3-ex-tile { position: relative; padding: 30px 28px 32px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--cream); transition: background .35s; }
 .m3-ex-tile::after { content: ""; position: absolute; left: 0; bottom: -1px; height: 2px; width: 0; background: var(--t); transition: width .45s cubic-bezier(.2,.7,.2,1); }
@@ -313,9 +319,9 @@
 .m3-req.ok .m3-req-st { background: #e5f1e8; color: #2f7a52; animation: m3-pop .45s cubic-bezier(.2,.9,.3,1.4); }
 
 /* ---------- impact ---------- */
-.m3-impact { padding: 96px 0; background: var(--sand); }
+.m3-impact { padding: 96px 0; background: var(--cream); }
 .m3-impact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-.m3-impact-card { padding: 36px 36px 30px; border-radius: 8px; background: var(--cream); border: 1px solid #e2ddd2; }
+.m3-impact-card { padding: 36px 36px 30px; border-radius: 8px; background: #fff; border: 1px solid #e2ddd2; }
 .m3-impact-card.dark { background: var(--g); border-color: var(--g); color: #f8f5ef; }
 .m3-tag { display: inline-block; padding: 6px 12px; border-radius: 20px; background: #f3e4db; color: var(--t); font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
 .m3-impact-card.dark .m3-tag { background: rgba(226,185,163,.16); color: var(--peach); }
@@ -328,7 +334,7 @@
 .m3-impact-card.dark li .m3-ic { color: var(--peach); }
 
 /* ---------- platform ---------- */
-.m3-platform { padding: 96px 0 100px; }
+.m3-platform { padding: 96px 0 100px; background: var(--sand); }
 .m3-mods { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
 .m3-mod { padding: 26px 24px 28px; border-radius: 8px; border: 1px solid var(--line); background: #fff; transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s; }
 .m3-mod:hover { transform: translateY(-4px); box-shadow: 0 24px 40px -30px rgba(35,63,53,.55); }

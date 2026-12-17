@@ -202,7 +202,7 @@ function HeroPhone({ reduced }: { reduced: boolean }) {
         <span>mehmaaan.in/s/7KQ2MX</span>
       </div>
       <div className={`m3-chip m3-chip-same${step === 1 ? " show" : ""}`}>
-        <strong>Same link, now a stay portal</strong>Wi-Fi, rules, menus, help.
+        <strong>Checked in. Welcome!</strong>Their stay guide opens: Wi-Fi, rules, menus, help.
       </div>
       <div className={`m3-chip m3-chip-req${step === 2 ? " show" : ""}`}>
         <span className="dot" /><div><strong>New request · Bonfire &amp; BBQ</strong>₹1,800 · Room 204</div><em>Confirm</em>
@@ -386,10 +386,10 @@ const EXTRAS = [
 ];
 
 const JOURNEY = [
-  { n: "01", title: "The check-in link opens the door", text: "Send one link on WhatsApp before arrival. Guests share details, ID and a signature, and their phone number is confirmed." },
-  { n: "02", title: "The same link becomes their stay portal", text: "Once checked in, it opens your portal: Wi-Fi, house rules, timings, directions and whom to call." },
-  { n: "03", title: "Every extra is one tap away", text: "Upgrades, meals, experiences, transfers and partner offers. Each one reaches you as a request." },
-  { n: "04", title: "After checkout, it invites them back", text: "A thank-you, a feedback form, a review invite for happy guests and a direct-booking offer." },
+  { n: "01 · Before arrival", title: "Check-in, done before the journey ends", guest: "Details, ID and signature on their phone, in a few minutes.", host: "No queue at the desk. Clean records, reviewed in one place." },
+  { n: "02 · On arrival", title: "Everything about the stay, in their pocket", guest: "Wi-Fi, house rules, timings, directions and whom to call.", host: "Fewer calls for the same five questions. A premium, branded first impression." },
+  { n: "03 · During the stay", title: "The little extras, one tap away", guest: "Upgrades, meals, experiences, transfers and local favourites.", host: "More revenue from every stay. You confirm each request." },
+  { n: "04 · After checkout", title: "A thank-you, and a reason to return", guest: "A personal note, a quick feedback form and an offer to come back.", host: "Reviews from happy guests, and repeat stays booked direct." },
 ];
 
 export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
@@ -421,7 +421,7 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
         <nav className="mh-nav">
           <Link to="/" aria-label="mehmaaan home"><Brand /></Link>
           <div className="mh-links">
-            <button type="button" onClick={() => go("journey")}>How it works</button>
+            <button type="button" onClick={() => go("experience")}>The experience</button>
             <button type="button" onClick={() => go("studio")}>Guest portal</button>
             <button type="button" onClick={() => go("extras")}>Extras</button>
             <a href={`${SITE}/blog`}>Guides</a>
@@ -438,17 +438,18 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
 
       <section className="mv-hero m3-hero">
         <div className="mv-hero-copy">
-          <p className="mh-kicker m3-fade" style={{ animationDelay: "0.05s" }}>Check-in, guest portal &amp; extras for homestays, villas and hotels</p>
+          <p className="mh-kicker m3-fade" style={{ animationDelay: "0.05s" }}>Web check-in, guest portal &amp; guest CRM for homestays and hotels</p>
           <h1 className="m3-fade" style={{ animationDelay: "0.15s" }}>
-            One link.
-            <span>Every moment of the stay.</span>
+            Make Hospitality feel personal.
+            <span>Before they arrive.</span>
+            <span>Long after they leave.</span>
           </h1>
           <p className="m3-lead m3-fade" style={{ animationDelay: "0.3s" }}>
-            Guests check in on their phone. The same link opens <b>your own stay portal</b>, where they find everything about the stay and book the extras you offer.
+            Check-in done before they reach you. <b>Everything about their stay</b> on their phone, in your name. And the little extras that make it memorable, one tap away.
           </p>
           <div className="mh-actions m3-fade" style={{ animationDelay: "0.42s" }}>
             <button className="mh-btn mv-cta-btn" type="button" onClick={() => setOpen(true)}>Early Access Registration <NudgeArrow /></button>
-            <button className="mh-btn ghost" type="button" onClick={() => go("journey")}>See how it works</button>
+            <button className="mh-btn ghost" type="button" onClick={() => go("journey")}>See the guest journey</button>
           </div>
           <p className="mh-note m3-fade" style={{ animationDelay: "0.5s" }}>15 Day Free Trial + 51% OFF on Early Registrations by 31st Dec 2026</p>
         </div>
@@ -456,19 +457,33 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
       </section>
       <div className="mv-toran" aria-hidden="true" />
 
+      <section className="mh-split m3-story" id="experience">
+        <div data-rv>
+          <p className="mh-kicker">The moments before the welcome</p>
+          <h2>They’ve travelled enough. <em>Don’t make check-in another task.</em></h2>
+          <p>After a long journey, guests want to put their bags down; not fill out forms, search for documents or wait while details are collected.</p>
+          <p>Mehmaaan moves the formalities online, before arrival, gives every guest a beautiful guide to their stay, and remembers them afterwards, the way a good host would.</p>
+        </div>
+        <div className="mh-photo" data-rv>
+          <div className="inset" />
+          <div className="mh-caption">The paperwork happens before the journey ends. The welcome happens when they arrive.</div>
+        </div>
+      </section>
+
       {/* Journey */}
       <section className="m3-journey" id="journey">
         <div className="mv-wrap">
           <div className="m3-head" data-rv>
-            <p className="mh-kicker">How one link works</p>
-            <h2>The link they already open, <em>now does far more.</em></h2>
+            <p className="mh-kicker">The whole stay, thoughtfully hosted</p>
+            <h2>A better stay for them. <em>An easier, richer one for you.</em></h2>
           </div>
           <ol className="m3-jsteps">
             {JOURNEY.map((j, i) => (
               <li key={j.n} data-rv style={{ transitionDelay: `${i * 0.12}s` }}>
                 <div className="m3-jmark"><Khatam size={38} /><small>{j.n}</small></div>
                 <h3>{j.title}</h3>
-                <p>{j.text}</p>
+                <p className="m3-jg"><b>Guest</b>{j.guest}</p>
+                <p className="m3-jh"><b>You</b>{j.host}</p>
               </li>
             ))}
           </ol>
@@ -600,7 +615,7 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
         <img className="mv-orn l" src={asset("/landing/usp-left.svg")} alt="" />
         <img className="mv-orn r" src={asset("/landing/usp-left.svg")} alt="" />
         <p className="mh-kicker">Early access is open</p>
-        <h2>Welcome them well. <em>Earn from every stay.</em></h2>
+        <h2>Welcome them once. <em>Welcome them back.</em></h2>
         <p className="mv-cta-sub">Check-in, guest portal, extras and guest CRM on one plan. 15 Day Free Trial + 51% OFF on Early Registrations by 31st Dec 2026.</p>
         <div className="mh-actions">
           <button className="mh-btn mv-cta-btn" type="button" onClick={() => setOpen(true)}>Early Access Registration <NudgeArrow /></button>
@@ -614,7 +629,7 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
           <div>
             <Brand small />
             <div className="brand">mehmaaan</div>
-            <p className="blurb">Mehmaaan Nawazi, reimagined. One link for check-in, the stay and the extras, for homestays, villas and hotels across India.</p>
+            <p className="blurb">Mehmaaan Nawazi, reimagined. Thoughtful technology for a more personal guest experience, from check-in to the next stay.</p>
           </div>
           <div>
             <h3>For hosts</h3>
