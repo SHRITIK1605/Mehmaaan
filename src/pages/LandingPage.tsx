@@ -8,10 +8,25 @@ import { asset } from "../lib";
 
 const SITE = "https://mehmaaan.in";
 const GUIDES = [
-  { href: `${SITE}/blog/web-check-in-for-homestays`, label: "Web check-in guide" },
+  { href: `${SITE}/blog/web-check-in-for-homestays`, label: "Pre-arrival check-in guide" },
   { href: `${SITE}/blog/form-c-foreign-guests-homestay-india`, label: "Form C for foreign guests" },
   { href: `${SITE}/blog/homestay-crm-repeat-guests`, label: "Homestay CRM" },
   { href: `${SITE}/blog`, label: "All guides" },
+];
+
+const STAY_TYPES: [string, string][] = [
+  ["Hotels & boutique hotels", "Hotel web check-in without a queue at reception. Guests send ID, details and signature from their phone before arrival, and your front desk just hands over the key."],
+  ["Homestays & villas", "Homestay web check-in for hosts with no front desk. Share one link on WhatsApp and have every guest's details and ID before they reach the gate."],
+  ["Guest houses, hostels & apartments", "One check-in link per booking, co-guests included, so every adult is registered even when you host many small groups."],
+  ["Foreign guests", "Passport and visa pages collected in advance, so you have what you need to file Form C within 24 hours of arrival."],
+];
+
+const WHY: [string, string][] = [
+  ["No app for guests", "The link opens in the phone's browser. Nothing to install."],
+  ["Sent where guests already are", "WhatsApp, SMS or email, now or scheduled before arrival."],
+  ["Your form, your rules", "Custom fields, ID upload, co-guests and a signature on your house rules."],
+  ["Guest CRM included", "Every check-in builds a guest profile for follow-ups, feedback and return offers."],
+  ["Affordable for small properties", "15-day free trial and 51% off for early registrations by 31 Dec 2026. No hardware, no setup fee."],
 ];
 
 function Brand({ small = false }: { small?: boolean }) {
@@ -142,7 +157,7 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
 
       <section className="mv-hero">
         <div className="mv-hero-copy">
-          <p className="mh-kicker">Web check-in &amp; guest CRM for homestays and hotels</p>
+          <p className="mh-kicker">Hotel &amp; homestay web check-in, with guest CRM</p>
           <h1>
             Make Hospitality feel personal.
             <span>Before they arrive.</span>
@@ -267,6 +282,26 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
               </div>
             </div>
             <span className="mv-sample">Sample data</span>
+          </div>
+        </div>
+      </section>
+
+      <section className="mv-for" id="web-check-in" aria-labelledby="for-title">
+        <div className="mv-wrap">
+          <p className="mh-kicker">Web check-in software for hotels &amp; homestays</p>
+          <h2 id="for-title">Built for every kind of stay. <em>Priced for small properties.</em></h2>
+          <div className="mv-for-grid">
+            {STAY_TYPES.map(([title, text]) => (
+              <div className="mv-for-card" key={title}><h3>{title}</h3><p>{text}</p></div>
+            ))}
+          </div>
+          <div className="mv-why">
+            <h3>What the best web check-in should do, and how Mehmaaan does it</h3>
+            <ul>
+              {WHY.map(([title, text]) => (
+                <li key={title}><b>{title}</b><span>{text}</span></li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>

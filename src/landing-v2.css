@@ -1036,3 +1036,119 @@
 .mv-stage li b{font-size:19px}
 .mv-modules{margin-top:14px}
 @media (max-width: 860px){ .mv-stage, .mv-stage:first-child, .mv-stage:nth-child(3){padding:22px 20px 18px} }
+
+/* ---------- Web check-in for every kind of stay ---------- */
+.mv-for {
+  padding: 96px 0 92px;
+}
+
+.mv-for h2 {
+  margin: 16px 0 44px;
+  font-family: "Instrument Serif", serif;
+  font-weight: 400;
+  font-size: clamp(38px, 4.2vw, 58px);
+  line-height: 0.98;
+  letter-spacing: -0.024em;
+}
+
+.mv-for h2 em {
+  display: block;
+  font-style: italic;
+  color: #b86f52;
+}
+
+.mv-for-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  border-top: 1px solid #d4d0c6;
+}
+
+.mv-for-card {
+  padding: 24px 26px 28px;
+  border-left: 1px solid #d4d0c6;
+}
+
+.mv-for-card:first-child {
+  border-left: 0;
+  padding-left: 0;
+}
+
+.mv-for-card h3 {
+  margin: 0 0 10px;
+  font-family: "Instrument Serif", serif;
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 1.1;
+}
+
+.mv-for-card p,
+.mv-why span {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.65;
+  color: #686e64;
+}
+
+.mv-why {
+  margin-top: 56px;
+  padding: 30px 32px;
+  background: #eeeae1;
+  border-radius: 6px;
+}
+
+.mv-why h3 {
+  margin: 0 0 20px;
+  font-family: "Instrument Serif", serif;
+  font-weight: 400;
+  font-size: 28px;
+  line-height: 1.1;
+}
+
+.mv-why ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.mv-why b {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+@media (max-width: 900px) {
+  .mv-for-grid,
+  .mv-why ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mv-for-card:nth-child(odd) {
+    border-left: 0;
+    padding-left: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .mv-for {
+    padding: 64px 0;
+  }
+
+  .mv-for-grid,
+  .mv-why ul {
+    grid-template-columns: 1fr;
+  }
+
+  .mv-for-card {
+    border-left: 0;
+    padding: 20px 0;
+    border-bottom: 1px solid #d4d0c6;
+  }
+
+  .mv-why {
+    padding: 24px 20px;
+  }
+}
