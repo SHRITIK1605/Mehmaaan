@@ -26,7 +26,7 @@ function MineBtn({ light }: { light: boolean }) {
   return (
     <button aria-label={`My requests, ${mine.length}`} onClick={() => open({ kind: 'mine' })} className={cx('relative size-9 rounded-full grid place-items-center cursor-pointer shrink-0', light ? 'bg-white/15' : 'g-soft')}>
       <ClipboardList size={16} />
-      <span className={cx('absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full text-[10px] font-bold grid place-items-center', waiting ? 'bg-[#d9603b] text-white' : 'bg-white text-[var(--g-brand)] ring-1 ring-black/10')}>{waiting || mine.length}</span>
+      <span className={cx('badge-pop absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full text-[10px] font-bold grid place-items-center', waiting ? 'bg-[#d9603b] text-white' : 'bg-white text-[var(--g-brand)] ring-1 ring-black/10')} key={waiting || mine.length} >{waiting || mine.length}</span>
     </button>
   )
 }

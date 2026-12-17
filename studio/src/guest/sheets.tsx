@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { StaySheet } from './afterstay'
 import { X, Check, Minus, Plus, ShoppingBag, ChevronRight, ChevronLeft } from 'lucide-react'
+import { CheckDraw, Odometer } from '../ui'
 import type { GuestRequest, Item } from '../types'
 import { useStore } from '../store'
 import { cx, inr, nights, uid, fdate } from '../lib'
@@ -53,7 +54,7 @@ export function Done({ title = 'Request raised', text, onClose, raised = true }:
   return (
     <Frame onClose={onClose}>
       <div className="text-center py-6">
-        <span className="g-bgbrand size-14 rounded-full grid place-items-center mx-auto anim-pop"><Check size={26} /></span>
+        <CheckDraw size={60} className="mx-auto g-brand" />
         <h3 className="g-h text-[22px] mt-4">{title}</h3>
         <p className="text-[13.5px] g-mute mt-1.5 max-w-[32ch] mx-auto">{text}</p>
         {raised && <div className="mt-4 mx-auto max-w-[34ch] rounded-xl bg-black/[.04] px-3.5 py-3 text-[13px] leading-relaxed">We’ll notify you once your request is confirmed. Or contact reception on <button onClick={() => open({ kind: 'contact', via: 'call' })} className="g-brand font-semibold underline underline-offset-2 cursor-pointer">{portal.phone}</button>.</div>}
@@ -220,7 +221,7 @@ export function CartBar() {
   return (
     <div className="absolute inset-x-3 bottom-[72px] z-20 anim-pop">
       <button onClick={() => open({ kind: 'cart' })} className="w-full g-bgbrand h-13 py-3 px-4 rounded-2xl shadow-xl flex items-center gap-3 cursor-pointer">
-        <ShoppingBag size={18} /><span className="flex-1 text-left text-[14px] font-semibold">{n} item{n > 1 ? 's' : ''} · {inr(total)}</span><span className="text-[13.5px] font-semibold flex items-center">View order<ChevronRight size={16} /></span>
+        <ShoppingBag size={18} /><span className="flex-1 text-left text-[14px] font-semibold"><span key={n} className="badge-pop inline-block">{n}</span> item{n > 1 ? 's' : ''} · <Odometer value={inr(total)} /></span><span className="text-[13.5px] font-semibold flex items-center">View order<ChevronRight size={16} /></span>
       </button>
     </div>
   )

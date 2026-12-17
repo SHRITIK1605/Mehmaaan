@@ -10,7 +10,7 @@ export function Button({ variant = 'primary', size = 'md', icon, className, chil
     <button
       {...rest}
       className={cx(
-        'inline-flex items-center justify-center gap-1.5 rounded-[10px] font-medium transition disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest cursor-pointer',
+        'inline-flex items-center justify-center gap-1.5 rounded-[10px] font-medium transition active:scale-[.97] disabled:active:scale-100 motion-reduce:active:scale-100 disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest cursor-pointer',
         size === 'sm' ? 'h-8 px-3 text-[13px]' : 'h-10 px-4 text-sm',
         variant === 'primary' && 'bg-forest text-white hover:bg-forest-700 shadow-sm',
         variant === 'ghost' && 'bg-white text-ink border border-line hover:border-sage hover:bg-cream',
@@ -33,11 +33,39 @@ export function IconBtn({ label, children, className, active, ...rest }: ButtonH
 }
 
 export function Toggle({ on, onChange, label, size = 'md' }: { on: boolean; onChange: (v: boolean) => void; label: string; size?: 'sm' | 'md' }) {
+  const sm = size === 'sm'
+  // Squash toggle: the knob stretches while pressed, then springs across.
   return (
     <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={e => { e.stopPropagation(); onChange(!on) }}
-      className={cx('relative shrink-0 rounded-full transition cursor-pointer', size === 'sm' ? 'h-5 w-9' : 'h-6 w-11', on ? 'bg-forest' : 'bg-[#d9ddd6]')}>
-      <span className={cx('absolute top-0.5 left-0.5 rounded-full bg-white shadow transition', size === 'sm' ? 'size-4' : 'size-5', on && (size === 'sm' ? 'translate-x-4' : 'translate-x-5'))} />
+      className={cx('group relative shrink-0 rounded-full transition-colors duration-200 cursor-pointer', sm ? 'h-5 w-9' : 'h-6 w-11', on ? 'bg-forest' : 'bg-[#d9ddd6]')}>
+      <span className={cx('tog-knob absolute top-0.5 left-0.5 rounded-full bg-white shadow',
+        sm ? 'h-4 w-4 group-active:w-[21px]' : 'h-5 w-5 group-active:w-[26px]',
+        on && (sm ? 'translate-x-4 group-active:translate-x-[11px]' : 'translate-x-5 group-active:translate-x-[14px]'))} />
     </button>
+  )
+}
+
+/** Number odometer: each digit rolls into place on mount and whenever the value changes. */
+export function Odometer({ value, className }: { value: string | number; className?: string }) {
+  const text = String(value)
+  const [shown, setShown] = useState(() => text.replace(/\d/g, '0'))
+  useEffect(() => { const id = requestAnimationFrame(() => setShown(text)); return () => cancelAnimationFrame(id) }, [text])
+  return (
+    <span className={cx('odo inline-flex tabular-nums', className)} aria-label={text}>
+      {[...shown].map((ch, i) => /\d/.test(ch)
+        ? <span key={i + '/' + text.length} aria-hidden="true" className="odo-col"><span className="odo-reel" style={{ transform: `translateY(-${Number(ch) * 10}%)`, transitionDelay: `${i * 40}ms` }}>{'0123456789'.split('').map(d => <span key={d}>{d}</span>)}</span></span>
+        : <span key={i + '/' + text.length} aria-hidden="true">{ch}</span>)}
+    </span>
+  )
+}
+
+/** Checkmark that draws itself inside a circle that pops in. */
+export function CheckDraw({ size = 56, className, stroke = 'currentColor' }: { size?: number; className?: string; stroke?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 52 52" className={cx('check-draw', className)} aria-hidden="true">
+      <circle className="cd-circle" cx="26" cy="26" r="24" fill="none" stroke={stroke} strokeWidth="2.5" />
+      <path className="cd-path" d="M15 27 l7.5 7.5 L37 19" fill="none" stroke={stroke} strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   )
 }
 

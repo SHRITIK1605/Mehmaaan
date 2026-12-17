@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, type CSSProperties, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Lock } from 'lucide-react'
 import { DEF } from '../data/registry'
 import type { Block, BuffetSession, FoodItem, Item, Portal, Theme } from '../types'
@@ -108,11 +108,17 @@ export function Photo({ src: desk, phone, alt = '', className, icon, children, c
   const src = phone && g && !g.desktop ? phone : desk // the hero's own phone crop
   const [badSrc, setBad] = useState<string | undefined>()
   const bad = badSrc === src // a new src gets a fresh try
+  const [loadedSrc, setLoaded] = useState<string | undefined>()
+  const loading = !!src && !bad && loadedSrc !== src
+  const imgRef = useRef<HTMLImageElement>(null)
+  // Cached images may be complete before React attaches onLoad.
+  useEffect(() => { const el = imgRef.current; if (el && el.complete && el.naturalWidth) setLoaded(src) }, [src])
   const Icon = iconFor(icon)
   return (
     <div className={cx('g-photo relative overflow-hidden bg-[color-mix(in_srgb,var(--g-sec,#91A88F)_35%,white)]', className)}>
+      {loading && <div className="skel absolute inset-0" aria-hidden="true" />}
       {src && !bad
-        ? <img src={src} alt={alt} loading="lazy" decoding="async" onError={() => setBad(src)} className={cx('absolute inset-0 size-full', contain ? 'object-contain' : 'object-cover')} style={!contain && focalOf(src) ? { objectPosition: focalOf(src)!.join('% ') + '%' } : undefined} />
+        ? <img ref={imgRef} src={src} alt={alt} loading="lazy" decoding="async" onLoad={() => setLoaded(src)} onError={() => setBad(src)} className={cx('img-in absolute inset-0 size-full', loading && 'loading', contain ? 'object-contain' : 'object-cover')} style={!contain && focalOf(src) ? { objectPosition: focalOf(src)!.join('% ') + '%' } : undefined} />
         : (
           <div className="g-ph absolute inset-0" style={{ background: 'linear-gradient(160deg, color-mix(in srgb, var(--g-sec,#91A88F) 55%, white) 0%, color-mix(in srgb, var(--g-brand,#244D39) 70%, var(--g-sec,#91A88F)) 100%)' }}>
             <svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 size-full opacity-40" aria-hidden="true">

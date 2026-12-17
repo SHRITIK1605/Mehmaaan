@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ChevronLeft, ChevronRight, Copy, Check, MapPin, Phone, Globe, Tag, Navigation, MessageCircle, X, Ticket } from 'lucide-react'
+import { CheckDraw } from '../ui'
 import type { Block, Item } from '../types'
 import { cx, fill, inr } from '../lib'
 import { iconFor } from '../data/icons'
@@ -26,7 +27,7 @@ function CopyCode({ code }: { code: string }) {
   const copyable = !/\s/.test(code) // "Show this screen" is an instruction, not a code
   const copy = async () => { try { await navigator.clipboard.writeText(code) } catch { /* blocked: the code is on screen anyway */ } setDone(true); setTimeout(() => setDone(false), 1800) }
   return copyable
-    ? <button onClick={copy} className="h-10 pl-3 pr-2.5 rounded-xl border-2 border-dashed border-[var(--g-brand)] bg-white inline-flex items-center gap-2 cursor-pointer"><b className="font-mono tracking-wider text-[14px]">{code}</b><span className="text-[12px] g-brand font-semibold inline-flex items-center gap-1">{done ? <><Check size={13} />Copied</> : <><Copy size={13} />Copy</>}</span></button>
+    ? <button onClick={copy} className="h-10 pl-3 pr-2.5 rounded-xl border-2 border-dashed border-[var(--g-brand)] bg-white inline-flex items-center gap-2 cursor-pointer"><b className="font-mono tracking-wider text-[14px]">{code}</b><span className="text-[12px] g-brand font-semibold inline-flex items-center gap-1">{done ? <span key="d" className="copy-flash inline-flex items-center gap-1"><Check size={13} />Copied</span> : <><Copy size={13} />Copy</>}</span></button>
     : <span className="text-[13px] font-semibold">{code}</span>
 }
 
@@ -109,7 +110,7 @@ export function PartnerSheet({ item: i, block, list = [], locked, onClose }: { i
   if (step === 'done') return (
     <Frame onClose={onClose}>
       <div className="text-center pt-4">
-        <span className="g-bgbrand size-14 rounded-full grid place-items-center mx-auto anim-pop"><Check size={26} /></span>
+        <CheckDraw size={60} className="mx-auto g-brand" />
         <h3 className="g-h text-[22px] mt-4">Request raised</h3>
         <p className="text-[13.5px] g-mute mt-1.5 max-w-[34ch] mx-auto">{brand} will check with {i.title} and confirm in My requests.</p>
         <div className="g-card p-4 mt-4 text-left ring-1 ring-[var(--g-brand)]/30">

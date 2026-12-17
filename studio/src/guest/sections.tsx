@@ -1,3 +1,4 @@
+import { CheckDraw } from '../ui'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   ChevronRight, ChevronLeft, ArrowRight, Check, Star, X, Megaphone, MapPin, Phone, CalendarDays, BedDouble, Users, Moon,
@@ -633,7 +634,7 @@ function Feedback({ block }: P) {
     set(s => { s.requests.unshift({ id: uid('r'), portalId: portal.id, at: Date.now(), guest: portal.booking.fullName, room: portal.booking.room, kind: 'Feedback', title: `${r} of 5 · ${FACES[r - 1][1]}`, detail: [love, note].filter(Boolean).join(' · ') || 'No comment', amount: 0, status: 'New' }) })
     setDone(true)
   }
-  if (done) return <Section block={block}><div className="g-card p-6 text-center"><span className="g-soft size-12 rounded-full grid place-items-center mx-auto"><Check size={22} /></span><h3 className="g-h text-[19px] mt-3">Thank you, {portal.booking.guest}</h3>
+  if (done) return <Section block={block}><div className="g-card p-6 text-center"><CheckDraw size={52} className="mx-auto g-brand" /><h3 className="g-h text-[19px] mt-3">Thank you, {portal.booking.guest}</h3>
     <p className="text-[13px] g-mute mt-1">{r >= 4 ? `We’re so glad you enjoyed ${portal.name}. A public review helps other travellers find us.` : 'The manager reads every note and will reach out to you on WhatsApp to make it right.'}</p>
     {r >= 4 && <a href={'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(portal.name + ', ' + portal.location)} target="_blank" rel="noopener noreferrer" onClick={e => { if (mode !== 'guest') e.preventDefault() }} className="g-btn sm mt-4 inline-flex"><Star size={14} />Review us on Google</a>}</div></Section>
   const L = block.layout

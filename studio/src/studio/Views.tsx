@@ -5,7 +5,7 @@ import { useStore } from '../store'
 import { DEF } from '../data/registry'
 import { TEMPLATES, fromTemplate } from '../data/seed'
 import { ago, cx, inr, portalLabel } from '../lib'
-import { Button, Field, Input, Modal, Segmented, Select, Empty, toast } from '../ui'
+import { Button, CheckDraw, Field, Input, Modal, Odometer, Segmented, Select, Empty, toast } from '../ui'
 
 /* ---------------- Publish ---------------- */
 export function checks(p: Portal) {
@@ -43,7 +43,7 @@ export function PublishModal({ onClose, onView }: { onClose: () => void; onView:
   if (done) return (
     <Modal title="Your portal is live" onClose={onClose} footer={<><Button variant="ghost" onClick={onClose}>Back to editor</Button><Button icon={<ExternalLink size={15} />} onClick={() => { onClose(); onView() }}>View as guest</Button></>}>
       <div className="text-center pb-2">
-        <span className="size-14 rounded-full bg-forest text-white grid place-items-center mx-auto anim-pop"><CheckCircle2 size={28} /></span>
+        <CheckDraw size={60} className="mx-auto text-forest" />
         <p className="text-sm text-mute mt-3">Version {portal.published?.version} of {portal.name} is published. Every guest opens it from their own check-in link, right after web check-in.</p>
         <div className="mt-4 flex items-center gap-2 rounded-xl border border-line bg-cream px-3 h-11 text-left"><Globe size={15} className="text-forest" /><span className="flex-1 text-sm truncate">{link}</span>
           <Button size="sm" variant="ghost" icon={<Copy size={13} />} onClick={async () => { try { await navigator.clipboard.writeText('https://' + link); toast('Sample guest link copied') } catch { toast('Copy blocked by the browser') } }}>Copy</Button></div>
@@ -149,7 +149,7 @@ export function RequestsView() {
       <div className="max-w-5xl mx-auto">
         <div className="grid grid-cols-3 gap-3">
           {[[IndianRupee, inr(revenue), `Upsell revenue confirmed · ${inr(collected)} collected`], [Inbox, String(pending.length), 'Waiting for you'], [Sparkles, String(all.filter(r => isClosed(r)).length), 'Closed requests']].map(([I, v, l]) => { const Ic = I as typeof Inbox; return (
-            <div key={l as string} className="rounded-2xl bg-white border border-line p-4"><Ic size={18} className="text-forest" /><b className="text-[26px] font-semibold block mt-2 tracking-tight">{v as string}</b><span className="text-[13px] text-mute">{l as string}</span></div>) })}
+            <div key={l as string} className="rounded-2xl bg-white border border-line p-4"><Ic size={18} className="text-forest" /><b className="text-[26px] font-semibold block mt-2 tracking-tight"><Odometer value={v as string} /></b><span className="text-[13px] text-mute">{l as string}</span></div>) })}
         </div>
         <div className="flex items-center justify-between mt-6 mb-3">
           <Segmented value={f} onChange={setF} options={[['all', 'All'], ['New', `New${pending.length ? ' · ' + pending.length : ''}`], ['open', 'In progress'], ['closed', 'Closed']]} />
@@ -201,7 +201,7 @@ export function Dashboard({ openBuilder, openPreview }: { openBuilder: () => voi
       <div className="max-w-6xl mx-auto p-4 sm:p-6 xl:p-10">
         <div className="grid grid-cols-3 gap-2 sm:gap-3">
           {[[IndianRupee, inr(revenue), 'Upsell revenue confirmed'], [Inbox, String(reqs.filter(r => r.status === 'New').length), 'Requests waiting'], [MessageCircle, String(reqs.filter(r => r.kind === 'Feedback').length), 'Feedback received']].map(([I, v, l]) => { const Ic = I as typeof Inbox; return (
-            <div key={l as string} className="rounded-2xl bg-white border border-line p-3 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 min-w-0"><span className="size-8 sm:size-10 rounded-xl bg-forest-50 text-forest grid place-items-center shrink-0"><Ic size={17} /></span><div className="min-w-0"><b className="text-[17px] sm:text-[20px] font-semibold block leading-tight truncate">{v as string}</b><span className="text-[11.5px] sm:text-[12.5px] text-mute leading-tight block">{l as string}</span></div></div>) })}
+            <div key={l as string} className="rounded-2xl bg-white border border-line p-3 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 min-w-0"><span className="size-8 sm:size-10 rounded-xl bg-forest-50 text-forest grid place-items-center shrink-0"><Ic size={17} /></span><div className="min-w-0"><b className="text-[17px] sm:text-[20px] font-semibold block leading-tight truncate"><Odometer value={v as string} /></b><span className="text-[11.5px] sm:text-[12.5px] text-mute leading-tight block">{l as string}</span></div></div>) })}
         </div>
 
         <div className="flex flex-col sm:flex-row sm:items-end justify-between mt-7 sm:mt-9 mb-3 gap-1 sm:gap-3"><h2 className="text-[17px] font-semibold shrink-0">{brand} guest portals</h2></div>
