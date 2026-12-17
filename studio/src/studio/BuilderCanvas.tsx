@@ -204,7 +204,7 @@ export function SimControls() {
   return (
     <Menu align="right" width={290} trigger={(open, t) => (
       <button onClick={t} aria-expanded={open} title="Viewing as" className="h-8 pl-2 pr-2 rounded-[9px] bg-white border border-line text-[13px] inline-flex items-center gap-1.5 hover:border-sage cursor-pointer whitespace-nowrap shrink min-w-0 max-w-[230px]">
-        <UserRound size={14} className="text-forest shrink-0" /><span className="text-mute hidden 2xl:inline">Viewing as</span><b className="font-medium truncate">{b.guest} · {TIMING[b.stage]}</b><ChevronDown size={14} className="text-mute shrink-0" />
+        <UserRound size={14} className="text-forest shrink-0" /><span className="text-mute hidden 2xl:inline">Viewing as</span><b className="font-medium truncate hidden @[34rem]/tb:inline">{TIMING[b.stage]}</b><ChevronDown size={14} className="text-mute shrink-0" />
       </button>
     )}>
       {() => (
@@ -233,7 +233,7 @@ function PropertiesMenu() {
   return (
     <Menu width={320} trigger={(open, t) => (
       <button onClick={t} aria-expanded={open} title="Properties using this portal" className="h-8 pl-2.5 pr-2 rounded-[9px] bg-white border border-line text-[13px] font-medium inline-flex items-center gap-1.5 hover:border-sage cursor-pointer whitespace-nowrap max-w-[190px]">
-        <Building2 size={14} className="text-forest shrink-0" /><span className="truncate">{portal.name}</span>{mine.length > 1 && <span className="text-[11px] text-mute">+{mine.length - 1}</span>}<ChevronDown size={14} className="text-mute shrink-0" />
+        <Building2 size={14} className="text-forest shrink-0" /><span className="truncate hidden @[47rem]/tb:inline">{portal.name}</span>{mine.length > 1 && <span className="text-[11px] text-mute">+{mine.length - 1}</span>}<ChevronDown size={14} className="text-mute shrink-0" />
       </button>
     )}>
       {() => (
@@ -267,7 +267,7 @@ export function PageSelect({ pageId, setPage, onNew }: { pageId: string; setPage
   return (
     <Menu width={240} trigger={(open, t) => (
       <button onClick={t} aria-expanded={open} className="h-8 pl-2.5 pr-2 rounded-[9px] bg-white border border-line text-[13px] font-medium inline-flex items-center gap-1.5 hover:border-sage cursor-pointer whitespace-nowrap min-w-0 max-w-[180px]">
-        <I size={14} className="text-forest shrink-0" /><span className="truncate">{page.name}</span><ChevronDown size={14} className="text-mute shrink-0" />
+        <I size={14} className="text-forest shrink-0" /><span className="truncate hidden @[34rem]/tb:inline">{page.name}</span><ChevronDown size={14} className="text-mute shrink-0" />
       </button>
     )}>
       {close => <>
@@ -353,7 +353,7 @@ export function BuilderCanvas({ pageId, setPage, selected, onSelect, device, set
   const wrap = useRef<HTMLDivElement>(null)
   return (
     <div className="flex flex-col h-full min-h-0">
-      <div className="h-12 shrink-0 flex items-center gap-2 px-3 border-b border-line bg-cream/80 [&>*]:shrink-0 [&>button]:shrink-0">
+      <div className="@container/tb h-12 shrink-0 flex items-center gap-1 @[34rem]/tb:gap-2 px-3 border-b border-line bg-cream/80 [&>*]:shrink-0 [&>button]:shrink-0">
         <PageSelect pageId={page.id} setPage={id => { setPage(id); onSelect(null) }} onNew={onNewPage} />
         <PropertiesMenu />
         {page.disabled ? <span title="Guests can’t open this page" className="h-6 px-2 inline-flex items-center rounded-full bg-amber-50 text-amber-800 text-[11.5px] font-medium whitespace-nowrap">Disabled</span> : <span className="text-xs text-mute hidden 2xl:inline whitespace-nowrap">{page.blocks.length} component{page.blocks.length === 1 ? '' : 's'}</span>}
@@ -361,9 +361,9 @@ export function BuilderCanvas({ pageId, setPage, selected, onSelect, device, set
         <SimControls />
         <SyncMenu device={device} />
         <Segmented value={device} onChange={setDevice} options={[['mobile', <><Smartphone size={14} /><span className="sr-only">Mobile</span></>], ['desktop', <><Monitor size={14} /><span className="sr-only">Desktop</span></>]]} />
-        <span className="w-px h-6 bg-line mx-0.5 shrink-0" />
-        <button onClick={onPreview} title="Preview as a guest" aria-label="Preview as a guest" className="size-8 shrink-0 grid place-items-center rounded-lg border border-line bg-white text-ink hover:bg-cream cursor-pointer"><Eye size={15} /></button>
-        <button onClick={onPublish} className="relative h-8 px-3 shrink-0 whitespace-nowrap rounded-lg bg-forest text-white text-[13px] font-semibold inline-flex items-center gap-1.5 hover:bg-forest/90 cursor-pointer"><Rocket size={15} className="shrink-0" />Publish
+        <span className="w-px h-6 bg-line mx-0.5 shrink-0 hidden @[34rem]/tb:block" />
+        <button onClick={onPreview} title="Preview as a guest" aria-label="Preview" className="h-8 px-3 shrink-0 whitespace-nowrap rounded-lg border border-line bg-white text-ink text-[13px] font-semibold inline-flex items-center gap-1.5 hover:bg-cream cursor-pointer"><Eye size={15} className="shrink-0" /><span className="hidden @[30rem]/tb:inline">Preview</span></button>
+        <button onClick={onPublish} aria-label="Publish" className="relative h-8 px-3 shrink-0 whitespace-nowrap rounded-lg bg-forest text-white text-[13px] font-semibold inline-flex items-center gap-1.5 hover:bg-forest/90 cursor-pointer"><Rocket size={15} className="shrink-0" /><span className="hidden @[30rem]/tb:inline">Publish</span>
           {portal.published && portal.changedSincePublish && <span className="absolute -top-1 -right-1 size-2.5 rounded-full bg-amber-500 ring-2 ring-cream" title="Unpublished changes" />}</button>
       </div>
       <div ref={wrap} className="flex-1 min-h-0 p-5 relative" onClick={e => { if (!(e.target as HTMLElement).closest('.g-root, [data-chrome]')) onSelect(null) }}>
