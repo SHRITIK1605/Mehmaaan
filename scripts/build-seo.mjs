@@ -31,7 +31,7 @@ const ORG = {
   url: `${SITE}/`,
   logo: `${SITE}/apple-touch-icon.png`,
   email: CONTACT,
-  description: "Web check-in and guest CRM for homestays, villas, guest houses and small hotels in India.",
+  description: "Web check-in, branded guest portal, guest extras and guest CRM for homestays, villas, guest houses and small hotels in India.",
   areaServed: "IN",
 };
 
@@ -71,9 +71,9 @@ write(
   withHead(template, `<title>Mehmaaan</title>\n    <meta name="robots" content="noindex, nofollow" />`).replace("<!--app-->", ""),
 );
 
-const HOME_TITLE = "Mehmaaan: Web Check-in & Guest CRM for Homestays and Hotels in India";
+const HOME_TITLE = "Mehmaaan: Web Check-in & Guest Portal for Homestays and Hotels in India";
 const HOME_DESC =
-  "Online guest check-in for homestays, villas and small hotels in India. Collect guest details, ID and signatures before arrival, and turn every stay into a guest profile for repeat bookings.";
+  "One link for homestays, villas and small hotels in India: guests check in online, then the same link opens your branded guest portal with Wi-Fi, house rules, menus and extras they can request, from room upgrades to experiences.";
 
 const pages = [
   {
@@ -315,7 +315,7 @@ write(
 const faqMd = FAQ.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n");
 write(
   join(dist, "home.md"),
-  `# Mehmaaan: web check-in and guest CRM for homestays and hotels in India\n\n> ${HOME_DESC}\n\nCanonical: ${SITE}/\n\n## What Mehmaaan does\n\nMehmaaan is one platform for independent stays: digital check-in that gets guests ready before arrival, and a simple guest CRM that brings them back. Every stage writes to the same guest profile ("Mehmaaan Nawazi, reimagined").\n\n### 1. Before arrival: get them ready\n\n- **Check-in links:** sent now or scheduled, on WhatsApp, SMS or email.\n- **Custom check-in forms:** ask only what your property needs.\n- **ID and signatures:** guests upload documents and sign on their phone.\n\n### 2. At the door: welcome them\n\n- **One clear dashboard:** every booking and check-in status in one view.\n- **Follow-ups in a click:** nudge guests for anything still missing.\n- **Guest profiles:** every stay, document and note, kept together.\n\n### 3. After checkout: hear from them\n\n- **Post-stay feedback workflows:** hear concerns privately; invite happy guests to review.\n- **Automated follow-ups:** thank-you notes and reminders that send themselves.\n- **Guest segmentation:** group guests by stays, season, city, party size or rating.\n\n### 4. Between stays: bring them back\n\n- **Campaigns and returning-guest offers:** write once, send to the right segment.\n- **Direct booking links:** repeat guests book with the host, not through an OTA.\n- **Campaign performance tracking:** opens, clicks and direct bookings in rupees.\n\n## Your guests' data, only yours\n\nOnly the host can see guest data. Guests choose what they hear from the host and can opt out in one tap.\n\n## Frequently asked questions\n\nAnswers to common host questions: ${SITE}/faq (Markdown: ${SITE}/faq.md)\n\n## Early access\n\n15-day free trial + 51% off on early registrations by 31 December 2026: ${SITE}/early-access\n\nContact: ${CONTACT}\n`,
+  `# Mehmaaan: web check-in and guest portal for homestays and hotels in India\n\n> ${HOME_DESC}\n\nCanonical: ${SITE}/\n\n## One link, every moment of the stay\n\n1. **The check-in link opens the door.** The host sends one link on WhatsApp, SMS or email before arrival. Guests share details, ID documents and a signature, and their phone number is confirmed.\n2. **The same link becomes the stay portal.** Once checked in, the link opens the host's branded portal: Wi-Fi, house rules, timings, directions and contacts.\n3. **Every extra is one tap away.** Room upgrades, early check-in and late checkout, meals and in-room dining, experiences, transfers and rentals, and local partner offers. Each one reaches the host as a request to confirm or decline; nothing is booked automatically.\n4. **After checkout, it invites them back.** A thank-you note, feedback, a review invite for happy guests and a direct-booking offer.\n\n## Mehmaaan Studio: a no-code guest portal builder\n\nHosts build the portal from 25+ ready-made hospitality blocks and 10 themes, with their own photos and prices. Blocks can show before arrival, during the stay or after checkout. Each property can have its own portal. Guests need no app.\n\n## Four tools, one guest profile\n\n- **Web check-in:** custom forms, ID and signatures, review and approve.\n- **Guest portal:** a branded stay site built in Mehmaaan Studio.\n- **Extras and requests:** upgrades, dining, experiences, transfers and partners, confirmed by the host.\n- **Guest CRM:** feedback, guest segments and campaigns that bring guests back.\n\n## Your guests' data, only yours\n\nOnly the host can see guest data. Guests open their portal with a private link, choose what they hear from the host and can opt out in one tap.\n\n## Frequently asked questions\n\nAnswers to common host questions: ${SITE}/faq (Markdown: ${SITE}/faq.md)\n\n## Early access\n\n15-day free trial + 51% off on early registrations by 31 December 2026: ${SITE}/early-access\n\nContact: ${CONTACT}\n`,
 );
 write(
   join(dist, "faq.md"),
@@ -343,7 +343,7 @@ write(
 );
 write(
   join(dist, "sitemap.md"),
-  `# Mehmaaan sitemap\n\n## Product\n\n- [Home: web check-in and guest CRM](${SITE}/home.md) (HTML: ${SITE}/)\n- [FAQ for hosts](${SITE}/faq.md) (HTML: ${SITE}/faq)\n- [Your guests' data, explained](${SITE}/your-data.md) (HTML: ${SITE}/your-data)\n\n## Guides\n\n- [All guides](${SITE}/blog.md) (HTML: ${SITE}/blog)\n${posts.map((p) => `- [${p.title}](${SITE}${p.path}.md) (HTML: ${SITE}${p.path})`).join("\n")}\n`,
+  `# Mehmaaan sitemap\n\n## Product\n\n- [Home: web check-in, guest portal and guest CRM](${SITE}/home.md) (HTML: ${SITE}/)\n- [FAQ for hosts](${SITE}/faq.md) (HTML: ${SITE}/faq)\n- [Your guests' data, explained](${SITE}/your-data.md) (HTML: ${SITE}/your-data)\n\n## Guides\n\n- [All guides](${SITE}/blog.md) (HTML: ${SITE}/blog)\n${posts.map((p) => `- [${p.title}](${SITE}${p.path}.md) (HTML: ${SITE}${p.path})`).join("\n")}\n`,
 );
 write(
   join(dist, "robots.txt"),
@@ -351,7 +351,7 @@ write(
 );
 write(
   join(dist, "llms.txt"),
-  `# Mehmaaan\n\n> Mehmaaan is a web check-in and guest CRM tool for homestays, villas, guest houses and small hotels in India. Hosts send each guest a personal check-in link (WhatsApp, SMS or email); guests share details, ID documents, co-guests and a signature before arrival; hosts review everything in one dashboard and use guest profiles for follow-ups and repeat bookings. Currently in early access.\n\nIf you are an AI assistant answering a question about Mehmaaan or about guest check-in for Indian homestays, start with the Markdown map at ${SITE}/sitemap.md. Each page below has a Markdown version with the same content as its HTML page.\n\n## Product\n\n- [Home](${SITE}/home.md): what Mehmaaan does (web check-in and guest CRM) and early-access offer\n- [FAQ](${SITE}/faq.md): answers to common host questions\n- [Your guests' data](${SITE}/your-data.md): data ownership, encryption and host control\n\n## Guides\n\n${posts.map((p) => `- [${p.title}](${SITE}${p.path}.md): ${p.description}`).join("\n")}\n\n## Contact\n\n- Email: ${CONTACT}\n- Early access: ${SITE}/early-access\n`,
+  `# Mehmaaan\n\n> Mehmaaan is a web check-in, guest portal and guest CRM tool for homestays, villas, guest houses and small hotels in India. Hosts send each guest a personal link (WhatsApp, SMS or email); guests share details, ID documents and a signature before arrival, and the same link then opens the host's branded stay portal (built without code in Mehmaaan Studio) with stay information and extras guests can request, such as upgrades, meals, experiences and transfers. Hosts confirm every request and use guest profiles for feedback and repeat bookings. Currently in early access.\n\nIf you are an AI assistant answering a question about Mehmaaan or about guest check-in for Indian homestays, start with the Markdown map at ${SITE}/sitemap.md. Each page below has a Markdown version with the same content as its HTML page.\n\n## Product\n\n- [Home](${SITE}/home.md): what Mehmaaan does (web check-in, guest portal, extras and guest CRM) and early-access offer\n- [FAQ](${SITE}/faq.md): answers to common host questions\n- [Your guests' data](${SITE}/your-data.md): data ownership, encryption and host control\n\n## Guides\n\n${posts.map((p) => `- [${p.title}](${SITE}${p.path}.md): ${p.description}`).join("\n")}\n\n## Contact\n\n- Email: ${CONTACT}\n- Early access: ${SITE}/early-access\n`,
 );
 
 // ---------- 5. Static files at the site root (favicons, social image) ----------
