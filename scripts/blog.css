@@ -35,7 +35,7 @@ h1{font-size:clamp(38px,6vw,58px);margin:0 0 14px}
 .card small{display:block;color:#85887f;font-size:13px;margin-top:6px}
 .card:hover strong{color:#9a5238}
 .foot{background:#e9e4da;padding:44px 0 22px;font-size:13px}
-.foot-grid{display:grid;grid-template-columns:2fr 2fr 1fr;gap:32px}
+.foot-grid{display:grid;grid-template-columns:2fr 2fr 2fr 1fr;gap:32px}
 .foot h3{font:700 13px "DM Sans",sans-serif;margin:0 0 10px}
 .foot a{display:block;color:#6b7067;text-decoration:none;margin:0 0 8px}
 .foot .brand{font-size:16px;color:#6b7067}.foot .brand .mark{border-color:#6b7067}
