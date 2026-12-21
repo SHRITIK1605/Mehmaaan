@@ -289,73 +289,37 @@ function useInView<T extends HTMLElement>(threshold = 0.35) {
 
 /* ---------------- Web check-in ---------------- */
 
-function CheckinMock({ reduced }: { reduced: boolean }) {
+/* Tonight's late arrivals: each guest flips from "waiting at the desk" to "checked in" as the card comes into view */
+function ArrivalsMock({ reduced }: { reduced: boolean }) {
   const [ref, seen] = useInView<HTMLDivElement>(0.4);
   const go = seen || reduced;
-  const steps = [
-    ["Link sent on WhatsApp", "2 days before arrival", "send"],
-    ["Details and phone verified", "Riya Sharma + 1 guest", "users"],
-    ["ID uploaded and signed", "Aadhaar · compressed on the phone", "shield"],
-    ["Ready for your review", "Accept or ask for changes", "check"],
+  const guests = [
+    ["RS", "Riya Sharma", "+1 guest · arriving 11:40 PM"],
+    ["AI", "Anand & Meera Iyer", "arriving 11:55 PM"],
+    ["KM", "Kabir Mehta", "arriving 12:20 AM"],
   ];
   return (
-    <div className={`m4-ci${go ? " go" : ""}`} ref={ref} role="img" aria-label="Sample check-in timeline for one booking">
-      <div className="m4-ci-top">
-        <div><small>Booking AG0142 · 31 Dec – 2 Jan</small><b>Riya Sharma</b></div>
-        <span className="m4-ci-status">Needs review</span>
+    <div className={`m4-arr${go ? " go" : ""}`} ref={ref} role="img" aria-label="Tonight's three late arrivals, each checked in on their phone before reaching the desk">
+      <div className="m4-arr-top">
+        <span><Icon name="clock" size={14} />11:42 PM · Tonight</span>
+        <b>3 late arrivals</b>
       </div>
-      <ol>
-        {steps.map(([t, s, ic], i) => (
-          <li key={t} style={{ transitionDelay: `${0.25 + i * 0.45}s` }}>
-            <span><Icon name={ic} size={14} /></span>
-            <div><b>{t}</b><small>{s}</small></div>
-          </li>
-        ))}
-      </ol>
-      <div className="m4-ci-btns"><em>Request changes</em><em className="ok">Accept check-in</em></div>
-    </div>
-  );
-}
-
-/* The old way: guests queuing at the desk late at night (the main pain); register and photocopies are small side notes */
-function Guest({ x, tone, bag, delay }: { x: number; tone: string; bag: "left" | "right" | "none"; delay: number }) {
-  return (
-    <g className="m4-guest" style={{ animationDelay: `${delay}s` }} transform={`translate(${x} 0)`}>
-      {bag !== "none" && (
-        <g className="m4-bag" transform={`translate(${bag === "left" ? -30 : 34} 0)`}>
-          <path d="M8 104 v-8 a4 4 0 0 1 4-4 h6 a4 4 0 0 1 4 4 v8" fill="none" stroke="#f3ecdd" strokeOpacity=".55" strokeWidth="2" />
-          <rect x="0" y="104" width="30" height="40" rx="5" fill="#2c4a3e" stroke="#f3ecdd" strokeOpacity=".4" />
-          <path d="M8 112 v24 M22 112 v24" stroke="#f3ecdd" strokeOpacity=".25" strokeWidth="2" />
-        </g>
-      )}
-      <circle cx="16" cy="40" r="15" fill={tone} />
-      <path d={`M-12 150 v-62 a28 28 0 0 1 56 0 v62 z`} fill={tone} opacity=".92" />
-    </g>
-  );
-}
-
-function DeskScene() {
-  return (
-    <div className="m4-desk" aria-label="Checking in the old way: three guests waiting at the desk at 11:42 at night">
-      <div className="m4-desk-lamp" aria-hidden="true" />
-      <div className="m4-clock"><span aria-hidden="true"><i className="h" /><i className="m" /></span><div><b>11:42 PM</b><small>and you’re still at the desk</small></div></div>
-      <div className="m4-wait">
-        <p className="m4-wait-h"><i className="m4-pulse" aria-hidden="true" /><b>3 guests</b> waiting at the desk</p>
-        <p className="m4-wait-t"><Icon name="clock" size={13} /><span>for <b>23 min</b> and counting</span></p>
-        <svg className="m4-guests" viewBox="-40 0 330 170" aria-hidden="true">
-          <Guest x={10} tone="#e2b9a3" bag="left" delay={0} />
-          <Guest x={110} tone="#c9a77c" bag="none" delay={0.5} />
-          <Guest x={200} tone="#a9b8a6" bag="right" delay={1} />
-          <g className="m4-dots" transform="translate(236 4)"><circle cx="0" cy="0" r="3" /><circle cx="10" cy="0" r="3" /><circle cx="20" cy="0" r="3" /></g>
-          <rect x="-40" y="140" width="330" height="30" rx="4" fill="#3a5a4c" />
-          <rect x="-40" y="140" width="330" height="4" rx="2" fill="#f3ecdd" opacity=".35" />
-        </svg>
-      </div>
-      <div className="m4-minor" aria-hidden="true">
-        <div className="m4-mini-reg"><b>Guest register</b><i /><i /><i /><svg viewBox="0 0 100 60" preserveAspectRatio="none"><path d="M6 8 L94 54" /><path d="M94 8 L6 54" /></svg></div>
-        <div className="m4-mini-copy"><Icon name="shield" size={11} />Photocopy?<small>Out of paper</small></div>
-      </div>
-      <div className="m4-stamp">Not anymore.</div>
+      <ul>
+        {guests.map(([ini, n, sub], i) => {
+          const d = { transitionDelay: `${0.6 + i * 0.8}s` };
+          return (
+            <li key={n}>
+              <i>{ini}</i>
+              <div><b>{n}</b><small>{sub}</small><span className="m4-arr-docs" style={d}>Details · ID · Signature</span></div>
+              <span className="m4-arr-pill">
+                <em className="wait" style={d}><Icon name="users" size={12} /><span className="lg">Waiting at the desk</span><span className="sm">Waiting</span></em>
+                <em className="done" style={d}><Icon name="check" size={12} />Checked in</em>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="m4-arr-foot"><Icon name="key" size={14} />Nobody queues at the desk. Nobody waits up.</div>
     </div>
   );
 }
@@ -828,21 +792,21 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
         <div data-rv>
           <p className="mh-kicker">Web check-in · The moments before the welcome</p>
           <h2>They’ve travelled enough. <em>Don’t make check-in another task.</em></h2>
-          <p className="m4-sub">After a long journey, guests want to put their bags down, not fill out forms. And you shouldn’t have to be available at night to collect IDs. Mehmaaan moves check-in to their phone, before arrival.</p>
-          <div className="m4-legal m4-legal-h">
-            <span className="m4-legal-ic"><Icon name="shield" size={18} /></span>
-            <b>Every check-in, stored for the law.</b>
-          </div>
-          <div className="m4-ci-wins">
-            <span><i><Icon name="clock" size={20} /></i><b><Count to={500} suffix="+" reduced={reduced} /></b>operational hours eliminated</span>
-            <span><i><Icon name="check" size={20} /></i><b>Compliant</b>guest records ready, Form C included</span>
-            <span><i><Icon name="key" size={20} /></i><b>Private</b>guest data never sold or shared</span>
-            <span><i><Icon name="heart" size={20} /></i><b>NPS ↑</b>happier guests from the first hello</span>
-          </div>
+          <p className="m4-sub">After a long journey, guests want to put their bags down, not fill out forms. Mehmaaan moves check-in to their phone, before they arrive.</p>
+          <ul className="m4-pains">
+            <li><s>Guests queuing at your desk after a long journey</s><span><Icon name="check" size={14} />They walk in already checked in</span></li>
+            <li><s>Being available at night just to collect IDs</s><span><Icon name="check" size={14} />Details, ID and signature arrive on their phone</span></li>
+            <li><s>Paper registers and photocopies</s><span><Icon name="check" size={14} />Everything saved digitally, nothing to copy</span></li>
+          </ul>
         </div>
         <div className="m4-ci-wrap" data-rv>
-          <DeskScene />
-          <CheckinMock reduced={reduced} />
+          <ArrivalsMock reduced={reduced} />
+        </div>
+        <div className="m3-facts m4-impact m4-ci-facts" data-rv>
+          <span><b><Count to={500} suffix="+" reduced={reduced} /></b>operational hours eliminated annually</span>
+          <span><b>Compliant</b>every check-in stored for the law, Form C included</span>
+          <span><b>Private</b>guest data never sold or shared</span>
+          <span><b>NPS ↑</b>happier guests from the first hello</span>
         </div>
       </section>
 
@@ -859,11 +823,10 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
               </div>
             }
           />
-          <div className="m3-facts m4-impact" data-rv>
+          <div className="m3-facts m4-impact m4-impact-3" data-rv>
             <span><b><Count to={74} suffix="%" reduced={reduced} /></b>of guests check in online before they arrive</span>
             <span><b><Count to={23.5} decimals={1} prefix="₹" suffix="K" reduced={reduced} /></b>revenue uplift per month</span>
             <span><b><Count to={18} prefix="+" suffix="%" reduced={reduced} /></b>extra revenue from upgrades, rentals and partner tie-ups</span>
-            <span><b><Count to={500} suffix="+" reduced={reduced} /></b>hours gained annually</span>
           </div>
         </div>
       </section>
