@@ -280,7 +280,7 @@
 .m3-st-preview .m3-sample { right: auto; }
 
 .m3-facts { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 52px; border-top: 1px solid #d4d0c6; }
-.m3-facts span { padding: 22px 20px 0 0; font-size: 13px; color: var(--muted); }
+.m3-facts > span { padding: 22px 20px 0 0; font-size: 13px; color: var(--muted); }
 .m3-facts b { display: block; font-family: "Instrument Serif", serif; font-weight: 400; font-size: 44px; line-height: 1; color: var(--g); margin-bottom: 6px; }
 
 /* ---------- extras ---------- */

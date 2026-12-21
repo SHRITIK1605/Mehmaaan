@@ -365,3 +365,23 @@
 .m4-more { border-style: dashed; background: rgba(255,255,255,.6); cursor: default; }
 .m4-more .m4-comp-ic { background: #e6eee8; color: var(--g); }
 @media (prefers-reduced-motion: reduce) { .m4-hl { animation: none; } }
+
+/* v4.4: mobile first. Phone, then a swipeable strip of blocks, then the CTA */
+@media (max-width: 960px) {
+  .m4-show { gap: 18px; }
+  .m4-show .m4-b-preview { display: contents; }
+  .m4-show .m4-phone { order: 2; }
+  .m4-cloud { order: 1; display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, auto); justify-content: start; gap: 8px; width: 100vw; margin: 0 -20px; padding: 6px 20px 10px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .m4-cloud::-webkit-scrollbar { display: none; }
+  .m4-comp { transform: none; scroll-snap-align: center; white-space: nowrap; min-height: 40px; }
+  .m4-comp:hover, .m4-comp:focus-visible, .m4-comp.on { transform: scale(1.04); }
+  .m4-comp.on { background: var(--g); border-color: var(--g); }
+  .m4-comp.on b { color: #f8f5ef; }
+  .m4-show .m4-create { order: 3; }
+  .m4-more { position: relative; left: auto !important; top: auto !important; }
+}
+@media (max-width: 600px) {
+  .m3-steps { display: grid; grid-template-columns: repeat(4, 1fr); flex-wrap: nowrap; width: calc(100% - 8px); gap: 3px; padding: 4px; border-radius: 16px; }
+  .m3-steps button { height: 40px; padding: 0 4px; justify-content: center; white-space: normal; text-align: center; line-height: 1.15; font-size: 10.5px; border-radius: 12px; }
+  .m3-steps button small { display: none; }
+}

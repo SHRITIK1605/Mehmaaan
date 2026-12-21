@@ -516,9 +516,13 @@ function PortalShowcase({ onCreate }: { onCreate: () => void }) {
   const [active, setActive] = useState("");
   const [flash, setFlash] = useState("");
   const scroller = useRef<HTMLDivElement>(null);
+  const cloud = useRef<HTMLDivElement>(null);
+  const show = useRef<HTMLDivElement>(null);
   const flashT = useRef(0);
-  const jump = (k: string) => {
-    setActive(k);
+  const touched = useRef(0);
+  const reduced = useReducedMotion();
+  const jump = (k: string, name?: string) => {
+    setActive(name || k);
     setFlash("");
     window.clearTimeout(flashT.current);
     requestAnimationFrame(() => setFlash(k));
@@ -534,19 +538,42 @@ function PortalShowcase({ onCreate }: { onCreate: () => void }) {
     setToast(`${what}: request sent to the hotel`);
     window.setTimeout(() => setToast(""), 2200);
   };
+  const pick = (c: (typeof COMPONENTS)[number]) => { touched.current = Date.now(); jump(c.sec, c.name); };
+
+  /* Phones have no hover: when the section is on screen, tour the blocks one by one.
+     A tap takes over for a while, then the tour carries on. */
+  useEffect(() => {
+    if (reduced || !show.current) return;
+    const mq = window.matchMedia("(max-width: 960px)");
+    let i = 0, timer = 0, visible = false;
+    const step = () => {
+      if (!visible || !mq.matches || Date.now() - touched.current < 8000) return;
+      const c = COMPONENTS[i % COMPONENTS.length]; i += 1;
+      jump(c.sec, c.name);
+      const strip = cloud.current;
+      const chip = strip?.querySelector<HTMLElement>(`[data-name="${c.name}"]`);
+      if (strip && chip) strip.scrollTo({ left: chip.offsetLeft - (strip.clientWidth - chip.offsetWidth) / 2, behavior: "smooth" });
+    };
+    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0.25 });
+    io.observe(show.current);
+    timer = window.setInterval(step, 2600);
+    return () => { io.disconnect(); window.clearInterval(timer); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reduced]);
   const hl = (k: string) => (flash === k ? " m4-hl" : "");
   return (
-    <div className="m4-show" data-rv>
-      <div className="m4-cloud" aria-label="Blocks hosts can add to their guest portal">
+    <div className="m4-show" data-rv ref={show}>
+      <div className="m4-cloud" ref={cloud} aria-label="Blocks hosts can add to their guest portal">
         {COMPONENTS.map((c, i) => (
           <button
             key={c.name}
             type="button"
-            className={`m4-comp${active === c.sec ? " on" : ""}`}
+            data-name={c.name}
+            className={`m4-comp${active === c.name ? " on" : ""}`}
             style={{ left: `${c.x}%`, top: c.y, ["--r" as string]: `${c.r}deg`, ["--d" as string]: `${(i % 7) * 0.6}s` }}
-            onMouseEnter={() => jump(c.sec)}
-            onFocus={() => jump(c.sec)}
-            onClick={() => jump(c.sec)}
+            onMouseEnter={() => jump(c.sec, c.name)}
+            onFocus={() => jump(c.sec, c.name)}
+            onClick={() => pick(c)}
           >
             {c.photo ? <Photo id={c.photo} w={160} className="m4-comp-ph" /> : <span className="m4-comp-ic"><Icon name={c.icon} size={15} /></span>}
             <span><b>{c.name}</b><small>{c.note}</small></span>
@@ -733,7 +760,7 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
               <p className="mh-kicker">Guest portal &amp; extras · Mehmaaan Studio</p>
               <h2>Answer every question before it’s asked. <em>Sell every extra they’d buy elsewhere.</em></h2>
             </div>
-            <p className="m4-sub">Whatever your stay has, show it. The Wi-Fi password and the spa, the menu and the scooter on rent, the bonfire tonight and the café down the road, all in a portal with your name on it. Guests stop calling the desk and start booking from you.</p>
+            <p className="m4-sub">Curate your story, your brand, your amenities and every extra, from the Wi-Fi password to the scooter on rent and the café down the road, in a portal with your name on it. Guests stop calling the desk and start booking from you.</p>
           </div>
           <PortalShowcase onCreate={() => setOpen(true)} />
           <div className="m3-facts m4-impact" data-rv>
