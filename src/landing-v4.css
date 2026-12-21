@@ -683,3 +683,4 @@
   .m4-checkin .m4-ci-facts { margin-top: 8px; }
 }
 @media (min-width: 861px) { .m4-checkin .m4-ci-facts { margin-top: -16px; } }
+.m4-pv-scroll { overflow-y: hidden; overscroll-behavior: auto; touch-action: pan-y; }
