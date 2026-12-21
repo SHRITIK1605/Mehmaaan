@@ -516,3 +516,32 @@
 .m4-send.nudge:hover { animation-play-state: paused; background-position: 50% 0; }
 @keyframes m4-sheen { 0% { background-position: 100% 0; box-shadow: 0 0 0 0 rgba(184,111,82,.4); } 60% { box-shadow: 0 0 0 8px rgba(184,111,82,0); } 100% { background-position: -50% 0; box-shadow: 0 0 0 0 rgba(184,111,82,0); } }
 @media (prefers-reduced-motion: reduce) { .m4-send.nudge { animation: none; } }
+
+/* v4.7: heading, subheading and cards beside the phone (phone on the right), all within the phone's height */
+.m4-portal-head .mh-kicker { margin: 0; }
+@media (min-width: 961px) {
+  .m4-show { height: auto; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 64px; align-items: center; margin-top: 0; }
+  .m4-show .m4-b-preview { position: relative; left: auto; top: auto; transform: none; }
+  .m4-show-left { display: flex; flex-direction: column; align-items: flex-start; }
+  .m4-show .m4-curate { font-size: clamp(48px, 5.4vw, 76px); }
+  .m4-cloud { position: static; inset: auto; display: flex; flex-wrap: wrap; gap: 12px; margin: 30px 0 30px; }
+  .m4-comp { position: relative; left: auto !important; top: auto !important; width: auto; padding: 8px 16px 8px 8px; }
+  .m4-comp small { display: block; }
+  .m4-more { position: relative; }
+}
+@media (max-width: 960px) {
+  .m4-show-left { display: contents; }
+  .m4-show .m4-portal-head { order: 0; align-self: stretch; }
+}
+/* the check-in picture sits on the left on desktop, its card on the right */
+@media (min-width: 861px) {
+  .m4-checkin { grid-template-columns: minmax(0, 635fr) minmax(0, 470fr); }
+  .m4-checkin .m4-ci-wrap { order: -1; }
+  .m4-checkin .m4-ci { left: auto; right: -40px; }
+  .m4-checkin .m4-clock { left: auto; right: 28px; }
+  .m4-checkin .m4-queue { left: auto; right: 28px; }
+  .m4-checkin .m4-register { right: auto; left: 34px; transform: rotate(3deg); }
+  .m4-checkin .m4-copy { right: auto; left: 70px; top: 300px; transform: rotate(-5deg); }
+  .m4-checkin .m4-stamp { right: auto; left: 230px; bottom: 30px; }
+  .m4-checkin .m4-desk-lamp { right: auto; left: -80px; }
+}

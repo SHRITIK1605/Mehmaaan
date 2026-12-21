@@ -88,9 +88,13 @@ function useReveal() {
     document.querySelector(".m3")?.classList.add("rv-on");
     const els = Array.from(document.querySelectorAll<HTMLElement>("[data-rv]"));
     if (!("IntersectionObserver" in window)) { els.forEach((e) => e.classList.add("in")); return; }
+    // Plays again on every visit: "in" is added on the way in and removed once the block is fully off screen
     const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
-    }, { threshold: 0.15, rootMargin: "0px 0px -40px 0px" });
+      entries.forEach((e) => {
+        if (e.isIntersecting && e.intersectionRatio >= 0.15) e.target.classList.add("in");
+        else if (!e.isIntersecting) e.target.classList.remove("in");
+      });
+    }, { threshold: [0, 0.15] });
     els.forEach((e) => io.observe(e));
     return () => io.disconnect();
   }, []);
@@ -251,13 +255,15 @@ function Count({ to, prefix = "", suffix = "", reduced }: { to: number; prefix?:
     const el = ref.current;
     if (!el || reduced) { setV(to); return; }
     setV(0);
+    let raf = 0;
     const io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      io.disconnect();
+      cancelAnimationFrame(raf);
+      if (!e.isIntersecting) { setV(0); return; }
+      if (e.intersectionRatio < 0.5) return;
       const t0 = performance.now();
-      const tick = (t: number) => { const k = Math.min(1, (t - t0) / 1400); setV(Math.round(to * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(tick); };
-      requestAnimationFrame(tick);
-    }, { threshold: 0.5 });
+      const tick = (t: number) => { const k = Math.min(1, (t - t0) / 1400); setV(Math.round(to * (1 - Math.pow(1 - k, 3)))); if (k < 1) raf = requestAnimationFrame(tick); };
+      raf = requestAnimationFrame(tick);
+    }, { threshold: [0, 0.5] });
     io.observe(el);
     return () => io.disconnect();
   }, [to, reduced]);
@@ -270,7 +276,11 @@ function useInView<T extends HTMLElement>(threshold = 0.35) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); io.disconnect(); } }, { threshold });
+    // true while on screen; back to false once fully off screen, so demos replay on every visit
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && e.intersectionRatio >= threshold) setSeen(true);
+      else if (!e.isIntersecting) setSeen(false);
+    }, { threshold: [0, threshold] });
     io.observe(el);
     return () => io.disconnect();
   }, [threshold]);
@@ -540,7 +550,7 @@ function Curate({ reduced }: { reduced: boolean }) {
 
 const PV_ORDER = ["announce", "story", "upgrade", "promo", "services", "dining", "info", "amenities", "exp", "gallery", "partners", "transfers", "rentals", "assist", "directions", "feedback", "rebook", "explore"];
 
-function PortalShowcase({ onCreate }: { onCreate: () => void }) {
+function PortalShowcase({ onCreate, head }: { onCreate: () => void; head: ReactNode }) {
   const [req, setReq] = useState<string[]>([]);
   const [toast, setToast] = useState("");
   const [active, setActive] = useState("");
@@ -569,6 +579,8 @@ function PortalShowcase({ onCreate }: { onCreate: () => void }) {
   const hl = (k: string) => (flash === k ? " m4-hl" : "");
   return (
     <div className="m4-show" data-rv>
+      <div className="m4-show-left">
+      {head}
       <div className="m4-cloud" aria-label="Blocks hosts can add to their guest portal">
         {COMPONENTS.map((c, i) => (
           <button
@@ -576,17 +588,19 @@ function PortalShowcase({ onCreate }: { onCreate: () => void }) {
             type="button"
             data-name={c.name}
             className={`m4-comp${active === c.name ? " on" : ""}`}
-            style={{ left: `${c.x}%`, top: c.y, ["--r" as string]: `${c.r}deg`, ["--d" as string]: `${(i % 7) * 0.6}s` }}
+            style={{ ["--r" as string]: `${c.r * 0.6}deg`, ["--d" as string]: `${(i % 7) * 0.6}s` }}
             onClick={() => pick(c)}
           >
             {c.photo ? <Photo id={c.photo} w={160} className="m4-comp-ph" /> : <span className="m4-comp-ic"><Icon name={c.icon} size={15} /></span>}
             <span><b>{c.name}</b><small>{c.note}</small></span>
           </button>
         ))}
-        <div className="m4-comp m4-more" style={{ left: "69%", top: 580, ["--r" as string]: "-2deg", ["--d" as string]: "1.2s" }}>
+        <div className="m4-comp m4-more" style={{ ["--r" as string]: "-1deg", ["--d" as string]: "1.2s" }}>
           <span className="m4-comp-ic"><Icon name="plus" size={15} /></span>
           <span><b>And many more…</b><small>Anything your stay offers</small></span>
         </div>
+      </div>
+      <button type="button" className="mh-btn mv-cta-btn m4-create" onClick={onCreate}>Create yours <NudgeArrow /></button>
       </div>
       <div className="m4-b-preview">
         <div className="m3-phone m4-phone">
@@ -606,7 +620,6 @@ function PortalShowcase({ onCreate }: { onCreate: () => void }) {
             <div className={`m4-toast${toast ? " show" : ""}`}><Icon name="check" size={13} />{toast || "Request sent"}</div>
           </div>
         </div>
-        <button type="button" className="mh-btn mv-cta-btn m4-create" onClick={onCreate}>Create yours <NudgeArrow /></button>
       </div>
     </div>
   );
@@ -678,7 +691,8 @@ function CampaignDemo({ reduced }: { reduced: boolean }) {
   const choose = (i: number) => { clear(); setCi(i); setShown(0); setPhase("draft"); setRun((n) => n + 1); };
   /* When the card is on screen (and after picking another campaign) a pointer taps Send by itself */
   useEffect(() => {
-    if (!seen) return;
+    if (!seen) { clear(); return; }
+    clear(); setShown(0); setPhase("draft");
     if (reduced) { send(); return; }
     const t1 = window.setTimeout(() => setPress(true), 1200);
     const t2 = window.setTimeout(() => { setPress(false); send(); }, 2300);
@@ -812,12 +826,16 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
       {/* Guest portal & extras */}
       <section className="m3-studio-sec m4-portal" id="portal">
         <div className="mv-wrap">
-          <div className="m3-head m4-portal-head" data-rv>
-            <p className="mh-kicker">Guest portal &amp; extras · Mehmaaan Studio</p>
-            <Curate reduced={reduced} />
-            <p className="m4-portal-sub">Answer every question before it’s asked. <em>Sell every extra they’d buy elsewhere.</em></p>
-          </div>
-          <PortalShowcase onCreate={() => setOpen(true)} />
+          <PortalShowcase
+            onCreate={() => setOpen(true)}
+            head={
+              <div className="m4-portal-head">
+                <p className="mh-kicker">Guest portal &amp; extras · Mehmaaan Studio</p>
+                <Curate reduced={reduced} />
+                <p className="m4-portal-sub">Answer every question before it’s asked. <em>Sell every extra they’d buy elsewhere.</em></p>
+              </div>
+            }
+          />
           <div className="m3-facts m4-impact" data-rv>
             <span><b><Count to={18} prefix="+" suffix="%" reduced={reduced} /></b>extra revenue from upgrades, rentals and partner tie-ups</span>
             <span><b><Count to={500} suffix="+" reduced={reduced} /></b>hours a month saved on check-ins</span>
