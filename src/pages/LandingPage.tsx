@@ -508,29 +508,16 @@ function PortalSection({ k, req, onReq }: { k: string; req: string[]; onReq: (id
 
 /* Everything a stay can show: scattered component cards around the live preview */
 const COMPONENTS: { name: string; note: string; icon: string; sec: string; photo?: string; x: number; y: number; r: number }[] = [
-  { name: "Welcome", note: "Your cover photo, their name", icon: "home", sec: "welcome", photo: "1566073771259-6a8506099945", x: 1, y: 10, r: -4 },
-  { name: "Your brand", note: "Logo, colours, fonts", icon: "palette", sec: "brand", x: 19, y: 0, r: 3 },
-  { name: "Announcements", note: "Gala dinner tonight, 8 PM", icon: "megaphone", sec: "announce", x: 64, y: 4, r: 2 },
-  { name: "Your story", note: "How the estate began", icon: "book", sec: "story", photo: "1501785888041-af3ef285b470", x: 82, y: 24, r: -3 },
-  { name: "Room upgrades", note: "Pool Villa · +₹6,500 / night", icon: "upgrade", sec: "upgrade", photo: "1584132967334-10e028bd69f7", x: 2, y: 150, r: 2 },
-  { name: "Restaurant & menu", note: "Order to the room", icon: "food", sec: "dining", x: 19, y: 128, r: -3 },
-  { name: "Airport transfers", note: "Mysuru → resort", icon: "car", sec: "transfers", x: 65, y: 128, r: 3 },
-  { name: "Scooters & cars", note: "From ₹600 a day", icon: "scooter", sec: "rentals", photo: "1558981806-ec527fa84c39", x: 82, y: 154, r: -2 },
-  { name: "Buffet timings", note: "Breakfast 7:30 – 10:30", icon: "clock", sec: "dining", x: 1, y: 272, r: -2 },
-  { name: "Wi-Fi & house rules", note: "coffee-hills-26", icon: "wifi", sec: "info", x: 19, y: 250, r: 4 },
-  { name: "Local partners", note: "Cafés, treks, spas", icon: "handshake", sec: "partners", photo: "1495474472287-4d71bcdd2085", x: 64, y: 258, r: -2 },
-  { name: "Guest assistance", note: "Towels, housekeeping", icon: "bell", sec: "assist", x: 82, y: 286, r: 3 },
-  { name: "Amenities", note: "Pool, spa, gym, library", icon: "pool", sec: "amenities", photo: "1520250497591-112f2f40a3f4", x: 2, y: 390, r: 3 },
-  { name: "Bonfire & BBQ", note: "Tonight from 7 PM", icon: "fire", sec: "exp", x: 19, y: 380, r: -3 },
-  { name: "Photo gallery", note: "Around the estate", icon: "layout", sec: "gallery", photo: "1470770841072-f978cf4d019e", x: 65, y: 390, r: 3 },
-  { name: "Directions", note: "Map and how to reach", icon: "map", sec: "directions", x: 82, y: 410, r: -4 },
-  { name: "Early check-in", note: "Room ready from 10 AM", icon: "key", sec: "services", x: 1, y: 520, r: -3 },
-  { name: "Celebrations", note: "Birthday décor, cake", icon: "gift", sec: "services", x: 19, y: 506, r: 2 },
-  { name: "Offers", note: "Spa 20% off this week", icon: "sparkle", sec: "promo", x: 64, y: 518, r: -2 },
-  { name: "Feedback", note: "★★★★★ in one tap", icon: "star", sec: "feedback", x: 82, y: 534, r: 3 },
-  { name: "Book again", note: "Direct, 10% off", icon: "heart", sec: "rebook", x: 2, y: 650, r: 2 },
-  { name: "Our other stays", note: "Your sister properties", icon: "link", sec: "explore", x: 19, y: 640, r: -2 },
-  { name: "Experiences", note: "Coffee walk, yoga, treks", icon: "mountain", sec: "exp", x: 65, y: 644, r: 3 },
+  { name: "Welcome", note: "Your cover photo, their name", icon: "home", sec: "welcome", photo: "1566073771259-6a8506099945", x: 41, y: 10, r: -3 },
+  { name: "Your brand", note: "Logo, colours, fonts", icon: "palette", sec: "brand", x: 69, y: 40, r: 3 },
+  { name: "Room upgrades", note: "Pool Villa · +₹6,500 / night", icon: "upgrade", sec: "upgrade", photo: "1584132967334-10e028bd69f7", x: 44, y: 140, r: 2 },
+  { name: "Restaurant & menu", note: "Order to the room", icon: "food", sec: "dining", x: 71, y: 170, r: -3 },
+  { name: "Wi-Fi & house rules", note: "coffee-hills-26", icon: "wifi", sec: "info", x: 40, y: 270, r: 3 },
+  { name: "Amenities", note: "Pool, spa, gym, library", icon: "pool", sec: "amenities", photo: "1520250497591-112f2f40a3f4", x: 68, y: 300, r: -2 },
+  { name: "Experiences", note: "Bonfire, BBQ, treks", icon: "fire", sec: "exp", x: 44, y: 400, r: -3 },
+  { name: "Local partners", note: "Cafés, treks, spas", icon: "handshake", sec: "partners", photo: "1495474472287-4d71bcdd2085", x: 71, y: 430, r: 3 },
+  { name: "Scooters & cars", note: "From ₹600 a day", icon: "scooter", sec: "rentals", photo: "1558981806-ec527fa84c39", x: 41, y: 530, r: 2 },
+  { name: "Guest assistance", note: "Towels, housekeeping", icon: "bell", sec: "assist", x: 44, y: 660, r: -2 },
 ];
 
 const CURATE = ["extras", "story", "brand", "amenities", "menu", "experiences", "house rules", "local partners"];
@@ -596,7 +583,7 @@ function PortalShowcase({ onCreate }: { onCreate: () => void }) {
             <span><b>{c.name}</b><small>{c.note}</small></span>
           </button>
         ))}
-        <div className="m4-comp m4-more" style={{ left: "82%", top: 660, ["--r" as string]: "-2deg", ["--d" as string]: "1.2s" }}>
+        <div className="m4-comp m4-more" style={{ left: "69%", top: 580, ["--r" as string]: "-2deg", ["--d" as string]: "1.2s" }}>
           <span className="m4-comp-ic"><Icon name="plus" size={15} /></span>
           <span><b>And many more…</b><small>Anything your stay offers</small></span>
         </div>
@@ -683,6 +670,8 @@ function CampaignDemo({ reduced }: { reduced: boolean }) {
     const at = (ms: number, f: () => void) => timers.current.push(window.setTimeout(f, reduced ? 0 : ms));
     at(1500, () => setPhase("sent"));
     c.replies.forEach((_, i) => at(2300 + i * 1300, () => setShown(i + 1)));
+    // 10 seconds after sending, the card resets so the visitor can press Send themselves
+    if (!reduced) at(11500, () => { setShown(0); setPhase("draft"); });
   };
   const [press, setPress] = useState(false);
   const [run, setRun] = useState(0);
@@ -718,7 +707,7 @@ function CampaignDemo({ reduced }: { reduced: boolean }) {
         </div>
         <div className="m4-bar"><i className={phase} /></div>
         <div className="m4-send-wrap">
-          <button type="button" className={`m4-send${sent ? " done" : ""}${press ? " press" : ""}`} onClick={send} disabled={phase !== "draft"}>
+          <button type="button" className={`m4-send${sent ? " done" : ""}${press ? " press" : ""}${phase === "draft" && !press ? " nudge" : ""}`} onClick={send} disabled={phase !== "draft"}>
             {phase === "draft" ? <><Icon name="send" size={14} />Send to {c.count} guests</> : phase === "sending" ? "Sending…" : <><Icon name="check" size={14} />Sent to {c.count} guests</>}
           </button>
           <span className={`m4-tap${press ? " go" : ""}`} aria-hidden="true" />
