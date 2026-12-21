@@ -12,6 +12,11 @@ export function registrationFrom(body) {
   const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact);
   const digits = contact.replace(/\D/g, "");
   const phone = digits.length === 10 || (digits.length === 12 && digits.startsWith("91"));
+  // "Write to the founders" notes are a message only: no name or contact needed.
+  if (property === "Note to founders") {
+    if (message.length < 3) return { error: "Write a few words first." };
+    return { row: { submittedAt: new Date().toISOString(), name: name || "Anonymous", contact, company, property, message } };
+  }
   if (name.length < 2) return { error: "Add your name." };
   if (!email && !phone) return { error: "Add a phone number or email so we can reach you." };
   return {

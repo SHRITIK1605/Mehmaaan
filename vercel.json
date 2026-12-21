@@ -64,8 +64,12 @@
       "destination": "/mehmaaan/index.html"
     },
     {
+      "source": "/demo",
+      "destination": "/mehmaaan/demo.html"
+    },
+    {
       "source": "/early-access",
-      "destination": "/mehmaaan/index.html"
+      "destination": "/mehmaaan/demo.html"
     },
     {
       "source": "/your-data",
@@ -100,8 +104,12 @@
       "destination": "/mehmaaan/index.html"
     },
     {
+      "source": "/mehmaaan/demo",
+      "destination": "/mehmaaan/demo.html"
+    },
+    {
       "source": "/mehmaaan/early-access",
-      "destination": "/mehmaaan/index.html"
+      "destination": "/mehmaaan/demo.html"
     },
     {
       "source": "/mehmaaan/your-data",

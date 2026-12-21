@@ -10,6 +10,7 @@ import { MessagesPage } from "./pages/MessagesPage";
 import { FormBuilderPage } from "./pages/FormBuilderPage";
 import { GuestCheckinPage } from "./pages/GuestCheckinPage";
 import { LandingPage } from "./pages/LandingPage";
+import { DemoPage } from "./pages/DemoPage";
 import { DataPolicyPage } from "./pages/DataPolicyPage";
 import { FaqPage } from "./pages/FaqPage";
 
@@ -33,7 +34,8 @@ export function App() {
   return (
     <Routes>
       <Route path="/" element={<LandingPage />} />
-      <Route path="/early-access" element={<LandingPage startOpen />} />
+      <Route path="/demo" element={<DemoPage />} />
+      <Route path="/early-access" element={<DemoPage />} />
       <Route path="/your-data" element={<DataPolicyPage />} />
       <Route path="/faq" element={<FaqPage />} />
       <Route path="/privacy" element={<Navigate to="/your-data" replace />} />

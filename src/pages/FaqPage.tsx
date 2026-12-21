@@ -13,7 +13,7 @@ export function FaqPage() {
       <header className="mh-header">
         <nav className="mh-nav">
           <Link to="/" className="mh-brand"><span className="mh-mark">म</span><span>mehmaaan</span></Link>
-          <Link className="mh-btn mh-btn-head" to="/?register=1">Early Access ↗</Link>
+          <Link className="mh-btn mh-btn-head" to="/demo">Book a demo ↗</Link>
         </nav>
       </header>
 
