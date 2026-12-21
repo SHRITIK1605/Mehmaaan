@@ -7,14 +7,8 @@ import "../landing-v2.css";
 import "../landing-v3.css";
 import "../landing-v4.css";
 import { asset } from "../lib";
+import { SiteFooter } from "../SiteFooter";
 
-const SITE = "https://mehmaaan.in";
-const GUIDES = [
-  { href: `${SITE}/blog/web-check-in-for-homestays`, label: "Web check-in guide" },
-  { href: `${SITE}/blog/form-c-foreign-guests-homestay-india`, label: "Form C for foreign guests" },
-  { href: `${SITE}/blog/homestay-crm-repeat-guests`, label: "Homestay CRM" },
-  { href: `${SITE}/blog`, label: "All guides" },
-];
 
 export function Brand({ small = false }: { small?: boolean }) {
   return (
@@ -899,33 +893,7 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
       </section>
 
       <div className="mv-toran" aria-hidden="true" />
-      <footer className="mh-footer">
-        <div className="mh-footer-grid">
-          <div>
-            <Brand small />
-            <div className="brand">mehmaaan</div>
-            <p className="blurb">Mehmaaan Nawazi, reimagined. Thoughtful technology for a more personal guest experience, from check-in to the next stay.</p>
-          </div>
-          <div>
-            <h3>For hosts</h3>
-            <Link to="/faq">FAQ</Link>
-            <Link to="/your-data">Your data</Link>
-            <Link to="/demo">Book a demo</Link>
-          </div>
-          <div>
-            <h3>Guides</h3>
-            {GUIDES.map((g) => <a key={g.href} href={g.href}>{g.label}</a>)}
-          </div>
-          <div>
-            <h3>Say hello</h3>
-            <a href="mailto:hello.mehmaaan@gmail.com">hello.mehmaaan@gmail.com</a>
-          </div>
-        </div>
-        <div className="mh-copy">
-          <span>© 2026 Mehmaaan. Thoughtfully made for hospitality.</span>
-          <span>Made with the spirit of Mehmaaan Nawazi.</span>
-        </div>
-      </footer>
+      <SiteFooter />
       {open ? <EarlyAccessModal onClose={closeModal} /> : null}
       {write ? <EarlyAccessModal variant="founders" onClose={() => setWrite(false)} /> : null}
     </div>

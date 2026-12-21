@@ -1,17 +1,18 @@
 ---
-title: "Form C for homestays: how to report foreign guests in India (2026)"
-description: "Who must file Form C, the 24-hour deadline, the documents you need and how the Immigration and Foreigners Act, 2025 applies to homestays, villas and guest houses."
+title: "C Form in hotels and homestays: how to report foreign guests in India (2026)"
+description: "What the C Form (Form C) is, who must file it in hotels, homestays and villas, the 24-hour deadline, the documents you need and how the Immigration and Foreigners Act, 2025 applies to homestays, villas and guest houses."
 date: 2026-12-11
-keywords: Form C homestay, Form C foreigners India, report foreign guest 24 hours, indianfrro Form C, Immigration and Foreigners Act 2025 hotels
+updated: 2026-12-21
+keywords: C Form in hotel, what is C Form in India, Form C homestay, Form C foreigners India, report foreign guest 24 hours, indianfrro Form C, Immigration and Foreigners Act 2025 hotels
 ---
 
 If you host a guest who is not an Indian citizen, Indian law expects you to report their stay to the immigration authorities. This report is called **Form C**, and it applies to homestays, villas, guest houses and private homes just as it does to hotels. Since the Immigration and Foreigners Act, 2025 came into force on 1 September 2025, several states and districts have reminded accommodation providers about the rule and the penalties for missing it.
 
 This guide explains who must file, when, what you need, and how to make it routine. It is general information, not legal advice. Rules and enforcement vary by state and district, so confirm the details with your local FRRO or police.
 
-## What is Form C?
+## What is C Form in hotels?
 
-Form C is the report of a foreign national's stay at your premises. It records the guest's identity, passport and visa details, arrival date, where they came from and where they are going next. It is filed online through the Bureau of Immigration's FRRO portal (indianfrro.gov.in), and the authorities use it to know where foreign visitors are staying.
+Form C, often called the **C Form**, is the report of a foreign national's stay at your premises. It records the guest's identity, passport and visa details, arrival date, where they came from and where they are going next. It is filed online through the Bureau of Immigration's FRRO portal (indianfrro.gov.in), and the authorities use it to know where foreign visitors are staying. Under the Immigration and Foreigners Rules, 2025 the accommodation report is formally Form III, but hotels, FRRO offices and the portal still widely call it Form C.
 
 ## Who has to file it?
 
@@ -63,7 +64,7 @@ Form C records an actual arrival, so file it once the guest has checked in, with
 
 ## How Mehmaaan helps
 
-[Mehmaaan](https://mehmaaan.in/) does not file Form C for you, but it removes the slow part. Guests upload passport and visa pages through your check-in link before they arrive, so on arrival day you have complete, readable details ready to enter on the FRRO portal. [Register for early access](https://mehmaaan.in/early-access).
+[Mehmaaan](https://mehmaaan.in/) does not file Form C for you, but it removes the slow part. Guests upload passport and visa pages through your check-in link before they arrive, so on arrival day you have complete, readable details ready to enter on the FRRO portal. [Book a demo](https://mehmaaan.in/demo).
 
 ## Sources
 

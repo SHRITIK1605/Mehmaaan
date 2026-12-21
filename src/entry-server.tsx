@@ -21,3 +21,4 @@ export function render(url: string) {
     </StrictMode>,
   );
 }
+export { GUIDE_GROUPS } from "./guides";

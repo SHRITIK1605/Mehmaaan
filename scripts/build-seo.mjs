@@ -14,7 +14,7 @@ const OG_IMAGE = `${SITE}/og-image.png`;
 const CONTACT = "hello.mehmaaan@gmail.com";
 const BUILD_DATE = new Date().toISOString().slice(0, 10);
 
-const { render, FAQ } = await import(pathToFileURL(join(root, "dist-ssr", "entry-server.js")).href);
+const { render, FAQ, GUIDE_GROUPS } = await import(pathToFileURL(join(root, "dist-ssr", "entry-server.js")).href);
 
 const esc = (v) => String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const write = (file, content) => {
@@ -27,7 +27,7 @@ const ORG = {
   "@type": "Organization",
   "@id": `${SITE}/#organization`,
   name: "Mehmaaan",
-  alternateName: "mehmaaan",
+  alternateName: ["mehmaaan", "Mehmaan", "Mahmaan"],
   url: `${SITE}/`,
   logo: `${SITE}/apple-touch-icon.png`,
   email: CONTACT,
@@ -193,6 +193,20 @@ const posts = readdirSync(blogDir)
   .map((f) => parsePost(join(blogDir, f)))
   .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.title.localeCompare(b.title)));
 
+// Every post must sit in a footer guide group (src/guides.ts), and every listed guide must exist.
+const listed = GUIDE_GROUPS.flatMap((g) => g.guides.map((x) => x.slug));
+const missing = posts.filter((p) => !listed.includes(p.slug)).map((p) => p.slug);
+const unknown = listed.filter((slug) => !posts.some((p) => p.slug === slug));
+if (missing.length || unknown.length) {
+  throw new Error(`src/guides.ts is out of sync with content/blog. Not listed: ${missing.join(", ") || "none"}. No such post: ${unknown.join(", ") || "none"}.`);
+}
+const postBySlug = Object.fromEntries(posts.map((p) => [p.slug, p]));
+
+// Consent Mode v2 defaults (everything denied) must run before any Google tag; /consent.js shows the banner and loads GA.
+const indexHtml = readFileSync(join(root, "index.html"), "utf8");
+const CONSENT_HEAD = (indexHtml.match(/<!--consent:start-->[\s\S]*?<!--consent:end-->/) || [""])[0];
+if (!CONSENT_HEAD) throw new Error("index.html is missing the <!--consent:start--> block");
+
 const BLOG_CSS = readFileSync(join(root, "scripts", "blog.css"), "utf8");
 const FONTS =
   '<link rel="preconnect" href="https://fonts.googleapis.com" />\n    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />\n    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Instrument+Serif:ital@0;1&family=Noto+Sans+Devanagari&display=swap" rel="stylesheet" />';
@@ -204,6 +218,7 @@ function shell({ headHtml, body }) {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     ${headHtml}
+    ${CONSENT_HEAD}
     <meta name="theme-color" content="#233f35" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -224,8 +239,8 @@ function shell({ headHtml, body }) {
       <div class="foot-grid">
         <div><a class="brand small" href="/"><span class="mark">म</span><span>mehmaaan</span></a>
           <p>Web check-in and guest CRM for homestays, villas and small hotels in India.</p></div>
-        <div><h3>Guides</h3>${posts.map((p) => `<a href="${p.path}">${esc(p.title.split(/[:?]/)[0])}</a>`).join("")}</div>
-        <div><h3>Mehmaaan</h3><a href="/">Home</a><a href="/faq">FAQ</a><a href="/your-data">Your data</a><a href="/demo">Book a demo</a><a href="mailto:${CONTACT}">${CONTACT}</a></div>
+        <nav class="foot-guides" aria-label="Guides"><h3><a href="/blog">Guides</a></h3><div class="foot-groups">${GUIDE_GROUPS.map((g) => `<div><h4>${esc(g.title)}</h4>${g.guides.map((x) => `<a href="/blog/${x.slug}">${esc(x.label)}</a>`).join("")}</div>`).join("")}</div></nav>
+        <div><h3>Mehmaaan</h3><a href="/">Home</a><a href="/faq">FAQ</a><a href="/your-data">Your data</a><a href="/demo">Book a demo</a><a href="/your-data#cookies" onclick="if(window.mhCookieSettings){event.preventDefault();mhCookieSettings()}">Cookie settings</a><a href="mailto:${CONTACT}">${CONTACT}</a></div>
       </div>
       <p class="copy">© ${new Date().getFullYear()} Mehmaaan. Thoughtfully made for hospitality.</p>
     </footer>
@@ -238,7 +253,9 @@ const fmtDate = (d) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-IN", { 
 const readMins = (md) => Math.max(1, Math.round(md.split(/\s+/).length / 220));
 
 for (const post of posts) {
-  const others = posts.filter((p) => p.slug !== post.slug).slice(0, 3);
+  const group = GUIDE_GROUPS.find((g) => g.guides.some((x) => x.slug === post.slug));
+  const sameGroup = group.guides.map((x) => postBySlug[x.slug]).filter((p) => p.slug !== post.slug);
+  const others = [...sameGroup, ...posts.filter((p) => p.slug !== post.slug && !sameGroup.includes(p))].slice(0, 3);
   const jsonld = [
     {
       "@context": "https://schema.org",
@@ -289,7 +306,7 @@ for (const post of posts) {
 }
 
 const BLOG_TITLE = "Guides for homestay and hotel hosts in India | Mehmaaan";
-const BLOG_DESC = "Practical guides on web check-in, guest ID rules, Form C for foreign guests and guest CRM for homestays, villas and small hotels in India.";
+const BLOG_DESC = "Free guides for homestay, villa and hotel hosts in India: welcome messages, check-in times, C Form, guest registers, homestay registration, house rules, reviews and more.";
 write(
   join(dist, "blog.html"),
   shell({
@@ -311,10 +328,11 @@ write(
     body: `<main class="article">
       <p class="kicker">Guides for hosts</p>
       <h1>Run a smoother, warmer stay.</h1>
-      <p class="lede">Practical guides on check-in, guest ID rules and guest relationships for homestays, villas and small hotels in India.</p>
+      <p class="lede">Practical, India-specific guides for homestays, villas and small hotels: from the rules you must follow to the messages, guides and extras that make guests come back.</p>
+      ${GUIDE_GROUPS.map((g) => `<h2 class="group">${esc(g.title)}</h2>
       <section class="list">
-        ${posts.map((p) => `<a class="card" href="${p.path}"><strong>${esc(p.title)}</strong><span>${esc(p.description)}</span><small>${fmtDate(p.date)} · ${readMins(p.body)} min read</small></a>`).join("\n        ")}
-      </section>
+        ${g.guides.map((x) => postBySlug[x.slug]).map((p) => `<a class="card" href="${p.path}"><strong>${esc(p.title)}</strong><span>${esc(p.description)}</span><small>${fmtDate(p.updated || p.date)} · ${readMins(p.body)} min read</small></a>`).join("\n        ")}
+      </section>`).join("\n      ")}
     </main>`,
   }),
 );
@@ -340,7 +358,7 @@ write(
 );
 write(
   join(dist, "your-data.md"),
-  `# Your guests' data, explained\n\nCanonical: ${SITE}/your-data\n\n- **Your guests' data belongs to you.** Guest details, ID documents and signatures are collected only for the host who sent the check-in link. Mehmaaan has no access to them, and they are never sold, rented or shared.\n- **Protected in transit and at rest.** Everything travels over encrypted HTTPS connections. Stored records sit in a managed database that encrypts data at rest, with access locked down by row-level security rules.\n- **Only what the stay needs.** Hosts choose the fields on the check-in form. Mehmaaan never needs card numbers, PINs, OTPs or passwords.\n- **You stay in control.** Hosts can see and delete the records they collect at any time. Guests ask their host to correct or remove their details.\n\n## What this website collects\n\nWhen you register for early access we store your name, your phone or email, and the optional company, property and note you add. We use them only to contact you about Mehmaaan early access. The website itself can only add a registration; it cannot read registrations back.\n\n## Guest check-in data\n\nMehmaaan does not have access to any guest check-in data. Details collected through a check-in link are available only to the host who created the booking and are kept separate from every other host. Hosts decide how long to keep them and can delete them at any time.\n\n## Built for India's data law\n\nMehmaaan is built with India's Digital Personal Data Protection Act, 2023 in mind: clear purpose, minimal collection, and the right to access, correct and erase personal data.\n\nQuestions: ${CONTACT}\n`,
+  `# Your guests' data, explained\n\nCanonical: ${SITE}/your-data\n\n- **Your guests' data belongs to you.** Guest details, ID documents and signatures are collected only for the host who sent the check-in link. Mehmaaan has no access to them, and they are never sold, rented or shared.\n- **Protected in transit and at rest.** Everything travels over encrypted HTTPS connections. Stored records sit in a managed database that encrypts data at rest, with access locked down by row-level security rules.\n- **Only what the stay needs.** Hosts choose the fields on the check-in form. Mehmaaan never needs card numbers, PINs, OTPs or passwords.\n- **You stay in control.** Hosts can see and delete the records they collect at any time. Guests ask their host to correct or remove their details.\n\n## What this website collects\n\nWhen you register for early access we store your name, your phone or email, and the optional company, property and note you add. We use them only to contact you about Mehmaaan early access. The website itself can only add a registration; it cannot read registrations back.\n\n## Guest check-in data\n\nMehmaaan does not have access to any guest check-in data. Details collected through a check-in link are available only to the host who created the booking and are kept separate from every other host. Hosts decide how long to keep them and can delete them at any time.\n\n## Cookies and analytics on this website\n\nThis website uses Google Analytics to understand which pages and guides are useful to hosts. Analytics cookies are set only if you accept them; until then Google receives only cookieless signals. We run no ads, use no advertising cookies and never sell data. The host app and guest check-in links never use analytics. Your choice is remembered for 12 months.\n\n## Built for India's data law\n\nMehmaaan is built with India's Digital Personal Data Protection Act, 2023 in mind: clear purpose, minimal collection, and the right to access, correct and erase personal data.\n\nQuestions: ${CONTACT}\n`,
 );
 write(
   join(dist, "blog.md"),

@@ -1,6 +1,7 @@
 import { FormEvent, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { isEmail, isPhone, asset } from "../lib";
+import { track } from "../consent";
 
 type Props = {
   onClose: () => void;
@@ -127,6 +128,7 @@ export function EarlyAccessModal({ onClose, variant = "register", inline = false
         setSending(false);
         return;
       }
+      track(founders ? "founders_note" : "generate_lead", { form: founders ? "founders" : "demo" });
       setDone(true);
     } catch {
       setError("We couldn’t save that. Please try again.");
@@ -155,6 +157,7 @@ export function EarlyAccessModal({ onClose, variant = "register", inline = false
         setSending(false);
         return;
       }
+      track("founders_note", { form: "founders" });
       setDone(true);
     } catch {
       setError("We couldn’t send that. Please try again.");
