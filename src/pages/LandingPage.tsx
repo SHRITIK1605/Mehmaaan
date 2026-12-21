@@ -112,7 +112,7 @@ const MOMENTS = [
 function ScreenCheckin() {
   return (
     <div className="m3-scr m3-ci">
-      <div className="m3-ci-top"><span className="m3-logo">AG</span><div><b>Amaltas Grove</b><small>Web check-in · Step 3 of 3</small></div></div>
+      <div className="m3-ci-top"><Photo id="1566073771259-6a8506099945" w={120} className="m3-logo m4-logo-ph" /><div><b>Amaltas Grove</b><small>Web check-in · Step 3 of 3</small></div></div>
       <div className="m3-bar"><i /></div>
       <label>Full name<span className="m3-field">Riya Sharma</span></label>
       <label>Mobile number<span className="m3-field">+91 98•••• 4417 <em className="m3-ok"><Icon name="check" size={12} /> Verified</em></span></label>
@@ -147,10 +147,10 @@ function ScreenExtras() {
   return (
     <div className="m3-scr m3-ex">
       <div className="m3-ex-head"><b>Make it special</b><small>Request in a tap, pay once confirmed</small></div>
-      <div className="m3-ex-card up"><i className="ph ph-a" /><div><b>Pool Villa upgrade</b><small>Private plunge pool, coffee-estate view</small></div><em>+₹6,500<small>/night</small></em></div>
-      <div className="m3-ex-card hot"><i className="ph ph-b" /><div><b>Bonfire &amp; BBQ</b><small>Tonight from 7 PM</small></div><em className="m3-reqpill"><Icon name="check" size={11} /> Requested</em></div>
-      <div className="m3-ex-card"><i className="ph ph-c" /><div><b>Airport transfer</b><small>Mysuru airport → resort</small></div><em>₹2,200</em></div>
-      <div className="m3-ex-card"><i className="ph ph-d" /><div><b>Kaapi Estate Café</b><small>Partner · 15% off with your code</small></div><em className="m3-code">AMAL15</em></div>
+      <div className="m3-ex-card up"><Photo id="1584132967334-10e028bd69f7" w={160} className="ph" /><div><b>Pool Villa upgrade</b><small>Private plunge pool, coffee-estate view</small></div><em>+₹6,500<small>/night</small></em></div>
+      <div className="m3-ex-card hot"><Photo id="1475483768296-6163e08872a1" w={160} className="ph" /><div><b>Bonfire &amp; BBQ</b><small>Tonight from 7 PM</small></div><em className="m3-reqpill"><Icon name="check" size={11} /> Requested</em></div>
+      <div className="m3-ex-card"><Photo id="1449965408869-eaa3f722e40d" w={160} className="ph" /><div><b>Airport transfer</b><small>Mysuru airport → resort</small></div><em>₹2,200</em></div>
+      <div className="m3-ex-card"><Photo id="1495474472287-4d71bcdd2085" w={160} className="ph" /><div><b>Kaapi Estate Café</b><small>Partner · 15% off with your code</small></div><em className="m3-code">AMAL15</em></div>
       <div className="m3-ex-foot"><Icon name="inbox" size={14} />My requests <span>1</span></div>
     </div>
   );
@@ -158,12 +158,16 @@ function ScreenExtras() {
 
 function ScreenBack() {
   return (
-    <div className="m3-scr m3-bk">
-      <div className="m3-bk-top"><Icon name="heart" size={22} /><b>Thank you, Riya</b><small>It was lovely hosting you.</small></div>
-      <div className="m3-bk-stars" aria-label="5 stars">{[0, 1, 2, 3, 4].map((i) => <span key={i} style={{ animationDelay: `${0.15 + i * 0.12}s` }}>★</span>)}</div>
-      <div className="m3-bk-review">“Loved the morning chai on the deck.”</div>
-      <div className="m3-bk-offer"><small>Book again, direct</small><b>10% off your next stay</b><span>Request dates</span></div>
-      <div className="m3-bk-more"><small>Our other stays</small><div><i className="ph ph-a" /><i className="ph ph-c" /><i className="ph ph-b" /></div></div>
+    <div className="m3-scr m4-wa">
+      <div className="m4-wa-top"><Photo id="1566073771259-6a8506099945" w={120} className="m4-wa-av" /><div><b>Amaltas Grove</b><small>Business account</small></div></div>
+      <div className="m4-wa-body">
+        <span className="m4-wa-day">After checkout</span>
+        <div className="m4-wa-in">Thank you for staying with us, Riya 🌿 How was your stay?<span className="m4-wa-btn">Rate your stay</span><i>11:02</i></div>
+        <div className="m4-wa-out">★★★★★ Loved the morning chai on the deck!<i>11:20 ✓✓</i></div>
+        <span className="m4-wa-day">29 Dec · Campaign</span>
+        <div className="m4-wa-in m4-wa-camp"><Photo id="1520250497591-112f2f40a3f4" w={400} /><b>New Year’s Eve at the Grove</b>Gala dinner by the pool and a bonfire under the stars. 15% off for returning guests.<span className="m4-wa-btn">Book direct</span><i>10:00</i></div>
+        <div className="m4-wa-out">Count us in! Same villa please 🥂<i>10:04 ✓✓</i></div>
+      </div>
     </div>
   );
 }
@@ -205,7 +209,7 @@ function HeroPhone({ reduced }: { reduced: boolean }) {
         <span className="dot" /><div><strong>New request · Bonfire &amp; BBQ</strong>₹1,800 · Pool Villa 3</div><em>Confirm</em>
       </div>
       <div className={`m3-chip m3-chip-back${step === 3 ? " show" : ""}`}>
-        <strong>★★★★★ feedback</strong>Review invite and a direct-booking offer.
+        <strong>Guest CRM</strong>New Year offer sent to 128 past guests.
       </div>
       <div className="m3-steps" role="tablist" aria-label="Guest journey">
         {MOMENTS.map((m, i) => (
@@ -263,55 +267,6 @@ function useInView<T extends HTMLElement>(threshold = 0.35) {
     return () => io.disconnect();
   }, [threshold]);
   return [ref, seen] as const;
-}
-
-/* ---------------- Problems ---------------- */
-
-const PROBLEMS = {
-  host: [
-    { icon: "car", title: "Driving over just to check guests in", text: "An hour each way, often late at night, to collect IDs and hand over keys.", fix: "Guests check in online before they arrive. You review it from your phone." },
-    { icon: "shield", title: "ID photocopies and a register at the desk", text: "Blurry Aadhaar photos on WhatsApp, a paper register, a queue at reception.", fix: "Details, ID and signature arrive clean, in one place, before arrival." },
-    { icon: "phone", title: "The same five questions, every stay", text: "Wi-Fi password, breakfast timings, pool hours, checkout time, the way to the café.", fix: "Every answer lives in their stay portal, in your name." },
-    { icon: "scooter", title: "Guests spend outside, you earn nothing", text: "They hire scooters, book cafés and plan treks through someone else.", fix: "List your rentals, upgrades and partner offers. Guests request in a tap." },
-    { icon: "users", title: "Guests leave and never come back", text: "Their number sits in an OTA inbox. No way to say hello at New Year.", fix: "Every guest lands in your CRM, ready for the next campaign." },
-  ],
-  guest: [
-    { icon: "pen", title: "Forms at the desk after a long drive", text: "Tired, bags in hand, searching the phone for an ID photo.", fix: "Check in from the car, the train or the airport lounge." },
-    { icon: "wifi", title: "Hunting for the Wi-Fi password", text: "And the house rules, the pool timings and who to call at night.", fix: "Everything about the stay, in one beautiful page." },
-    { icon: "sparkle", title: "Not knowing what the stay offers", text: "The bonfire, the spa, the scooter on rent: discovered on the last day.", fix: "Experiences and extras shown at the right moment." },
-    { icon: "bell", title: "Calling the front desk for everything", text: "Extra towels, a late checkout, a table for dinner.", fix: "Request in a tap, track it in My requests." },
-  ],
-};
-
-function Problems() {
-  const [side, setSide] = useState<"host" | "guest">("host");
-  return (
-    <section className="m4-problems" id="problems">
-      <div className="mv-wrap">
-        <div className="m3-head m4-prob-head" data-rv>
-          <div>
-            <p className="mh-kicker">Sound familiar?</p>
-            <h2>Hospitality is personal. <em>The paperwork isn’t.</em></h2>
-          </div>
-          <div className="m4-toggle" role="tablist" aria-label="Whose problems">
-            <button role="tab" type="button" aria-selected={side === "host"} className={side === "host" ? "on" : ""} onClick={() => setSide("host")}>For hosts</button>
-            <button role="tab" type="button" aria-selected={side === "guest"} className={side === "guest" ? "on" : ""} onClick={() => setSide("guest")}>For guests</button>
-            <i className={side} />
-          </div>
-        </div>
-        <div className="m4-prob-grid" key={side}>
-          {PROBLEMS[side].map((p, i) => (
-            <div className="m4-prob" key={p.title} style={{ animationDelay: `${i * 0.07}s` }} tabIndex={0}>
-              <span className="m4-prob-ic"><Icon name={p.icon} size={20} /></span>
-              <h3>{p.title}</h3>
-              <p>{p.text}</p>
-              <div className="m4-fix"><Icon name="check" size={14} /><span>{p.fix}</span></div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
 }
 
 /* ---------------- Web check-in ---------------- */
@@ -586,7 +541,7 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
 
   return (
     <div className="mh m3 m4">
-      <div className="mh-bar">Mehmaaan Nawazi, reimagined</div>
+      <button type="button" className="mh-bar m4-bar-cs" onClick={() => go("results")}><span>Aarya Stays:</span> <b>+18% revenue from extras</b> · <b>50+ hours a month saved</b> on check-ins <em>Read the story →</em></button>
       <header className="mh-header">
         <nav className="mh-nav">
           <Link to="/" aria-label="mehmaaan home"><Brand /></Link>
@@ -616,43 +571,23 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
             <span>Before they arrive.</span>
             <span>Long after they leave.</span>
           </h1>
-          <p className="m3-lead m3-fade" style={{ animationDelay: "0.3s" }}>
-            Web check-in, a guest portal in your brand, extras guests love to book, and a CRM that brings them back. <b>One warm welcome, from booking to the next stay.</b>
-          </p>
           <div className="mh-actions m3-fade" style={{ animationDelay: "0.42s" }}>
             <button className="mh-btn mv-cta-btn" type="button" onClick={() => setOpen(true)}>Early Access Registration <NudgeArrow /></button>
-            <button className="mh-btn ghost" type="button" onClick={() => go("problems")}>See what it solves</button>
+            <button className="mh-btn ghost" type="button" onClick={() => go("checkin")}>See how it works</button>
           </div>
           <p className="mh-note m3-fade" style={{ animationDelay: "0.5s" }}>15 Day Free Trial + 51% OFF on Early Registrations by 31st Dec 2026</p>
         </div>
         <HeroPhone reduced={reduced} />
       </section>
 
-      <div className="m4-proof" data-rv>
-        <div className="mv-wrap">
-          <span className="m4-proof-l">At Aarya Stays</span>
-          <span><b><Count to={18} prefix="+" suffix="%" reduced={reduced} /></b>revenue from extras</span>
-          <span><b><Count to={50} suffix="+" reduced={reduced} /></b>hours a month saved on check-ins</span>
-          <span><b>0</b>trips to the property to check guests in</span>
-          <button type="button" onClick={() => go("results")}>Read the story <Icon name="link" size={13} /></button>
-        </div>
-      </div>
       <div className="mv-toran" aria-hidden="true" />
-
-      <Problems />
 
       {/* Web check-in */}
       <section className="mh-split m3-story m4-checkin" id="checkin">
         <div data-rv>
           <p className="mh-kicker">Web check-in · The moments before the welcome</p>
           <h2>They’ve travelled enough. <em>Don’t make check-in another task.</em></h2>
-          <p>After a long journey, guests want to put their bags down; not fill out forms, search for documents or wait while details are collected.</p>
-          <p>Mehmaaan moves the formalities online, before arrival, and remembers every guest afterwards, the way a good host would.</p>
-          <ul className="m4-ticks">
-            <li><Icon name="check" size={14} />Your own check-in form, sent now or scheduled</li>
-            <li><Icon name="check" size={14} />ID, co-guests and signature on the guest’s phone</li>
-            <li><Icon name="check" size={14} />Review, accept or ask for changes in one tap</li>
-          </ul>
+          <p className="m4-sub">After a long journey, guests want to put their bags down, not fill out forms. And you shouldn’t drive over at night to collect IDs. Mehmaaan moves check-in to their phone, before arrival. At Aarya Stays, that gave the hosts <b className="m4-num"><Count to={50} suffix="+" reduced={reduced} /> hours</b> a month back.</p>
         </div>
         <div className="m4-ci-wrap" data-rv>
           <div className="mh-photo"><div className="inset" /></div>
@@ -666,12 +601,9 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
           <div className="m3-head m3-head-split" data-rv>
             <div>
               <p className="mh-kicker">Guest portal &amp; extras · Mehmaaan Studio</p>
-              <h2>Your stay, in their pocket. <em>Your extras, one tap away.</em></h2>
+              <h2>Answer every question before it’s asked. <em>Sell every extra they’d buy elsewhere.</em></h2>
             </div>
-            <div className="m4-head-side">
-              <p>After check-in, guests open a portal that looks and feels like your brand: the restaurant, the buffet, Wi-Fi, house rules, pool timings, the bonfire, scooters on rent and your partners nearby. Build it yourself, no code.</p>
-              <div className="m4-stat-inline"><b><Count to={18} prefix="+" suffix="%" reduced={reduced} /></b><span>revenue from rentals, room upgrades and restaurant tie-ups at Aarya Stays</span></div>
-            </div>
+            <p className="m4-sub">Wi-Fi, pool timings, the restaurant, scooters on rent and partner cafés, in a portal with your name on it. Guests stop calling the desk and start booking from you. At Aarya Stays, extras added <b className="m4-num"><Count to={18} prefix="+" suffix="%" reduced={reduced} /></b> to revenue.</p>
           </div>
           <PortalBuilder />
           <div className="m3-facts" data-rv>
@@ -689,9 +621,9 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
           <div className="m3-head m3-head-split" data-rv>
             <div>
               <p className="mh-kicker">Guest CRM · Long after they leave</p>
-              <h2>Every guest remembered. <em>Every season, a reason to return.</em></h2>
+              <h2>Guests leave. <em>Your welcome doesn’t.</em></h2>
             </div>
-            <p>Each check-in builds a guest profile. Group guests by stays, season, city or rating, and send them something worth opening, on the channels they opted into. Replies and direct bookings come straight back to you.</p>
+            <p className="m4-sub">Their numbers used to sit in OTA inboxes. Now every check-in builds a guest profile, and one warm message brings them back for New Year, booked direct with you.</p>
           </div>
           <CampaignDemo reduced={reduced} />
         </div>

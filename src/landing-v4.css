@@ -258,3 +258,37 @@
   .m4-prob-grid::-webkit-scrollbar { display: none; }
   .m4-prob { scroll-snap-align: center; min-height: 300px; }
 }
+
+/* v4.1: story subheadings, case-study header bar, hero WhatsApp screen */
+.m4-sub { margin: 0; max-width: 480px; font-size: 16px !important; line-height: 1.7 !important; color: var(--muted); }
+.m4-checkin .m4-sub { max-width: 470px; }
+.m4-num { color: var(--t); font-weight: 700; white-space: nowrap; }
+.m4-bar-cs { display: block; width: 100%; border: 0; cursor: pointer; font: inherit; text-transform: none; letter-spacing: .2px; font-size: 12px; padding: 10px 16px; color: rgba(248,245,239,.8); }
+.m4-bar-cs span { color: var(--peach); font-weight: 700; }
+.m4-bar-cs b { color: #f8f5ef; font-weight: 700; }
+.m4-bar-cs em { font-style: normal; margin-left: 10px; text-decoration: underline; text-underline-offset: 3px; color: #f8f5ef; }
+.m4-bar-cs:hover em { color: var(--peach); }
+.m4-logo-ph { overflow: hidden; }
+.m3-ex-card .m4-photo.ph { width: 42px; height: 42px; border-radius: 9px; flex: none; }
+.m4-wa { padding: 0; gap: 0; background: #efe7dc; }
+.m4-wa-top { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: #1f5c47; color: #fff; }
+.m4-wa-top small { color: rgba(255,255,255,.7) !important; }
+.m4-wa-top b { font-size: 12px; }
+.m4-wa-av { width: 30px; height: 30px; border-radius: 50%; flex: none; }
+.m4-wa-body { flex: 1; display: flex; flex-direction: column; gap: 6px; padding: 10px; overflow: hidden; }
+.m4-wa-day { align-self: center; padding: 3px 8px; border-radius: 6px; background: rgba(255,255,255,.75); font-size: 8.5px; color: #6b7067; }
+.m4-wa-in, .m4-wa-out { position: relative; max-width: 86%; padding: 6px 8px 14px; border-radius: 8px; font-size: 10.5px; line-height: 1.4; color: #1f2a25; }
+.m4-wa-in { align-self: flex-start; background: #fff; border-top-left-radius: 2px; }
+.m4-wa-out { align-self: flex-end; background: #d9f2c9; border-top-right-radius: 2px; }
+.m4-wa-in i, .m4-wa-out i { position: absolute; right: 7px; bottom: 3px; font-style: normal; font-size: 8px; color: #8a8f86; }
+.m4-wa-btn { display: block; margin: 6px -8px -8px; padding: 6px 0 4px; border-top: 1px solid #eee; text-align: center; color: #1f7a5c; font-weight: 700; }
+.m4-wa-camp { padding-top: 4px; }
+.m4-wa-camp .m4-photo { height: 74px; border-radius: 6px; margin: 0 -4px 5px; }
+.m4-wa-camp b { display: block; font-size: 11px; }
+.m3-slide.on .m4-wa-body > * { animation: m4-reply .45s cubic-bezier(.2,.8,.2,1.1) backwards; }
+.m3-slide.on .m4-wa-body > :nth-child(2) { animation-delay: .1s; }
+.m3-slide.on .m4-wa-body > :nth-child(3) { animation-delay: .45s; }
+.m3-slide.on .m4-wa-body > :nth-child(4) { animation-delay: .8s; }
+.m3-slide.on .m4-wa-body > :nth-child(5) { animation-delay: 1.1s; }
+.m3-slide.on .m4-wa-body > :nth-child(6) { animation-delay: 1.8s; }
+@media (max-width: 600px) { .m4-bar-cs { font-size: 10.5px; } .m4-bar-cs em { display: block; margin: 2px 0 0; } }

@@ -175,7 +175,7 @@
 .m3-chip-req { right: -20px; top: 250px; display: flex; align-items: center; gap: 10px; max-width: 270px; }
 .m3-chip-req .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--t); box-shadow: 0 0 0 4px rgba(184,111,82,.18); flex: none; }
 .m3-chip-req em { font-style: normal; padding: 6px 10px; border-radius: 4px; background: var(--g); color: #f8f5ef; font-size: 10.5px; font-weight: 700; }
-.m3-chip-back { left: -14px; top: 300px; border-left: 3px solid #d9a441; }
+.m3-chip-back { left: -14px; top: 560px; border-left: 3px solid #d9a441; }
 
 .m3-steps {
   position: absolute; z-index: 4; left: 50%; bottom: 0; transform: translateX(-50%);
