@@ -44,6 +44,13 @@ const PATHS: Record<string, ReactNode> = {
   handshake: <><path d="m3 12 4-4 4 2 3-2 4 1 3 3" /><path d="m7 14 3 3c.6.6 1.4.6 2 0l5-5" /><path d="m10 13 2 2" /></>,
   star: <path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6L3.2 9.4l6.1-.8Z" />,
   home: <><path d="M4 11 12 4l8 7" /><path d="M6 10v10h12V10" /></>,
+  drop: <path d="M12 3.5c3.5 4.2 6 7.4 6 10.5a6 6 0 0 1-12 0c0-3.1 2.5-6.3 6-10.5Z" />,
+  wrench: <path d="M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.5-7.5a4 4 0 0 1-2-2Z" />,
+  bag: <><rect x="5" y="8" width="14" height="12" rx="2" /><path d="M9 8V5h6v3M9 20v1M15 20v1" /></>,
+  towel: <><path d="M6 4h12v16H6z" /><path d="M6 15h12M9 18h6" /></>,
+  palette: <><path d="M12 3a9 9 0 0 0 0 18c1.4 0 2-1 2-2 0-1.5-1.5-1.8-1.5-3s1-2 2.5-2H18a3 3 0 0 0 3-3c0-4.4-4-8-9-8Z" /><circle cx="8" cy="11" r="1" fill="currentColor" /><circle cx="12" cy="7.5" r="1" fill="currentColor" /><circle cx="16" cy="10" r="1" fill="currentColor" /></>,
+  book: <><path d="M4 5c3-1 5.5-1 8 1 2.5-2 5-2 8-1v14c-3-1-5.5-1-8 1-2.5-2-5-2-8-1Z" /><path d="M12 6v14" /></>,
+  plus: <path d="M12 5v14M5 12h14" />,
   shield: <><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6Z" /><path d="m9 12 2 2 4-4" /></>,
   bell: <><path d="M4 18h16" /><path d="M6 18a6 6 0 0 1 12 0" /><path d="M12 9V7" /><circle cx="12" cy="6" r="1" /></>,
   clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
@@ -367,21 +374,105 @@ function PortalSection({ k, req, onReq }: { k: string; req: string[]; onReq: (id
       return (
         <div className="m4-ps">
           <h6>Need anything?</h6>
-          <div className="m4-rent">
-            {[["bell", "Extra towels", "tow"], ["sparkle", "Housekeeping", "hk"], ["clock", "Late checkout", "late"]].map(([ic, n, id]) => (
-              <div key={id}><Icon name={ic} size={18} /><b>{n}</b><ReqBtn id={id} label="Request" name={n} req={req} onReq={onReq} /></div>
-            ))}
+          <small className="m4-ps-sub">We usually respond within 10 minutes</small>
+          <div className="m4-assist">
+            {[["sparkle", "Housekeeping", "hk"], ["towel", "Extra towels", "tow"], ["drop", "Drinking water", "wat"], ["wrench", "Maintenance", "mnt"], ["bag", "Luggage help", "lug"], ["bell", "Call reception", "rec"]].map(([ic, n, id]) => {
+              const done = req.includes(id);
+              return <button key={id} type="button" className={done ? "done" : ""} disabled={done} onClick={() => onReq(id, n)}><span><Icon name={done ? "check" : ic} size={15} /></span>{n}</button>;
+            })}
           </div>
         </div>
       );
     case "rentals":
       return (
         <div className="m4-ps">
-          <h6>Rent a ride</h6>
-          <div className="m4-rent">
-            {[["scooter", "Activa scooter", "₹600 / day", "scooty"], ["scooter", "Royal Enfield", "₹1,400 / day", "rideb"], ["car", "SUV with driver", "₹3,500 / day", "suv"]].map(([ic, n, p, id]) => (
-              <div key={id}><Icon name={ic} size={18} /><b>{n}</b><small>{p}</small><ReqBtn id={id} label="Rent" name={n} req={req} onReq={onReq} /></div>
+          <h6>Rentals</h6>
+          <small className="m4-ps-sub">Explore Coorg at your own pace</small>
+          <div className="m4-rentals">
+            {[["1558981806-ec527fa84c39", "Scooter", "Activa 125, two helmets", "₹600", "scooty"], ["1558981403-c5f9899a28bc", "Motorbike", "Royal Enfield Classic 350", "₹1,400", "rideb"], ["1449965408869-eaa3f722e40d", "Self-drive car", "Manual, 5 seats", "₹2,800", "car"]].map(([ph, n, d, p, id]) => (
+              <div key={id}><Photo id={ph} w={300} /><b>{n}</b><small>{d}</small><span><b>{p}</b><small>/day</small><ReqBtn id={id} label="Rent" name={n} req={req} onReq={onReq} /></span></div>
             ))}
+          </div>
+        </div>
+      );
+    case "story":
+      return (
+        <div className="m4-ps">
+          <h6>Our story</h6>
+          <div className="m4-dine">
+            <Photo id="1501785888041-af3ef285b470" w={400} />
+            <div><b>A coffee estate since 1932</b><small>Four generations of the Ponnappa family have grown coffee and pepper on these hills. The villas came later; the welcome didn’t change.</small></div>
+          </div>
+        </div>
+      );
+    case "promo":
+      return (
+        <div className="m4-ps m4-promo">
+          <Photo id="1520250497591-112f2f40a3f4" w={600} />
+          <div><small>This week only</small><b>20% off at the Ayurveda spa</b><ReqBtn id="promo" label="Book now" name="Spa offer" req={req} onReq={onReq} /></div>
+        </div>
+      );
+    case "services":
+      return (
+        <div className="m4-ps">
+          <h6>Make it yours</h6>
+          <div className="m4-row"><span className="m4-ri"><Icon name="key" size={14} /></span><div><b>Early check-in</b><small>Room ready from 10 AM · ₹1,500</small></div><ReqBtn id="early" label="Request" name="Early check-in" req={req} onReq={onReq} /></div>
+          <div className="m4-row"><span className="m4-ri"><Icon name="gift" size={14} /></span><div><b>Birthday surprise</b><small>Décor, cake and flowers · ₹3,200</small></div><ReqBtn id="bday" label="Request" name="Birthday surprise" req={req} onReq={onReq} /></div>
+        </div>
+      );
+    case "amenities":
+      return (
+        <div className="m4-ps">
+          <h6>Amenities</h6>
+          <div className="m4-amen">
+            {[["pool", "Infinity pool"], ["sparkle", "Spa"], ["users", "Gym"], ["book", "Library"], ["sun", "Yoga deck"], ["food", "Coffee bar"]].map(([ic, n]) => <span key={n}><Icon name={ic} size={14} />{n}</span>)}
+          </div>
+        </div>
+      );
+    case "gallery":
+      return (
+        <div className="m4-ps">
+          <h6>Around the estate</h6>
+          <div className="m4-gal">
+            {["1470770841072-f978cf4d019e", "1566073771259-6a8506099945", "1584132967334-10e028bd69f7"].map((id) => <Photo key={id} id={id} w={300} />)}
+          </div>
+        </div>
+      );
+    case "transfers":
+      return (
+        <div className="m4-ps">
+          <h6>Getting here</h6>
+          <div className="m4-row"><span className="m4-ri"><Icon name="car" size={14} /></span><div><b>Mysuru airport → Amaltas Grove</b><small>Sedan · up to 4 guests · ₹2,200 one way</small></div><ReqBtn id="air" label="Book" name="Airport transfer" req={req} onReq={onReq} /></div>
+        </div>
+      );
+    case "directions":
+      return (
+        <div className="m4-ps">
+          <h6>Find us</h6>
+          <div className="m4-row"><span className="m4-ri"><Icon name="map" size={14} /></span><div><b>Madikeri, Coorg</b><small>5 hrs from Bengaluru · 3 hrs from Mysuru</small></div><span className="m4-rb">Directions</span></div>
+        </div>
+      );
+    case "feedback":
+      return (
+        <div className="m4-ps">
+          <h6>How was your stay?</h6>
+          <div className="m4-stars">{[1, 2, 3, 4, 5].map((n) => <Icon key={n} name="star" size={18} />)}</div>
+        </div>
+      );
+    case "rebook":
+      return (
+        <div className="m4-ps">
+          <h6>Come back soon</h6>
+          <div className="m4-row"><span className="m4-ri"><Icon name="heart" size={14} /></span><div><b>Book direct, 10% off</b><small>For returning guests, any dates</small></div><ReqBtn id="again" label="Request dates" name="Direct booking" req={req} onReq={onReq} /></div>
+        </div>
+      );
+    case "explore":
+      return (
+        <div className="m4-ps">
+          <h6>Our other stays</h6>
+          <div className="m4-cards">
+            <div><Photo id="1520250497591-112f2f40a3f4" w={400} /><b>Amaltas Bay</b><small>Gokarna, Karnataka</small></div>
+            <div><Photo id="1470770841072-f978cf4d019e" w={400} /><b>Amaltas Ridge</b><small>Munnar, Kerala</small></div>
           </div>
         </div>
       );
@@ -391,45 +482,59 @@ function PortalSection({ k, req, onReq }: { k: string; req: string[]; onReq: (id
 }
 
 /* Everything a stay can show: scattered component cards around the live preview */
-const COMPONENTS: { name: string; note: string; icon: string; sec?: string; photo?: string; x: number; y: number; r: number }[] = [
-  { name: "Welcome", note: "Your cover photo, their name", icon: "home", photo: "1566073771259-6a8506099945", x: 2, y: 10, r: -4 },
-  { name: "Announcements", note: "Gala dinner tonight, 8 PM", icon: "megaphone", sec: "announce", x: 19, y: 0, r: 3 },
-  { name: "Room upgrades", note: "Pool Villa · +₹6,500 / night", icon: "upgrade", photo: "1584132967334-10e028bd69f7", sec: "upgrade", x: 0, y: 150, r: 2 },
+const COMPONENTS: { name: string; note: string; icon: string; sec: string; photo?: string; x: number; y: number; r: number }[] = [
+  { name: "Welcome", note: "Your cover photo, their name", icon: "home", sec: "welcome", photo: "1566073771259-6a8506099945", x: 1, y: 10, r: -4 },
+  { name: "Your brand", note: "Logo, colours, fonts", icon: "palette", sec: "brand", x: 19, y: 0, r: 3 },
+  { name: "Announcements", note: "Gala dinner tonight, 8 PM", icon: "megaphone", sec: "announce", x: 64, y: 4, r: 2 },
+  { name: "Your story", note: "How the estate began", icon: "book", sec: "story", photo: "1501785888041-af3ef285b470", x: 82, y: 24, r: -3 },
+  { name: "Room upgrades", note: "Pool Villa · +₹6,500 / night", icon: "upgrade", sec: "upgrade", photo: "1584132967334-10e028bd69f7", x: 2, y: 150, r: 2 },
   { name: "Restaurant & menu", note: "Order to the room", icon: "food", sec: "dining", x: 19, y: 128, r: -3 },
-  { name: "Buffet timings", note: "Breakfast 7:30 – 10:30", icon: "clock", sec: "dining", x: 0, y: 272, r: -2 },
+  { name: "Airport transfers", note: "Mysuru → resort", icon: "car", sec: "transfers", x: 65, y: 128, r: 3 },
+  { name: "Scooters & cars", note: "From ₹600 a day", icon: "scooter", sec: "rentals", photo: "1558981806-ec527fa84c39", x: 82, y: 154, r: -2 },
+  { name: "Buffet timings", note: "Breakfast 7:30 – 10:30", icon: "clock", sec: "dining", x: 1, y: 272, r: -2 },
   { name: "Wi-Fi & house rules", note: "coffee-hills-26", icon: "wifi", sec: "info", x: 19, y: 250, r: 4 },
-  { name: "Pool, gym & spa", note: "Timings and bookings", icon: "pool", photo: "1520250497591-112f2f40a3f4", x: 1, y: 390, r: 3 },
-  { name: "Bonfire & BBQ", note: "Tonight from 7 PM", icon: "fire", sec: "exp", x: 18, y: 380, r: -3 },
-  { name: "Early check-in", note: "Room ready from 10 AM", icon: "key", x: 1, y: 520, r: -3 },
-  { name: "Celebrations", note: "Birthday décor, cake", icon: "gift", x: 18, y: 505, r: 2 },
-  { name: "Airport transfers", note: "Mysuru → resort", icon: "car", sec: "rentals", x: 64, y: 4, r: 3 },
-  { name: "Scooters & cars", note: "From ₹600 a day", icon: "scooter", sec: "rentals", x: 82, y: 26, r: -3 },
-  { name: "Local partners", note: "Cafés, treks, spas", icon: "handshake", sec: "partners", photo: "1495474472287-4d71bcdd2085", x: 66, y: 130, r: -2 },
-  { name: "Guest assistance", note: "Towels, housekeeping", icon: "bell", sec: "assist", x: 82, y: 160, r: 3 },
-  { name: "Photo gallery", note: "Around the estate", icon: "layout", photo: "1470770841072-f978cf4d019e", x: 64, y: 262, r: 3 },
-  { name: "Directions", note: "Map and how to reach", icon: "map", x: 81, y: 290, r: -4 },
-  { name: "Experiences", note: "Sunrise trek, coffee walk", icon: "mountain", x: 64, y: 392, r: -2 },
-  { name: "Feedback", note: "★★★★★ in one tap", icon: "star", x: 81, y: 410, r: 3 },
-  { name: "Book again", note: "Direct, 10% off", icon: "heart", x: 64, y: 520, r: 2 },
-  { name: "Our other stays", note: "Your sister properties", icon: "link", x: 81, y: 535, r: -3 },
+  { name: "Local partners", note: "Cafés, treks, spas", icon: "handshake", sec: "partners", photo: "1495474472287-4d71bcdd2085", x: 64, y: 258, r: -2 },
+  { name: "Guest assistance", note: "Towels, housekeeping", icon: "bell", sec: "assist", x: 82, y: 286, r: 3 },
+  { name: "Amenities", note: "Pool, spa, gym, library", icon: "pool", sec: "amenities", photo: "1520250497591-112f2f40a3f4", x: 2, y: 390, r: 3 },
+  { name: "Bonfire & BBQ", note: "Tonight from 7 PM", icon: "fire", sec: "exp", x: 19, y: 380, r: -3 },
+  { name: "Photo gallery", note: "Around the estate", icon: "layout", sec: "gallery", photo: "1470770841072-f978cf4d019e", x: 65, y: 390, r: 3 },
+  { name: "Directions", note: "Map and how to reach", icon: "map", sec: "directions", x: 82, y: 410, r: -4 },
+  { name: "Early check-in", note: "Room ready from 10 AM", icon: "key", sec: "services", x: 1, y: 520, r: -3 },
+  { name: "Celebrations", note: "Birthday décor, cake", icon: "gift", sec: "services", x: 19, y: 506, r: 2 },
+  { name: "Offers", note: "Spa 20% off this week", icon: "sparkle", sec: "promo", x: 64, y: 518, r: -2 },
+  { name: "Feedback", note: "★★★★★ in one tap", icon: "star", sec: "feedback", x: 82, y: 534, r: 3 },
+  { name: "Book again", note: "Direct, 10% off", icon: "heart", sec: "rebook", x: 2, y: 650, r: 2 },
+  { name: "Our other stays", note: "Your sister properties", icon: "link", sec: "explore", x: 19, y: 640, r: -2 },
+  { name: "Experiences", note: "Coffee walk, yoga, treks", icon: "mountain", sec: "exp", x: 65, y: 644, r: 3 },
 ];
+
+const PV_ORDER = ["announce", "story", "upgrade", "promo", "services", "dining", "info", "amenities", "exp", "gallery", "partners", "transfers", "rentals", "assist", "directions", "feedback", "rebook", "explore"];
 
 function PortalShowcase({ onCreate }: { onCreate: () => void }) {
   const [req, setReq] = useState<string[]>([]);
   const [toast, setToast] = useState("");
   const [active, setActive] = useState("");
+  const [flash, setFlash] = useState("");
   const scroller = useRef<HTMLDivElement>(null);
-  const jump = (k?: string) => {
-    if (!k) return;
+  const flashT = useRef(0);
+  const jump = (k: string) => {
     setActive(k);
-    const box = scroller.current; const el = box?.querySelector<HTMLElement>(`[data-sec="${k}"]`);
-    if (box && el) box.scrollTo({ top: el.offsetTop - 64, behavior: "smooth" });
+    setFlash("");
+    window.clearTimeout(flashT.current);
+    requestAnimationFrame(() => setFlash(k));
+    flashT.current = window.setTimeout(() => setFlash(""), 1400);
+    const box = scroller.current;
+    if (!box) return;
+    if (k === "brand" || k === "welcome") { box.scrollTo({ top: 0, behavior: "smooth" }); return; }
+    const el = box.querySelector<HTMLElement>(`[data-sec="${k}"]`);
+    if (el) box.scrollTo({ top: el.offsetTop - 64, behavior: "smooth" });
   };
   const onReq = (id: string, what: string) => {
     setReq((r) => [...r, id]);
     setToast(`${what}: request sent to the hotel`);
     window.setTimeout(() => setToast(""), 2200);
   };
+  const hl = (k: string) => (flash === k ? " m4-hl" : "");
   return (
     <div className="m4-show" data-rv>
       <div className="m4-cloud" aria-label="Blocks hosts can add to their guest portal">
@@ -437,7 +542,7 @@ function PortalShowcase({ onCreate }: { onCreate: () => void }) {
           <button
             key={c.name}
             type="button"
-            className={`m4-comp${c.sec && active === c.sec ? " on" : ""}${c.sec ? "" : " deco"}`}
+            className={`m4-comp${active === c.sec ? " on" : ""}`}
             style={{ left: `${c.x}%`, top: c.y, ["--r" as string]: `${c.r}deg`, ["--d" as string]: `${(i % 7) * 0.6}s` }}
             onMouseEnter={() => jump(c.sec)}
             onFocus={() => jump(c.sec)}
@@ -447,19 +552,23 @@ function PortalShowcase({ onCreate }: { onCreate: () => void }) {
             <span><b>{c.name}</b><small>{c.note}</small></span>
           </button>
         ))}
+        <div className="m4-comp m4-more" style={{ left: "82%", top: 660, ["--r" as string]: "-2deg", ["--d" as string]: "1.2s" }}>
+          <span className="m4-comp-ic"><Icon name="plus" size={15} /></span>
+          <span><b>And many more…</b><small>Anything your stay offers</small></span>
+        </div>
       </div>
       <div className="m4-b-preview">
         <div className="m3-phone m4-phone">
           <div className="m3-notch" />
           <div className="m4-pv">
-            <div className="m4-pv-head"><span className="m3-logo">AG</span><b>Amaltas Grove</b><span className="m4-pv-req"><Icon name="inbox" size={14} />{req.length ? <i>{req.length}</i> : null}</span></div>
+            <div className={`m4-pv-head${hl("brand")}`}><span className="m3-logo">AG</span><b>Amaltas Grove</b><span className="m4-pv-req"><Icon name="inbox" size={14} />{req.length ? <i>{req.length}</i> : null}</span></div>
             <div className="m4-pv-scroll" ref={scroller}>
-              <div className="m4-pv-hero">
+              <div className={`m4-pv-hero${hl("welcome")}${hl("brand")}`}>
                 <Photo id="1566073771259-6a8506099945" w={700} />
                 <div><small>Resort &amp; Spa · Coorg</small><b>Welcome, Riya</b><span>Pool Villa 3 · 31 Dec – 2 Jan</span></div>
               </div>
-              {["announce", "upgrade", "dining", "info", "exp", "partners", "rentals", "assist"].map((k) => (
-                <div key={k} data-sec={k} className="m4-pv-in"><PortalSection k={k} req={req} onReq={onReq} /></div>
+              {PV_ORDER.map((k) => (
+                <div key={k} data-sec={k} className={`m4-pv-in${hl(k)}`}><PortalSection k={k} req={req} onReq={onReq} /></div>
               ))}
               <div className="m4-pv-foot">Amaltas Grove · Madikeri, Coorg</div>
             </div>

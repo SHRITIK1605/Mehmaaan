@@ -330,3 +330,38 @@
   .m4-comp-ic, .m4-comp-ph { width: 26px; height: 26px; }
   .m4-comp b { font-size: 12px; }
 }
+
+/* v4.3: blocks matching Studio, highlight on hover, "and many more" */
+@media (min-width: 961px) { .m4-show { height: 760px; } }
+.m4-ps-sub { margin: -6px 0 8px; }
+.m4-assist { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.m4-assist button { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 6px 2px; border: 0; background: none; font: inherit; font-size: 9.5px; font-weight: 500; color: #3c443e; cursor: pointer; text-align: center; line-height: 1.2; }
+.m4-assist button > span { width: 38px; height: 38px; border-radius: 999px; display: grid; place-items: center; background: #fff; border: 1px solid #ece8e0; box-shadow: 0 4px 10px -8px rgba(35,63,53,.5); color: var(--pb); transition: transform .2s; }
+.m4-assist button:hover > span { transform: translateY(-2px); }
+.m4-assist button.done > span { background: #e5f1e8; color: #2f7a52; animation: m3-pop .4s cubic-bezier(.2,.9,.3,1.4); }
+.m4-rentals { display: flex; gap: 7px; overflow-x: auto; margin: 0 -11px; padding: 0 11px 2px; scrollbar-width: none; }
+.m4-rentals > div { flex: none; width: 128px; border: 1px solid #ece8e0; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+.m4-rentals .m4-photo { height: 66px; }
+.m4-rentals > div > b, .m4-rentals > div > small { padding: 0 7px; }
+.m4-rentals > div > b { margin-top: 6px; font-size: 10.5px; }
+.m4-rentals > div > span { display: flex; align-items: center; gap: 2px; padding: 6px 7px 7px; margin-top: auto; }
+.m4-rentals > div > span small { flex: 1; }
+.m4-promo { position: relative; padding: 0; overflow: hidden; border: 0; }
+.m4-promo .m4-photo { height: 104px; }
+.m4-promo > div { position: absolute; inset: auto 0 0 0; padding: 22px 11px 10px; background: linear-gradient(transparent, rgba(20,30,25,.8)); color: #fff; }
+.m4-promo small { color: #f0d9a8; }
+.m4-promo b { display: block; color: #fff; font-size: 12px; margin-bottom: 6px; }
+.m4-amen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.m4-amen span { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px; border-radius: 8px; background: #f7f5f0; color: var(--pb); font-size: 9.5px; }
+.m4-gal { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 46px 46px; gap: 5px; }
+.m4-gal .m4-photo { border-radius: 7px; height: 100%; }
+.m4-gal .m4-photo:first-child { grid-row: span 2; }
+.m4-stars { display: flex; gap: 6px; color: #C9A86A; }
+.m4-stars svg { fill: currentColor; }
+.m4-hl { position: relative; z-index: 2; animation: m4-hl 1.4s ease-out; }
+.m4-pv-in.m4-hl > .m4-ps, .m4-pv-hero.m4-hl { box-shadow: 0 0 0 2px var(--t, #C46A4A), 0 0 0 7px rgba(196,106,74,.18); transition: box-shadow .3s; }
+.m4-pv-head.m4-hl { box-shadow: inset 0 0 0 2px #C9A86A; }
+@keyframes m4-hl { 0% { transform: scale(1); } 25% { transform: scale(1.03); } 100% { transform: scale(1); } }
+.m4-more { border-style: dashed; background: rgba(255,255,255,.6); cursor: default; }
+.m4-more .m4-comp-ic { background: #e6eee8; color: var(--g); }
+@media (prefers-reduced-motion: reduce) { .m4-hl { animation: none; } }
