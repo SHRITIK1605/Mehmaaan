@@ -302,22 +302,6 @@ function CheckinMock({ reduced }: { reduced: boolean }) {
 
 /* ---------------- Guest portal builder ---------------- */
 
-const PTHEMES = [
-  { key: "grove", name: "Grove", brand: "#23412F", soft: "#C9A86A", bg: "#F7F5EF" },
-  { key: "sand", name: "Sandstone", brand: "#8B5E34", soft: "#E6CBA8", bg: "#FAF5EC" },
-  { key: "royal", name: "Royal", brand: "#5E1E2A", soft: "#D9A441", bg: "#FBF7F0" },
-  { key: "lake", name: "Lake", brand: "#1E4E63", soft: "#A7CFD6", bg: "#F2F7F8" },
-];
-
-const SECTIONS = [
-  { key: "announce", name: "Announcements", icon: "megaphone" },
-  { key: "dining", name: "Restaurant & buffet", icon: "food" },
-  { key: "info", name: "Stay info", icon: "wifi" },
-  { key: "exp", name: "Bonfire & BBQ", icon: "fire" },
-  { key: "partners", name: "Partner services", icon: "handshake" },
-  { key: "rentals", name: "Rental vehicles", icon: "scooter" },
-];
-
 function ReqBtn({ id, label, name, req, onReq }: { id: string; label: string; name?: string; req: string[]; onReq: (id: string, what: string) => void }) {
   const done = req.includes(id);
   return <button type="button" className={`m4-rb${done ? " done" : ""}`} onClick={() => onReq(id, name || label)} disabled={done}>{done ? <><Icon name="check" size={11} />Requested</> : label}</button>;
@@ -369,6 +353,27 @@ function PortalSection({ k, req, onReq }: { k: string; req: string[]; onReq: (id
           <div className="m4-row"><span className="m4-ri"><Icon name="sparkle" size={14} /></span><div><b>Ayurveda spa, Madikeri</b><small>60 min · ₹2,800</small></div><ReqBtn id="spa" label="Request" name="Ayurveda spa" req={req} onReq={onReq} /></div>
         </div>
       );
+    case "upgrade":
+      return (
+        <div className="m4-ps">
+          <h6>Upgrade your stay</h6>
+          <div className="m4-dine">
+            <Photo id="1584132967334-10e028bd69f7" w={500} />
+            <div><b>Pool Villa with plunge pool</b><small>Coffee-estate view · +₹6,500 a night</small><ReqBtn id="upg" label="Upgrade" name="Pool Villa upgrade" req={req} onReq={onReq} /></div>
+          </div>
+        </div>
+      );
+    case "assist":
+      return (
+        <div className="m4-ps">
+          <h6>Need anything?</h6>
+          <div className="m4-rent">
+            {[["bell", "Extra towels", "tow"], ["sparkle", "Housekeeping", "hk"], ["clock", "Late checkout", "late"]].map(([ic, n, id]) => (
+              <div key={id}><Icon name={ic} size={18} /><b>{n}</b><ReqBtn id={id} label="Request" name={n} req={req} onReq={onReq} /></div>
+            ))}
+          </div>
+        </div>
+      );
     case "rentals":
       return (
         <div className="m4-ps">
@@ -385,14 +390,38 @@ function PortalSection({ k, req, onReq }: { k: string; req: string[]; onReq: (id
   }
 }
 
-function PortalBuilder() {
-  const [theme, setTheme] = useState(PTHEMES[0]);
-  const [on, setOn] = useState<string[]>(SECTIONS.map((s) => s.key));
+/* Everything a stay can show: scattered component cards around the live preview */
+const COMPONENTS: { name: string; note: string; icon: string; sec?: string; photo?: string; x: number; y: number; r: number }[] = [
+  { name: "Welcome", note: "Your cover photo, their name", icon: "home", photo: "1566073771259-6a8506099945", x: 2, y: 10, r: -4 },
+  { name: "Announcements", note: "Gala dinner tonight, 8 PM", icon: "megaphone", sec: "announce", x: 19, y: 0, r: 3 },
+  { name: "Room upgrades", note: "Pool Villa · +₹6,500 / night", icon: "upgrade", photo: "1584132967334-10e028bd69f7", sec: "upgrade", x: 0, y: 150, r: 2 },
+  { name: "Restaurant & menu", note: "Order to the room", icon: "food", sec: "dining", x: 19, y: 128, r: -3 },
+  { name: "Buffet timings", note: "Breakfast 7:30 – 10:30", icon: "clock", sec: "dining", x: 0, y: 272, r: -2 },
+  { name: "Wi-Fi & house rules", note: "coffee-hills-26", icon: "wifi", sec: "info", x: 19, y: 250, r: 4 },
+  { name: "Pool, gym & spa", note: "Timings and bookings", icon: "pool", photo: "1520250497591-112f2f40a3f4", x: 1, y: 390, r: 3 },
+  { name: "Bonfire & BBQ", note: "Tonight from 7 PM", icon: "fire", sec: "exp", x: 18, y: 380, r: -3 },
+  { name: "Early check-in", note: "Room ready from 10 AM", icon: "key", x: 1, y: 520, r: -3 },
+  { name: "Celebrations", note: "Birthday décor, cake", icon: "gift", x: 18, y: 505, r: 2 },
+  { name: "Airport transfers", note: "Mysuru → resort", icon: "car", sec: "rentals", x: 64, y: 4, r: 3 },
+  { name: "Scooters & cars", note: "From ₹600 a day", icon: "scooter", sec: "rentals", x: 82, y: 26, r: -3 },
+  { name: "Local partners", note: "Cafés, treks, spas", icon: "handshake", sec: "partners", photo: "1495474472287-4d71bcdd2085", x: 66, y: 130, r: -2 },
+  { name: "Guest assistance", note: "Towels, housekeeping", icon: "bell", sec: "assist", x: 82, y: 160, r: 3 },
+  { name: "Photo gallery", note: "Around the estate", icon: "layout", photo: "1470770841072-f978cf4d019e", x: 64, y: 262, r: 3 },
+  { name: "Directions", note: "Map and how to reach", icon: "map", x: 81, y: 290, r: -4 },
+  { name: "Experiences", note: "Sunrise trek, coffee walk", icon: "mountain", x: 64, y: 392, r: -2 },
+  { name: "Feedback", note: "★★★★★ in one tap", icon: "star", x: 81, y: 410, r: 3 },
+  { name: "Book again", note: "Direct, 10% off", icon: "heart", x: 64, y: 520, r: 2 },
+  { name: "Our other stays", note: "Your sister properties", icon: "link", x: 81, y: 535, r: -3 },
+];
+
+function PortalShowcase({ onCreate }: { onCreate: () => void }) {
   const [req, setReq] = useState<string[]>([]);
   const [toast, setToast] = useState("");
+  const [active, setActive] = useState("");
   const scroller = useRef<HTMLDivElement>(null);
-  const toggle = (k: string) => setOn((v) => (v.includes(k) ? v.filter((x) => x !== k) : SECTIONS.map((s) => s.key).filter((x) => x === k || v.includes(x))));
-  const jump = (k: string) => {
+  const jump = (k?: string) => {
+    if (!k) return;
+    setActive(k);
     const box = scroller.current; const el = box?.querySelector<HTMLElement>(`[data-sec="${k}"]`);
     if (box && el) box.scrollTo({ top: el.offsetTop - 64, behavior: "smooth" });
   };
@@ -402,31 +431,25 @@ function PortalBuilder() {
     window.setTimeout(() => setToast(""), 2200);
   };
   return (
-    <div className="m4-builder" data-rv>
-      <div className="m4-b-panel">
-        <h4><span>1</span>Pick what guests see</h4>
-        <div className="m4-b-secs">
-          {SECTIONS.map((s) => (
-            <div key={s.key} className={`m4-b-sec${on.includes(s.key) ? " on" : ""}`}>
-              <button type="button" className="m4-b-name" onClick={() => { if (!on.includes(s.key)) toggle(s.key); window.setTimeout(() => jump(s.key), 60); }}>
-                <Icon name={s.icon} size={16} />{s.name}
-              </button>
-              <button type="button" className="m4-switch" role="switch" aria-checked={on.includes(s.key)} aria-label={`Show ${s.name}`} onClick={() => toggle(s.key)}><i /></button>
-            </div>
-          ))}
-        </div>
-        <h4><span>2</span>Match your brand</h4>
-        <div className="m3-st-themes">
-          {PTHEMES.map((t) => (
-            <button key={t.key} type="button" className={t.key === theme.key ? "on" : ""} aria-pressed={t.key === theme.key} onClick={() => setTheme(t)}>
-              <i style={{ background: `linear-gradient(135deg, ${t.brand} 50%, ${t.soft} 50%)` }} />{t.name}
-            </button>
-          ))}
-        </div>
-        <p className="m4-b-tip"><Icon name="sparkle" size={14} />Tap the buttons inside the phone. That is what your guests do.</p>
+    <div className="m4-show" data-rv>
+      <div className="m4-cloud" aria-label="Blocks hosts can add to their guest portal">
+        {COMPONENTS.map((c, i) => (
+          <button
+            key={c.name}
+            type="button"
+            className={`m4-comp${c.sec && active === c.sec ? " on" : ""}${c.sec ? "" : " deco"}`}
+            style={{ left: `${c.x}%`, top: c.y, ["--r" as string]: `${c.r}deg`, ["--d" as string]: `${(i % 7) * 0.6}s` }}
+            onMouseEnter={() => jump(c.sec)}
+            onFocus={() => jump(c.sec)}
+            onClick={() => jump(c.sec)}
+          >
+            {c.photo ? <Photo id={c.photo} w={160} className="m4-comp-ph" /> : <span className="m4-comp-ic"><Icon name={c.icon} size={15} /></span>}
+            <span><b>{c.name}</b><small>{c.note}</small></span>
+          </button>
+        ))}
       </div>
       <div className="m4-b-preview">
-        <div className="m3-phone m4-phone" style={{ ["--pb" as string]: theme.brand, ["--ps" as string]: theme.soft, ["--pbg" as string]: theme.bg }}>
+        <div className="m3-phone m4-phone">
           <div className="m3-notch" />
           <div className="m4-pv">
             <div className="m4-pv-head"><span className="m3-logo">AG</span><b>Amaltas Grove</b><span className="m4-pv-req"><Icon name="inbox" size={14} />{req.length ? <i>{req.length}</i> : null}</span></div>
@@ -435,16 +458,15 @@ function PortalBuilder() {
                 <Photo id="1566073771259-6a8506099945" w={700} />
                 <div><small>Resort &amp; Spa · Coorg</small><b>Welcome, Riya</b><span>Pool Villa 3 · 31 Dec – 2 Jan</span></div>
               </div>
-              {SECTIONS.filter((s) => on.includes(s.key)).map((s) => (
-                <div key={s.key} data-sec={s.key} className="m4-pv-in"><PortalSection k={s.key} req={req} onReq={onReq} /></div>
+              {["announce", "upgrade", "dining", "info", "exp", "partners", "rentals", "assist"].map((k) => (
+                <div key={k} data-sec={k} className="m4-pv-in"><PortalSection k={k} req={req} onReq={onReq} /></div>
               ))}
-              {!on.length ? <p className="m3-pv-empty">Switch on a section to show it.</p> : null}
               <div className="m4-pv-foot">Amaltas Grove · Madikeri, Coorg</div>
             </div>
             <div className={`m4-toast${toast ? " show" : ""}`}><Icon name="check" size={13} />{toast || "Request sent"}</div>
           </div>
         </div>
-        <span className="m3-sample">Sample portal · scroll inside</span>
+        <button type="button" className="mh-btn mv-cta-btn m4-create" onClick={onCreate}>Create yours <NudgeArrow /></button>
       </div>
     </div>
   );
@@ -541,7 +563,7 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
 
   return (
     <div className="mh m3 m4">
-      <button type="button" className="mh-bar m4-bar-cs" onClick={() => go("results")}><span>Aarya Stays:</span> <b>+18% revenue from extras</b> · <b>50+ hours a month saved</b> on check-ins <em>Read the story →</em></button>
+      <div className="mh-bar m4-bar-cs"><span>At Aarya Stays:</span> <b>+18% revenue from extras</b> · <b>50+ hours a month saved</b> on check-ins</div>
       <header className="mh-header">
         <nav className="mh-nav">
           <Link to="/" aria-label="mehmaaan home"><Brand /></Link>
@@ -549,7 +571,6 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
             <button type="button" onClick={() => go("checkin")}>Web check-in</button>
             <button type="button" onClick={() => go("portal")}>Guest portal</button>
             <button type="button" onClick={() => go("crm")}>Guest CRM</button>
-            <button type="button" onClick={() => go("results")}>Results</button>
             <a href={`${SITE}/blog`}>Guides</a>
             {loggedIn ? <Link to="/app/bookings">For hosts</Link> : null}
           </div>
@@ -603,14 +624,14 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
               <p className="mh-kicker">Guest portal &amp; extras · Mehmaaan Studio</p>
               <h2>Answer every question before it’s asked. <em>Sell every extra they’d buy elsewhere.</em></h2>
             </div>
-            <p className="m4-sub">Wi-Fi, pool timings, the restaurant, scooters on rent and partner cafés, in a portal with your name on it. Guests stop calling the desk and start booking from you. At Aarya Stays, extras added <b className="m4-num"><Count to={18} prefix="+" suffix="%" reduced={reduced} /></b> to revenue.</p>
+            <p className="m4-sub">Whatever your stay has, show it. The Wi-Fi password and the spa, the menu and the scooter on rent, the bonfire tonight and the café down the road, all in a portal with your name on it. Guests stop calling the desk and start booking from you.</p>
           </div>
-          <PortalBuilder />
-          <div className="m3-facts" data-rv>
-            <span><b>25+</b>blocks made for hospitality</span>
-            <span><b>10</b>ready themes</span>
+          <PortalShowcase onCreate={() => setOpen(true)} />
+          <div className="m3-facts m4-impact" data-rv>
+            <span><b><Count to={18} prefix="+" suffix="%" reduced={reduced} /></b>extra revenue from upgrades, rentals and partner tie-ups at Aarya Stays</span>
+            <span><b><Count to={50} suffix="+" reduced={reduced} /></b>hours a month saved on check-ins at Aarya Stays</span>
+            <span><b>25+</b>ready blocks for everything your stay offers</span>
             <span><b>0</b>apps for guests to download</span>
-            <span><b>100%</b>of requests confirmed by you</span>
           </div>
         </div>
       </section>
@@ -626,25 +647,6 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
             <p className="m4-sub">Their numbers used to sit in OTA inboxes. Now every check-in builds a guest profile, and one warm message brings them back for New Year, booked direct with you.</p>
           </div>
           <CampaignDemo reduced={reduced} />
-        </div>
-      </section>
-
-      {/* Case study */}
-      <section className="m4-case" id="results">
-        <div className="mv-wrap">
-          <div className="m4-case-grid">
-            <div data-rv>
-              <p className="mh-kicker">Case study · Aarya Stays</p>
-              <h2>Less driving. <em>More earning.</em></h2>
-              <p>Before Mehmaaan, the hosts at Aarya Stays travelled to the property for every arrival to collect IDs and hand over the stay. Guests booked their scooters and dinners elsewhere.</p>
-              <p>Now guests check in before they arrive, open the Aarya Stays portal on arrival, and book rides, upgrades and partner restaurants from it.</p>
-            </div>
-            <div className="m4-case-nums">
-              <div data-rv><b><Count to={18} prefix="+" suffix="%" reduced={reduced} /></b><h3>Revenue from extras</h3><p>Rental vehicles, room upgrades and restaurant tie-ups, booked from the guest portal.</p></div>
-              <div data-rv style={{ transitionDelay: "0.1s" }}><b><Count to={50} suffix="+" reduced={reduced} /></b><h3>Hours saved every month</h3><p>No more travelling to the property to check guests in. Check-ins are reviewed from a phone.</p></div>
-              <div data-rv style={{ transitionDelay: "0.2s" }}><b>0</b><h3>Paper registers</h3><p>Guest details, IDs and signatures arrive online and stay in one place.</p></div>
-            </div>
-          </div>
         </div>
       </section>
 
