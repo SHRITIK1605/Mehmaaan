@@ -590,3 +590,23 @@
   .m4-demo .mh-form-simple { padding: 28px 30px 30px; }
   .m4-demo .mh-form-simple h2.mh-form-title { margin-top: 30px; font-size: 14px; }
 }
+
+/* v5.1: highlight the late-night pain + legal record */
+.m4-clock div { display: grid; gap: 2px; }
+.m4-clock b { font: 700 22px/1 "DM Sans", sans-serif; letter-spacing: -.01em; color: #fff; }
+.m4-clock small { font-size: 11px; letter-spacing: .02em; color: #e2b9a3; }
+.m4-clock span { box-shadow: 0 0 0 4px rgba(226,185,163,.12), 0 0 24px rgba(226,185,163,.35); border-color: #e2b9a3; }
+.m4-queue { top: 92px; padding: 9px 14px; font-size: 13px; background: #b86f52; border-color: #b86f52; color: #fff; box-shadow: 0 12px 26px -12px rgba(184,111,82,.9); }
+.m4-queue b { font-weight: 700; margin-right: -3px; }
+.m4-pulse { position: relative; width: 8px; height: 8px; border-radius: 50%; background: #fff; }
+.m4-pulse::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid rgba(255,255,255,.7); animation: m4-ping 1.6s ease-out infinite; }
+@keyframes m4-ping { from { transform: scale(.6); opacity: 1; } to { transform: scale(1.8); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .m4-pulse::after { animation: none; } }
+.m4-legal { margin-top: 26px; display: flex; gap: 14px; align-items: flex-start; max-width: 470px; padding: 16px 18px; border-radius: 12px; background: #fff; border: 1px solid #e6dccb; border-left: 3px solid #b86f52; box-shadow: 0 16px 34px -24px rgba(35,63,53,.45); }
+.m4-legal-ic { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: #fbeee8; color: #b86f52; }
+.m4-legal b { display: block; margin-bottom: 4px; font-size: 15px; color: #233f35; }
+.m4-legal span:not(.m4-legal-ic) { display: block; font-size: 13.5px; line-height: 1.55; color: #6b7067; }
+@media (max-width: 860px) { .m4-queue { top: 84px; } }
+/* stamp sits on the crossed-out register, clear of the clock */
+@media (min-width: 861px) { .m4-checkin .m4-stamp { left: 150px; top: 222px; } }
+@media (max-width: 860px) { .m4-stamp { top: 282px; right: 36px; } }

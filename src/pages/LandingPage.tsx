@@ -328,8 +328,8 @@ function DeskScene() {
   return (
     <div className="m4-desk" aria-label="Checking in the old way: a paper register at the desk at 11:42 at night">
       <div className="m4-desk-lamp" aria-hidden="true" />
-      <div className="m4-clock" aria-hidden="true"><span><i className="h" /><i className="m" /></span><b>11:42 PM</b></div>
-      <div className="m4-queue"><Icon name="users" size={13} />3 guests waiting at the desk</div>
+      <div className="m4-clock"><span aria-hidden="true"><i className="h" /><i className="m" /></span><div><b>11:42 PM</b><small>and you’re still at the desk</small></div></div>
+      <div className="m4-queue"><i className="m4-pulse" aria-hidden="true" /><Icon name="users" size={14} /><b>3 guests</b> waiting at the desk</div>
       <div className="m4-register" aria-hidden="true">
         <b>Guest register</b>
         <div className="m4-reg-head"><span>Name</span><span>From</span><span>ID no.</span><span>Sign</span></div>
@@ -812,6 +812,13 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
           <p className="mh-kicker">Web check-in · The moments before the welcome</p>
           <h2>They’ve travelled enough. <em>Don’t make check-in another task.</em></h2>
           <p className="m4-sub">After a long journey, guests want to put their bags down, not fill out forms. And you shouldn’t drive over at night to collect IDs. Mehmaaan moves check-in to their phone, before arrival.</p>
+          <div className="m4-legal">
+            <span className="m4-legal-ic"><Icon name="shield" size={18} /></span>
+            <div>
+              <b>Every check-in, stored for the law.</b>
+              <span>Guest details, ID and signature are saved securely as your record, ready whenever authorities ask, including Form C for foreign guests.</span>
+            </div>
+          </div>
         </div>
         <div className="m4-ci-wrap" data-rv>
           <DeskScene />
