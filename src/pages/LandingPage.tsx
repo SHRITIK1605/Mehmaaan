@@ -808,7 +808,7 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
         <HeroPhone reduced={reduced} />
       </section>
 
-      <div className="mv-toran" aria-hidden="true" />
+      <div className="mv-toran m4-toran-sand" aria-hidden="true" />
 
       {/* Web check-in */}
       <section className="mh-split m3-story m4-checkin" id="checkin">

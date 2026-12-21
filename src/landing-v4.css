@@ -545,3 +545,11 @@
   .m4-checkin .m4-stamp { right: auto; left: 230px; bottom: 30px; }
   .m4-checkin .m4-desk-lamp { right: auto; left: -80px; }
 }
+
+/* v4.8: zigzag sits inside the darker beige check-in band; hero copy breathes */
+.m4-toran-sand { background-color: var(--sand); padding-top: 14px; background-position: 0 14px; background-origin: border-box; height: 36px; box-sizing: border-box; }
+@media (min-width: 861px) {
+  .m3-hero .mv-hero-copy { padding-top: 64px; }
+  .m3-hero h1 { margin-bottom: 36px; }
+  .m3-hero .mh-note { margin-top: 22px; }
+}
