@@ -5,6 +5,8 @@ import { isEmail, isPhone, asset } from "../lib";
 type Props = {
   onClose: () => void;
   variant?: "register" | "founders";
+  /** render in the page (no overlay, no close button) */
+  inline?: boolean;
 };
 
 const empty = {
@@ -15,7 +17,7 @@ const empty = {
   message: "",
 };
 
-export function EarlyAccessModal({ onClose, variant = "register" }: Props) {
+export function EarlyAccessModal({ onClose, variant = "register", inline = false }: Props) {
   const founders = variant === "founders";
   const titleId = useId();
   const nameRef = useRef<HTMLInputElement>(null);
@@ -31,6 +33,7 @@ export function EarlyAccessModal({ onClose, variant = "register" }: Props) {
   const [done, setDone] = useState(false);
 
   useEffect(() => {
+    if (inline) return;
     const previous = document.activeElement as HTMLElement | null;
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -152,18 +155,19 @@ export function EarlyAccessModal({ onClose, variant = "register" }: Props) {
     }
   }
 
-  return createPortal(
-    <div className="mh-modal" ref={modalRef} onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
+  const dialog = (
       <div
-        className={founders || done ? "mh-dialog" : "mh-dialog m4-demo"}
-        role="dialog"
-        aria-modal="true"
+        className={`${founders || done ? "mh-dialog" : "mh-dialog m4-demo"}${inline ? " m4-inline" : ""}`}
+        role={inline ? undefined : "dialog"}
+        aria-modal={inline ? undefined : true}
         aria-labelledby={titleId}
         onMouseDown={(event) => event.stopPropagation()}
       >
-        <button className="mh-modal-close" type="button" onClick={onClose} aria-label="Close">
-          ×
-        </button>
+        {inline ? null : (
+          <button className="mh-modal-close" type="button" onClick={onClose} aria-label="Close">
+            ×
+          </button>
+        )}
         {done ? (
           <div className="mh-modal-success">
             <img className="mh-success-art" src={asset("/landing/welcome-done.svg")} alt="" />
@@ -300,6 +304,13 @@ export function EarlyAccessModal({ onClose, variant = "register" }: Props) {
           )
         )}
       </div>
+  );
+
+  if (inline) return dialog;
+
+  return createPortal(
+    <div className="mh-modal" ref={modalRef} onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
+      {dialog}
     </div>,
     document.body,
   );

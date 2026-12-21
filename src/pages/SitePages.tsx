@@ -10,7 +10,7 @@ function Shell({ children }: { children: React.ReactNode }) {
       <header className="mh-header">
         <nav className="mh-nav">
           <Link to="/" className="mh-brand"><span className="mh-mark">म</span><span>mehmaaan</span></Link>
-          <Link className="mh-btn" to="/?register=1">Early Access ↗</Link>
+          <Link className="mh-btn" to="/demo">Book a demo ↗</Link>
         </nav>
       </header>
       <main className="mh-page">{children}</main>
@@ -41,7 +41,7 @@ export function WritePage() {
       {sent ? (
         <div className="mh-success">
           <p>Received. We’ll reply to the email you left. Meanwhile, you can register for early access.</p>
-          <Link className="mh-btn" to="/?register=1">Early Access ↗</Link>
+          <Link className="mh-btn" to="/demo">Book a demo ↗</Link>
         </div>
       ) : (
         <form className="mh-form" onSubmit={submit}>

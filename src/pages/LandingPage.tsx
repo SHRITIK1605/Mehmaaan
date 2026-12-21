@@ -16,7 +16,7 @@ const GUIDES = [
   { href: `${SITE}/blog`, label: "All guides" },
 ];
 
-function Brand({ small = false }: { small?: boolean }) {
+export function Brand({ small = false }: { small?: boolean }) {
   return (
     <span className="mh-brand" style={small ? { fontSize: 11, letterSpacing: "-0.66px", color: "#6b7067" } : undefined}>
       <span className="mh-mark" style={small ? { color: "#6b7067" } : undefined}>म</span>
@@ -26,7 +26,7 @@ function Brand({ small = false }: { small?: boolean }) {
 }
 
 /* Bold arrow that drifts up-right to nudge the click */
-function NudgeArrow() {
+export function NudgeArrow() {
   return (
     <svg className="mv-nudge" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
       <path d="M4.5 13.5L13 5M13 5H6.5M13 5V11.5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
@@ -777,12 +777,12 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
           <div className="mh-links">
             {loggedIn ? <Link to="/app/bookings">For hosts</Link> : null}
           </div>
-          <button className="mh-btn mh-btn-head" type="button" onClick={() => setOpen(true)}>
+          <Link className="mh-btn mh-btn-head" to="/demo">
             Book a demo
             <svg className="mh-arrow" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
               <path d="M3.5 10.5L10.5 3.5M10.5 3.5H5M10.5 3.5V9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
-          </button>
+          </Link>
         </nav>
       </header>
 
@@ -796,7 +796,7 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
             <span>Long after they leave.</span>
           </h1>
           <div className="mh-actions m3-fade" style={{ animationDelay: "0.42s" }}>
-            <button className="mh-btn mv-cta-btn" type="button" onClick={() => setOpen(true)}>Book a demo <NudgeArrow /></button>
+            <button className="mh-btn mv-cta-btn" type="button" onClick={() => navigate("/demo")}>Book a demo <NudgeArrow /></button>
             <button className="mh-btn ghost" type="button" onClick={() => go("checkin")}>See how it works</button>
           </div>
           <p className="mh-note m3-fade" style={{ animationDelay: "0.5s" }}>15 Day Free Trial + 51% OFF on Early Registrations by 31st Dec 2026</p>
@@ -823,7 +823,7 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
       <section className="m3-studio-sec m4-portal" id="portal">
         <div className="mv-wrap">
           <PortalShowcase
-            onCreate={() => setOpen(true)}
+            onCreate={() => navigate("/demo")}
             head={
               <div className="m4-portal-head">
                 <p className="mh-kicker">Guest portal &amp; extras · Mehmaaan Studio</p>
@@ -885,7 +885,7 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
         </div>
         <p className="mv-cta-sub">Web check-in, guest portal, extras and guest CRM on one plan. 15 Day Free Trial + 51% OFF on Early Registrations by 31st Dec 2026.</p>
         <div className="mh-actions">
-          <button className="mh-btn mv-cta-btn" type="button" onClick={() => setOpen(true)}>Book a demo <NudgeArrow /></button>
+          <button className="mh-btn mv-cta-btn" type="button" onClick={() => navigate("/demo")}>Book a demo <NudgeArrow /></button>
           <button className="mh-btn ghost" type="button" onClick={() => setWrite(true)}>Write to us</button>
         </div>
       </section>
@@ -902,7 +902,7 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
             <h3>For hosts</h3>
             <Link to="/faq">FAQ</Link>
             <Link to="/your-data">Your data</Link>
-            <button type="button" onClick={() => setOpen(true)}>Book a demo</button>
+            <Link to="/demo">Book a demo</Link>
           </div>
           <div>
             <h3>Guides</h3>
