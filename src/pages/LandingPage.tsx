@@ -799,7 +799,6 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
             <button className="mh-btn mv-cta-btn" type="button" onClick={() => navigate("/demo")}>Book a demo <NudgeArrow /></button>
             <button className="mh-btn ghost" type="button" onClick={() => go("checkin")}>See how it works</button>
           </div>
-          <p className="mh-note m3-fade" style={{ animationDelay: "0.5s" }}>15 Day Free Trial + 51% OFF on Early Registrations by 31st Dec 2026</p>
         </div>
         <HeroPhone reduced={reduced} />
       </section>
@@ -890,7 +889,7 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
           <h2>Welcome them once. <em>Welcome them back.</em></h2>
           <img className="m4-orn r" src={asset("/landing/usp-left.svg")} alt="" />
         </div>
-        <p className="mv-cta-sub">Web check-in, guest portal, extras and guest CRM on one plan. 15 Day Free Trial + 51% OFF on Early Registrations by 31st Dec 2026.</p>
+        <p className="mv-cta-sub">Web check-in, guest portal, extras and guest CRM on one plan.</p>
         <div className="mh-actions">
           <button className="mh-btn mv-cta-btn" type="button" onClick={() => navigate("/demo")}>Book a demo <NudgeArrow /></button>
           <button className="mh-btn ghost" type="button" onClick={() => setWrite(true)}>Write to us</button>

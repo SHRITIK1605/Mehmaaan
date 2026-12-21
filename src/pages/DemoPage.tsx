@@ -9,12 +9,11 @@ import "../landing-v4.css";
 import "../demo.css";
 
 const IMPACT = [
-  { n: "74%", t: "online check-in ratio", d: "Most guests finish details, ID and signature on their phone before they reach you. The desk queue disappears." },
-  { n: "₹23.5K", t: "uplift per month", d: "Upgrades, meals, rides and partner experiences, offered at the moment guests are deciding." },
+  { n: "74%", t: "online check-in ratio", d: "Guests finish details, ID and signature on their phone before they reach you." },
+  { n: "₹23.5K", t: "uplift per month", d: "Upgrades, meals, rides and partner experiences, offered while guests are deciding." },
   { n: "+18%", t: "extra revenue", d: "From room upgrades, rentals and local tie-ups booked through your guest portal." },
   { n: "500+", t: "hours gained annually", d: "No photocopies, no chasing IDs on WhatsApp, no retyping registers at midnight." },
 ];
-
 
 export function DemoPage() {
   const navigate = useNavigate();
@@ -31,25 +30,19 @@ export function DemoPage() {
 
       <main>
         <section className="dm-hero" id="book">
-          <div className="dm-hero-copy">
-            <p className="mh-kicker">Book a demo</p>
-            <h1>See what a personal welcome <em>does for your business.</em></h1>
-            <p className="dm-lead">One relaxed call with our team. We show you Mehmaaan on your own property, with your own rooms, extras and guests, and leave you with a clear picture of what it adds.</p>
-            <ul className="dm-points">
-              <li>No pressure, no long sales pitch</li>
-              <li>Set up for your property, not a generic tour</li>
-              <li>15 Day Free Trial + 51% OFF on registrations by 31st Dec 2026</li>
-            </ul>
-          </div>
           <div className="dm-form">
-            <EarlyAccessModal inline onClose={() => navigate("/")} />
+            <EarlyAccessModal inline plain onClose={() => navigate("/")} />
+          </div>
+          <div className="dm-hero-copy">
+            <p className="mh-kicker">Speak to an expert</p>
+            <h1>See mehmaaan <em>on your own property.</em></h1>
+            <p className="dm-lead">One relaxed call with our team. We set up your check-in, your guest portal and your extras with you, so you see exactly what your guests will see.</p>
           </div>
         </section>
 
         <section className="dm-impact">
           <div className="dm-wrap">
-            <p className="mh-kicker">Business impact</p>
-            <h2>What hosts get <em>on average.</em></h2>
+            <p className="mh-kicker">What hosts get on average</p>
             <div className="dm-impact-grid">
               {IMPACT.map((i) => (
                 <div key={i.n} className="dm-stat">
@@ -61,7 +54,6 @@ export function DemoPage() {
             </div>
           </div>
         </section>
-
       </main>
 
       <footer className="mh-footer dm-foot">

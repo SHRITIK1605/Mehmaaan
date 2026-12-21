@@ -22,6 +22,6 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "How much does Mehmaaan cost?",
-    a: "Mehmaaan is in early access. Hosts who register by 31 December 2026 get a 15-day free trial and 51% off. Pricing after the trial is confirmed before any charge.",
+    a: "Pricing depends on your property and the tools you use. Book a demo and we will share a plan for your property; pricing is always confirmed before any charge.",
   },
 ];

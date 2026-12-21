@@ -70,7 +70,7 @@ export function LegalPage({ kind }: { kind: "privacy" | "terms" }) {
       ) : (
         <>
           <p>Early access is a preview of the host workspace: properties, bookings, check-in links, guest review, and message drafts.</p>
-          <p>The 15-day trial and the 51% early registration offer apply to accounts created by 31 December 2026. Pricing after the trial will be confirmed before any charge.</p>
+          <p>Pricing will be confirmed before any charge.</p>
           <p>Hosts are responsible for the documents they request from guests and for how they use them.</p>
         </>
       )}

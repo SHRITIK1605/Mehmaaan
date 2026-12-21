@@ -77,4 +77,4 @@ Not necessarily. When check-in and guest profiles live in one system, profiles s
 
 ## How Mehmaaan helps
 
-[Mehmaaan](https://mehmaaan.in/) combines web check-in with a guest CRM in one guest profile: details collected at check-in build the profile, and you can segment guests, send follow-ups and feedback requests, and share direct booking links with returning guests. [Register for early access](https://mehmaaan.in/early-access) for a 15-day free trial and 51% off on registrations made by 31 December 2026.
+[Mehmaaan](https://mehmaaan.in/) combines web check-in with a guest CRM in one guest profile: details collected at check-in build the profile, and you can segment guests, send follow-ups and feedback requests, and share direct booking links with returning guests. [Book a demo](https://mehmaaan.in/demo) to see it set up for your property.

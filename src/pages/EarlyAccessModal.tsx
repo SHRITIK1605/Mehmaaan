@@ -7,6 +7,8 @@ type Props = {
   variant?: "register" | "founders";
   /** render in the page (no overlay, no close button) */
   inline?: boolean;
+  /** hide the "Speak to an expert" panel */
+  plain?: boolean;
 };
 
 const empty = {
@@ -17,7 +19,7 @@ const empty = {
   message: "",
 };
 
-export function EarlyAccessModal({ onClose, variant = "register", inline = false }: Props) {
+export function EarlyAccessModal({ onClose, variant = "register", inline = false, plain = false }: Props) {
   const founders = variant === "founders";
   const titleId = useId();
   const nameRef = useRef<HTMLInputElement>(null);
@@ -157,7 +159,7 @@ export function EarlyAccessModal({ onClose, variant = "register", inline = false
 
   const dialog = (
       <div
-        className={`${founders || done ? "mh-dialog" : "mh-dialog m4-demo"}${inline ? " m4-inline" : ""}`}
+        className={`${founders || done ? "mh-dialog" : "mh-dialog m4-demo"}${inline ? " m4-inline" : ""}${plain ? " m4-plain" : ""}`}
         role={inline ? undefined : "dialog"}
         aria-modal={inline ? undefined : true}
         aria-labelledby={titleId}
@@ -210,7 +212,7 @@ export function EarlyAccessModal({ onClose, variant = "register", inline = false
             </form>
           ) : (
           <div className="m4-demo-grid">
-          {founders ? null : (
+          {founders || plain ? null : (
             <aside className="m4-demo-side">
               <p className="m4-demo-kick">Speak to an expert</p>
               <h3>See mehmaaan in action</h3>
@@ -296,9 +298,6 @@ export function EarlyAccessModal({ onClose, variant = "register", inline = false
                 </svg>
               )}
             </button>
-            {founders ? null : <p className="mh-offer-line">
-              <strong>15 Day Free Trial</strong> + 51% OFF on early registrations by 31st Dec 2026
-            </p>}
           </form>
           </div>
           )

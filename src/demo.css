@@ -68,3 +68,22 @@
 .dm-hero { padding-top: 28px; }
 @media (min-width: 1100px) { .dm-hero { grid-template-columns: minmax(0, 740fr) minmax(0, 420fr); } }
 .dm-impact { padding-bottom: 88px; }
+
+/* v2: white page, form card, numbers only once */
+.dm, .dm .mh-header, .dm-impact, .dm-foot { background: #fff !important; }
+.dm-impact { padding-top: 24px; }
+.dm-impact .mh-kicker { margin-bottom: 18px; }
+.dm-form .mh-dialog.m4-inline.m4-plain { background: #fff; padding: 26px 22px 28px; border: 1px solid #e8e2d8; box-shadow: 0 30px 70px -40px rgba(35,63,53,.35); }
+.dm-form .m4-plain .mh-form-simple { padding: 0; }
+.dm-form .m4-plain .mh-form-simple h2.mh-form-title { margin-top: 0; }
+.dm-form .m4-plain .mh-form-simple input, .dm-form .m4-plain .mh-form-simple textarea { background: #fbfaf7; }
+.dm-form .m4-plain .mh-form-simple input:focus, .dm-form .m4-plain .mh-form-simple textarea:focus { background: #fff; }
+@media (min-width: 720px) {
+  .dm-form .m4-plain .m4-demo-grid { display: block; }
+  .dm-form .mh-dialog.m4-inline.m4-plain { padding: 36px 36px 34px; }
+}
+@media (min-width: 1100px) {
+  .dm-hero { grid-template-columns: minmax(0, 560fr) minmax(0, 560fr); gap: 72px; }
+}
+.dm-form .m4-plain .mh-form-simple input, .dm-form .m4-plain .mh-form-simple textarea { background: #fff; border-color: #ddd6ca; }
+@media (max-width: 719px) { .dm-form .m4-plain .mh-form-simple input, .dm-form .m4-plain .mh-form-simple textarea { font-size: 15px; padding-left: 14px; padding-right: 14px; } }

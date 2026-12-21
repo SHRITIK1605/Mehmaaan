@@ -70,4 +70,4 @@ Send one reminder the day before arrival. If it is still incomplete, collect the
 
 [Mehmaaan](https://mehmaaan.in/) is a web check-in portal built for Indian homestays and small hotels. You create a booking, send a personal link on WhatsApp, SMS or email (now or at a scheduled time), and the guest fills in details, uploads ID, adds co-guests and signs before arrival. You review everything in one dashboard and follow up on missing documents in a click. Your guests' data stays yours: read [how we handle it](https://mehmaaan.in/your-data).
 
-Mehmaaan is in early access. [Register here](https://mehmaaan.in/early-access) for a 15-day free trial and 51% off on registrations made by 31 December 2026.
+[Book a demo](https://mehmaaan.in/demo) to see it set up for your property.
