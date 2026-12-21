@@ -385,3 +385,50 @@
   .m3-steps button { height: 40px; padding: 0 4px; justify-content: center; white-space: normal; text-align: center; line-height: 1.15; font-size: 10.5px; border-radius: 12px; }
   .m3-steps button small { display: none; }
 }
+
+/* v4.5: trust section, two balanced columns */
+.m4-trust { position: relative; overflow: hidden; background: #233f35; color: #f8f5ef; padding: 104px 0; }
+.m4-trust .mv-trust-jaali { position: absolute; inset: 0 0 0 auto; opacity: .7; }
+.m4-trust-in { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: center; gap: 48px; }
+.m4-trust .mh-kicker { margin: 0; color: #e2b9a3; }
+.m4-trust h2 { margin: 14px 0 26px; font-family: "Instrument Serif", serif; font-weight: 400; font-size: clamp(46px, 6.4vw, 84px); line-height: .95; }
+.m4-trust h2 em { display: block; font-style: italic; color: #e2b9a3; }
+.m4-trust-lead { margin: 0 0 26px; max-width: 470px; font-size: 17px; line-height: 1.6; color: rgba(248,245,239,.82); }
+.m4-trust-pts { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.m4-trust-pts li { display: flex; align-items: center; gap: 14px; font-size: 15px; color: #f8f5ef; }
+.m4-trust-pts span { width: 36px; height: 36px; flex: none; border-radius: 50%; display: grid; place-items: center; border: 1px solid rgba(226,185,163,.45); color: #e2b9a3; }
+.m4-promise { margin: 30px 0 0; color: #e2b9a3; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.m4-door { position: relative; justify-self: center; width: min(300px, 100%); }
+.m4-door svg { display: block; width: 100%; height: auto; }
+.m4-door i { position: absolute; left: -12%; right: -12%; bottom: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(248,245,239,.45), transparent); }
+.m4-key { transform-origin: 180px 285px; animation: m4-key 3.2s ease-in-out infinite; }
+@keyframes m4-key { 0%, 100% { opacity: .85; } 50% { opacity: 1; filter: drop-shadow(0 0 10px rgba(226,185,163,.7)); } }
+@media (max-width: 860px) {
+  .m4-trust { padding: 72px 0 64px; }
+  .m4-trust-in { grid-template-columns: 1fr; gap: 44px; }
+  .m4-door { width: 190px; }
+  .m4-trust .mv-trust-jaali { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .m4-key { animation: none; } }
+
+/* CRM: campaign tabs and the replay icon */
+.m4-camp-tabs { display: flex; gap: 6px; margin: -4px 0 16px; overflow-x: auto; scrollbar-width: none; }
+.m4-camp-tabs::-webkit-scrollbar { display: none; }
+.m4-camp-tabs button { flex: none; height: 32px; padding: 0 13px; border-radius: 20px; border: 1px solid #e2ddd2; background: #fff; font: 600 12px/1 "DM Sans", sans-serif; color: #5d635b; cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
+.m4-camp-tabs button:hover { border-color: var(--g); color: var(--g); }
+.m4-camp-tabs button.on { background: var(--g); border-color: var(--g); color: #f8f5ef; }
+.m4-camp-top { gap: 8px; }
+.m4-camp-top em { margin-left: auto; }
+.m4-replay { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 50%; border: 1px solid #e2ddd2; background: #fff; color: var(--g); cursor: pointer; transition: transform .3s, opacity .3s, background .2s; }
+.m4-replay:hover:not(:disabled) { background: #f3efe8; transform: rotate(-90deg); }
+.m4-replay:disabled { opacity: .35; cursor: default; }
+.m4-send.done { background: #e5f1e8; color: #2f7a52; }
+.m4-fadein { animation: m3-insert .45s cubic-bezier(.2,.8,.2,1) backwards; }
+
+/* "Curate your ___" line above the showcase */
+.m4-curate { margin: 8px 0 34px; text-align: center; font-family: "Instrument Serif", serif; font-size: clamp(30px, 4.2vw, 48px); line-height: 1.1; color: var(--g); }
+.m4-curate-w { display: inline-block; min-width: 4.6em; text-align: left; }
+.m4-curate-w em { display: inline-block; font-style: italic; color: var(--t); animation: m4-word .5s cubic-bezier(.2,.8,.2,1) both; }
+.m4-curate small { display: block; margin-top: 8px; font-family: "DM Sans", sans-serif; font-size: 14px; color: var(--muted, #6b7067); }
+@keyframes m4-word { from { opacity: 0; transform: translateY(12px); filter: blur(3px); } }
+@media (max-width: 600px) { .m4-curate { margin-bottom: 22px; } .m4-curate-w { min-width: 0; display: block; text-align: center; } }

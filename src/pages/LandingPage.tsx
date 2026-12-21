@@ -51,6 +51,7 @@ const PATHS: Record<string, ReactNode> = {
   palette: <><path d="M12 3a9 9 0 0 0 0 18c1.4 0 2-1 2-2 0-1.5-1.5-1.8-1.5-3s1-2 2.5-2H18a3 3 0 0 0 3-3c0-4.4-4-8-9-8Z" /><circle cx="8" cy="11" r="1" fill="currentColor" /><circle cx="12" cy="7.5" r="1" fill="currentColor" /><circle cx="16" cy="10" r="1" fill="currentColor" /></>,
   book: <><path d="M4 5c3-1 5.5-1 8 1 2.5-2 5-2 8-1v14c-3-1-5.5-1-8 1-2.5-2-5-2-8-1Z" /><path d="M12 6v14" /></>,
   plus: <path d="M12 5v14M5 12h14" />,
+  replay: <><path d="M4 12a8 8 0 1 0 2.4-5.7" /><path d="M4 4v5h5" /></>,
   shield: <><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6Z" /><path d="m9 12 2 2 4-4" /></>,
   bell: <><path d="M4 18h16" /><path d="M6 18a6 6 0 0 1 12 0" /><path d="M12 9V7" /><circle cx="12" cy="6" r="1" /></>,
   clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
@@ -508,6 +509,24 @@ const COMPONENTS: { name: string; note: string; icon: string; sec: string; photo
   { name: "Experiences", note: "Coffee walk, yoga, treks", icon: "mountain", sec: "exp", x: 65, y: 644, r: 3 },
 ];
 
+const CURATE = ["story", "brand", "amenities", "menu", "experiences", "house rules", "local partners", "extras"];
+
+/* "Curate your ___": the word changes, so hosts see the portal holds whatever their stay has */
+function Curate({ reduced }: { reduced: boolean }) {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (reduced) return;
+    const t = window.setInterval(() => setI((n) => (n + 1) % CURATE.length), 1800);
+    return () => window.clearInterval(t);
+  }, [reduced]);
+  return (
+    <p className="m4-curate" data-rv>
+      Curate your <span className="m4-curate-w"><em key={CURATE[i]}>{CURATE[i]}</em></span>
+      <small>and anything else your stay has.</small>
+    </p>
+  );
+}
+
 const PV_ORDER = ["announce", "story", "upgrade", "promo", "services", "dining", "info", "amenities", "exp", "gallery", "partners", "transfers", "rentals", "assist", "directions", "feedback", "rebook", "explore"];
 
 function PortalShowcase({ onCreate }: { onCreate: () => void }) {
@@ -610,25 +629,64 @@ function PortalShowcase({ onCreate }: { onCreate: () => void }) {
 
 /* ---------------- CRM campaign ---------------- */
 
-const REPLIES = [
-  { n: "Ananya K.", t: "Count us in! 2 adults, same villa as last year? 🥂" },
-  { n: "Vikram & Meera", t: "Is the pool villa free 30 Dec to 2 Jan?" },
-  { n: "Rohit S.", t: "Booked through the link. See you at the bonfire 🔥" },
-  { n: "The Iyer family", t: "Can kids join the gala dinner?" },
+const CAMPAIGNS = [
+  {
+    tab: "New Year’s Eve", title: "New Year’s Eve at Amaltas Grove", photo: "1520250497591-112f2f40a3f4", aud: "Stayed in 2025–26", count: 128,
+    msg: "Hi {first_name}, ring in 2027 with us 🌿 Gala dinner by the pool, bonfire and live music. Returning guests get 15% off when they book direct.", link: "amaltasgrove.mehmaaan.in/nye",
+    replies: [
+      { n: "Ananya K.", t: "Count us in! 2 adults, same villa as last year? 🥂" },
+      { n: "Vikram & Meera", t: "Is the pool villa free 30 Dec to 2 Jan?" },
+      { n: "Rohit S.", t: "Booked through the link. See you at the bonfire 🔥" },
+      { n: "The Iyer family", t: "Can kids join the gala dinner?" },
+    ],
+  },
+  {
+    tab: "Diwali weekend", title: "Diwali at the Grove", photo: "1566073771259-6a8506099945", aud: "Families", count: 86,
+    msg: "Hi {first_name}, light up Diwali in the hills 🪔 Diyas on every villa, a festive thali and rangoli with the kids. 3 nights for the price of 2 when you book direct.", link: "amaltasgrove.mehmaaan.in/diwali",
+    replies: [
+      { n: "Priya M.", t: "The kids loved it last year. 3 nights from 31 Oct please!" },
+      { n: "Sameer & Neha", t: "Do you have a villa for 6 adults?" },
+      { n: "The Rao family", t: "Booked! Can we pre-order the thali?" },
+      { n: "Karan J.", t: "Will there be fireworks, or a quiet Diwali?" },
+    ],
+  },
+  {
+    tab: "Monsoon escape", title: "Monsoon in Coorg", photo: "1470770841072-f978cf4d019e", aud: "Stayed 2+ times", count: 54,
+    msg: "Hi {first_name}, the estate is at its greenest 🌧️ Waterfall walks, hot filter coffee and a fireplace by evening. Weekday stays 25% off for returning guests.", link: "amaltasgrove.mehmaaan.in/monsoon",
+    replies: [
+      { n: "Aditi S.", t: "We’ve been waiting for this! Any dates in July?" },
+      { n: "Nikhil P.", t: "Is the road okay in heavy rain?" },
+      { n: "Farah & Imran", t: "Booked 3 weekdays, see you soon ☕" },
+      { n: "Varun T.", t: "Can we do the waterfall walk with a guide?" },
+    ],
+  },
+  {
+    tab: "Anniversary", title: "Happy anniversary, from the Grove", photo: "1584132967334-10e028bd69f7", aud: "Stayed this month last year", count: 12,
+    msg: "Hi {first_name}, a year ago you stayed with us 💛 Come back to celebrate: a candle-lit dinner and a free upgrade to the Pool Villa when you book direct.", link: "amaltasgrove.mehmaaan.in/again",
+    replies: [
+      { n: "Meghna & Arjun", t: "This made our day! Booking for our anniversary weekend." },
+      { n: "Sana K.", t: "Can you add a cake on the first night?" },
+      { n: "Dev R.", t: "Booked. Same villa if possible 🙏" },
+      { n: "Tara V.", t: "So thoughtful, thank you! Next month works." },
+    ],
+  },
 ];
 
 function CampaignDemo({ reduced }: { reduced: boolean }) {
   const [ref, seen] = useInView<HTMLDivElement>(0.45);
   const [phase, setPhase] = useState<"draft" | "sending" | "sent">("draft");
   const [shown, setShown] = useState(0);
+  const [ci, setCi] = useState(0);
   const timers = useRef<number[]>([]);
+  const c = CAMPAIGNS[ci];
   const clear = () => { timers.current.forEach((t) => window.clearTimeout(t)); timers.current = []; };
   const send = () => {
     clear(); setShown(0); setPhase("sending");
     const at = (ms: number, f: () => void) => timers.current.push(window.setTimeout(f, reduced ? 0 : ms));
     at(1500, () => setPhase("sent"));
-    REPLIES.forEach((_, i) => at(2300 + i * 1300, () => setShown(i + 1)));
+    c.replies.forEach((_, i) => at(2300 + i * 1300, () => setShown(i + 1)));
   };
+  const choose = (i: number) => { clear(); setCi(i); setShown(0); setPhase("draft"); };
   useEffect(() => {
     if (!seen) return;
     const t = window.setTimeout(send, reduced ? 0 : 1600);
@@ -639,31 +697,38 @@ function CampaignDemo({ reduced }: { reduced: boolean }) {
   return (
     <div className="m4-crm" ref={ref} data-rv>
       <div className="m4-camp">
-        <div className="m4-camp-top"><span><Icon name="megaphone" size={15} />Campaign</span><em className={phase}>{phase === "draft" ? "Ready to send" : phase === "sending" ? "Sending…" : "Sent"}</em></div>
-        <h4>New Year’s Eve at Amaltas Grove</h4>
-        <div className="m4-aud">
-          <span><Icon name="users" size={13} />Returning guests</span><span>Stayed in 2025–26</span><span>Opted in to WhatsApp</span><b>128 guests</b>
+        <div className="m4-camp-tabs" role="tablist" aria-label="Campaign examples">
+          {CAMPAIGNS.map((x, i) => <button key={x.tab} type="button" role="tab" aria-selected={i === ci} className={i === ci ? "on" : ""} onClick={() => choose(i)}>{x.tab}</button>)}
         </div>
-        <div className="m4-msg">
-          <Photo id="1520250497591-112f2f40a3f4" w={600} />
-          <p>Hi {"{first_name}"}, ring in 2027 with us 🌿 Gala dinner by the pool, bonfire and live music. Returning guests get 15% off when they book direct.</p>
-          <span className="m4-msg-link">amaltasgrove.mehmaaan.in/nye</span>
+        <div className="m4-camp-top">
+          <span><Icon name="megaphone" size={15} />Campaign</span>
+          <em className={phase}>{phase === "draft" ? "Ready to send" : phase === "sending" ? "Sending…" : "Sent"}</em>
+          <button type="button" className="m4-replay" onClick={send} disabled={phase !== "sent"} aria-label="Replay the campaign" title="Replay"><Icon name="replay" size={16} /></button>
+        </div>
+        <h4 key={c.title} className="m4-fadein">{c.title}</h4>
+        <div className="m4-aud">
+          <span><Icon name="users" size={13} />Returning guests</span><span>{c.aud}</span><span>Opted in to WhatsApp</span><b>{c.count} guests</b>
+        </div>
+        <div className="m4-msg m4-fadein" key={c.link}>
+          <Photo id={c.photo} w={600} />
+          <p>{c.msg}</p>
+          <span className="m4-msg-link">{c.link}</span>
         </div>
         <div className="m4-bar"><i className={phase} /></div>
-        <button type="button" className="m4-send" onClick={send} disabled={phase === "sending"}>
-          {phase === "draft" ? <><Icon name="send" size={14} />Send to 128 guests</> : phase === "sending" ? "Sending…" : <>Replay</>}
+        <button type="button" className={`m4-send${sent ? " done" : ""}`} onClick={send} disabled={phase !== "draft"}>
+          {phase === "draft" ? <><Icon name="send" size={14} />Send to {c.count} guests</> : phase === "sending" ? "Sending…" : <><Icon name="check" size={14} />Sent to {c.count} guests</>}
         </button>
       </div>
       <div className="m4-replies">
         <div className="m4-stats">
-          <span><b>{sent ? 128 : 0}</b>Delivered</span>
-          <span><b>{sent ? Math.min(128, 61 + shown * 12) : 0}</b>Read</span>
+          <span><b>{sent ? c.count : 0}</b>Delivered</span>
+          <span><b>{sent ? Math.min(c.count, Math.round(c.count * 0.48) + shown * Math.max(1, Math.round(c.count / 12))) : 0}</b>Read</span>
           <span><b>{shown}</b>Replies</span>
           <span className="hl"><b>{shown >= 3 ? 1 : 0}</b>Booked direct</span>
         </div>
         <div className="m4-thread">
           {!sent ? <p className="m4-wait">{phase === "draft" ? "Replies from your guests appear here." : "Delivering on WhatsApp…"}</p> : null}
-          {REPLIES.slice(0, shown).map((r) => (
+          {c.replies.slice(0, shown).map((r) => (
             <div className="m4-reply" key={r.n}><span className="m4-av">{r.n[0]}</span><div><b>{r.n}</b><p>{r.t}</p></div></div>
           ))}
         </div>
@@ -699,7 +764,6 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
 
   return (
     <div className="mh m3 m4">
-      <div className="mh-bar m4-bar-cs"><span>At Aarya Stays:</span> <b>+18% revenue from extras</b> · <b>50+ hours a month saved</b> on check-ins</div>
       <header className="mh-header">
         <nav className="mh-nav">
           <Link to="/" aria-label="mehmaaan home"><Brand /></Link>
@@ -744,7 +808,7 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
         <div data-rv>
           <p className="mh-kicker">Web check-in · The moments before the welcome</p>
           <h2>They’ve travelled enough. <em>Don’t make check-in another task.</em></h2>
-          <p className="m4-sub">After a long journey, guests want to put their bags down, not fill out forms. And you shouldn’t drive over at night to collect IDs. Mehmaaan moves check-in to their phone, before arrival. At Aarya Stays, that gave the hosts <b className="m4-num"><Count to={50} suffix="+" reduced={reduced} /> hours</b> a month back.</p>
+          <p className="m4-sub">After a long journey, guests want to put their bags down, not fill out forms. And you shouldn’t drive over at night to collect IDs. Mehmaaan moves check-in to their phone, before arrival. Hosts get <b className="m4-num"><Count to={500} suffix="+" reduced={reduced} /> hours</b> a month back.</p>
         </div>
         <div className="m4-ci-wrap" data-rv>
           <div className="mh-photo"><div className="inset" /></div>
@@ -762,12 +826,13 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
             </div>
             <p className="m4-sub">Curate your story, your brand, your amenities and every extra, from the Wi-Fi password to the scooter on rent and the café down the road, in a portal with your name on it. Guests stop calling the desk and start booking from you.</p>
           </div>
+          <Curate reduced={reduced} />
           <PortalShowcase onCreate={() => setOpen(true)} />
           <div className="m3-facts m4-impact" data-rv>
-            <span><b><Count to={18} prefix="+" suffix="%" reduced={reduced} /></b>extra revenue from upgrades, rentals and partner tie-ups at Aarya Stays</span>
-            <span><b><Count to={50} suffix="+" reduced={reduced} /></b>hours a month saved on check-ins at Aarya Stays</span>
+            <span><b><Count to={18} prefix="+" suffix="%" reduced={reduced} /></b>extra revenue from upgrades, rentals and partner tie-ups</span>
+            <span><b><Count to={500} suffix="+" reduced={reduced} /></b>hours a month saved on check-ins</span>
+            <span><b><Count to={7} suffix="%+" reduced={reduced} /></b>guests retained, coming back to book again</span>
             <span><b>25+</b>ready blocks for everything your stay offers</span>
-            <span><b>0</b>apps for guests to download</span>
           </div>
         </div>
       </section>
@@ -780,27 +845,36 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
               <p className="mh-kicker">Guest CRM · Long after they leave</p>
               <h2>Guests leave. <em>Your welcome doesn’t.</em></h2>
             </div>
-            <p className="m4-sub">Their numbers used to sit in OTA inboxes. Now every check-in builds a guest profile, and one warm message brings them back for New Year, booked direct with you.</p>
+            <p className="m4-sub">Their numbers used to sit in OTA inboxes. Now every check-in builds a guest profile, and one warm message for any occasion, a festive eve, a monsoon offer or their anniversary, brings them back, booked direct with you.</p>
           </div>
           <CampaignDemo reduced={reduced} />
         </div>
       </section>
 
-      <section className="mh-trust mv-trust" id="trust">
+      <section className="m4-trust" id="trust">
         <div className="mv-jaali mv-trust-jaali" aria-hidden="true" />
-        <div className="mh-trust-inner">
-          <p className="mh-kicker" style={{ color: "#e2b9a3" }}>TRUST IS PART OF HOSPITALITY</p>
-          <h2>Your guests’ data.<em>Only yours.</em></h2>
-          <p>Good hosting is personal. Your guest information should be treated that way, too. Guests open their portal with a private link, choose what they hear from you, and can opt out in one tap.</p>
-          <p className="mh-promise">MEHMAAAN · OUR PROMISE</p>
+        <div className="mv-wrap m4-trust-in">
+          <div className="m4-trust-copy" data-rv>
+            <p className="mh-kicker">Trust is part of hospitality</p>
+            <h2>Your guests’ data. <em>Only yours.</em></h2>
+            <p className="m4-trust-lead">Good hosting is personal. Your guest information should be treated that way, too.</p>
+            <ul className="m4-trust-pts">
+              <li><span><Icon name="key" size={16} /></span>A private link for every guest</li>
+              <li><span><Icon name="bell" size={16} /></span>Guests choose what they hear from you</li>
+              <li><span><Icon name="check" size={16} /></span>Opt out in one tap, any time</li>
+            </ul>
+            <p className="m4-promise">Mehmaaan · Our promise</p>
+          </div>
+          <div className="m4-door" aria-hidden="true">
+            <svg viewBox="0 0 360 420" fill="none">
+              <path d="M0 420V180A180 180 0 0 1 360 180V420" stroke="#F8F5EF" strokeOpacity="0.22" />
+              <path d="M24 420V180A156 156 0 0 1 336 180V420" stroke="#F8F5EF" strokeOpacity="0.4" />
+              <path d="M48 420V180A132 132 0 0 1 312 180V420Z" fill="#2B4A3F" stroke="#F8F5EF" strokeOpacity="0.8" />
+              <g className="m4-key"><circle cx="180" cy="262" r="16" fill="#E2B9A3" /><path d="M174 272H186L192 314H168Z" fill="#E2B9A3" /></g>
+            </svg>
+            <i />
+          </div>
         </div>
-        <svg className="mh-archway" viewBox="870 110 360 440" fill="none" aria-hidden="true">
-          <path d="M870 550V290A180 180 0 0 1 1230 290V550Z" stroke="#F8F5EF" strokeOpacity="0.3" />
-          <path d="M894 550V290A156 156 0 0 1 1206 290V550Z" stroke="#F8F5EF" strokeOpacity="0.5" />
-          <path d="M918 550V290A132 132 0 0 1 1182 290V550Z" fill="#2B4A3F" stroke="#F8F5EF" strokeOpacity="0.85" />
-          <circle cx="1050" cy="372" r="16" fill="#E2B9A3" />
-          <path d="M1044 382H1056L1062 424H1038Z" fill="#E2B9A3" />
-        </svg>
       </section>
 
       <section className="mv-cta">
