@@ -289,100 +289,60 @@ function useInView<T extends HTMLElement>(threshold = 0.35) {
 
 /* ---------------- Web check-in ---------------- */
 
-/* Check-in, step by step: booking in -> link sent -> guest checks in -> host approves -> guest portal opens */
-const CI_STEPS = ["Booking comes in", "Check-in link sent", "Guest checks in online", "You approve", "Guest portal opens"];
-
-function CiScreen({ i }: { i: number }) {
-  switch (i) {
-    case 0:
-      return (
-        <>
-          <p className="m4-fl-tag">Host · New booking</p>
-          <div className="m4-fl-otas">
-            <img src={asset("/logos/airbnb.svg")} alt="Airbnb" className="on" />
-            <img src={asset("/logos/booking.svg")} alt="Booking.com" />
-            <img src={asset("/logos/agoda.svg")} alt="Agoda" />
-          </div>
-          <div className="m4-fl-row"><i>RS</i><div><b>Riya Sharma</b><small>2 guests · 31 Dec – 2 Jan · Garden cottage</small></div></div>
-        </>
-      );
-    case 1:
-      return (
-        <>
-          <p className="m4-fl-tag">WhatsApp · Riya Sharma</p>
-          <div className="m4-fl-wa">
-            <p>Hi Riya, welcome to Amaltas Grove. Check in before you arrive:</p>
-            <span>mehmaaan.in/c/ag0142</span>
-            <small>10:14 AM ✓✓</small>
-          </div>
-        </>
-      );
-    case 2:
-      return (
-        <>
-          <p className="m4-fl-tag">Guest · On their phone</p>
-          <ul className="m4-fl-list">
-            {[["users", "Riya Sharma + 1"], ["phone", "+91 98••• ••210"], ["shield", "Aadhaar, front and back"], ["pen", "Signed"]].map(([ic, t], k) => (
-              <li key={t} style={{ animationDelay: `${0.15 + k * 0.3}s` }}><Icon name={ic} size={15} />{t}<em><Icon name="check" size={12} /></em></li>
-            ))}
-          </ul>
-        </>
-      );
-    case 3:
-      return (
-        <>
-          <p className="m4-fl-tag">Host · Review</p>
-          <div className="m4-fl-row"><i>RS</i><div><b>Riya Sharma</b><small>Details · ID · Signature</small></div><span className="m4-fl-st"><em className="m4-fl-pend">Pending</em><em className="m4-fl-ok">Approved</em></span></div>
-          <div className="m4-fl-btns"><em>Request changes</em><em className="ok">Approve<i className="m4-fl-tap" aria-hidden="true" /></em></div>
-        </>
-      );
-    default:
-      return (
-        <>
-          <p className="m4-fl-tag">Guest · Amaltas Grove, Coorg</p>
-          <b className="m4-fl-hi">Welcome, Riya.</b>
-          <div className="m4-fl-grid">
-            <span><Icon name="wifi" size={15} />Wi-Fi</span>
-            <span><Icon name="food" size={15} />Breakfast</span>
-            <span className="x"><Icon name="car" size={15} />Jeep safari<em>₹2,400</em></span>
-            <span className="x"><Icon name="clock" size={15} />Late checkout<em>₹900</em></span>
-          </div>
-        </>
-      );
-  }
+function CheckinMock({ reduced }: { reduced: boolean }) {
+  const [ref, seen] = useInView<HTMLDivElement>(0.4);
+  const go = seen || reduced;
+  const steps = [
+    ["Link sent on WhatsApp", "2 days before arrival", "send"],
+    ["Details and phone verified", "Riya Sharma + 1 guest", "users"],
+    ["ID uploaded and signed", "Aadhaar · compressed on the phone", "shield"],
+    ["Ready for your review", "Accept or ask for changes", "check"],
+  ];
+  return (
+    <div className={`m4-ci${go ? " go" : ""}`} ref={ref} role="img" aria-label="Sample check-in timeline for one booking">
+      <div className="m4-ci-top">
+        <div><small>Booking AG0142 · 31 Dec – 2 Jan</small><b>Riya Sharma</b></div>
+        <span className="m4-ci-status">Needs review</span>
+      </div>
+      <ol>
+        {steps.map(([t, s, ic], i) => (
+          <li key={t} style={{ transitionDelay: `${0.25 + i * 0.45}s` }}>
+            <span><Icon name={ic} size={14} /></span>
+            <div><b>{t}</b><small>{s}</small></div>
+          </li>
+        ))}
+      </ol>
+      <div className="m4-ci-btns"><em>Request changes</em><em className="ok">Accept check-in</em></div>
+    </div>
+  );
 }
 
-function CheckinFlow({ reduced }: { reduced: boolean }) {
-  const [ref, seen] = useInView<HTMLDivElement>(0.4);
-  const [step, setStep] = useState(0);
-  const [tick, setTick] = useState(0);
-  useEffect(() => {
-    if (!seen || reduced) return;
-    const t = window.setTimeout(() => setStep((s) => (s + 1) % CI_STEPS.length), step === 3 ? 3400 : 2600);
-    return () => window.clearTimeout(t);
-  }, [seen, reduced, step, tick]);
-  useEffect(() => { if (!seen) setStep(0); }, [seen]);
-  const pick = (i: number) => { setStep(i); setTick((t) => t + 1); };
+/* The old way: a paper register at the desk late at night, crossed out once in view */
+function DeskScene() {
+  const rows = [
+    ["R. Sharma", "Bengaluru", "", ""],
+    ["A. & M. Iyer", "Chennai", "XXXX 4421", "~"],
+    ["", "", "", ""],
+    ["", "", "", ""],
+  ];
   return (
-    <>
-      <div data-rv>
-        <p className="mh-kicker">Web check-in · The moments before the welcome</p>
-        <h2>They’ve travelled enough. <em>Don’t make check-in another task.</em></h2>
-        <ol className="m4-steps">
-          {CI_STEPS.map((t, i) => (
-            <li key={t} className={i === step ? "on" : i < step ? "done" : ""}>
-              <button type="button" onClick={() => pick(i)}><span>{i + 1}</span>{t}</button>
-            </li>
-          ))}
-        </ol>
+    <div className="m4-desk" aria-label="Checking in the old way: a paper register at the desk at 11:42 at night">
+      <div className="m4-desk-lamp" aria-hidden="true" />
+      <div className="m4-clock"><span aria-hidden="true"><i className="h" /><i className="m" /></span><div><b>11:42 PM</b><small>and you’re still at the desk</small></div></div>
+      <div className="m4-queue">
+        <span className="m4-q-faces" aria-hidden="true"><i>RS</i><i>AI</i><i>KM</i></span>
+        <div><b>3 guests at reception</b><small><i className="m4-pulse" aria-hidden="true" />Waited 10 min, still no keys</small></div>
+        <span className="m4-q-key" aria-hidden="true"><Icon name="key" size={16} /></span>
       </div>
-      <div className="m4-ci-wrap" data-rv>
-        <div className="m4-fl" ref={ref} role="img" aria-label={`Check-in, step ${step + 1} of 5: ${CI_STEPS[step]}`}>
-          <div className="m4-fl-bar">{CI_STEPS.map((t, i) => <i key={t} className={i <= step ? "on" : ""} />)}</div>
-          <div className="m4-fl-screen" key={step}><CiScreen i={step} /></div>
-        </div>
+      <div className="m4-register" aria-hidden="true">
+        <b>Guest register</b>
+        <div className="m4-reg-head"><span>Name</span><span>From</span><span>ID no.</span><span>Sign</span></div>
+        {rows.map((r, i) => <div className="m4-reg-row" key={i}>{r.map((c, j) => <span key={j}>{c}</span>)}</div>)}
+        <svg className="m4-reg-x" viewBox="0 0 300 200" preserveAspectRatio="none"><path d="M18 30 L282 176" /><path d="M282 26 L18 180" /></svg>
       </div>
-    </>
+      <div className="m4-copy" aria-hidden="true"><Icon name="shield" size={14} />Photocopy of ID?<small>Machine’s out of paper</small></div>
+      <div className="m4-stamp">Not anymore.</div>
+    </div>
   );
 }
 
@@ -851,7 +811,15 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
 
       {/* Web check-in */}
       <section className="mh-split m3-story m4-checkin" id="checkin">
-        <CheckinFlow reduced={reduced} />
+        <div data-rv>
+          <p className="mh-kicker">Web check-in · The moments before the welcome</p>
+          <h2>They’ve travelled enough. <em>Don’t make check-in another task.</em></h2>
+          <p className="m4-sub">After a long journey, guests want to put their bags down, not fill out forms. And you shouldn’t have to be available at night to collect IDs. Mehmaaan moves check-in to their phone, before arrival.</p>
+        </div>
+        <div className="m4-ci-wrap" data-rv>
+          <DeskScene />
+          <CheckinMock reduced={reduced} />
+        </div>
         <div className="m3-facts m4-impact m4-ci-facts" data-rv>
           <span><b><Count to={500} suffix="+" reduced={reduced} /></b>operational hours eliminated annually</span>
           <span><b><Count to={100} suffix="%" reduced={reduced} /></b>compliant guest records</span>
