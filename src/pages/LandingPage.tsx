@@ -289,38 +289,100 @@ function useInView<T extends HTMLElement>(threshold = 0.35) {
 
 /* ---------------- Web check-in ---------------- */
 
-/* Tonight's late arrivals: each guest flips from "waiting at the desk" to "checked in" as the card comes into view */
-function ArrivalsMock({ reduced }: { reduced: boolean }) {
+/* Check-in, step by step: booking in -> link sent -> guest checks in -> host approves -> guest portal opens */
+const CI_STEPS = ["Booking comes in", "Check-in link sent", "Guest checks in online", "You approve", "Guest portal opens"];
+
+function CiScreen({ i }: { i: number }) {
+  switch (i) {
+    case 0:
+      return (
+        <>
+          <p className="m4-fl-tag">Host · New booking</p>
+          <div className="m4-fl-otas">
+            <img src={asset("/logos/airbnb.svg")} alt="Airbnb" className="on" />
+            <img src={asset("/logos/booking.svg")} alt="Booking.com" />
+            <img src={asset("/logos/agoda.svg")} alt="Agoda" />
+          </div>
+          <div className="m4-fl-row"><i>RS</i><div><b>Riya Sharma</b><small>2 guests · 31 Dec – 2 Jan · Garden cottage</small></div></div>
+        </>
+      );
+    case 1:
+      return (
+        <>
+          <p className="m4-fl-tag">WhatsApp · Riya Sharma</p>
+          <div className="m4-fl-wa">
+            <p>Hi Riya, welcome to Amaltas Grove. Check in before you arrive:</p>
+            <span>mehmaaan.in/c/ag0142</span>
+            <small>10:14 AM ✓✓</small>
+          </div>
+        </>
+      );
+    case 2:
+      return (
+        <>
+          <p className="m4-fl-tag">Guest · On their phone</p>
+          <ul className="m4-fl-list">
+            {[["users", "Riya Sharma + 1"], ["phone", "+91 98••• ••210"], ["shield", "Aadhaar, front and back"], ["pen", "Signed"]].map(([ic, t], k) => (
+              <li key={t} style={{ animationDelay: `${0.15 + k * 0.3}s` }}><Icon name={ic} size={15} />{t}<em><Icon name="check" size={12} /></em></li>
+            ))}
+          </ul>
+        </>
+      );
+    case 3:
+      return (
+        <>
+          <p className="m4-fl-tag">Host · Review</p>
+          <div className="m4-fl-row"><i>RS</i><div><b>Riya Sharma</b><small>Details · ID · Signature</small></div><span className="m4-fl-st"><em className="m4-fl-pend">Pending</em><em className="m4-fl-ok">Approved</em></span></div>
+          <div className="m4-fl-btns"><em>Request changes</em><em className="ok">Approve<i className="m4-fl-tap" aria-hidden="true" /></em></div>
+        </>
+      );
+    default:
+      return (
+        <>
+          <p className="m4-fl-tag">Guest · Amaltas Grove, Coorg</p>
+          <b className="m4-fl-hi">Welcome, Riya.</b>
+          <div className="m4-fl-grid">
+            <span><Icon name="wifi" size={15} />Wi-Fi</span>
+            <span><Icon name="food" size={15} />Breakfast</span>
+            <span className="x"><Icon name="car" size={15} />Jeep safari<em>₹2,400</em></span>
+            <span className="x"><Icon name="clock" size={15} />Late checkout<em>₹900</em></span>
+          </div>
+        </>
+      );
+  }
+}
+
+function CheckinFlow({ reduced }: { reduced: boolean }) {
   const [ref, seen] = useInView<HTMLDivElement>(0.4);
-  const go = seen || reduced;
-  const guests = [
-    ["RS", "Riya Sharma", "+1 guest · arriving 11:40 PM"],
-    ["AI", "Anand & Meera Iyer", "arriving 11:55 PM"],
-    ["KM", "Kabir Mehta", "arriving 12:20 AM"],
-  ];
+  const [step, setStep] = useState(0);
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    if (!seen || reduced) return;
+    const t = window.setTimeout(() => setStep((s) => (s + 1) % CI_STEPS.length), step === 3 ? 3400 : 2600);
+    return () => window.clearTimeout(t);
+  }, [seen, reduced, step, tick]);
+  useEffect(() => { if (!seen) setStep(0); }, [seen]);
+  const pick = (i: number) => { setStep(i); setTick((t) => t + 1); };
   return (
-    <div className={`m4-arr${go ? " go" : ""}`} ref={ref} role="img" aria-label="Tonight's three late arrivals, each checked in on their phone before reaching the desk">
-      <div className="m4-arr-top">
-        <span><Icon name="clock" size={14} />11:42 PM · Tonight</span>
-        <b>3 late arrivals</b>
-      </div>
-      <ul>
-        {guests.map(([ini, n, sub], i) => {
-          const d = { transitionDelay: `${0.6 + i * 0.8}s` };
-          return (
-            <li key={n}>
-              <i>{ini}</i>
-              <div><b>{n}</b><small>{sub}</small><span className="m4-arr-docs" style={d}>Details · ID · Signature</span></div>
-              <span className="m4-arr-pill">
-                <em className="wait" style={d}><Icon name="users" size={12} /><span className="lg">Waiting at the desk</span><span className="sm">Waiting</span></em>
-                <em className="done" style={d}><Icon name="check" size={12} />Checked in</em>
-              </span>
+    <>
+      <div data-rv>
+        <p className="mh-kicker">Web check-in · The moments before the welcome</p>
+        <h2>They’ve travelled enough. <em>Don’t make check-in another task.</em></h2>
+        <ol className="m4-steps">
+          {CI_STEPS.map((t, i) => (
+            <li key={t} className={i === step ? "on" : i < step ? "done" : ""}>
+              <button type="button" onClick={() => pick(i)}><span>{i + 1}</span>{t}</button>
             </li>
-          );
-        })}
-      </ul>
-      <div className="m4-arr-foot"><Icon name="key" size={14} />Nobody queues at the desk. Nobody waits up.</div>
-    </div>
+          ))}
+        </ol>
+      </div>
+      <div className="m4-ci-wrap" data-rv>
+        <div className="m4-fl" ref={ref} role="img" aria-label={`Check-in, step ${step + 1} of 5: ${CI_STEPS[step]}`}>
+          <div className="m4-fl-bar">{CI_STEPS.map((t, i) => <i key={t} className={i <= step ? "on" : ""} />)}</div>
+          <div className="m4-fl-screen" key={step}><CiScreen i={step} /></div>
+        </div>
+      </div>
+    </>
   );
 }
 
@@ -789,24 +851,12 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
 
       {/* Web check-in */}
       <section className="mh-split m3-story m4-checkin" id="checkin">
-        <div data-rv>
-          <p className="mh-kicker">Web check-in · The moments before the welcome</p>
-          <h2>They’ve travelled enough. <em>Don’t make check-in another task.</em></h2>
-          <p className="m4-sub">After a long journey, guests want to put their bags down, not fill out forms. Mehmaaan moves check-in to their phone, before they arrive.</p>
-          <ul className="m4-pains">
-            <li><s>Guests queuing at your desk after a long journey</s><span><Icon name="check" size={14} />They walk in already checked in</span></li>
-            <li><s>Being available at night just to collect IDs</s><span><Icon name="check" size={14} />Details, ID and signature arrive on their phone</span></li>
-            <li><s>Paper registers and photocopies</s><span><Icon name="check" size={14} />Everything saved digitally, nothing to copy</span></li>
-          </ul>
-        </div>
-        <div className="m4-ci-wrap" data-rv>
-          <ArrivalsMock reduced={reduced} />
-        </div>
+        <CheckinFlow reduced={reduced} />
         <div className="m3-facts m4-impact m4-ci-facts" data-rv>
           <span><b><Count to={500} suffix="+" reduced={reduced} /></b>operational hours eliminated annually</span>
-          <span><b>Compliant</b>every check-in stored for the law, Form C included</span>
-          <span><b>Private</b>guest data never sold or shared</span>
-          <span><b>NPS ↑</b>happier guests from the first hello</span>
+          <span><b><Count to={100} suffix="%" reduced={reduced} /></b>compliant guest records</span>
+          <span><b><Count to={0} suffix="%" reduced={reduced} /></b>data leaks</span>
+          <span><b><Count to={21} prefix="+" suffix="%" reduced={reduced} /></b>increase in NPS</span>
         </div>
       </section>
 
