@@ -37,11 +37,6 @@ export function DemoPage() {
             <p className="mh-kicker">Speak to an expert</p>
             <h1>See mehmaaan <em>on your own property.</em></h1>
             <p className="dm-lead">Want to see the platform in action? In a zero-pressure conversation, our team will show you how Mehmaaan can elevate guest experience and increase your revenue, with average results like:</p>
-          </div>
-        </section>
-
-        <section className="dm-impact">
-          <div className="dm-wrap">
             <div className="dm-impact-grid">
               {IMPACT.map((i) => (
                 <div key={i.n} className="dm-stat">
@@ -53,6 +48,7 @@ export function DemoPage() {
             </div>
           </div>
         </section>
+
       </main>
 
       <footer className="mh-footer dm-foot">

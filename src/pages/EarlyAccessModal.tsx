@@ -237,7 +237,6 @@ export function EarlyAccessModal({ onClose, variant = "register", inline = false
               </>
             ) : (
               <>
-                <p className="m4-lead-kick"><i aria-hidden="true" />Takes under a minute</p>
                 <p className="m4-lead-h">Book your personal demo</p>
                 <h2 id={titleId} className="mh-form-title">Name and a way to reach you. Everything else can wait.</h2>
               </>

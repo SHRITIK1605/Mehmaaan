@@ -91,3 +91,11 @@
 .dm-hero { padding-bottom: 20px; }
 .dm-impact { padding-top: 28px; }
 @media (min-width: 1100px) { .dm-hero { padding-bottom: 56px; } .dm-impact { padding-top: 40px; } }
+/* v3: numbers live in the hero copy, two per row */
+.dm-hero-copy .dm-impact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; column-gap: 24px; margin-top: 8px; }
+.dm-hero-copy .dm-stat { padding: 20px 0; align-content: start; }
+.dm-hero-copy .dm-stat b { font-size: clamp(34px, 9vw, 52px); }
+.dm-hero-copy .dm-stat span { font-size: 14px; }
+.dm-hero-copy .dm-stat p { font-size: 13.5px; line-height: 1.5; }
+.dm-hero { padding-bottom: 64px; }
+@media (min-width: 1100px) { .dm-hero { align-items: start; padding-bottom: 96px; } .dm-hero-copy { padding-top: 8px; } .dm-hero-copy .dm-impact-grid { column-gap: 40px; } }
