@@ -775,10 +775,6 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
         <nav className="mh-nav">
           <Link to="/" aria-label="mehmaaan home"><Brand /></Link>
           <div className="mh-links">
-            <button type="button" onClick={() => go("checkin")}>Web check-in</button>
-            <button type="button" onClick={() => go("portal")}>Guest portal</button>
-            <button type="button" onClick={() => go("crm")}>Guest CRM</button>
-            <a href={`${SITE}/blog`}>Guides</a>
             {loggedIn ? <Link to="/app/bookings">For hosts</Link> : null}
           </div>
           <button className="mh-btn mh-btn-head" type="button" onClick={() => setOpen(true)}>
