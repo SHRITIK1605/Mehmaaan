@@ -155,7 +155,7 @@ export function EarlyAccessModal({ onClose, variant = "register" }: Props) {
   return createPortal(
     <div className="mh-modal" ref={modalRef} onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
       <div
-        className="mh-dialog"
+        className={founders || done ? "mh-dialog" : "mh-dialog m4-demo"}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -174,8 +174,8 @@ export function EarlyAccessModal({ onClose, variant = "register" }: Props) {
               </>
             ) : (
               <>
-                <h2 id={titleId}>Thank you, {fields.name.trim().split(/\s+/)[0]}. You’re on the list.</h2>
-                <p>Our team will reach out to you soon at {fields.contact.trim()} to set things up.</p>
+                <h2 id={titleId}>Thank you, {fields.name.trim().split(/\s+/)[0]}. Your demo is on its way.</h2>
+                <p>Our team will reach out at {fields.contact.trim()} to pick a time that suits you.</p>
               </>
             )}
             <button className="mh-btn mh-submit" type="button" onClick={onClose}>
@@ -205,6 +205,19 @@ export function EarlyAccessModal({ onClose, variant = "register" }: Props) {
               </button>
             </form>
           ) : (
+          <div className="m4-demo-grid">
+          {founders ? null : (
+            <aside className="m4-demo-side">
+              <p className="m4-demo-kick">Speak to an expert</p>
+              <h3>See mehmaaan in action</h3>
+              <p>In a relaxed, zero-pressure call, our team will show you how Mehmaaan makes every stay feel personal and grows your revenue, with average results like:</p>
+              <ul>
+                <li><b>74%</b><span>online check-in ratio</span></li>
+                <li><b>₹23.5K</b><span>uplift per month</span></li>
+                <li><b>180+</b><span>hours gained in operational efficiency</span></li>
+              </ul>
+            </aside>
+          )}
           <form className="mh-form mh-form-simple" onSubmit={submit}>
             {founders ? (
               <>
@@ -272,7 +285,7 @@ export function EarlyAccessModal({ onClose, variant = "register" }: Props) {
                 />
             {error && !badField ? <p className="mh-error" role="alert">{error}</p> : null}
             <button className="mh-btn mh-submit" type="submit" disabled={sending}>
-              {sending ? (founders ? "Sending…" : "Registering…") : founders ? "Send to founders" : "Register for early access"}
+              {sending ? (founders ? "Sending…" : "Booking…") : founders ? "Send to founders" : "Book my demo"}
               {sending ? null : (
                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
                   <path d="M3.5 10.5L10.5 3.5M10.5 3.5H5M10.5 3.5V9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
@@ -283,6 +296,7 @@ export function EarlyAccessModal({ onClose, variant = "register" }: Props) {
               <strong>15 Day Free Trial</strong> + 51% OFF on early registrations by 31st Dec 2026
             </p>}
           </form>
+          </div>
           )
         )}
       </div>

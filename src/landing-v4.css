@@ -565,3 +565,28 @@
 @media (min-width: 861px) {
   .m4-checkin .m4-stamp { left: 300px; right: auto; top: 26px; bottom: auto; }
 }
+
+/* v5.0: book a demo, "Speak to an expert" side panel */
+.m4-demo-side { background: #233f35; color: #f8f5ef; border-radius: 14px; padding: 22px 20px; margin: 30px 0 4px; position: relative; overflow: hidden; }
+.m4-demo-side::after { content: ""; position: absolute; right: -60px; bottom: -60px; width: 180px; height: 180px; border-radius: 50%; border: 1px dashed rgba(248,245,239,.18); box-shadow: 0 0 0 22px rgba(248,245,239,.03); }
+.m4-demo-kick { margin: 0 0 8px; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #e2b9a3; }
+.m4-demo-side h3 { margin: 0 0 10px; font: italic 400 30px/1.05 "Instrument Serif", serif; color: #f8f5ef; }
+.m4-demo-side > p:not(.m4-demo-kick) { margin: 0 0 16px; font-size: 13.5px; line-height: 1.55; color: rgba(248,245,239,.78); }
+.m4-demo-side ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; position: relative; z-index: 1; }
+.m4-demo-side li { display: grid; gap: 4px; align-content: start; padding-top: 10px; border-top: 1px solid rgba(248,245,239,.2); }
+.m4-demo-side li b { font: 700 24px/1 "DM Sans", sans-serif; color: #fff; letter-spacing: -.02em; }
+.m4-demo-side li span { font-size: 11.5px; line-height: 1.35; color: rgba(248,245,239,.72); }
+.m4-demo .mh-form-simple h2.mh-form-title { margin-top: 18px; }
+@media (min-width: 720px) {
+  .mh-dialog.m4-demo { width: min(920px, 100%); padding: 0; overflow: auto; }
+  .m4-demo .m4-demo-grid { display: grid; grid-template-columns: minmax(0, 400fr) minmax(0, 480fr); }
+  .m4-demo .m4-demo-side { margin: 0; border-radius: 18px 0 0 18px; padding: 44px 36px; display: flex; flex-direction: column; justify-content: center; }
+  .m4-demo .m4-demo-side h3 { font-size: 44px; margin-bottom: 14px; }
+  .m4-demo .m4-demo-side > p:not(.m4-demo-kick) { font-size: 15px; margin-bottom: 28px; }
+  .m4-demo .m4-demo-side ul { grid-template-columns: 1fr; gap: 0; }
+  .m4-demo .m4-demo-side li { grid-template-columns: 120px 1fr; align-items: center; gap: 14px; padding: 16px 0; }
+  .m4-demo .m4-demo-side li b { font-size: 36px; }
+  .m4-demo .m4-demo-side li span { font-size: 13.5px; }
+  .m4-demo .mh-form-simple { padding: 28px 30px 30px; }
+  .m4-demo .mh-form-simple h2.mh-form-title { margin-top: 30px; font-size: 14px; }
+}

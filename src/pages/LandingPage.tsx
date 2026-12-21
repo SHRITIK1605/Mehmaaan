@@ -248,7 +248,7 @@ function Photo({ id, alt = "", className = "", w }: { id: string; alt?: string; 
 }
 
 /* Counts up to a number when it scrolls into view */
-function Count({ to, prefix = "", suffix = "", reduced }: { to: number; prefix?: string; suffix?: string; reduced: boolean }) {
+function Count({ to, prefix = "", suffix = "", decimals = 0, reduced }: { to: number; prefix?: string; suffix?: string; decimals?: number; reduced: boolean }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [v, setV] = useState(to);
   useEffect(() => {
@@ -261,13 +261,13 @@ function Count({ to, prefix = "", suffix = "", reduced }: { to: number; prefix?:
       if (!e.isIntersecting) { setV(0); return; }
       if (e.intersectionRatio < 0.5) return;
       const t0 = performance.now();
-      const tick = (t: number) => { const k = Math.min(1, (t - t0) / 1400); setV(Math.round(to * (1 - Math.pow(1 - k, 3)))); if (k < 1) raf = requestAnimationFrame(tick); };
+      const tick = (t: number) => { const k = Math.min(1, (t - t0) / 1400); const m = 10 ** decimals; setV(Math.round(to * m * (1 - Math.pow(1 - k, 3))) / m); if (k < 1) raf = requestAnimationFrame(tick); };
       raf = requestAnimationFrame(tick);
     }, { threshold: [0, 0.5] });
     io.observe(el);
     return () => io.disconnect();
-  }, [to, reduced]);
-  return <span ref={ref}>{prefix}{v}{suffix}</span>;
+  }, [to, decimals, reduced]);
+  return <span ref={ref}>{prefix}{v.toFixed(decimals)}{suffix}</span>;
 }
 
 function useInView<T extends HTMLElement>(threshold = 0.35) {
@@ -778,7 +778,7 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
             {loggedIn ? <Link to="/app/bookings">For hosts</Link> : null}
           </div>
           <button className="mh-btn mh-btn-head" type="button" onClick={() => setOpen(true)}>
-            Early Access
+            Book a demo
             <svg className="mh-arrow" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
               <path d="M3.5 10.5L10.5 3.5M10.5 3.5H5M10.5 3.5V9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
@@ -796,7 +796,7 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
             <span>Long after they leave.</span>
           </h1>
           <div className="mh-actions m3-fade" style={{ animationDelay: "0.42s" }}>
-            <button className="mh-btn mv-cta-btn" type="button" onClick={() => setOpen(true)}>Early Access Registration <NudgeArrow /></button>
+            <button className="mh-btn mv-cta-btn" type="button" onClick={() => setOpen(true)}>Book a demo <NudgeArrow /></button>
             <button className="mh-btn ghost" type="button" onClick={() => go("checkin")}>See how it works</button>
           </div>
           <p className="mh-note m3-fade" style={{ animationDelay: "0.5s" }}>15 Day Free Trial + 51% OFF on Early Registrations by 31st Dec 2026</p>
@@ -833,10 +833,10 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
             }
           />
           <div className="m3-facts m4-impact" data-rv>
+            <span><b><Count to={74} suffix="%" reduced={reduced} /></b>of guests check in online before they arrive</span>
+            <span><b><Count to={23.5} decimals={1} prefix="₹" suffix="K" reduced={reduced} /></b>revenue uplift per month</span>
             <span><b><Count to={18} prefix="+" suffix="%" reduced={reduced} /></b>extra revenue from upgrades, rentals and partner tie-ups</span>
-            <span><b><Count to={500} suffix="+" reduced={reduced} /></b>hours a month saved on check-ins</span>
-            <span><b><Count to={7} suffix="%+" reduced={reduced} /></b>guests retained, coming back to book again</span>
-            <span><b>25+</b>ready blocks for everything your stay offers</span>
+            <span><b><Count to={180} suffix="+" reduced={reduced} /></b>hours gained in operational efficiency</span>
           </div>
         </div>
       </section>
@@ -877,7 +877,7 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
       </section>
 
       <section className="mv-cta">
-        <p className="mh-kicker">Early access is open</p>
+        <p className="mh-kicker">Speak to an expert</p>
         <div className="m4-cta-title">
           <img className="m4-orn" src={asset("/landing/usp-left.svg")} alt="" />
           <h2>Welcome them once. <em>Welcome them back.</em></h2>
@@ -885,7 +885,7 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
         </div>
         <p className="mv-cta-sub">Web check-in, guest portal, extras and guest CRM on one plan. 15 Day Free Trial + 51% OFF on Early Registrations by 31st Dec 2026.</p>
         <div className="mh-actions">
-          <button className="mh-btn mv-cta-btn" type="button" onClick={() => setOpen(true)}>Early Access Registration <NudgeArrow /></button>
+          <button className="mh-btn mv-cta-btn" type="button" onClick={() => setOpen(true)}>Book a demo <NudgeArrow /></button>
           <button className="mh-btn ghost" type="button" onClick={() => setWrite(true)}>Write to us</button>
         </div>
       </section>
@@ -902,7 +902,7 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
             <h3>For hosts</h3>
             <Link to="/faq">FAQ</Link>
             <Link to="/your-data">Your data</Link>
-            <button type="button" onClick={() => setOpen(true)}>Early access</button>
+            <button type="button" onClick={() => setOpen(true)}>Book a demo</button>
           </div>
           <div>
             <h3>Guides</h3>
