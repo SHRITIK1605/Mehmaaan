@@ -218,7 +218,7 @@ export function EarlyAccessModal({ onClose, variant = "register", inline = false
               <ul>
                 <li><b>74%</b><span>online check-in ratio</span></li>
                 <li><b>₹23.5K</b><span>uplift per month</span></li>
-                <li><b>180+</b><span>hours gained in operational efficiency</span></li>
+                <li><b>500+</b><span>hours gained annually</span></li>
               </ul>
             </aside>
           )}

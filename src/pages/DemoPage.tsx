@@ -12,30 +12,20 @@ const IMPACT = [
   { n: "74%", t: "online check-in ratio", d: "Most guests finish details, ID and signature on their phone before they reach you. The desk queue disappears." },
   { n: "₹23.5K", t: "uplift per month", d: "Upgrades, meals, rides and partner experiences, offered at the moment guests are deciding." },
   { n: "+18%", t: "extra revenue", d: "From room upgrades, rentals and local tie-ups booked through your guest portal." },
-  { n: "180+", t: "hours gained in operational efficiency", d: "No photocopies, no chasing IDs on WhatsApp, no retyping registers at midnight." },
+  { n: "500+", t: "hours gained annually", d: "No photocopies, no chasing IDs on WhatsApp, no retyping registers at midnight." },
 ];
 
-const AGENDA = [
-  { t: "Your property, first", d: "Tell us how check-in, requests and repeat bookings work for you today." },
-  { t: "Your check-in, live", d: "We send a real check-in link to your phone so you see exactly what your guests see." },
-  { t: "Your guest portal", d: "We build a first version of your portal with your rooms, menu and extras, during the call." },
-  { t: "Your numbers", d: "We estimate what extras and returning guests could add for a property your size." },
-];
 
 export function DemoPage() {
   const navigate = useNavigate();
   useEffect(() => {
     document.title = "Book a demo | Mehmaaan";
   }, []);
-  function toForm() {
-    document.getElementById("book")?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
   return (
     <div className="mh m3 m4 dm">
       <header className="mh-header">
         <nav className="mh-nav">
           <Link to="/" aria-label="mehmaaan home"><Brand /></Link>
-          <button className="mh-btn mh-btn-head" type="button" onClick={toForm}>Book a demo</button>
         </nav>
       </header>
 
@@ -72,22 +62,6 @@ export function DemoPage() {
           </div>
         </section>
 
-        <section className="dm-agenda">
-          <div className="dm-wrap">
-            <p className="mh-kicker">What happens on the call</p>
-            <h2>Built around <em>your stay.</em></h2>
-            <ol>
-              {AGENDA.map((a, k) => (
-                <li key={a.t}>
-                  <span>{String(k + 1).padStart(2, "0")}</span>
-                  <h3>{a.t}</h3>
-                  <p>{a.d}</p>
-                </li>
-              ))}
-            </ol>
-            <button className="mh-btn mv-cta-btn dm-again" type="button" onClick={toForm}>Book my demo</button>
-          </div>
-        </section>
       </main>
 
       <footer className="mh-footer dm-foot">

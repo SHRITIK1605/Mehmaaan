@@ -836,7 +836,7 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
             <span><b><Count to={74} suffix="%" reduced={reduced} /></b>of guests check in online before they arrive</span>
             <span><b><Count to={23.5} decimals={1} prefix="₹" suffix="K" reduced={reduced} /></b>revenue uplift per month</span>
             <span><b><Count to={18} prefix="+" suffix="%" reduced={reduced} /></b>extra revenue from upgrades, rentals and partner tie-ups</span>
-            <span><b><Count to={180} suffix="+" reduced={reduced} /></b>hours gained in operational efficiency</span>
+            <span><b><Count to={500} suffix="+" reduced={reduced} /></b>hours gained annually</span>
           </div>
         </div>
       </section>
