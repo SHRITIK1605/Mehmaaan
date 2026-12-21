@@ -317,26 +317,44 @@ function CheckinMock({ reduced }: { reduced: boolean }) {
   );
 }
 
-/* The old way: a paper register at the desk late at night, crossed out once in view */
-function DeskScene() {
-  const rows = [
-    ["R. Sharma", "Bengaluru", "", ""],
-    ["A. & M. Iyer", "Chennai", "XXXX 4421", "~"],
-    ["", "", "", ""],
-    ["", "", "", ""],
-  ];
+/* The old way: guests queuing at the desk late at night (the main pain); register and photocopies are small side notes */
+function Guest({ x, tone, bag, delay }: { x: number; tone: string; bag: "left" | "right" | "none"; delay: number }) {
   return (
-    <div className="m4-desk" aria-label="Checking in the old way: a paper register at the desk at 11:42 at night">
+    <g className="m4-guest" style={{ animationDelay: `${delay}s` }} transform={`translate(${x} 0)`}>
+      {bag !== "none" && (
+        <g className="m4-bag" transform={`translate(${bag === "left" ? -30 : 34} 0)`}>
+          <path d="M8 104 v-8 a4 4 0 0 1 4-4 h6 a4 4 0 0 1 4 4 v8" fill="none" stroke="#f3ecdd" strokeOpacity=".55" strokeWidth="2" />
+          <rect x="0" y="104" width="30" height="40" rx="5" fill="#2c4a3e" stroke="#f3ecdd" strokeOpacity=".4" />
+          <path d="M8 112 v24 M22 112 v24" stroke="#f3ecdd" strokeOpacity=".25" strokeWidth="2" />
+        </g>
+      )}
+      <circle cx="16" cy="40" r="15" fill={tone} />
+      <path d={`M-12 150 v-62 a28 28 0 0 1 56 0 v62 z`} fill={tone} opacity=".92" />
+    </g>
+  );
+}
+
+function DeskScene() {
+  return (
+    <div className="m4-desk" aria-label="Checking in the old way: three guests waiting at the desk at 11:42 at night">
       <div className="m4-desk-lamp" aria-hidden="true" />
       <div className="m4-clock"><span aria-hidden="true"><i className="h" /><i className="m" /></span><div><b>11:42 PM</b><small>and you’re still at the desk</small></div></div>
-      <div className="m4-queue"><i className="m4-pulse" aria-hidden="true" /><Icon name="users" size={14} /><b>3 guests</b> waiting at the desk</div>
-      <div className="m4-register" aria-hidden="true">
-        <b>Guest register</b>
-        <div className="m4-reg-head"><span>Name</span><span>From</span><span>ID no.</span><span>Sign</span></div>
-        {rows.map((r, i) => <div className="m4-reg-row" key={i}>{r.map((c, j) => <span key={j}>{c}</span>)}</div>)}
-        <svg className="m4-reg-x" viewBox="0 0 300 200" preserveAspectRatio="none"><path d="M18 30 L282 176" /><path d="M282 26 L18 180" /></svg>
+      <div className="m4-wait">
+        <p className="m4-wait-h"><i className="m4-pulse" aria-hidden="true" /><b>3 guests</b> waiting at the desk</p>
+        <p className="m4-wait-t"><Icon name="clock" size={13} /><span>for <b>23 min</b> and counting</span></p>
+        <svg className="m4-guests" viewBox="-40 0 330 170" aria-hidden="true">
+          <Guest x={10} tone="#e2b9a3" bag="left" delay={0} />
+          <Guest x={110} tone="#c9a77c" bag="none" delay={0.5} />
+          <Guest x={200} tone="#a9b8a6" bag="right" delay={1} />
+          <g className="m4-dots" transform="translate(236 4)"><circle cx="0" cy="0" r="3" /><circle cx="10" cy="0" r="3" /><circle cx="20" cy="0" r="3" /></g>
+          <rect x="-40" y="140" width="330" height="30" rx="4" fill="#3a5a4c" />
+          <rect x="-40" y="140" width="330" height="4" rx="2" fill="#f3ecdd" opacity=".35" />
+        </svg>
       </div>
-      <div className="m4-copy" aria-hidden="true"><Icon name="shield" size={14} />Photocopy of ID?<small>Machine’s out of paper</small></div>
+      <div className="m4-minor" aria-hidden="true">
+        <div className="m4-mini-reg"><b>Guest register</b><i /><i /><i /><svg viewBox="0 0 100 60" preserveAspectRatio="none"><path d="M6 8 L94 54" /><path d="M94 8 L6 54" /></svg></div>
+        <div className="m4-mini-copy"><Icon name="shield" size={11} />Photocopy?<small>Out of paper</small></div>
+      </div>
       <div className="m4-stamp">Not anymore.</div>
     </div>
   );
@@ -810,13 +828,16 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
         <div data-rv>
           <p className="mh-kicker">Web check-in · The moments before the welcome</p>
           <h2>They’ve travelled enough. <em>Don’t make check-in another task.</em></h2>
-          <p className="m4-sub">After a long journey, guests want to put their bags down, not fill out forms. And you shouldn’t drive over at night to collect IDs. Mehmaaan moves check-in to their phone, before arrival.</p>
-          <div className="m4-legal">
+          <p className="m4-sub">After a long journey, guests want to put their bags down, not fill out forms. And you shouldn’t have to be available at night to collect IDs. Mehmaaan moves check-in to their phone, before arrival.</p>
+          <div className="m4-legal m4-legal-h">
             <span className="m4-legal-ic"><Icon name="shield" size={18} /></span>
-            <div>
-              <b>Every check-in, stored for the law.</b>
-              <span>Guest details, ID and signature are saved securely as your record, ready whenever authorities ask, including Form C for foreign guests.</span>
-            </div>
+            <b>Every check-in, stored for the law.</b>
+          </div>
+          <div className="m4-ci-wins">
+            <span><i><Icon name="clock" size={20} /></i><b><Count to={500} suffix="+" reduced={reduced} /></b>operational hours eliminated</span>
+            <span><i><Icon name="check" size={20} /></i><b>Compliant</b>guest records ready, Form C included</span>
+            <span><i><Icon name="key" size={20} /></i><b>Private</b>guest data never sold or shared</span>
+            <span><i><Icon name="heart" size={20} /></i><b>NPS ↑</b>happier guests from the first hello</span>
           </div>
         </div>
         <div className="m4-ci-wrap" data-rv>

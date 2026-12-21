@@ -631,3 +631,50 @@
 /* card lights up while it's being filled */
 .dm-form .mh-dialog.m4-inline.m4-plain { transition: border-color .25s, box-shadow .25s; }
 .dm-form .mh-dialog.m4-inline.m4-plain:focus-within { border-color: #233f35; box-shadow: 0 0 0 4px rgba(35,63,53,.08), 0 36px 80px -40px rgba(35,63,53,.5); }
+
+/* v5.3 check-in: the waiting queue is the main pain, register + photocopy are small notes */
+.m4-wait { position: absolute; left: 24px; top: 92px; width: min(300px, calc(100% - 48px)); z-index: 1; }
+.m4-wait-h { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 15px; color: #f3ecdd; }
+.m4-wait-h b { font: 700 26px/1 "DM Sans", sans-serif; color: #fff; letter-spacing: -.01em; }
+.m4-wait-h .m4-pulse { position: relative; flex: none; width: 10px; height: 10px; border-radius: 50%; background: #e98f6c; }
+.m4-wait-t { margin: 8px 0 10px; display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 20px; background: #b86f52; color: #fff; font-size: 12.5px; box-shadow: 0 12px 26px -12px rgba(184,111,82,.9); }
+.m4-wait-t b { font-weight: 700; }
+.m4-guests { display: block; width: 100%; height: auto; overflow: visible; }
+.m4-guest { animation: m4-shift 2.6s ease-in-out infinite; transform-box: fill-box; }
+@keyframes m4-shift { 0%, 100% { translate: 0 0; } 50% { translate: 0 -3px; } }
+.m4-dots circle { fill: #f3ecdd; opacity: .25; animation: m4-dot 1.4s ease-in-out infinite; }
+.m4-dots circle:nth-child(2) { animation-delay: .2s; } .m4-dots circle:nth-child(3) { animation-delay: .4s; }
+@keyframes m4-dot { 50% { opacity: .9; } }
+.m4-minor { position: absolute; display: flex; gap: 8px; align-items: flex-start; opacity: .82; }
+.m4-mini-reg { position: relative; width: 84px; padding: 7px 8px 8px; background: #f4ecda; border-radius: 2px; transform: rotate(-5deg); box-shadow: 0 14px 24px -14px rgba(0,0,0,.7); }
+.m4-mini-reg b { display: block; margin-bottom: 5px; font: 400 10px/1 "Instrument Serif", serif; letter-spacing: .04em; text-transform: uppercase; color: #6d5b3e; }
+.m4-mini-reg i { display: block; height: 1px; margin: 7px 0; background: #cdbf9f; }
+.m4-mini-reg svg { position: absolute; inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); }
+.m4-mini-reg path { fill: none; stroke: #b86f52; stroke-width: 3; stroke-linecap: round; }
+.m4-mini-copy { display: grid; gap: 2px; padding: 6px 8px; background: #fbf3d9; color: #5a5140; border-radius: 2px; font-size: 10.5px; font-weight: 600; transform: rotate(4deg); box-shadow: 0 14px 24px -14px rgba(0,0,0,.7); }
+.m4-mini-copy small { font-weight: 400; font-size: 9.5px; color: #8a7d62; }
+.m4-mini-copy .m3-ic { color: #b86f52; }
+.m4-minor { right: 16px; top: 22px; }
+.m4-stamp { left: auto; right: 22px; top: 272px; bottom: auto; }
+.m4-desk .m4-register, .m4-desk .m4-copy, .m4-desk .m4-queue { display: none; }
+@media (min-width: 861px) {
+  .m4-checkin .m4-minor { left: 28px; right: auto; top: 24px; }
+  .m4-wait { left: 28px; top: 120px; width: 300px; }
+  .m4-checkin .m4-stamp { left: 150px; right: auto; top: 392px; bottom: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .m4-guest, .m4-dots circle { animation: none; } }
+
+/* heading-only legal line + check-in wins */
+.m4-legal.m4-legal-h { align-items: center; padding: 12px 16px; }
+.m4-legal.m4-legal-h b { margin: 0; }
+.m4-ci-wins { margin-top: 18px; max-width: 470px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.m4-ci-wins > span { display: grid; align-content: start; gap: 4px; padding: 14px 14px 15px; border-radius: 12px; background: #fff; border: 1px solid #e6dccb; font-size: 12.5px; line-height: 1.45; color: #6b7067; }
+.m4-ci-wins > span > b { font: 700 24px/1.05 "DM Sans", sans-serif; letter-spacing: -.02em; color: #233f35; }
+.m4-ci-wins > span:first-child b { color: #b86f52; font-size: 30px; }
+.m4-ci-wins i { display: grid; place-items: center; width: 30px; height: 30px; margin-bottom: 2px; border-radius: 50%; background: #eef2ec; color: #233f35; }
+.m4-desk .m4-wait p.m4-wait-h { color: #f3ecdd; opacity: 1; }
+.m4-desk .m4-wait p.m4-wait-t { color: #fff; opacity: 1; }
+@media (max-width: 860px) {
+  .m4-minor { right: 12px; top: 146px; transform: scale(.66); transform-origin: top right; }
+  .m4-wait-t { margin-right: 0; }
+}
