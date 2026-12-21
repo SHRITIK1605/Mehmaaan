@@ -21,6 +21,7 @@ export function EarlyAccessModal({ onClose, variant = "register" }: Props) {
   const nameRef = useRef<HTMLInputElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
   const contactRef = useRef<HTMLInputElement>(null);
+  const noteRef = useRef<HTMLTextAreaElement>(null);
   const [badField, setBadField] = useState<"" | "name" | "contact">("");
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
@@ -33,7 +34,7 @@ export function EarlyAccessModal({ onClose, variant = "register" }: Props) {
     const previous = document.activeElement as HTMLElement | null;
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    nameRef.current?.focus();
+    (noteRef.current || nameRef.current)?.focus();
     function onKey(event: KeyboardEvent) {
       if (event.key === "Escape") closeRef.current();
     }
@@ -73,6 +74,7 @@ export function EarlyAccessModal({ onClose, variant = "register" }: Props) {
 
   async function submit(event: FormEvent) {
     event.preventDefault();
+    if (founders) return sendNote();
     const name = fields.name.trim();
     const contact = fields.contact.trim();
     if (name.length < 2) {
@@ -122,6 +124,34 @@ export function EarlyAccessModal({ onClose, variant = "register" }: Props) {
     }
   }
 
+  async function sendNote() {
+    const message = fields.message.trim();
+    if (message.length < 3) {
+      setError("Write a few words first.");
+      noteRef.current?.focus();
+      return;
+    }
+    setError("");
+    setSending(true);
+    try {
+      const response = await fetch(asset("api/early-access"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ property: "Note to founders", message }),
+      });
+      const payload = (await response.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      if (!response.ok || payload.ok === false) {
+        setError(payload.error || "We couldn’t send that. Please try again.");
+        setSending(false);
+        return;
+      }
+      setDone(true);
+    } catch {
+      setError("We couldn’t send that. Please try again.");
+      setSending(false);
+    }
+  }
+
   return createPortal(
     <div className="mh-modal" ref={modalRef} onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
       <div
@@ -139,8 +169,8 @@ export function EarlyAccessModal({ onClose, variant = "register" }: Props) {
             <img className="mh-success-art" src={asset("/landing/welcome-done.svg")} alt="" />
             {founders ? (
               <>
-                <h2 id={titleId}>Thank you, {fields.name.trim().split(/\s+/)[0]}. We read every note.</h2>
-                <p>The founders will get back to you at {fields.contact.trim()}.</p>
+                <h2 id={titleId}>Thank you. We read every note.</h2>
+                <p>Your words went straight to the founders.</p>
               </>
             ) : (
               <>
@@ -153,6 +183,28 @@ export function EarlyAccessModal({ onClose, variant = "register" }: Props) {
             </button>
           </div>
         ) : (
+          founders ? (
+            <form className="mh-form mh-form-note" onSubmit={submit}>
+              <h2 id={titleId} className="mh-form-title">Write to the founders</h2>
+              <textarea
+                ref={noteRef}
+                name="message"
+                aria-label="Your note to the founders"
+                value={fields.message}
+                onChange={(event) => { set("message", event.target.value); if (error) setError(""); }}
+                placeholder="What works, what doesn’t, what you wish existed…"
+              />
+              {error ? <p className="mh-error" role="alert">{error}</p> : null}
+              <button className="mh-btn mh-submit" type="submit" disabled={sending}>
+                {sending ? "Sending…" : "Send"}
+                {sending ? null : (
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                    <path d="M3.5 10.5L10.5 3.5M10.5 3.5H5M10.5 3.5V9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                )}
+              </button>
+            </form>
+          ) : (
           <form className="mh-form mh-form-simple" onSubmit={submit}>
             {founders ? (
               <>
@@ -231,6 +283,7 @@ export function EarlyAccessModal({ onClose, variant = "register" }: Props) {
               <strong>15 Day Free Trial</strong> + 51% OFF on early registrations by 31st Dec 2026
             </p>}
           </form>
+          )
         )}
       </div>
     </div>,

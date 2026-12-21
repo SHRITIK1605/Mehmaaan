@@ -303,7 +303,31 @@ function CheckinMock({ reduced }: { reduced: boolean }) {
         ))}
       </ol>
       <div className="m4-ci-btns"><em>Request changes</em><em className="ok">Accept check-in</em></div>
-      <span className="m3-sample">Sample data</span>
+    </div>
+  );
+}
+
+/* The old way: a paper register at the desk late at night, crossed out once in view */
+function DeskScene() {
+  const rows = [
+    ["R. Sharma", "Bengaluru", "", ""],
+    ["A. & M. Iyer", "Chennai", "XXXX 4421", "~"],
+    ["", "", "", ""],
+    ["", "", "", ""],
+  ];
+  return (
+    <div className="m4-desk" aria-label="Checking in the old way: a paper register at the desk at 11:42 at night">
+      <div className="m4-desk-lamp" aria-hidden="true" />
+      <div className="m4-clock" aria-hidden="true"><span><i className="h" /><i className="m" /></span><b>11:42 PM</b></div>
+      <div className="m4-queue"><Icon name="users" size={13} />3 guests waiting at the desk</div>
+      <div className="m4-register" aria-hidden="true">
+        <b>Guest register</b>
+        <div className="m4-reg-head"><span>Name</span><span>From</span><span>ID no.</span><span>Sign</span></div>
+        {rows.map((r, i) => <div className="m4-reg-row" key={i}>{r.map((c, j) => <span key={j}>{c}</span>)}</div>)}
+        <svg className="m4-reg-x" viewBox="0 0 300 200" preserveAspectRatio="none"><path d="M18 30 L282 176" /><path d="M282 26 L18 180" /></svg>
+      </div>
+      <div className="m4-copy" aria-hidden="true"><Icon name="shield" size={14} />Photocopy of ID?<small>Machine’s out of paper</small></div>
+      <div className="m4-stamp">Not anymore.</div>
     </div>
   );
 }
@@ -509,7 +533,7 @@ const COMPONENTS: { name: string; note: string; icon: string; sec: string; photo
   { name: "Experiences", note: "Coffee walk, yoga, treks", icon: "mountain", sec: "exp", x: 65, y: 644, r: 3 },
 ];
 
-const CURATE = ["story", "brand", "amenities", "menu", "experiences", "house rules", "local partners", "extras"];
+const CURATE = ["extras", "story", "brand", "amenities", "menu", "experiences", "house rules", "local partners"];
 
 /* "Curate your ___": the word changes, so hosts see the portal holds whatever their stay has */
 function Curate({ reduced }: { reduced: boolean }) {
@@ -520,10 +544,10 @@ function Curate({ reduced }: { reduced: boolean }) {
     return () => window.clearInterval(t);
   }, [reduced]);
   return (
-    <p className="m4-curate" data-rv>
-      Curate your <span className="m4-curate-w"><em key={CURATE[i]}>{CURATE[i]}</em></span>
-      <small>and anything else your stay has.</small>
-    </p>
+    <h2 className="m4-curate">
+      <span className="m4-curate-fix">Curate your</span>{" "}
+      <span className="m4-curate-w" aria-live="off"><em key={CURATE[i]}>{CURATE[i]}</em></span>
+    </h2>
   );
 }
 
@@ -535,11 +559,7 @@ function PortalShowcase({ onCreate }: { onCreate: () => void }) {
   const [active, setActive] = useState("");
   const [flash, setFlash] = useState("");
   const scroller = useRef<HTMLDivElement>(null);
-  const cloud = useRef<HTMLDivElement>(null);
-  const show = useRef<HTMLDivElement>(null);
   const flashT = useRef(0);
-  const touched = useRef(0);
-  const reduced = useReducedMotion();
   const jump = (k: string, name?: string) => {
     setActive(name || k);
     setFlash("");
@@ -557,32 +577,12 @@ function PortalShowcase({ onCreate }: { onCreate: () => void }) {
     setToast(`${what}: request sent to the hotel`);
     window.setTimeout(() => setToast(""), 2200);
   };
-  const pick = (c: (typeof COMPONENTS)[number]) => { touched.current = Date.now(); jump(c.sec, c.name); };
+  const pick = (c: (typeof COMPONENTS)[number]) => jump(c.sec, c.name);
 
-  /* Phones have no hover: when the section is on screen, tour the blocks one by one.
-     A tap takes over for a while, then the tour carries on. */
-  useEffect(() => {
-    if (reduced || !show.current) return;
-    const mq = window.matchMedia("(max-width: 960px)");
-    let i = 0, timer = 0, visible = false;
-    const step = () => {
-      if (!visible || !mq.matches || Date.now() - touched.current < 8000) return;
-      const c = COMPONENTS[i % COMPONENTS.length]; i += 1;
-      jump(c.sec, c.name);
-      const strip = cloud.current;
-      const chip = strip?.querySelector<HTMLElement>(`[data-name="${c.name}"]`);
-      if (strip && chip) strip.scrollTo({ left: chip.offsetLeft - (strip.clientWidth - chip.offsetWidth) / 2, behavior: "smooth" });
-    };
-    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0.25 });
-    io.observe(show.current);
-    timer = window.setInterval(step, 2600);
-    return () => { io.disconnect(); window.clearInterval(timer); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reduced]);
   const hl = (k: string) => (flash === k ? " m4-hl" : "");
   return (
-    <div className="m4-show" data-rv ref={show}>
-      <div className="m4-cloud" ref={cloud} aria-label="Blocks hosts can add to their guest portal">
+    <div className="m4-show" data-rv>
+      <div className="m4-cloud" aria-label="Blocks hosts can add to their guest portal">
         {COMPONENTS.map((c, i) => (
           <button
             key={c.name}
@@ -590,8 +590,6 @@ function PortalShowcase({ onCreate }: { onCreate: () => void }) {
             data-name={c.name}
             className={`m4-comp${active === c.name ? " on" : ""}`}
             style={{ left: `${c.x}%`, top: c.y, ["--r" as string]: `${c.r}deg`, ["--d" as string]: `${(i % 7) * 0.6}s` }}
-            onMouseEnter={() => jump(c.sec, c.name)}
-            onFocus={() => jump(c.sec, c.name)}
             onClick={() => pick(c)}
           >
             {c.photo ? <Photo id={c.photo} w={160} className="m4-comp-ph" /> : <span className="m4-comp-ic"><Icon name={c.icon} size={15} /></span>}
@@ -686,13 +684,18 @@ function CampaignDemo({ reduced }: { reduced: boolean }) {
     at(1500, () => setPhase("sent"));
     c.replies.forEach((_, i) => at(2300 + i * 1300, () => setShown(i + 1)));
   };
-  const choose = (i: number) => { clear(); setCi(i); setShown(0); setPhase("draft"); };
+  const [press, setPress] = useState(false);
+  const [run, setRun] = useState(0);
+  const choose = (i: number) => { clear(); setCi(i); setShown(0); setPhase("draft"); setRun((n) => n + 1); };
+  /* When the card is on screen (and after picking another campaign) a pointer taps Send by itself */
   useEffect(() => {
     if (!seen) return;
-    const t = window.setTimeout(send, reduced ? 0 : 1600);
-    return () => { window.clearTimeout(t); clear(); };
+    if (reduced) { send(); return; }
+    const t1 = window.setTimeout(() => setPress(true), 1200);
+    const t2 = window.setTimeout(() => { setPress(false); send(); }, 2300);
+    return () => { window.clearTimeout(t1); window.clearTimeout(t2); setPress(false); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [seen]);
+  }, [seen, run]);
   const sent = phase === "sent";
   return (
     <div className="m4-crm" ref={ref} data-rv>
@@ -703,7 +706,6 @@ function CampaignDemo({ reduced }: { reduced: boolean }) {
         <div className="m4-camp-top">
           <span><Icon name="megaphone" size={15} />Campaign</span>
           <em className={phase}>{phase === "draft" ? "Ready to send" : phase === "sending" ? "Sending…" : "Sent"}</em>
-          <button type="button" className="m4-replay" onClick={send} disabled={phase !== "sent"} aria-label="Replay the campaign" title="Replay"><Icon name="replay" size={16} /></button>
         </div>
         <h4 key={c.title} className="m4-fadein">{c.title}</h4>
         <div className="m4-aud">
@@ -715,9 +717,12 @@ function CampaignDemo({ reduced }: { reduced: boolean }) {
           <span className="m4-msg-link">{c.link}</span>
         </div>
         <div className="m4-bar"><i className={phase} /></div>
-        <button type="button" className={`m4-send${sent ? " done" : ""}`} onClick={send} disabled={phase !== "draft"}>
-          {phase === "draft" ? <><Icon name="send" size={14} />Send to {c.count} guests</> : phase === "sending" ? "Sending…" : <><Icon name="check" size={14} />Sent to {c.count} guests</>}
-        </button>
+        <div className="m4-send-wrap">
+          <button type="button" className={`m4-send${sent ? " done" : ""}${press ? " press" : ""}`} onClick={send} disabled={phase !== "draft"}>
+            {phase === "draft" ? <><Icon name="send" size={14} />Send to {c.count} guests</> : phase === "sending" ? "Sending…" : <><Icon name="check" size={14} />Sent to {c.count} guests</>}
+          </button>
+          <span className={`m4-tap${press ? " go" : ""}`} aria-hidden="true" />
+        </div>
       </div>
       <div className="m4-replies">
         <div className="m4-stats">
@@ -732,8 +737,7 @@ function CampaignDemo({ reduced }: { reduced: boolean }) {
             <div className="m4-reply" key={r.n}><span className="m4-av">{r.n[0]}</span><div><b>{r.n}</b><p>{r.t}</p></div></div>
           ))}
         </div>
-        <span className="m3-sample">Sample data</span>
-      </div>
+        </div>
     </div>
   );
 }
@@ -808,10 +812,10 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
         <div data-rv>
           <p className="mh-kicker">Web check-in · The moments before the welcome</p>
           <h2>They’ve travelled enough. <em>Don’t make check-in another task.</em></h2>
-          <p className="m4-sub">After a long journey, guests want to put their bags down, not fill out forms. And you shouldn’t drive over at night to collect IDs. Mehmaaan moves check-in to their phone, before arrival. Hosts get <b className="m4-num"><Count to={500} suffix="+" reduced={reduced} /> hours</b> a month back.</p>
+          <p className="m4-sub">After a long journey, guests want to put their bags down, not fill out forms. And you shouldn’t drive over at night to collect IDs. Mehmaaan moves check-in to their phone, before arrival.</p>
         </div>
         <div className="m4-ci-wrap" data-rv>
-          <div className="mh-photo"><div className="inset" /></div>
+          <DeskScene />
           <CheckinMock reduced={reduced} />
         </div>
       </section>
@@ -819,14 +823,11 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
       {/* Guest portal & extras */}
       <section className="m3-studio-sec m4-portal" id="portal">
         <div className="mv-wrap">
-          <div className="m3-head m3-head-split" data-rv>
-            <div>
-              <p className="mh-kicker">Guest portal &amp; extras · Mehmaaan Studio</p>
-              <h2>Answer every question before it’s asked. <em>Sell every extra they’d buy elsewhere.</em></h2>
-            </div>
-            <p className="m4-sub">Curate your story, your brand, your amenities and every extra, from the Wi-Fi password to the scooter on rent and the café down the road, in a portal with your name on it. Guests stop calling the desk and start booking from you.</p>
+          <div className="m3-head m4-portal-head" data-rv>
+            <p className="mh-kicker">Guest portal &amp; extras · Mehmaaan Studio</p>
+            <Curate reduced={reduced} />
+            <p className="m4-portal-sub">Answer every question before it’s asked. <em>Sell every extra they’d buy elsewhere.</em></p>
           </div>
-          <Curate reduced={reduced} />
           <PortalShowcase onCreate={() => setOpen(true)} />
           <div className="m3-facts m4-impact" data-rv>
             <span><b><Count to={18} prefix="+" suffix="%" reduced={reduced} /></b>extra revenue from upgrades, rentals and partner tie-ups</span>
@@ -858,11 +859,6 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
             <p className="mh-kicker">Trust is part of hospitality</p>
             <h2>Your guests’ data. <em>Only yours.</em></h2>
             <p className="m4-trust-lead">Good hosting is personal. Your guest information should be treated that way, too.</p>
-            <ul className="m4-trust-pts">
-              <li><span><Icon name="key" size={16} /></span>A private link for every guest</li>
-              <li><span><Icon name="bell" size={16} /></span>Guests choose what they hear from you</li>
-              <li><span><Icon name="check" size={16} /></span>Opt out in one tap, any time</li>
-            </ul>
             <p className="m4-promise">Mehmaaan · Our promise</p>
           </div>
           <div className="m4-door" aria-hidden="true">
@@ -878,10 +874,12 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
       </section>
 
       <section className="mv-cta">
-        <img className="mv-orn l" src={asset("/landing/usp-left.svg")} alt="" />
-        <img className="mv-orn r" src={asset("/landing/usp-left.svg")} alt="" />
         <p className="mh-kicker">Early access is open</p>
-        <h2>Welcome them once. <em>Welcome them back.</em></h2>
+        <div className="m4-cta-title">
+          <img className="m4-orn" src={asset("/landing/usp-left.svg")} alt="" />
+          <h2>Welcome them once. <em>Welcome them back.</em></h2>
+          <img className="m4-orn r" src={asset("/landing/usp-left.svg")} alt="" />
+        </div>
         <p className="mv-cta-sub">Web check-in, guest portal, extras and guest CRM on one plan. 15 Day Free Trial + 51% OFF on Early Registrations by 31st Dec 2026.</p>
         <div className="mh-actions">
           <button className="mh-btn mv-cta-btn" type="button" onClick={() => setOpen(true)}>Early Access Registration <NudgeArrow /></button>

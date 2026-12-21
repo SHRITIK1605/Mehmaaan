@@ -175,7 +175,7 @@
 .m3-chip-req { right: -20px; top: 250px; display: flex; align-items: center; gap: 10px; max-width: 270px; }
 .m3-chip-req .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--t); box-shadow: 0 0 0 4px rgba(184,111,82,.18); flex: none; }
 .m3-chip-req em { font-style: normal; padding: 6px 10px; border-radius: 4px; background: var(--g); color: #f8f5ef; font-size: 10.5px; font-weight: 700; }
-.m3-chip-back { left: -14px; top: 560px; border-left: 3px solid #d9a441; }
+.m3-chip-back { left: auto; right: -28px; top: 330px; border-left: 3px solid #d9a441; }
 
 .m3-steps {
   position: absolute; z-index: 4; left: 50%; bottom: 0; transform: translateX(-50%);
@@ -345,7 +345,7 @@
 /* ---------- responsive ---------- */
 @media (max-width: 1100px) {
   .m3-chip-wa, .m3-chip-req { right: -10px; }
-  .m3-chip-same, .m3-chip-back { left: -10px; }
+  .m3-chip-same { left: -10px; } .m3-chip-back { right: -10px; }
   .m3-studio { grid-template-columns: 1fr 300px; gap: 32px; padding: 28px; }
   .m3-confirm { grid-template-columns: 1fr; gap: 40px; }
   .m3-mods { grid-template-columns: repeat(2, 1fr); }
@@ -368,7 +368,7 @@
   .m3-chip { max-width: 190px; font-size: 10.5px; padding: 10px 12px; }
   .m3-chip-req { right: -6px; top: 330px; max-width: 220px; }
   .m3-chip-same { left: -6px; top: 6px; }
-  .m3-chip-back { left: -6px; top: 6px; }
+  .m3-chip-back { left: -6px; right: auto; top: 6px; }
   .m3-chip-wa { top: 6px; }
   .m3-st-blocks button, .m3-st-themes button { height: 34px; padding: 0 10px; font-size: 12px; gap: 6px; }
   .m3-st-stage button { white-space: nowrap; padding: 0 9px; font-size: 12px; }

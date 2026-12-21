@@ -425,10 +425,80 @@
 .m4-send.done { background: #e5f1e8; color: #2f7a52; }
 .m4-fadein { animation: m3-insert .45s cubic-bezier(.2,.8,.2,1) backwards; }
 
-/* "Curate your ___" line above the showcase */
-.m4-curate { margin: 8px 0 34px; text-align: center; font-family: "Instrument Serif", serif; font-size: clamp(30px, 4.2vw, 48px); line-height: 1.1; color: var(--g); }
-.m4-curate-w { display: inline-block; min-width: 4.6em; text-align: left; }
-.m4-curate-w em { display: inline-block; font-style: italic; color: var(--t); animation: m4-word .5s cubic-bezier(.2,.8,.2,1) both; }
-.m4-curate small { display: block; margin-top: 8px; font-family: "DM Sans", sans-serif; font-size: 14px; color: var(--muted, #6b7067); }
 @keyframes m4-word { from { opacity: 0; transform: translateY(12px); filter: blur(3px); } }
-@media (max-width: 600px) { .m4-curate { margin-bottom: 22px; } .m4-curate-w { min-width: 0; display: block; text-align: center; } }
+
+/* "Write to the founders": one big letter-style box and Send */
+.mh-dialog .mh-form-note { display: flex; flex-direction: column; gap: 14px; }
+.mh-dialog .mh-form-note h2.mh-form-title { margin: 6px 48px 4px 0; font-family: "Instrument Serif", serif; font-weight: 400; font-size: 34px; line-height: 1.05; color: #233f35; }
+.mh-dialog .mh-form-note textarea {
+  width: 100%; min-height: 260px; resize: vertical; padding: 18px 20px; border-radius: 14px;
+  border: 1px solid #e2ddd2; background: #fbf9f4 repeating-linear-gradient(transparent 0 33px, rgba(35,63,53,.07) 33px 34px);
+  background-attachment: local; line-height: 34px;
+  font: italic 400 22px/34px "Instrument Serif", serif; color: #233f35; transition: border-color .2s, box-shadow .2s;
+}
+.mh-dialog .mh-form-note textarea::placeholder { color: #a3a59d; }
+.mh-dialog .mh-form-note textarea:focus { outline: none; border-color: #b86f52; box-shadow: 0 0 0 4px rgba(184,111,82,.12); }
+@media (max-width: 600px) { .mh-dialog .mh-form-note textarea { min-height: 220px; font-size: 20px; } .mh-dialog .mh-form-note h2.mh-form-title { font-size: 28px; } }
+
+/* Web check-in: the old way, crossed out */
+.m4-desk { position: relative; height: 460px; overflow: hidden; border-radius: 4px; background: #1d3129; color: #f3ecdd; }
+.m4-desk-lamp { position: absolute; right: -80px; top: -120px; width: 460px; height: 460px; border-radius: 50%; background: radial-gradient(circle, rgba(232,190,120,.34), rgba(232,190,120,0) 65%); }
+.m4-clock { position: absolute; left: 28px; top: 26px; display: flex; align-items: center; gap: 10px; font-size: 13px; letter-spacing: .04em; }
+.m4-clock span { position: relative; width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid rgba(243,236,221,.7); }
+.m4-clock i { position: absolute; left: 50%; bottom: 50%; width: 2px; background: #f3ecdd; transform-origin: bottom center; border-radius: 2px; }
+.m4-clock .h { height: 12px; transform: translateX(-50%) rotate(-10deg); }
+.m4-clock .m { height: 17px; transform: translateX(-50%) rotate(252deg); opacity: .85; }
+.m4-queue { position: absolute; left: 28px; top: 86px; display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 20px; background: rgba(243,236,221,.1); border: 1px solid rgba(243,236,221,.2); font-size: 12px; }
+.m4-register { position: absolute; right: 34px; top: 56px; width: 310px; padding: 16px 18px 20px; background: #f4ecda; color: #3c3a33; border-radius: 3px; transform: rotate(-4deg); box-shadow: 0 30px 50px -24px rgba(0,0,0,.7); }
+.m4-register > b { display: block; margin-bottom: 10px; font-family: "Instrument Serif", serif; font-weight: 400; font-size: 19px; letter-spacing: .02em; text-transform: uppercase; color: #6d5b3e; }
+.m4-reg-head, .m4-reg-row { display: grid; grid-template-columns: 1.3fr 1.1fr 1fr .6fr; }
+.m4-reg-head span { padding-bottom: 5px; border-bottom: 1.5px solid #b9a27c; font-size: 9.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #8a7553; }
+.m4-reg-row span { height: 30px; padding-top: 7px; border-bottom: 1px solid #d9caa9; font: italic 15px/1 "Instrument Serif", serif; color: #2e4a7a; white-space: nowrap; overflow: hidden; }
+.m4-reg-x { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #b86f52; stroke-width: 5; stroke-linecap: round; }
+.m4-reg-x path { stroke-dasharray: 320; stroke-dashoffset: 320; }
+.m4-ci-wrap.in .m4-reg-x path { animation: m4-draw .5s ease-out forwards; animation-delay: 1.3s; }
+.m4-ci-wrap.in .m4-reg-x path + path { animation-delay: 1.65s; }
+@keyframes m4-draw { to { stroke-dashoffset: 0; } }
+.m4-copy { position: absolute; right: 60px; top: 268px; display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; width: 170px; background: #fff8e1; color: #5b4a2a; border-radius: 2px; transform: rotate(5deg); box-shadow: 0 18px 30px -18px rgba(0,0,0,.6); font-size: 12px; font-weight: 600; }
+.m4-copy .m3-ic { color: #b86f52; margin-bottom: 2px; }
+.m4-copy small { font-weight: 400; color: #8a7a5a; font-size: 11px; }
+.m4-stamp { position: absolute; right: 40px; bottom: 34px; padding: 6px 14px; border: 2px solid #e2b9a3; border-radius: 4px; font: italic 26px/1.1 "Instrument Serif", serif; color: #e2b9a3; transform: rotate(-6deg) scale(.6); opacity: 0; }
+.m4-ci-wrap.in .m4-stamp { animation: m4-stamp .45s cubic-bezier(.2,.9,.3,1.4) 2.2s forwards; }
+@keyframes m4-stamp { to { opacity: 1; transform: rotate(-6deg) scale(1); } }
+@media (max-width: 860px) {
+  .m4-desk { height: 420px; }
+  .m4-register { right: 16px; top: 132px; width: 270px; }
+  .m4-copy { display: none; }
+  .m4-stamp { right: 20px; bottom: auto; top: 26px; font-size: 22px; }
+}
+@media (prefers-reduced-motion: reduce) { .m4-reg-x path { stroke-dashoffset: 0; } .m4-stamp { opacity: 1; transform: rotate(-6deg); } }
+
+/* Closing CTA: ornaments sit level with the heading, mirrored */
+.m4-cta-title { display: flex; align-items: center; justify-content: center; gap: clamp(24px, 6vw, 96px); }
+.m4-cta-title h2 { margin: 16px 0 18px; }
+.m4-orn { width: 110px; height: 110px; flex: none; }
+.m4-orn.r { transform: scaleX(-1); }
+@media (max-width: 860px) { .m4-orn { display: none; } }
+
+/* Portal head: "Curate your {word}", fixed words stay put */
+.m4-portal-head { max-width: 980px; }
+.m4-curate { margin: 14px 0 16px; font-family: "Instrument Serif", serif; font-weight: 400; font-size: clamp(44px, 6.6vw, 88px); line-height: 1; color: var(--g); text-align: left; }
+.m4-curate-fix { white-space: nowrap; }
+.m4-curate-w { display: inline-block; }
+.m4-curate-w em { display: inline-block; font-style: italic; color: var(--t); animation: m4-word .5s cubic-bezier(.2,.8,.2,1) both; }
+.m4-curate small { display: none; }
+.m4-portal-sub { margin: 0; font-size: clamp(18px, 2vw, 22px); line-height: 1.45; color: #4b524a; }
+.m4-portal-sub em { font-style: normal; color: var(--t); font-weight: 600; }
+@media (max-width: 600px) { .m4-curate-w { display: block; } }
+
+/* Impact numbers: bigger, bolder */
+.m4-impact b { font-family: "DM Sans", sans-serif; font-weight: 700; font-size: clamp(48px, 5.6vw, 76px); letter-spacing: -0.035em; line-height: 1; margin-bottom: 10px; }
+.m4-impact > span { font-size: 14.5px; color: #4b524a; }
+
+/* CRM: a pointer taps Send by itself */
+.m4-send-wrap { position: relative; }
+.m4-send.press { animation: m4-press .9s ease-in-out; }
+@keyframes m4-press { 0%, 55% { transform: none; } 70% { transform: scale(.96); background: #1a3129; } 100% { transform: none; } }
+.m4-tap { position: absolute; left: 62%; top: 140%; width: 34px; height: 34px; border-radius: 50%; background: rgba(184,111,82,.35); border: 2px solid rgba(184,111,82,.9); opacity: 0; pointer-events: none; }
+.m4-tap.go { animation: m4-tap 1.1s cubic-bezier(.3,.7,.3,1) forwards; }
+@keyframes m4-tap { 0% { opacity: 0; transform: translate(40px, 30px); } 30% { opacity: 1; } 55% { transform: translate(-50%, -150%) scale(1); } 70% { transform: translate(-50%, -150%) scale(.7); opacity: 1; } 100% { transform: translate(-50%, -150%) scale(1.6); opacity: 0; } }
