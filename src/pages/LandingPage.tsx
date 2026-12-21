@@ -330,7 +330,7 @@ function DeskScene() {
       <div className="m4-desk-lamp" aria-hidden="true" />
       <div className="m4-clock"><span aria-hidden="true"><i className="h" /><i className="m" /></span><div><b>11:42 PM</b><small>and you’re still at the desk</small></div></div>
       <div className="m4-queue">
-        <span className="m4-q-faces" aria-hidden="true"><i>RS</i><i>AI</i><i>KM</i></span>
+        <span className="m4-q-ic" aria-hidden="true"><Icon name="users" size={16} /></span>
         <div><b>3 guests at reception</b><small><i className="m4-pulse" aria-hidden="true" />Waited 10 min, still no keys</small></div>
         <span className="m4-q-key" aria-hidden="true"><Icon name="key" size={16} /></span>
       </div>

@@ -671,3 +671,15 @@
   .m4-register { top: 176px; }
   .m4-stamp { top: 288px; }
 }
+/* v5.7: no avatars, numbers rows without top line, even spacing */
+.m4-q-ic { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.16); }
+.m4-impact { border-top: 0; column-gap: 40px; }
+.m4-impact > span { padding: 0; }
+.m4-checkin .m4-ci-facts { margin-top: 36px; }
+@media (max-width: 860px) { .m4-impact { column-gap: 24px; row-gap: 28px; } .m4-checkin .m4-ci-facts { margin-top: 28px; } }
+@media (min-width: 861px) {
+  .m4-impact { display: flex; justify-content: space-between; gap: 40px; }
+  .m4-impact > span { flex: 0 1 auto; max-width: 260px; }
+  .m4-checkin .m4-ci-facts { margin-top: 8px; }
+}
+@media (min-width: 861px) { .m4-checkin .m4-ci-facts { margin-top: -16px; } }
