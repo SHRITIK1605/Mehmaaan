@@ -6,9 +6,11 @@
   "scripts": {
     "dev": "vite",
     "build": "rm -rf dist dist-ssr && tsc --noEmit && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/build-seo.mjs",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:ota": "node --test tests/ota-emails/ota-email.test.js"
   },
   "dependencies": {
+    "postal-mime": "^4.2.1",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-router-dom": "^7.9.4"
