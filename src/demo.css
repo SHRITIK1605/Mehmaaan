@@ -87,3 +87,7 @@
 }
 .dm-form .m4-plain .mh-form-simple input, .dm-form .m4-plain .mh-form-simple textarea { background: #fff; border-color: #ddd6ca; }
 @media (max-width: 719px) { .dm-form .m4-plain .mh-form-simple input, .dm-form .m4-plain .mh-form-simple textarea { font-size: 15px; padding-left: 14px; padding-right: 14px; } }
+/* lead now introduces the numbers: keep them close */
+.dm-hero { padding-bottom: 20px; }
+.dm-impact { padding-top: 28px; }
+@media (min-width: 1100px) { .dm-hero { padding-bottom: 56px; } .dm-impact { padding-top: 40px; } }

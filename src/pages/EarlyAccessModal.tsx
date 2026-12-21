@@ -293,7 +293,7 @@ export function EarlyAccessModal({ onClose, variant = "register", inline = false
               <fieldset className="m4-chips">
                 <legend>Your property</legend>
                 <div>
-                  {["Homestay", "Villa", "Boutique hotel", "Hotel", "Hostel"].map((t) => (
+                  {["Homestay", "Villa", "Hotel", "Resort", "Other"].map((t) => (
                     <button key={t} type="button" aria-pressed={ptype === t} className={ptype === t ? "on" : ""} onClick={() => setPtype(ptype === t ? "" : t)}>{t}</button>
                   ))}
                 </div>
@@ -328,12 +328,6 @@ export function EarlyAccessModal({ onClose, variant = "register", inline = false
                 </svg>
               )}
             </button>
-            {founders ? null : (
-              <p className="m4-lead-trust">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
-                We’ll reach out on WhatsApp or email to pick a time. No spam, ever.
-              </p>
-            )}
           </form>
           </div>
           )
