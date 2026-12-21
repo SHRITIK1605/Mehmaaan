@@ -33,6 +33,9 @@ export function EarlyAccessModal({ onClose, variant = "register", inline = false
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
+  const [ptype, setPtype] = useState("");
+  const [rooms, setRooms] = useState("");
+  const [showNote, setShowNote] = useState(false);
 
   useEffect(() => {
     if (inline) return;
@@ -113,7 +116,9 @@ export function EarlyAccessModal({ onClose, variant = "register", inline = false
           contact,
           company: fields.company.trim(),
           property: founders ? "Note to founders" : fields.property.trim(),
-          message: fields.message.trim(),
+          message: founders
+            ? fields.message.trim()
+            : [ptype && `Type: ${ptype}`, rooms && `Rooms: ${rooms}`, fields.message.trim()].filter(Boolean).join(" · "),
         }),
       });
       const payload = (await response.json().catch(() => ({}))) as { ok?: boolean; error?: string };
@@ -231,7 +236,11 @@ export function EarlyAccessModal({ onClose, variant = "register", inline = false
                 <p className="mv-founders-sub">Running a homestay or hotel? Tell us what works, what doesn’t and what you wish existed. We read every note.</p>
               </>
             ) : (
-              <h2 id={titleId} className="mh-form-title">Name and a way to reach you. Everything else can wait.</h2>
+              <>
+                <p className="m4-lead-kick"><i aria-hidden="true" />Takes under a minute</p>
+                <p className="m4-lead-h">Book your personal demo</p>
+                <h2 id={titleId} className="mh-form-title">Name and a way to reach you. Everything else can wait.</h2>
+              </>
             )}
             <input
               ref={nameRef}
@@ -265,30 +274,51 @@ export function EarlyAccessModal({ onClose, variant = "register", inline = false
               required
             />
             {badField === "contact" ? <p className="mh-error mh-field-error" id="mh-contact-error" role="alert">{error}</p> : null}
-            {founders ? null : (<>
-            <input
-                  name="company"
-                  aria-label="Company name (optional)"
-                  autoComplete="organization"
-                  value={fields.company}
-                  onChange={(event) => set("company", event.target.value)}
-                  placeholder="Company name (optional)"
-                />
-            <input
-                  name="property"
-                  aria-label="Property name or link (optional)"
-                  value={fields.property}
-                  onChange={(event) => set("property", event.target.value)}
-                  placeholder="Property name or website (optional)"
-                />
-            </>)}
+            {founders ? (
+              <textarea
+                name="message"
+                aria-label="Your thoughts"
+                value={fields.message}
+                onChange={(event) => set("message", event.target.value)}
+                placeholder="Your thoughts, ideas or problems you face as a host"
+              />
+            ) : (<>
+              <input
+                name="property"
+                aria-label="Property name or website (optional)"
+                value={fields.property}
+                onChange={(event) => set("property", event.target.value)}
+                placeholder="Property name or website (optional)"
+              />
+              <fieldset className="m4-chips">
+                <legend>Your property</legend>
+                <div>
+                  {["Homestay", "Villa", "Boutique hotel", "Hotel", "Hostel"].map((t) => (
+                    <button key={t} type="button" aria-pressed={ptype === t} className={ptype === t ? "on" : ""} onClick={() => setPtype(ptype === t ? "" : t)}>{t}</button>
+                  ))}
+                </div>
+              </fieldset>
+              <fieldset className="m4-chips">
+                <legend>Rooms</legend>
+                <div>
+                  {["1–5", "6–15", "16–40", "40+"].map((t) => (
+                    <button key={t} type="button" aria-pressed={rooms === t} className={rooms === t ? "on" : ""} onClick={() => setRooms(rooms === t ? "" : t)}>{t}</button>
+                  ))}
+                </div>
+              </fieldset>
+              {showNote ? (
                 <textarea
                   name="message"
-                  aria-label={founders ? "Your thoughts" : "Message (optional)"}
+                  aria-label="Message (optional)"
+                  autoFocus
                   value={fields.message}
                   onChange={(event) => set("message", event.target.value)}
-                  placeholder={founders ? "Your thoughts, ideas or problems you face as a host" : "Anything you’d like us to know (optional)"}
+                  placeholder="What would you like to see on the demo?"
                 />
+              ) : (
+                <button type="button" className="m4-addnote" onClick={() => setShowNote(true)}>+ Add a note (optional)</button>
+              )}
+            </>)}
             {error && !badField ? <p className="mh-error" role="alert">{error}</p> : null}
             <button className="mh-btn mh-submit" type="submit" disabled={sending}>
               {sending ? (founders ? "Sending…" : "Booking…") : founders ? "Send to founders" : "Book my demo"}
@@ -298,6 +328,12 @@ export function EarlyAccessModal({ onClose, variant = "register", inline = false
                 </svg>
               )}
             </button>
+            {founders ? null : (
+              <p className="m4-lead-trust">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+                We’ll reach out on WhatsApp or email to pick a time. No spam, ever.
+              </p>
+            )}
           </form>
           </div>
           )
