@@ -554,7 +554,7 @@ function Curate({ reduced }: { reduced: boolean }) {
 
 const PV_ORDER = ["announce", "story", "upgrade", "promo", "services", "dining", "info", "amenities", "exp", "gallery", "partners", "transfers", "rentals", "assist", "directions", "feedback", "rebook", "explore"];
 
-function PortalShowcase({ onCreate, head }: { onCreate: () => void; head: ReactNode }) {
+function PortalShowcase({ head }: { head: ReactNode }) {
   const [req, setReq] = useState<string[]>([]);
   const [toast, setToast] = useState("");
   const [active, setActive] = useState("");
@@ -604,7 +604,6 @@ function PortalShowcase({ onCreate, head }: { onCreate: () => void; head: ReactN
           <span><b>And many more…</b><small>Anything your stay offers</small></span>
         </div>
       </div>
-      <button type="button" className="mh-btn mv-cta-btn m4-create" onClick={onCreate}>Create yours <NudgeArrow /></button>
       </div>
       <div className="m4-b-preview">
         <div className="m3-phone m4-phone">
@@ -715,9 +714,6 @@ function CampaignDemo({ reduced }: { reduced: boolean }) {
           <em className={phase}>{phase === "draft" ? "Ready to send" : phase === "sending" ? "Sending…" : "Sent"}</em>
         </div>
         <h4 key={c.title} className="m4-fadein">{c.title}</h4>
-        <div className="m4-aud">
-          <span><Icon name="users" size={13} />Returning guests</span><span>{c.aud}</span><span>Opted in to WhatsApp</span><b>{c.count} guests</b>
-        </div>
         <div className="m4-msg m4-fadein" key={c.link}>
           <Photo id={c.photo} w={600} />
           <p>{c.msg}</p>
@@ -832,7 +828,6 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
       <section className="m3-studio-sec m4-portal" id="portal">
         <div className="mv-wrap">
           <PortalShowcase
-            onCreate={() => navigate("/demo")}
             head={
               <div className="m4-portal-head">
                 <p className="mh-kicker">Guest portal &amp; extras · Mehmaaan Studio</p>
