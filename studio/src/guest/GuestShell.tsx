@@ -161,7 +161,7 @@ export function Footer() {
   const credit = (
     <div className={cx('mt-7 pt-4 border-t border-black/10 flex items-center gap-3 text-[11.5px] g-mute', L === 1 ? 'flex-col gap-1.5' : 'justify-between')}>
       <span>© {new Date().getFullYear()} {brand}</span>
-      <span className="inline-flex items-center gap-1.5">Powered by <b className="font-bold text-[#1f2622] tracking-tight inline-flex items-center gap-1"><span className="size-4 grid place-items-center border border-current text-[9px] leading-none" style={{ borderRadius: '8px 8px 2px 2px' }}>म</span>mehmaaan</b></span>
+      <span className="inline-flex items-center gap-1.5">Powered by <b className="font-bold text-[#1f2622] tracking-tight inline-flex items-center gap-1"><svg className="size-4 shrink-0" viewBox="0 0 100 100" role="img" aria-label="म"><path d="M3 88V50a47 47 0 0 1 94 0v38a9 9 0 0 1-9 9H12a9 9 0 0 1-9-9z" fill="none" stroke="currentColor" strokeWidth="6" /><path d="M62.88 40.07V73H56.89V58.34H44.06V60.23Q44.06 62.37 43.11 63.35Q42.17 64.32 40.76 64.32Q39.48 64.32 38.1 63.53Q36.73 62.74 35.54 61.48Q34.35 60.23 33.61 58.8Q32.88 57.36 32.88 56.14Q32.88 54.98 33.74 54.12Q34.59 53.27 36.85 53.27H38.07V40.07H30.62V35H68.99V40.07ZM56.89 40.07H44.06V53.27H56.89Z" fill="currentColor" /></svg>mehmaaan</b></span>
     </div>
   )
   const brandBlock = (

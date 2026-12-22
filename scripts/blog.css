@@ -6,7 +6,8 @@ a{color:#9a5238}
 .top nav,.foot-grid,.copy{width:min(1180px,calc(100% - 48px));margin:0 auto}
 .top nav{display:flex;align-items:center;justify-content:space-between;padding:16px 0}
 .brand{display:flex;align-items:center;gap:9px;color:#233f35;font-weight:700;font-size:23px;text-decoration:none;letter-spacing:-.04em}
-.mark{width:29px;height:29px;border:1px solid #233f35;border-radius:14.5px 14.5px 3px 3px;display:grid;place-items:center;font:16px "Noto Sans Devanagari",sans-serif}
+.mark{width:29px;height:29px;border:1px solid #233f35;border-radius:14.5px 14.5px 3px 3px;display:block;position:relative;flex:none;box-sizing:border-box;font-size:0}
+.mark::before{content:"";position:absolute;inset:-1px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M62.88 40.07V73H56.89V58.34H44.06V60.23Q44.06 62.37 43.11 63.35Q42.17 64.32 40.76 64.32Q39.48 64.32 38.1 63.53Q36.73 62.74 35.54 61.48Q34.35 60.23 33.61 58.8Q32.88 57.36 32.88 56.14Q32.88 54.98 33.74 54.12Q34.59 53.27 36.85 53.27H38.07V40.07H30.62V35H68.99V40.07ZM56.89 40.07H44.06V53.27H56.89Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M62.88 40.07V73H56.89V58.34H44.06V60.23Q44.06 62.37 43.11 63.35Q42.17 64.32 40.76 64.32Q39.48 64.32 38.1 63.53Q36.73 62.74 35.54 61.48Q34.35 60.23 33.61 58.8Q32.88 57.36 32.88 56.14Q32.88 54.98 33.74 54.12Q34.59 53.27 36.85 53.27H38.07V40.07H30.62V35H68.99V40.07ZM56.89 40.07H44.06V53.27H56.89Z'/%3E%3C/svg%3E") center/100% 100% no-repeat}
 .links{display:flex;align-items:center;gap:22px}
 .links a{color:#233f35;text-decoration:none;font-size:14px;font-weight:500}
 .btn,.links a.btn{display:inline-block;background:#233f35;color:#f8f5ef;border-radius:999px;padding:10px 18px;font-size:14px;font-weight:600;text-decoration:none}
