@@ -18,6 +18,7 @@ export const GUIDE_GROUPS: GuideGroup[] = [
   {
     title: "Guest experience",
     guides: [
+      { slug: "mehmaan-nawazi-meaning", label: "Mehmaan Nawazi meaning" },
       { slug: "welcome-message-for-guests", label: "Welcome messages for guests" },
       { slug: "house-rules-for-guests", label: "House rules template" },
       { slug: "digital-guidebook-for-guests", label: "Digital guidebook for guests" },

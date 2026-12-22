@@ -37,6 +37,8 @@ const ORG = {
   description: "Mehmaaan (also spelt Mehmaan or Mehman) is a guest experience platform: web check-in, branded guest portal, guest extras and guest CRM for homestays, villas, guest houses and small hotels in India.",
   areaServed: "IN",
   slogan: "Mehmaan Nawazi, reimagined",
+  // Official Mehmaaan profiles. Add each new one here so Google links them to the brand.
+  sameAs: ["https://www.facebook.com/profile.php?id=61597987856833", "https://www.instagram.com/mehmaaannawazi/", "https://www.linkedin.com/company/mehmaaan/"],
 };
 
 function head({ title, description, path, type = "website", jsonld = [], noindex = false }) {

@@ -30,6 +30,10 @@ Indian hosts are known for their warmth, but much of their time goes to paperwor
 
 Read the [frequently asked questions](/faq), browse our free [guides for hosts](/blog), or [book a demo](/demo).
 
+## हिंदी में: मेहमान का मतलब
+
+**मेहमान** का मतलब है **अतिथि** या **guest**: वह व्यक्ति जो आपके घर आता है और जिसकी आप देखभाल करते हैं। **मेहमान नवाज़ी** का मतलब है **अतिथि सत्कार**, यानी मेहमान का दिल से स्वागत। **Mehmaaan** (mehmaaan.in) भारत के होमस्टे, विला और छोटे होटलों के लिए एक guest experience platform है: मेहमान आने से पहले ऑनलाइन चेक-इन करते हैं, अपने फ़ोन पर ठहरने की हर जानकारी पाते हैं, और होस्ट उन्हें अगली बार फिर बुला सकते हैं। Mehmaan Nawazi के बारे में और पढ़ें: [Mehmaan Nawazi meaning](/blog/mehmaan-nawazi-meaning)।
+
 ## One name, many spellings
 
 People search for us as Mehmaaan, Mehmaan, Mehman, Mehmaan app, Mehmaan check-in or Mehmaan web check-in. They are all us when it is about guests, homestays and hotels: **Mehmaaan, at mehmaaan.in**.
