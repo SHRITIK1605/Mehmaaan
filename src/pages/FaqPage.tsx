@@ -4,6 +4,7 @@ import "../landing.css";
 import "../landing-v2.css";
 import { FAQ } from "../faq";
 import { EarlyAccessModal } from "./EarlyAccessModal";
+import { SiteFooter } from "../SiteFooter";
 
 export function FaqPage() {
   const [write, setWrite] = useState(false);
@@ -34,6 +35,7 @@ export function FaqPage() {
           <Link className="mh-btn" to="/">Back to mehmaaan</Link>
         </div>
       </main>
+      <SiteFooter />
       {write ? <EarlyAccessModal variant="founders" onClose={() => setWrite(false)} /> : null}
     </div>
   );

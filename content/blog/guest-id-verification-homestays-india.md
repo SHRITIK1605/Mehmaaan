@@ -65,7 +65,7 @@ Many states still expect a guest register. A digital record does not always repl
 
 ## How Mehmaaan helps
 
-[Mehmaaan](https://mehmaaan.in/) lets guests upload their ID and their co-guests' IDs through a personal check-in link before arrival, with required fields so no adult is missed. You review and request corrections from one dashboard. Guest data belongs to the host: Mehmaaan has no access to it and never sells or shares it. Read [your data, explained](https://mehmaaan.in/your-data), or [register for early access](https://mehmaaan.in/early-access).
+[Mehmaaan](https://mehmaaan.in/) lets guests upload their ID and their co-guests' IDs through a personal check-in link before arrival, with required fields so no adult is missed. You review and request corrections from one dashboard. Guest data belongs to the host: Mehmaaan has no access to it and never sells or shares it. Read [your data, explained](https://mehmaaan.in/your-data), or [book a demo](https://mehmaaan.in/demo).
 
 ## Sources
 

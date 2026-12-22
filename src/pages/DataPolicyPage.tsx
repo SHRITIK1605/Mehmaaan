@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
 import "../landing.css";
 import { asset } from "../lib";
+import { SiteFooter } from "../SiteFooter";
+import { openCookieSettings } from "../consent";
 
 const CONTACT = "hello.mehmaaan@gmail.com";
 
@@ -84,6 +86,16 @@ export function DataPolicyPage() {
               minimal collection, and the right to access, correct and erase personal data.
             </p>
           </div>
+          <div id="cookies">
+            <h2>Cookies and analytics on this website</h2>
+            <p>
+              This website uses Google Analytics to understand which pages and guides are useful to hosts. Analytics
+              cookies are set only if you accept them; until then Google receives only cookieless signals with no
+              identifiers stored on your device. We run no ads, we don’t use advertising cookies, and we never sell
+              data. The host app and guest check-in links never use analytics. Your choice is remembered for 12 months.{" "}
+              <button type="button" className="mh-link-btn" onClick={openCookieSettings}>Change cookie settings</button>
+            </p>
+          </div>
           <div>
             <h2>Questions or requests</h2>
             <p>
@@ -93,8 +105,9 @@ export function DataPolicyPage() {
           </div>
         </section>
 
-        <p className="mh-data-updated">Last updated 9 December 2026</p>
+        <p className="mh-data-updated">Last updated 21 December 2026</p>
       </main>
+      <SiteFooter />
     </div>
   );
 }

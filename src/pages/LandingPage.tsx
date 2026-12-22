@@ -7,14 +7,8 @@ import "../landing-v2.css";
 import "../landing-v3.css";
 import "../landing-v4.css";
 import { asset } from "../lib";
+import { SiteFooter } from "../SiteFooter";
 
-const SITE = "https://mehmaaan.in";
-const GUIDES = [
-  { href: `${SITE}/blog/web-check-in-for-homestays`, label: "Web check-in guide" },
-  { href: `${SITE}/blog/form-c-foreign-guests-homestay-india`, label: "Form C for foreign guests" },
-  { href: `${SITE}/blog/homestay-crm-repeat-guests`, label: "Homestay CRM" },
-  { href: `${SITE}/blog`, label: "All guides" },
-];
 
 export function Brand({ small = false }: { small?: boolean }) {
   return (
@@ -88,11 +82,10 @@ function useReveal() {
     document.querySelector(".m3")?.classList.add("rv-on");
     const els = Array.from(document.querySelectorAll<HTMLElement>("[data-rv]"));
     if (!("IntersectionObserver" in window)) { els.forEach((e) => e.classList.add("in")); return; }
-    // Plays again on every visit: "in" is added on the way in and removed once the block is fully off screen
+    // Plays once per page load: after a block has revealed, it stays revealed
     const io = new IntersectionObserver((entries) => {
       entries.forEach((e) => {
-        if (e.isIntersecting && e.intersectionRatio >= 0.15) e.target.classList.add("in");
-        else if (!e.isIntersecting) e.target.classList.remove("in");
+        if (e.isIntersecting && e.intersectionRatio >= 0.15) { e.target.classList.add("in"); io.unobserve(e.target); }
       });
     }, { threshold: [0, 0.15] });
     els.forEach((e) => io.observe(e));
@@ -256,16 +249,16 @@ function Count({ to, prefix = "", suffix = "", decimals = 0, reduced }: { to: nu
     if (!el || reduced) { setV(to); return; }
     setV(0);
     let raf = 0;
+    // Counts up once per page load, the first time the number is half on screen
     const io = new IntersectionObserver(([e]) => {
-      cancelAnimationFrame(raf);
-      if (!e.isIntersecting) { setV(0); return; }
-      if (e.intersectionRatio < 0.5) return;
+      if (!e.isIntersecting || e.intersectionRatio < 0.5) return;
+      io.disconnect();
       const t0 = performance.now();
       const tick = (t: number) => { const k = Math.min(1, (t - t0) / 1400); const m = 10 ** decimals; setV(Math.round(to * m * (1 - Math.pow(1 - k, 3))) / m); if (k < 1) raf = requestAnimationFrame(tick); };
       raf = requestAnimationFrame(tick);
     }, { threshold: [0, 0.5] });
     io.observe(el);
-    return () => io.disconnect();
+    return () => { io.disconnect(); cancelAnimationFrame(raf); };
   }, [to, decimals, reduced]);
   return <span ref={ref}>{prefix}{v.toFixed(decimals)}{suffix}</span>;
 }
@@ -276,10 +269,9 @@ function useInView<T extends HTMLElement>(threshold = 0.35) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    // true while on screen; back to false once fully off screen, so demos replay on every visit
+    // Becomes true the first time the block is on screen and stays true: demos play once per page load
     const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && e.intersectionRatio >= threshold) setSeen(true);
-      else if (!e.isIntersecting) setSeen(false);
+      if (e.isIntersecting && e.intersectionRatio >= threshold) { setSeen(true); io.disconnect(); }
     }, { threshold: [0, threshold] });
     io.observe(el);
     return () => io.disconnect();
@@ -894,33 +886,7 @@ export function LandingPage({ startOpen = false }: { startOpen?: boolean }) {
       </section>
 
       <div className="mv-toran" aria-hidden="true" />
-      <footer className="mh-footer">
-        <div className="mh-footer-grid">
-          <div>
-            <Brand small />
-            <div className="brand">mehmaaan</div>
-            <p className="blurb">Mehmaaan Nawazi, reimagined. Thoughtful technology for a more personal guest experience, from check-in to the next stay.</p>
-          </div>
-          <div>
-            <h3>For hosts</h3>
-            <Link to="/faq">FAQ</Link>
-            <Link to="/your-data">Your data</Link>
-            <Link to="/demo">Book a demo</Link>
-          </div>
-          <div>
-            <h3>Guides</h3>
-            {GUIDES.map((g) => <a key={g.href} href={g.href}>{g.label}</a>)}
-          </div>
-          <div>
-            <h3>Say hello</h3>
-            <a href="mailto:hello.mehmaaan@gmail.com">hello.mehmaaan@gmail.com</a>
-          </div>
-        </div>
-        <div className="mh-copy">
-          <span>© 2026 Mehmaaan. Thoughtfully made for hospitality.</span>
-          <span>Made with the spirit of Mehmaaan Nawazi.</span>
-        </div>
-      </footer>
+      <SiteFooter />
       {open ? <EarlyAccessModal onClose={closeModal} /> : null}
       {write ? <EarlyAccessModal variant="founders" onClose={() => setWrite(false)} /> : null}
     </div>
