@@ -413,7 +413,8 @@ export function demoState(): AppState {
     properties: demoProperties(),
     bookings: demoBookings(),
     templates: demoTemplates(),
-    form: aaryaForm(),
+    forms: [{ ...aaryaForm(), id: "form-default", name: "Aarya Stays form", appliesToAllProperties: true, propertyIds: [] }],
+    defaultFormId: "form-default",
   };
 }
 
@@ -425,6 +426,7 @@ export function emptyState(): AppState {
     properties: [],
     bookings: [],
     templates: demoTemplates(),
-    form: aaryaForm(),
+    forms: [{ ...aaryaForm(), id: "form-default", name: "Aarya Stays form", appliesToAllProperties: true, propertyIds: [] }],
+    defaultFormId: "form-default",
   };
 }

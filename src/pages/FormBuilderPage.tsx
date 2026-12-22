@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useStore } from "../store";
-import type { FieldSection, FieldType, FormField } from "../types";
+import type { FieldSection, FieldType, FormField, GuestForm } from "../types";
+import { assigned, duplicateForm, validateForm } from "../forms";
 import { aaryaForm } from "../seed";
 import { SECTION_LABEL, uid } from "../lib";
 import { Button, Field, controlClass, useToast } from "../ui";
@@ -19,10 +20,22 @@ const types: { id: FieldType; label: string }[] = [
 ];
 
 export function FormBuilderPage() {
-  const { form, saveForm } = useStore();
+  const store = useStore();
+  const { forms, properties, defaultFormId, saveForm, deleteForm, setDefaultForm } = store;
   const toast = useToast();
-  const [draft, setDraft] = useState(form);
-  const [selected, setSelected] = useState(form.fields[0]?.id ?? "");
+  const fresh = (): GuestForm => ({ ...aaryaForm(), id: uid("form"), name: "New guest form", appliesToAllProperties: false, propertyIds: [] });
+  const [draft, setDraft] = useState<GuestForm>(() => structuredClone(forms[0] ?? fresh()));
+  const [selected, setSelected] = useState(draft.fields[0]?.id ?? "");
+  const [error, setError] = useState("");
+  const saved = forms.find((form) => form.id === draft.id);
+  const dirty = !saved || JSON.stringify(saved) !== JSON.stringify(draft);
+  const conflict = validateForm(store, draft);
+  function selectForm(next: GuestForm) {
+    if (dirty && !window.confirm("Discard unsaved form changes?")) return;
+    setDraft(structuredClone(next));
+    setSelected(next.fields[0]?.id ?? "");
+    setError("");
+  }
   const field = draft.fields.find((item) => item.id === selected);
 
   function updateField(id: string, patch: Partial<FormField>) {
@@ -45,14 +58,14 @@ export function FormBuilderPage() {
         <div>
           <h1 className="font-display text-4xl">Form builder</h1>
           <p className="mt-2 max-w-2xl text-[15px] text-muted">
-            The guest form starts from the Aarya Stays pre-arrival form. Change the wording, the fields, and the accent. Every host on the platform gets their own version.
+            Manage guest forms and choose which properties use each one.
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button
             tone="ghost"
             onClick={() => {
-              setDraft(aaryaForm());
+              setDraft({ ...draft, ...aaryaForm() });
               toast("Aarya Stays form restored");
             }}
           >
@@ -68,14 +81,60 @@ export function FormBuilderPage() {
                 toast("Keep at least one field");
                 return;
               }
-              saveForm(draft);
-              toast("Guest form saved");
+              const message = saveForm(draft);
+              setError(message);
+              if (!message) toast("Guest form saved");
             }}
           >
             Save form
           </Button>
         </div>
       </div>
+      <section className="mt-6 space-y-4 rounded-3xl border border-line bg-paper p-4">
+        <div className="flex flex-wrap items-end gap-3">
+          <div className="min-w-0 flex-1">
+            <Field label="Guest form">
+              <select className={controlClass} value={saved ? draft.id : ""} onChange={(event) => { const next = forms.find((form) => form.id === event.target.value); if (next) selectForm(next); }}>
+                {!saved ? <option value="">Unsaved new form</option> : null}
+                {forms.map((form) => <option key={form.id} value={form.id}>{form.name} · {form.appliesToAllProperties ? "All properties" : `${form.propertyIds.length} properties`}{form.id === defaultFormId ? " · Default" : ""}</option>)}
+              </select>
+            </Field>
+          </div>
+          <Button tone="ghost" onClick={() => selectForm(fresh())}>New form</Button>
+          <Button tone="ghost" onClick={() => {
+            // Duplication intentionally includes the current draft, but never its assignments.
+            const next = duplicateForm(draft, uid("form"));
+            setDraft(next); setSelected(next.fields[0]?.id ?? ""); setError("");
+          }}>Duplicate</Button>
+          <Button tone="ghost" disabled={!saved || defaultFormId === draft.id} onClick={() => { const message = setDefaultForm(draft.id); setError(message); if (!message) toast("Default form updated"); }}>Make default</Button>
+          <Button tone="danger" disabled={!saved} onClick={() => {
+            const message = deleteForm(draft.id);
+            setError(message);
+            if (!message) { const next = forms.find((form) => form.id !== draft.id); if (next) { setDraft(structuredClone(next)); setSelected(next.fields[0]?.id ?? ""); } toast("Form deleted"); }
+          }}>Delete form</Button>
+        </div>
+        <Field label="Form name" hint="Only hosts see this name.">
+          <input className={controlClass} value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} />
+        </Field>
+        <fieldset className="space-y-3">
+          <legend className="mb-2 font-medium">Property assignment</legend>
+          <label className="flex items-center gap-2 text-[14px]"><input type="radio" name="assignment" checked={draft.appliesToAllProperties} onChange={() => setDraft({ ...draft, appliesToAllProperties: true, propertyIds: [] })} />All properties, including future properties</label>
+          <label className="flex items-center gap-2 text-[14px]"><input type="radio" name="assignment" checked={!draft.appliesToAllProperties} onChange={() => setDraft({ ...draft, appliesToAllProperties: false })} />Selected properties</label>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {properties.map((property) => {
+              const current = forms.find((form) => assigned(form, property.id));
+              return <label key={property.id} className="flex items-start gap-2 rounded-xl border border-line p-3 text-[14px]">
+                <input type="checkbox" className="mt-1" disabled={draft.appliesToAllProperties} checked={assigned(draft, property.id)} onChange={(event) => setDraft({ ...draft, propertyIds: event.target.checked ? [...draft.propertyIds, property.id] : draft.propertyIds.filter((id) => id !== property.id) })} />
+                <span className="min-w-0 break-words">{property.name}<span className="block text-[12px] text-muted">Currently: {current?.name ?? `${forms.find((form) => form.id === defaultFormId)?.name ?? "No form"} (default)`}</span></span>
+              </label>;
+            })}
+          </div>
+          {!properties.length ? <p className="text-[13px] text-muted">No properties yet. All properties will cover new properties automatically.</p> : null}
+          <p className="text-[13px] text-muted">Unassigned properties use {forms.find((form) => form.id === defaultFormId)?.name ?? "the first saved form"} as the default. Remove a property from its current form and save before assigning it here.</p>
+        </fieldset>
+        {conflict || error ? <p role="alert" className="text-[13px] text-[#9c3b32]">{error || conflict}</p> : null}
+        {dirty ? <p className="text-[13px] text-muted">Unsaved changes — guests see the saved form until you save.</p> : null}
+      </section>
       <div className="mt-6 grid gap-5 lg:grid-cols-[1fr_320px]">
         <div className="space-y-3">
           <div className="grid gap-3 rounded-3xl border border-line bg-paper p-4 sm:grid-cols-2">

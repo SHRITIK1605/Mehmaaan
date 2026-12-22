@@ -51,6 +51,13 @@ export type FormConfig = {
   fields: FormField[];
 };
 
+export type GuestForm = FormConfig & {
+  id: string;
+  name: string;
+  appliesToAllProperties: boolean;
+  propertyIds: string[];
+};
+
 export type Property = {
   id: string;
   name: string;
@@ -88,6 +95,7 @@ export type Guest = {
   phone: string;
   status: GuestStatus;
   answers: Record<string, string>;
+  formId?: string;
   correctionNote: string;
   docFlags: string[];
 };
@@ -120,11 +128,13 @@ export type Booking = {
 };
 
 export type AppState = {
+  recoveryStorageKey?: string;
   loggedIn: boolean;
   hostName: string;
   hostEmail: string;
   properties: Property[];
   bookings: Booking[];
   templates: Template[];
-  form: FormConfig;
+  forms: GuestForm[];
+  defaultFormId: string | null;
 };
