@@ -52,6 +52,10 @@
       "destination": "/api/:path*"
     },
     {
+      "source": "/about",
+      "destination": "/about.html"
+    },
+    {
       "source": "/blog",
       "destination": "/blog.html"
     },

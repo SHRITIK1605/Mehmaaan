@@ -14,10 +14,11 @@ export function SiteFooter() {
             <span className="mh-mark" style={{ color: "#6b7067" }}>म</span>
           </span>
           <div className="brand">mehmaaan</div>
-          <p className="blurb">Mehmaaan Nawazi, reimagined. Thoughtful technology for a more personal guest experience, from check-in to the next stay.</p>
+          <p className="blurb">Mehmaaan (मेहमान, also spelt Mehmaan or Mehman) means guest. Mehmaan Nawazi, reimagined: thoughtful technology for a more personal guest experience, from check-in to the next stay.</p>
         </div>
         <div>
           <h3>For hosts</h3>
+          <a href={`${SITE}/about`}>About Mehmaaan</a>
           <Link to="/faq">FAQ</Link>
           <Link to="/your-data">Your data</Link>
           <Link to="/demo">Book a demo</Link>
