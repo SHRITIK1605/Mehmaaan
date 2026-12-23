@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "rm -rf dist dist-ssr && tsc --noEmit && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/build-seo.mjs",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:backend": "node --test tests/backend/*.test.mjs",
+    "test:db:baseline": "node scripts/backend/db-baseline.mjs"
   },
   "dependencies": {
     "react": "^19.1.0",
@@ -14,6 +16,7 @@
     "react-router-dom": "^7.9.4"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@tailwindcss/vite": "^4.1.12",
     "@types/react": "^19.1.10",
     "@types/react-dom": "^19.1.7",

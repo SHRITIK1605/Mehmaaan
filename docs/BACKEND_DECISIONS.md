@@ -266,3 +266,52 @@ The prototype state is one JSON document (`AppState`, see `studio/src/types.ts`)
 - Keep jsonb blobs bounded (existing checks: answers/extra < 32 KB, export filters < 4 KB). Add a similar cap on the portal draft (e.g. < 512 KB) and keep images out of it (store references only).
 - Images are encoded client-side (§5a) to stay off paid image transformation.
 - Run `supabase/tests/db_tests.sql` and the Supabase advisors (security + performance) before going live.
+
+## 11. Reconciliation addendum — 22 Dec 2026
+
+This section supersedes conflicting provider/branch statements above; the earlier
+sections remain the historical record and preserve product decisions.
+
+**Decided by owner:** Supabase Free for PostgreSQL/Auth, Google OAuth through
+Supabase Auth, Cloudflare R2 for private application files and independent backups,
+Resend for transactional email, and existing Vercel hosting subject to verification.
+WhatsApp and Razorpay are deferred. The old Supabase Storage decision is superseded
+for new private-file operations; retain existing objects/policies only during an
+explicitly planned, verified migration. R2 cutover and cleanup are NOT implemented.
+The earlier Pro-at-launch expectation is not assumed under this updated decision.
+
+**Retained:** workspaces/workspace_members tenancy, workspace-level numbering,
+Asia/Kolkata defaults, booking state machine, document retention, CRM, Studio and
+property-to-portal relationships. No organisations model or duplicate assignment
+tables are approved. Preserve the current frontend design.
+
+**Verified in repository, not deployment:** current remote is
+hellomehmaaan/Mehmaaan. GitHub default is import-from-vercel, which now contains
+Phase 1 via PR #13. Phase 1 behaviour is the form reference. Main contains the SQL,
+backend decisions, dashboard and Studio work; main's production role is documented
+but must be checked in Vercel. Historical project ownership/plan/deployment claims
+above are unverified in this session. No migration is assumed applied merely
+because it appears in this repository or was previously marked Built.
+
+**Required:** immutable published form versions referenced by submissions. This
+changes mutable form behaviour; pinning/backfill/correction details are proposed
+in BACKEND_RECONCILIATION.md and require reconciliation with actual project data.
+All database changes must be new forward-only migrations after project inventory;
+do not edit or recreate potentially applied migrations or infrastructure.
+
+**Blocked:** live Supabase project/ownership/schema/migration inventory and
+non-production database baseline tests. No database test result has been asserted.
+See [the reconciliation audit](BACKEND_RECONCILIATION.md) for concrete model gaps,
+RPC/storage changes, open product conflicts and staged verification gates.
+
+### 11a. Implementation foundation — 23 Dec 2026
+
+New backend work is isolated on feat/phase2-backend-foundation, based on current
+main e2e6e4f. The email outbox forward migration is authored and locally tested in
+a disposable PostgreSQL engine, NOT applied to Supabase. Delivery is opt-in and
+not wired to booking/auth events. Freeze each message payload and use a stable
+provider idempotency key; ambiguous sends stop for review before the provider's
+24-hour deduplication window ends. Job activation requires the verified project,
+non-production baseline, verified sender, recipient authorization and scheduler.
+These implementation choices do not change the booking state machine or frontend.
+See PHASE2_STATUS.md for passed versus unrun tests and the full remaining checklist.
