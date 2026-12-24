@@ -85,3 +85,18 @@ test('unchanged original baseline also passes after the Phase 3 access migration
   assert.deepEqual(parseBaseline(report??'',3).failed,[]);
  }finally{await db.close();}
 });
+
+test('Property Manager edits only assigned property details and cannot create properties or change workspace settings',async()=>{
+ const {db,act,user}=await setup();try{
+  const owner=await user(),manager=await user();await act(owner);
+  const ws=(await db.query("select public.workspace_create('{\"business_name\":\"Host\",\"owner_name\":\"Owner\",\"property_name\":\"First\"}',$1) id",[randomUUID()])).rows[0].id;
+  const a=(await db.query('select id from public.properties where workspace_id=$1',[ws])).rows[0].id;
+  const b=(await db.query("insert into public.properties(workspace_id,name) values($1,'Other') returning id",[ws])).rows[0].id;
+  const invite=(await db.query("select public.workspace_invite($1,$2,'property_manager',$3) i",[ws,`${manager}@example.test`,[a]])).rows[0].i;
+  await act(manager);await db.query('select public.workspace_invite_accept($1)',[invite.token]);
+  assert.equal((await db.query("update public.properties set rules='Property rule',address='Guest address' where id=$1 returning id",[a])).rows.length,1);
+  assert.equal((await db.query("update public.properties set rules='Wrong property' where id=$1 returning id",[b])).rows.length,0);
+  assert.equal((await db.query("update public.workspaces set name='Wrong workspace settings' where id=$1 returning id",[ws])).rows.length,0);
+  await assert.rejects(db.query("insert into public.properties(workspace_id,name) values($1,'Not allowed')",[ws]),/row-level security/);
+ }finally{await db.close();}
+});

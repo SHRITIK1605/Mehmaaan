@@ -36,3 +36,21 @@ test('workspace API uses request identity, ignores supplied roles, and only invo
  res=response();await handler(request({action:'execute_sql',args:{sql:'select 1'}}),res);assert.equal(res.statusCode,400);
  client.auth.getUser=async()=>({data:{user:null},error:null});res=response();await handler(request({action:'accept',args:{p_token:'token'}}),res);assert.equal(res.statusCode,401);assert.equal(calls.length,1);
 });
+
+test('property/workspace API allowlists editable columns and carries both tenant and property filters',async()=>{
+ const {client}=fake(),calls=[];
+ const ws='00000000-0000-4000-8000-000000000001',property='00000000-0000-4000-8000-000000000002';
+ client.from=table=>{const chain={eq:(column,value)=>{calls.push(['eq',column,value]);return chain;},select:async()=>({data:[{id:property}],error:null})};return {update:values=>{calls.push(['update',table,values]);return chain;},insert:values=>{calls.push(['insert',table,values]);return chain;}};};
+ const handler=workspaceHandler({config:()=>cfg,clientFor:()=>client});let res=response();
+ await handler(request({action:'propertyUpdate',workspace:ws,property,values:{rules:'Quiet after 10pm'}}),res);
+ assert.equal(res.statusCode,200);assert.deepEqual(calls,[['update','properties',{rules:'Quiet after 10pm'}],['eq','id',property],['eq','workspace_id',ws]]);
+ for(const values of [{workspace_id:ws},{form_id:property},{archived_at:new Date().toISOString()}]){res=response();await handler(request({action:'propertyUpdate',workspace:ws,property,values}),res);assert.equal(res.statusCode,400);}
+ res=response();await handler(request({action:'workspaceDetails',workspace:ws,values:{next_booking_no:1,default_form_id:property}}),res);assert.equal(res.statusCode,400);
+ assert.equal(calls.length,3);
+});
+test('profile changes always target the verified user, ignoring a caller-supplied identity',async()=>{
+ const {client}=fake(),calls=[];client.from=table=>({update:values=>{calls.push([table,values]);return {eq:(column,value)=>{calls.push([column,value]);return {select:async()=>({data:[{user_id:value}],error:null})};}};}});
+ const handler=authHandler({config:()=>cfg,clientFor:()=>client}),res=response();
+ await handler(request({action:'profile',displayName:'  Host Name  ',user_id:'victim'}),res);
+ assert.equal(res.statusCode,200);assert.deepEqual(calls,[['user_profiles',{display_name:'Host Name'}],['user_id','user']]);
+});

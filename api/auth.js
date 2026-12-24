@@ -10,7 +10,9 @@ export function authHandler({config=authConfig,clientFor=sessionClient}={}){retu
    const user=await identity(client);if(!user)return res.status(200).json({user:null});
    const memberships=await client.from('workspace_members').select('workspace_id,role').eq('user_id',user.id);
    if(memberships.error)throw memberships.error;
-   return res.status(200).json({user:{id:user.id,email:user.email},memberships:memberships.data});
+   const profile=await client.from('user_profiles').select('display_name').eq('user_id',user.id);
+   if(profile.error)throw profile.error;
+   return res.status(200).json({user:{id:user.id,email:user.email,displayName:profile.data?.[0]?.display_name||''},memberships:memberships.data});
   }
   const p=requestBody(req);let result;
   const callback=cfg.appUrl+'/auth/callback';
@@ -40,6 +42,13 @@ export function authHandler({config=authConfig,clientFor=sessionClient}={}){retu
    case 'password':
     if(!await identity(client))return res.status(401).json({error:'Please sign in again.'});
     result=await client.auth.updateUser({password});break;
+   case 'profile':{
+    const user=await identity(client);if(!user)return res.status(401).json({error:'Please sign in again.'});
+    if(typeof p.displayName!=='string'||p.displayName.trim().length<1||p.displayName.length>120)return res.status(400).json({error:'Enter a name between 1 and 120 characters.'});
+    const saved=await client.from('user_profiles').update({display_name:p.displayName.trim()}).eq('user_id',user.id).select('user_id');
+    if(saved.error||saved.data?.length!==1)throw saved.error||new Error('Profile not found');
+    return res.status(200).json({ok:true});
+   }
    case 'logout':result=await client.auth.signOut({scope:'local'});break;
    default:return res.status(400).json({error:'Unknown account action.'});
   }
