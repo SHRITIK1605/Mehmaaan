@@ -71,6 +71,12 @@ Resend SMTP/domain, R2, scheduler and backups remain unconfigured/unverified.
 The GitHub combined-status endpoint returned no status entries for the current
 feature commit; this does not prove that a preview deployment exists or is absent.
 
+A later attempt to inspect the Vercel dashboard was rejected by its browser
+verification checkpoint: “Failed to verify your browser — Code 11” (HTTP 403).
+The obstacle was reported and browser attempts stopped. PR #17 has no deployment
+comment or combined-status entries at inspection; the exact preview URL is still
+needed. No Vercel environment or Supabase callback setting was changed.
+
 These are SQL/RLS/RPC tests on real Supabase using controlled request claims; they
 do not prove actual OAuth, Auth JWT issuance, browser cookie behaviour, Storage HTTP
 operations, R2 deletion, email delivery or multi-connection contention.

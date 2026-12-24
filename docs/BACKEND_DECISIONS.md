@@ -430,3 +430,17 @@ configuration is still a release gate. Do not claim real application sign-in wor
 from SQL fixture identities. The new server-data UI supports own-profile updates,
 workspace contacts and property creation/details through the user's session and
 existing RLS. It does not modify form assignments or booking/status semantics.
+
+
+Account UI follow-up: background identity polling does not remount editors or
+replace identical access snapshots. Confirmed role/membership/session changes
+still invalidate access; server operations always verify the user. Transient Auth
+provider failures produce unavailable responses rather than false logout results.
+Confirmed logout clears cached identity and invalidates in-flight lookups. Workspace
+loads discard results for a different selected workspace.
+
+Invitation context can survive email/password/OAuth sign-in in a separate HttpOnly,
+Secure-on-HTTPS, SameSite=Lax cookie, expiring after seven days and cleared after
+acceptance. It is never returned by GET APIs or stored in localStorage. The pending
+cookie does not grant membership: acceptance still uses the existing verified-email,
+expiry, revocation, role and workspace checks. No new database migration was needed.

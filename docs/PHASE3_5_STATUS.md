@@ -19,6 +19,12 @@ Implemented in source, awaiting live provider validation:
 
 - Cookie-based server account sessions; email/password, signup verification,
   Google PKCE, password recovery/update, verified session inspection and logout.
+- Background session checks preserve unsaved editors; stale workspace requests cannot
+  populate another workspace after switching. Temporary provider outages do not
+  manufacture a logout, and confirmed logout invalidates pending identity requests.
+- Invitation links survive sign-in via an HttpOnly pending-context cookie (never
+  localStorage), cleared after verified acceptance. The database still validates
+  intended email, expiry, workspace and role on acceptance.
 - Protected server-data workspace area; new onboarding, multi-workspace list and
   switching, role/assignment management, invitation creation/revocation/acceptance,
   ownership request/cancel/accept, account profiles from Phase 2.
@@ -61,7 +67,7 @@ Do not call the presence of old prototype screens a completed implementation.
 
 ## Verification
 
-Latest verification: **63 automated tests pass**, production/client/SSR/SEO build
+Latest verification: **66 automated tests pass**, production/client/SSR/SEO build
 passes, and `git diff --check` passes. No lint setup is present.
 Run `npm test`, `npm run build`, and `git diff --check`. Tests cover the original
 61-observation SQL baseline before/after migrations, Phase 1 forms, immutable
@@ -70,6 +76,10 @@ server cookie flags, Origin protection, safe RPC forwarding, OAuth destination
 checks and token-free responses. SQL tests use PGlite with Auth/Storage scaffolds,
 not live Supabase. A fixture's intentional rollback exception is the baseline's
 normal report; a truncated report or early exception is a failure.
+
+The Vercel dashboard browser checkpoint rejected access with “Failed to verify your
+browser — Code 11” (HTTP 403). No preview environment was configured or deployment
+claimed. The exact preview URL remains required for staging callback configuration.
 
 No existing lint setup is present. Public SEO/client/SSR build is required. Browser
 and live provider failures must be recorded separately from isolated test results.

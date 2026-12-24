@@ -12,7 +12,7 @@ test('account API rejects cross-origin/oversized requests and never returns auth
  for(const req of [request({action:'logout'},{headers:{origin:'https://evil.test','content-type':'application/json'}}),request({action:'logout'},{headers:{origin:cfg.origin,'content-type':'text/plain'}})]){const res=response();await handler(req,res);assert.equal(res.statusCode,403);}
  assert.equal(calls.length,0);
  const res=response();await handler(request({action:'login',email:'USER@example.test',password:'existing-password'}),res);
- assert.equal(res.statusCode,200);assert.deepEqual(res.body,{ok:true});assert.equal(res.headers['Cache-Control'],'private, no-store, max-age=0');
+ assert.equal(res.statusCode,200);assert.deepEqual(res.body,{ok:true,pendingInvite:false});assert.equal(res.headers['Cache-Control'],'private, no-store, max-age=0');
  assert.deepEqual(calls[0],['signInWithPassword',{email:'user@example.test',password:'existing-password'}]);
  const huge=response();await handler(request({action:'login',email:'a'.repeat(20000)}),huge);assert.notEqual(huge.statusCode,200);
 });
@@ -53,4 +53,20 @@ test('profile changes always target the verified user, ignoring a caller-supplie
  const handler=authHandler({config:()=>cfg,clientFor:()=>client}),res=response();
  await handler(request({action:'profile',displayName:'  Host Name  ',user_id:'victim'}),res);
  assert.equal(res.statusCode,200);assert.deepEqual(calls,[['user_profiles',{display_name:'Host Name'}],['user_id','user']]);
+});
+
+test('a temporary Auth provider outage returns an unavailable response rather than a false logout',async()=>{
+ const {client}=fake();client.auth.getUser=async()=>({data:{user:null},error:{name:'AuthRetryableFetchError',status:0}});
+ const handler=authHandler({config:()=>cfg,clientFor:()=>client}),res=response();await handler(request(),res);
+ assert.equal(res.statusCode,503);assert.equal(res.body.user,undefined);
+});
+
+test('invitation context survives sign-in in an HttpOnly cookie and is cleared after verified acceptance',async()=>{
+ const {client,calls}=fake(),token='a'.repeat(64),handler=authHandler({config:()=>cfg,clientFor:()=>client});let res=response();
+ await handler(request({action:'rememberInvitation',token}),res);
+ assert.equal(res.statusCode,200);assert.match(res.headers['Set-Cookie'][0],/HttpOnly/);assert.match(res.headers['Set-Cookie'][0],/Secure/);
+ const headers={origin:cfg.origin,'content-type':'application/json',cookie:`mehmaaan_pending_invitation=${token}`};
+ res=response();await handler(request({action:'login',email:'user@example.test',password:'existing-password'},{headers}),res);assert.equal(res.body.pendingInvite,true);assert.equal(JSON.stringify(res.body).includes(token),false);
+ const workspaces=workspaceHandler({config:()=>cfg,clientFor:()=>client});res=response();await workspaces(request({action:'accept',args:{p_token:''}},{headers}),res);
+ assert.equal(res.statusCode,200);assert.deepEqual(calls.at(-1),['workspace_invite_accept',{p_token:token}]);assert.match(res.headers['Set-Cookie'][0],/Max-Age=0/);
 });

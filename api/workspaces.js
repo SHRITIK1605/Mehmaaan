@@ -1,4 +1,4 @@
-import {authConfig,sessionClient,privateResponse,validMutation,requestBody,identity,uuid} from './_lib/auth-server.js';
+import {authConfig,sessionClient,privateResponse,validMutation,requestBody,identity,uuid,pendingInvitation,rememberInvitation} from './_lib/auth-server.js';
 // Explicitly allowlist RPCs. The request session and database permissions remain
 // authoritative; this endpoint never uses a service-role key or trusts UI roles.
 const actions={
@@ -49,8 +49,10 @@ export function workspaceHandler({config=authConfig,clientFor=sessionClient}={})
   const spec=Object.hasOwn(actions,p.action)?actions[p.action]:null;
   if(!spec||!p.args||typeof p.args!=='object')return res.status(400).json({error:'Invalid workspace action.'});
   const args={};for(const key of spec[1]){if(!(key in p.args))return res.status(400).json({error:'Missing workspace details.'});args[key]=p.args[key];}
+  if(p.action==='accept'&&!args.p_token)args.p_token=pendingInvitation(req);
   const r=await client.rpc(spec[0],args);
   if(r.error)return res.status(400).json({error:'Workspace action was not allowed. Check your permissions and details, then refresh.'});
+  if(p.action==='accept')rememberInvitation(res,null,cfg);
   return res.status(200).json({data:r.data});
  }catch{return res.status(503).json({error:'Workspace access is temporarily unavailable.'});}
 };}

@@ -28,5 +28,21 @@ export function requestBody(req){
  if(!body||typeof body!=='object'||Array.isArray(body)||Buffer.byteLength(JSON.stringify(body))>16000)throw new Error('Invalid request');
  return body;
 }
-export async function identity(client){const {data,error}=await client.auth.getUser();return error?null:data.user;}
+export async function identity(client){
+ const {data,error}=await client.auth.getUser();
+ if(error&&(error.name==='AuthRetryableFetchError'||error.status>=500))throw new Error('Identity provider unavailable');
+ return error?null:data.user;
+}
 export const uuid=(value)=>typeof value==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+
+const pendingInvitationName='mehmaaan_pending_invitation';
+export function pendingInvitation(req){
+ const value=parseCookieHeader(req.headers.cookie||'').find(cookie=>cookie.name===pendingInvitationName)?.value;
+ return typeof value==='string'&&/^[0-9a-f]{64}$/.test(value)?value:null;
+}
+export function rememberInvitation(res,token,config){
+ if(token!==null&&!/^[0-9a-f]{64}$/.test(token))throw new Error('Invalid invitation');
+ const previous=res.getHeader('Set-Cookie')||[];
+ const cookie=serializeCookieHeader(pendingInvitationName,token??'',{httpOnly:true,secure:config.secure,sameSite:'lax',path:'/',maxAge:token?7*24*60*60:0});
+ res.setHeader('Set-Cookie',[...(Array.isArray(previous)?previous:[previous]),cookie]);
+}
