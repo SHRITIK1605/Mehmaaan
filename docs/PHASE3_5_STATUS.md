@@ -8,7 +8,10 @@ verified feature head `7e40acb`. Default remains `import-from-vercel`; nothing m
 - Production: rynygvjgbjmirakbbycl, Ireland; untouched by this phase.
 - Staging: yodcmtplejfokvtcpcfw, Mehmaaan Staging, Free/Nano, Ireland, healthy.
   At initial browser inspection: GitHub linked, no migrations or backups.
-- No live migration run or real Auth/R2/Resend success is implied by source tests.
+- All eight migrations are now applied in staging, with exact source hashes verified.
+  The original 61-check suite passed before and after changes; the new 27-check
+  suite also passed, and fixture rollback/RLS/legacy grants were independently checked.
+  See `STAGING_VERIFICATION_2026-12-24.md`. Auth/R2/Resend end-to-end tests remain pending.
 
 ## Phase 3
 
@@ -35,11 +38,13 @@ Partial/not implemented:
 
 - Existing booking/form/guest pages still need complete backend-store integration.
 - Automatic team invitation emails, resend operation and delivery status are pending.
-- Member list currently identifies users by UUID/role; profile display names and
-  richer workspace settings/property-management UI remain to be connected.
+- Profile editing, workspace contact details, property creation and assigned-property
+  editing are connected in source. Member labels use accepted invitation emails where
+  available and otherwise UUIDs. Richer property-model reconciliation remains pending.
 - Workspace deletion, account deletion/anonymization and billing are not exposed.
-- Provider email/password/OAuth limits, password policy and verification settings
-  need live inspection/configuration. No separate distributed IP limiter exists.
+- Live audit confirmed Email/confirmation enabled and Google disabled. Site URL is
+  localhost:3000 with no allowed callbacks. Password/rate-limit settings still need
+  inspection; preview URLs and OAuth/SMTP credentials still need configuration. No separate distributed IP limiter exists.
 - Real provider session expiry, confirmation/recovery emails, Google OAuth, cookie
   refresh races, browser and concurrent-database security tests remain unverified.
 - Existing Front desk/Viewer accounts require approved explicit property assignments
@@ -56,6 +61,8 @@ Do not call the presence of old prototype screens a completed implementation.
 
 ## Verification
 
+Latest verification: **63 automated tests pass**, production/client/SSR/SEO build
+passes, and `git diff --check` passes. No lint setup is present.
 Run `npm test`, `npm run build`, and `git diff --check`. Tests cover the original
 61-observation SQL baseline before/after migrations, Phase 1 forms, immutable
 snapshots, roles/property isolation, invitation restrictions, ownership consent,
@@ -76,7 +83,9 @@ and live provider failures must be recorded separately from isolated test result
    and verify fixtures rolled back. Keep this baseline separately from new changes.
 3. Apply email-outbox, form-version, auth-role and workspace-access migrations in
    timestamp order. Run the baseline again plus property/invitation/version tests.
-   Record applied versions through Supabase migration tooling, not ad-hoc edited SQL.
+   Prefer Supabase migration tooling. The verified SQL-editor fallback records the
+   unmodified source and version atomically; never edit an applied source or overwrite
+   existing history. The initial eight versions are already applied in staging.
 4. Configure server-only `APP_URL`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` for
    local/preview/production separately. Never use the production project for preview
    tests. APP_URL is exact origin plus optional `/mehmaaan` base path, no query/hash.

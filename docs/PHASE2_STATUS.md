@@ -1,3 +1,9 @@
+> Deployment update, 24 Dec 2026: Ireland staging yodcmtplejfokvtcpcfw now has
+> all eight reviewed migrations. Live baseline: 61/61 before and after. New live
+> security suite: 27/27. No retained fixtures; RLS/legacy grants/hashes verified.
+> Production remains untouched. See STAGING_VERIFICATION_2026-12-24.md and
+> PHASE3_5_STATUS.md; older “no live SQL applied” entries below are historical.
+
 # Phase 2 implementation status — 24 December 2026
 
 This remains a partial implementation, NOT production readiness or a deployment.

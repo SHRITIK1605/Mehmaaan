@@ -3,7 +3,7 @@
 The single place for every backend, database and infrastructure decision made so far, so whoever builds the backend
 (and their Claude) starts with the full context. **Update this file whenever a backend decision is made or changed.**
 
-Last updated: 16 Dec 2026. Status words used below:
+Last updated: 24 Dec 2026. Historical decisions below are superseded where explicitly recorded in sections 11b–11e. Status words used below:
 - **Decided**: agreed with the product owner, build it this way.
 - **Built**: exists in the repo (SQL or code), may not be applied/deployed.
 - **Proposed**: recommended, not yet confirmed. Check before building.
@@ -406,3 +406,27 @@ Verified staging project: `yodcmtplejfokvtcpcfw` (Mehmaaan Staging), healthy Nan
 Free organization, West EU (Ireland), no migrations at initial inspection. Its
 provider's default branch label says Production, but the separate project was
 created expressly for staging; production remains `rynygvjgbjmirakbbycl`.
+
+
+### 11e. Actual staging deployment and verification — 24 Dec 2026
+
+After explicit staging-only approval, all original four plus four forward migrations
+were applied to Ireland staging yodcmtplejfokvtcpcfw. The original 61-observation
+suite passed before and after; the new 27-observation suite passed on live Supabase.
+Independent counts verified fixture rollback, all public tables have RLS, legacy
+RPC client grants are absent, and all eight recorded migration source hashes equal
+the repository. See STAGING_VERIFICATION_2026-12-24.md for exact evidence/limits.
+The original SQL sources remain unchanged. Future changes must be new migrations.
+Production rynygvjgbjmirakbbycl remains untouched.
+
+Supabase's SQL editor was the available authenticated execution route. Its fallback
+wrapper uses transactions, refuses unexpected schema/history, protects the ledger
+with RLS/revoked grants and records exact source in schema_migrations. This is an
+explicit deployment fallback, not a claim that CLI/MCP executed the migration.
+
+The actual staging Auth configuration has Email + confirmation enabled and Google
+disabled, with localhost:3000 as Site URL and zero allowed redirects. Provider
+configuration is still a release gate. Do not claim real application sign-in works
+from SQL fixture identities. The new server-data UI supports own-profile updates,
+workspace contacts and property creation/details through the user's session and
+existing RLS. It does not modify form assignments or booking/status semantics.
