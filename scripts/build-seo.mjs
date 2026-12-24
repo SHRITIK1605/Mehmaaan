@@ -439,7 +439,7 @@ write(
 );
 write(
   join(dist, "robots.txt"),
-  `# Mehmaaan public pages are open to all crawlers. The host app and guest check-in links are private.\n# A Markdown map of the public pages is at ${SITE}/sitemap.md\nUser-agent: *\nAllow: /\nDisallow: /app\nDisallow: /checkin/\nDisallow: /sign-in\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`,
+  `# Mehmaaan public pages are open to all crawlers. The host app and guest check-in links are private.\n# A Markdown map of the public pages is at ${SITE}/sitemap.md\nUser-agent: *\nAllow: /\nDisallow: /app\nDisallow: /checkin/\nDisallow: /sign-in\nDisallow: /account\nDisallow: /auth/\nDisallow: /workspaces\nDisallow: /join\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`,
 );
 write(
   join(dist, "llms.txt"),

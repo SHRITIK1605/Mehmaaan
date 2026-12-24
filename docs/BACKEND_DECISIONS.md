@@ -3,7 +3,7 @@
 The single place for every backend, database and infrastructure decision made so far, so whoever builds the backend
 (and their Claude) starts with the full context. **Update this file whenever a backend decision is made or changed.**
 
-Last updated: 16 Dec 2026. Status words used below:
+Last updated: 24 Dec 2026. Historical decisions below are superseded where explicitly recorded in sections 11b–11e. Status words used below:
 - **Decided**: agreed with the product owner, build it this way.
 - **Built**: exists in the repo (SQL or code), may not be applied/deployed.
 - **Proposed**: recommended, not yet confirmed. Check before building.
@@ -266,3 +266,181 @@ The prototype state is one JSON document (`AppState`, see `studio/src/types.ts`)
 - Keep jsonb blobs bounded (existing checks: answers/extra < 32 KB, export filters < 4 KB). Add a similar cap on the portal draft (e.g. < 512 KB) and keep images out of it (store references only).
 - Images are encoded client-side (§5a) to stay off paid image transformation.
 - Run `supabase/tests/db_tests.sql` and the Supabase advisors (security + performance) before going live.
+
+## 11. Reconciliation addendum — 22 Dec 2026
+
+This section supersedes conflicting provider/branch statements above; the earlier
+sections remain the historical record and preserve product decisions.
+
+**Decided by owner:** Supabase Free for PostgreSQL/Auth, Google OAuth through
+Supabase Auth, Cloudflare R2 for private application files and independent backups,
+Resend for transactional email, and existing Vercel hosting subject to verification.
+WhatsApp and Razorpay are deferred. The old Supabase Storage decision is superseded
+for new private-file operations; retain existing objects/policies only during an
+explicitly planned, verified migration. R2 cutover and cleanup are NOT implemented.
+The earlier Pro-at-launch expectation is not assumed under this updated decision.
+
+**Retained:** workspaces/workspace_members tenancy, workspace-level numbering,
+Asia/Kolkata defaults, booking state machine, document retention, CRM, Studio and
+property-to-portal relationships. No organisations model or duplicate assignment
+tables are approved. Preserve the current frontend design.
+
+**Verified in repository, not deployment:** current remote is
+hellomehmaaan/Mehmaaan. GitHub default is import-from-vercel, which now contains
+Phase 1 via PR #13. Phase 1 behaviour is the form reference. Main contains the SQL,
+backend decisions, dashboard and Studio work; main's production role is documented
+but must be checked in Vercel. Historical project ownership/plan/deployment claims
+above are unverified in this session. No migration is assumed applied merely
+because it appears in this repository or was previously marked Built.
+
+**Required:** immutable published form versions referenced by submissions. This
+changes mutable form behaviour; pinning/backfill/correction details are proposed
+in BACKEND_RECONCILIATION.md and require reconciliation with actual project data.
+All database changes must be new forward-only migrations after project inventory;
+do not edit or recreate potentially applied migrations or infrastructure.
+
+**Blocked:** live Supabase project/ownership/schema/migration inventory and
+non-production database baseline tests. No database test result has been asserted.
+See [the reconciliation audit](BACKEND_RECONCILIATION.md) for concrete model gaps,
+RPC/storage changes, open product conflicts and staged verification gates.
+
+### 11a. Implementation foundation — 23 Dec 2026
+
+New backend work is isolated on feat/phase2-backend-foundation, based on current
+main e2e6e4f. The email outbox forward migration is authored and locally tested in
+a disposable PostgreSQL engine, NOT applied to Supabase. Delivery is opt-in and
+not wired to booking/auth events. Freeze each message payload and use a stable
+provider idempotency key; ambiguous sends stop for review before the provider's
+24-hour deduplication window ends. Job activation requires the verified project,
+non-production baseline, verified sender, recipient authorization and scheduler.
+These implementation choices do not change the booking state machine or frontend.
+See PHASE2_STATUS.md for passed versus unrun tests and the full remaining checklist.
+
+### 11b. Confirmed project region — 24 Dec 2026
+
+**Decided by owner:** keep the existing project in Ireland (`eu-west-1`). This
+supersedes the historical Mumbai region assumption for this project; do not
+recreate or move it to Mumbai.
+
+**Observed in the signed-in Supabase dashboard:** project `rynygvjgbjmirakbbycl`,
+"hellomehmaaan's Project", organization hellomehmaaan, Free plan, Nano compute.
+GitHub repository hellomehmaaan/Mehmaaan is already connected, working directory
+`.`; automatic production deployment is off. The dashboard shows no recorded
+migrations and zero public-schema tables. These observations do not establish
+that other schemas or providers contain no data.
+
+This project differs from historical project `bvonmqvvvtwsybcznhmr`. Its intended
+application environment (staging/testing versus production) is still unconfirmed;
+the dashboard's default main/PRODUCTION label alone is not authorization to run
+fixture tests. No schema, deployment settings, region or data were changed during
+this inspection. Obtain the environment designation before running database tests.
+
+### 11c. Form/version and role implementation — 24 Dec 2026
+
+Forward migrations 20261224100000_form_versions and 20261224110000_auth_roles
+implement the source-level model described in PHASE2_STATUS.md. No live SQL is
+applied. Preserve workspaces/workspace_members and properties.form_id; new default
+and all-properties settings do not require an assignment junction table.
+
+Implementation decisions: pin the published version/effective house rules when a
+valid guest first opens check-in; refuse property changes once a booking is pinned;
+validate submissions/corrections against that snapshot. Mark legacy submissions
+without historical provenance rather than inventing their original versions.
+Retain published forms and publisher references; archival/anonymization needs a
+separate reviewed workflow. Owner/manager manage configuration, frontdesk manages
+bookings, and viewers cannot perform host mutations. Supabase browser Auth helpers
+exist, but frontend/session/store integration and live provider checks are pending.
+
+The unchanged original 61-observation suite now passes in disposable PostgreSQL
+before and after these migrations with emulated Supabase Auth/Storage schemas.
+This does not replace real non-production Supabase validation or authorize tests
+against the Ireland project's production branch. The Ireland decision is unchanged.
+
+### 11d. Phase 3 access reconciliation — 24 Dec 2026
+
+New requirements supersede the earlier “No Team tab for now” restriction and
+single-workspace onboarding assumption. The existing workspace model remains.
+Internal `manager` means Administrator, preserving existing owner/manager authority.
+New `property_manager` and `staff` roles supplement existing `frontdesk` and `viewer`.
+Only Owner/Administrator have automatic workspace-wide property access. All other
+roles require explicit `member_properties` entries; Viewer remains read-only.
+Property Manager can update assigned property details; Staff/Front desk can manage
+assigned bookings. Workspace form configuration and destructive booking deletion
+remain Owner/Administrator operations. Form read access follows resolved assigned
+properties. Booking rows, guests, history, email metadata and transitional document
+reads follow the same property boundary. Brand writes are administrative.
+
+**Breaking cutover impact:** existing Front desk/Viewer members will lose property
+access until explicitly assigned. No blanket migration grants everyone every
+property. Inventory and assign existing members in staging before approving a
+production cutover. This change has not been applied to either live project.
+
+`workspace_create` adds verified-email onboarding for multiple workspaces with a
+caller UUID bound to the creation payload for safe retries (20 self-created
+workspaces/account initial guard). Legacy `create_workspace` stays compatible.
+Team invitations expire after seven days, store only SHA-256 token digests and
+require the intended verified Auth email at acceptance. Pending invitations stop
+working after inviter removal/demotion. Administrators cannot grant Administrator
+or change/remove Owners/Administrators. Owners use a separate transfer request,
+accepted by the named existing verified member within 24 hours; the previous owner
+becomes Administrator. Existing multiple-owner anomalies are blocked from transfer
+until explicitly reconciled. Membership/assignment/invitation/transfer operations
+serialize per workspace and write append-only workspace audit entries. Invitations
+are currently privately shared links; automatic invitation email delivery is pending.
+
+The account web flow uses a request-specific Supabase SSR client behind Vercel API
+handlers. Access/refresh/PKCE cookies are HttpOnly, Secure in HTTPS deployments,
+SameSite=Lax, root path; mutation requests require an exact configured Origin and
+JSON content type. Session responses omit all tokens and are private/no-store.
+The browser never holds Supabase account sessions in localStorage. The earlier
+browser helper is public-only/nonpersistent and is not the account transport.
+Each deployment must configure its own exact APP_URL and approved Supabase redirect
+URLs; no request Host header or user-provided redirect can choose the callback.
+
+The new `/account`, `/workspaces`, `/join` area uses server data and verified
+identity. The existing `/app` area remains a labelled local demo until its store is
+replaced without losing workflows. It is not an authenticated backend dashboard.
+Do not claim full Phase 3 or begin Phase 4/5 production workflows on this basis.
+
+Verified staging project: `yodcmtplejfokvtcpcfw` (Mehmaaan Staging), healthy Nano,
+Free organization, West EU (Ireland), no migrations at initial inspection. Its
+provider's default branch label says Production, but the separate project was
+created expressly for staging; production remains `rynygvjgbjmirakbbycl`.
+
+
+### 11e. Actual staging deployment and verification — 24 Dec 2026
+
+After explicit staging-only approval, all original four plus four forward migrations
+were applied to Ireland staging yodcmtplejfokvtcpcfw. The original 61-observation
+suite passed before and after; the new 27-observation suite passed on live Supabase.
+Independent counts verified fixture rollback, all public tables have RLS, legacy
+RPC client grants are absent, and all eight recorded migration source hashes equal
+the repository. See STAGING_VERIFICATION_2026-12-24.md for exact evidence/limits.
+The original SQL sources remain unchanged. Future changes must be new migrations.
+Production rynygvjgbjmirakbbycl remains untouched.
+
+Supabase's SQL editor was the available authenticated execution route. Its fallback
+wrapper uses transactions, refuses unexpected schema/history, protects the ledger
+with RLS/revoked grants and records exact source in schema_migrations. This is an
+explicit deployment fallback, not a claim that CLI/MCP executed the migration.
+
+The actual staging Auth configuration has Email + confirmation enabled and Google
+disabled, with localhost:3000 as Site URL and zero allowed redirects. Provider
+configuration is still a release gate. Do not claim real application sign-in works
+from SQL fixture identities. The new server-data UI supports own-profile updates,
+workspace contacts and property creation/details through the user's session and
+existing RLS. It does not modify form assignments or booking/status semantics.
+
+
+Account UI follow-up: background identity polling does not remount editors or
+replace identical access snapshots. Confirmed role/membership/session changes
+still invalidate access; server operations always verify the user. Transient Auth
+provider failures produce unavailable responses rather than false logout results.
+Confirmed logout clears cached identity and invalidates in-flight lookups. Workspace
+loads discard results for a different selected workspace.
+
+Invitation context can survive email/password/OAuth sign-in in a separate HttpOnly,
+Secure-on-HTTPS, SameSite=Lax cookie, expiring after seven days and cleared after
+acceptance. It is never returned by GET APIs or stored in localStorage. The pending
+cookie does not grant membership: acceptance still uses the existing verified-email,
+expiry, revocation, role and workspace checks. No new database migration was needed.

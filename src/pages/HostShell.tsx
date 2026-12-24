@@ -35,7 +35,7 @@ export function HostShell() {
           </nav>
         </div>
         <div className="min-[720px]:border-t min-[720px]:border-white/10 min-[720px]:pt-4">
-          <p className="px-3 text-[11px] tracking-[0.14em] text-white/45 uppercase">Host workspace</p>
+          <p className="px-3 text-[11px] tracking-[0.14em] text-white/45 uppercase">Local demo workspace</p>
           <p className="px-3 py-1 text-[14px]">{hostName}</p>
           <button
             type="button"

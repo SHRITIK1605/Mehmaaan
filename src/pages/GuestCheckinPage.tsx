@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
+import { getFormForToken, rulesForField } from "../forms";
 import { useStore } from "../store";
 import type { FormField, Guest } from "../types";
 import { SECTION_LABEL, SECTION_ORDER, checkinUrl, fileToDataUrl, formatDate, isPhone, nights, parseFile } from "../lib";
@@ -18,12 +19,14 @@ export function GuestCheckinPage() {
       </Shell>
     );
   }
+  const form = getFormForToken(store, token);
+  if (!form) return <Shell accent="#24566A"><h1 className="text-center font-display text-4xl">Check-in form unavailable</h1><p className="mt-3 text-center">Please ask your host to configure the form for this stay.</p></Shell>;
   const guestId = params.get("guest");
   const guest = guestId ? booking.guests.find((item) => item.id === guestId) : booking.guests.find((item) => item.role === "lead");
   if (!guest) {
     return (
-      <Shell accent={store.form.accent}>
-        <h1 className="text-center font-display text-4xl" style={{ color: store.form.accent }}>This guest link has expired</h1>
+      <Shell accent={form.accent}>
+        <h1 className="text-center font-display text-4xl" style={{ color: form.accent }}>This guest link has expired</h1>
         <p className="mt-3 text-center text-[15px] text-muted">The host may have removed this co-guest. Ask them to send a fresh link.</p>
       </Shell>
     );
@@ -36,7 +39,8 @@ function GuestFlow({ token, guest }: { token: string; guest: Guest }) {
   const booking = store.bookingByToken(token)!;
   const property = store.property(booking.propertyId);
   const toast = useToast();
-  const accent = store.form.accent;
+  const form = getFormForToken(store, token)!;
+  const accent = form.accent;
   const [editing, setEditing] = useState(guest.status === "corrections" || guest.status === "in_progress" || guest.status === "invited");
   const [answers, setAnswers] = useState<Record<string, string>>({
     arrival: booking.arrival,
@@ -49,7 +53,7 @@ function GuestFlow({ token, guest }: { token: string; guest: Guest }) {
   const [coName, setCoName] = useState("");
   const [coError, setCoError] = useState("");
 
-  const fields = store.form.fields.filter((field) => guest.role === "lead" || field.forRole === "all");
+  const fields = form.fields.filter((field) => guest.role === "lead" || field.forRole === "all");
   const sections = SECTION_ORDER.filter((section) => fields.some((field) => field.section === section));
   const steps = ["welcome", ...sections, ...(guest.role === "lead" ? ["party" as const] : []), "review" as const];
   const current = steps[step];
@@ -57,7 +61,7 @@ function GuestFlow({ token, guest }: { token: string; guest: Guest }) {
   if (booking.status === "approved" || guest.status === "approved") {
     return (
       <Shell accent={accent}>
-        <p className="text-center text-[12px] tracking-[0.16em] uppercase" style={{ color: accent }}>{store.form.brandName}</p>
+        <p className="text-center text-[12px] tracking-[0.16em] uppercase" style={{ color: accent }}>{form.brandName}</p>
         <h1 className="mt-2 text-center font-display text-4xl">You’re checked in</h1>
         <p className="mt-3 text-center text-[15px] text-muted">
           {property?.name ?? "Your stay"} · {formatDate(booking.arrival)} – {formatDate(booking.departure)}. Arrive after {property?.checkInTime ?? "check-in"}.
@@ -79,7 +83,7 @@ function GuestFlow({ token, guest }: { token: string; guest: Guest }) {
   if (guest.status === "submitted" && !editing) {
     return (
       <Shell accent={accent}>
-        <h1 className="text-center font-display text-4xl">Sent to {store.form.brandName}</h1>
+        <h1 className="text-center font-display text-4xl">Sent to {form.brandName}</h1>
         <p className="mx-auto mt-3 max-w-md text-center text-[15px] text-muted">Your host is reviewing the details. If something needs a change, they’ll send this link back with a note.</p>
         <div className="mt-6 text-center">
           <button type="button" className="h-10 rounded-full px-5 text-white" style={{ background: accent }} onClick={() => setEditing(true)}>
@@ -140,12 +144,10 @@ function GuestFlow({ token, guest }: { token: string; guest: Guest }) {
     else setEditing(false);
   }
 
-  const rulesForStay = property?.houseRules?.length ? property.houseRules : undefined;
-
   return (
     <Shell accent={accent}>
-      <p className="text-center text-[12px] tracking-[0.16em] uppercase" style={{ color: accent }}>{store.form.brandName}</p>
-      <h1 className="mt-2 text-center font-display text-[28px] leading-tight sm:text-[34px]" style={{ color: accent }}>{store.form.headline}</h1>
+      <p className="text-center text-[12px] tracking-[0.16em] uppercase" style={{ color: accent }}>{form.brandName}</p>
+      <h1 className="mt-2 text-center font-display text-[28px] leading-tight sm:text-[34px]" style={{ color: accent }}>{form.headline}</h1>
       <p className="mx-auto mt-3 max-w-lg text-center text-[13px] text-muted">
         Step {step + 1} of {steps.length}
         {guest.role === "co" ? ` · Checking in ${guest.name}` : ""}
@@ -164,7 +166,7 @@ function GuestFlow({ token, guest }: { token: string; guest: Guest }) {
 
       {current === "welcome" ? (
         <section className="card mt-6">
-          <p className="text-[15px] leading-relaxed">{store.form.intro}</p>
+          <p className="text-[15px] leading-relaxed">{form.intro}</p>
           <dl className="mt-4 text-[14px]">
             <div className="flex justify-between gap-4 border-b border-line py-2"><dt className="text-muted">Property</dt><dd className="text-right">{property?.name ?? "Confirmed stay"}{property ? `, ${property.city}` : ""}</dd></div>
             <div className="flex justify-between gap-4 border-b border-line py-2"><dt className="text-muted">Dates</dt><dd className="text-right">{formatDate(booking.arrival)} – {formatDate(booking.departure)} · {nights(booking.arrival, booking.departure)} nights</dd></div>
@@ -186,7 +188,7 @@ function GuestFlow({ token, guest }: { token: string; guest: Guest }) {
                 value={field.id === "arrival" ? booking.arrival : field.id === "departure" ? booking.departure : answers[field.id] ?? ""}
                 error={errors[field.id]}
                 locked={field.id === "arrival" || field.id === "departure"}
-                rules={field.type === "rules" ? rulesForStay ?? field.rules ?? [] : []}
+                rules={field.type === "rules" ? rulesForField(field, property) : []}
                 flagged={guest.docFlags.includes(field.id)}
                 onChange={(value) => setAnswer(field.id, value)}
               />

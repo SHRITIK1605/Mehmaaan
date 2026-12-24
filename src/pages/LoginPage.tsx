@@ -1,4 +1,4 @@
-import { Navigate } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { useStore } from "../store";
 
 export function LoginPage() {
@@ -8,7 +8,9 @@ export function LoginPage() {
     <div className="min-h-screen bg-cream text-ink">
       <div className="mx-auto grid min-h-screen max-w-6xl items-center gap-10 px-5 py-12 lg:grid-cols-[1.1fr_0.9fr]">
         <div>
-          <p className="font-display text-4xl text-ink">WebCheckin</p>
+          <p className="font-display text-4xl text-ink">Mehmaaan</p>
+          <Link to="/account" className="mt-6 inline-block rounded-lg bg-pine px-5 py-3 text-white">Sign in to your workspace</Link>
+          <p className="mt-3 text-sm text-muted">The examples below are a local demo. They do not sign you in or change server data.</p>
           <h1 className="mt-4 max-w-xl font-display text-5xl leading-[1.05] text-ink sm:text-6xl">
             Check-in that starts before the guest arrives.
           </h1>

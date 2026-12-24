@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { routerBase } from "./lib";
+import { AccountProvider } from "./backend/AccountProvider";
 import { App } from "./App";
 import { StoreProvider } from "./store";
 import { ToastProvider } from "./ui";
@@ -12,7 +13,7 @@ createRoot(document.getElementById("root")!).render(
     <BrowserRouter basename={routerBase()}>
       <StoreProvider>
         <ToastProvider>
-          <App />
+          <AccountProvider><App /></AccountProvider>
         </ToastProvider>
       </StoreProvider>
     </BrowserRouter>

@@ -1,7 +1,31 @@
 import { defineConfig, loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import authHandler from "./api/auth.js";
+import workspaceHandler from "./api/workspaces.js";
 import { saveEarlyAccess } from "./api/save-early-access.js";
+
+function accountApi(): Plugin {
+  return {name: "account-api", configureServer(server) {
+    const env = loadEnv(server.config.mode, process.cwd(), "");
+    for (const key of ["APP_URL","SUPABASE_URL","SUPABASE_PUBLISHABLE_KEY"]) if (env[key]) process.env[key] = env[key];
+    for (const [path,handler] of [["auth",authHandler],["workspaces",workspaceHandler]] as const) {
+      const middleware = async (req: any,res: any) => {
+        res.status = (code: number) => {res.statusCode=code;return res;};
+        res.json = (data: unknown) => {res.setHeader("Content-Type","application/json");res.end(JSON.stringify(data));return res;};
+        const url=new URL(req.url||"/","http://localhost");req.query=Object.fromEntries(url.searchParams);
+        if(req.method==="POST") {
+          const chunks: Buffer[]=[];let size=0;
+          for await (const chunk of req) {size+=Buffer.byteLength(chunk);if(size>16000){res.status(413).json({error:"Request too large."});return;}chunks.push(Buffer.from(chunk));}
+          try{req.body=JSON.parse(Buffer.concat(chunks).toString()||"{}");}catch{res.status(400).json({error:"Invalid JSON."});return;}
+        }
+        await handler(req,res);
+      };
+      server.middlewares.use("/api/"+path,middleware);
+      server.middlewares.use("/mehmaaan/api/"+path,middleware);
+    }
+  }};
+}
 
 function earlyAccessApi(): Plugin {
   return {
@@ -37,7 +61,7 @@ function earlyAccessApi(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), earlyAccessApi()],
+  plugins: [react(), tailwindcss(), earlyAccessApi(), accountApi()],
   // Served at aaryastays.com/mehmaaan (proxied) and at mehmaaan.in / mehmaaan.vercel.app.
   // Files live under dist/mehmaaan so the same URLs work on both hosts.
   base: "/mehmaaan/",

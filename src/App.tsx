@@ -14,6 +14,9 @@ import { DemoPage } from "./pages/DemoPage";
 import { DataPolicyPage } from "./pages/DataPolicyPage";
 import { FaqPage } from "./pages/FaqPage";
 
+import { AccountPage, AuthCallbackPage } from "./pages/AccountPage";
+import { WorkspacesPage, JoinWorkspacePage } from "./pages/WorkspacesPage";
+
 function PropertyRoute() {
   const { id } = useParams();
   return <PropertyEditorPage key={id ?? "new"} />;
@@ -39,6 +42,12 @@ export function App() {
       <Route path="/your-data" element={<DataPolicyPage />} />
       <Route path="/faq" element={<FaqPage />} />
       <Route path="/privacy" element={<Navigate to="/your-data" replace />} />
+      <Route path="/account" element={<AccountPage />} />
+      <Route path="/account/recover" element={<AccountPage />} />
+      <Route path="/auth/callback" element={<AuthCallbackPage />} />
+      <Route path="/workspaces" element={<WorkspacesPage />} />
+      <Route path="/workspaces/:workspace" element={<WorkspacesPage />} />
+      <Route path="/join" element={<JoinWorkspacePage />} />
       <Route path="/sign-in" element={<LoginPage />} />
       <Route path="/checkin/:token" element={<GuestCheckinPage />} />
       <Route

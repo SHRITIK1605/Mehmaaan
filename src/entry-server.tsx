@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { renderToString } from "react-dom/server";
 import { StaticRouter } from "react-router-dom";
+import { AccountProvider } from "./backend/AccountProvider";
 import { App } from "./App";
 import { StoreProvider } from "./store";
 import { ToastProvider } from "./ui";
@@ -14,7 +15,7 @@ export function render(url: string) {
       <StaticRouter location={url}>
         <StoreProvider>
           <ToastProvider>
-            <App />
+            <AccountProvider><App /></AccountProvider>
           </ToastProvider>
         </StoreProvider>
       </StaticRouter>

@@ -19,6 +19,32 @@
   ],
   "headers": [
     {
+      "source": "/mehmaaan/(account|auth|workspaces|join)(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        }
+      ]
+    },
+    {
+      "source": "/(account|auth|workspaces|join)(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        }
+      ]
+    },
+    {
       "source": "/(app|sign-in|checkin)(.*)",
       "headers": [
         {
@@ -50,6 +76,54 @@
     {
       "source": "/mehmaaan/api/:path*",
       "destination": "/api/:path*"
+    },
+    {
+      "source": "/mehmaaan/join",
+      "destination": "/mehmaaan/app.html"
+    },
+    {
+      "source": "/mehmaaan/workspaces/:path*",
+      "destination": "/mehmaaan/app.html"
+    },
+    {
+      "source": "/mehmaaan/workspaces",
+      "destination": "/mehmaaan/app.html"
+    },
+    {
+      "source": "/mehmaaan/auth/:path*",
+      "destination": "/mehmaaan/app.html"
+    },
+    {
+      "source": "/mehmaaan/account/:path*",
+      "destination": "/mehmaaan/app.html"
+    },
+    {
+      "source": "/mehmaaan/account",
+      "destination": "/mehmaaan/app.html"
+    },
+    {
+      "source": "/join",
+      "destination": "/mehmaaan/app.html"
+    },
+    {
+      "source": "/workspaces/:path*",
+      "destination": "/mehmaaan/app.html"
+    },
+    {
+      "source": "/workspaces",
+      "destination": "/mehmaaan/app.html"
+    },
+    {
+      "source": "/auth/:path*",
+      "destination": "/mehmaaan/app.html"
+    },
+    {
+      "source": "/account/:path*",
+      "destination": "/mehmaaan/app.html"
+    },
+    {
+      "source": "/account",
+      "destination": "/mehmaaan/app.html"
     },
     {
       "source": "/about",
