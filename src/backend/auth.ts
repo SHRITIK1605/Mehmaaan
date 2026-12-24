@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-export type WorkspaceRole = 'owner' | 'manager' | 'frontdesk' | 'viewer';
+export type WorkspaceRole = 'owner' | 'manager' | 'frontdesk' | 'viewer' | 'property_manager' | 'staff';
 export type Membership = { workspace_id: string; role: WorkspaceRole };
 export function authCallback(appUrl: string) {
   const url = new URL(appUrl);
@@ -37,10 +37,10 @@ export function createAuthService(client: SupabaseClient, appUrl: string) {
       const memberships = await client.from('workspace_members').select('workspace_id,role').eq('user_id', data.user.id);
       check(memberships.error, 'Unable to load workspace access.');
       const rows = (memberships.data ?? []) as Membership[];
-      if (rows.some((row) => !['owner','manager','frontdesk','viewer'].includes(row.role))) throw new Error('Unsupported workspace role.');
+      if (rows.some((row) => !['owner','manager','frontdesk','viewer','property_manager','staff'].includes(row.role))) throw new Error('Unsupported workspace role.');
       return { user: data.user, memberships: rows };
     },
-    async requireWorkspace(workspaceId: string, roles: WorkspaceRole[] = ['owner','manager','frontdesk','viewer']) {
+    async requireWorkspace(workspaceId: string, roles: WorkspaceRole[] = ['owner','manager','frontdesk','viewer','property_manager','staff']) {
       const access = await this.access();
       const membership = access?.memberships.find((row) => row.workspace_id === workspaceId && roles.includes(row.role));
       if (!membership) throw new Error('You do not have access to this workspace.');

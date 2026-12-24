@@ -355,3 +355,54 @@ The unchanged original 61-observation suite now passes in disposable PostgreSQL
 before and after these migrations with emulated Supabase Auth/Storage schemas.
 This does not replace real non-production Supabase validation or authorize tests
 against the Ireland project's production branch. The Ireland decision is unchanged.
+
+### 11d. Phase 3 access reconciliation — 24 Dec 2026
+
+New requirements supersede the earlier “No Team tab for now” restriction and
+single-workspace onboarding assumption. The existing workspace model remains.
+Internal `manager` means Administrator, preserving existing owner/manager authority.
+New `property_manager` and `staff` roles supplement existing `frontdesk` and `viewer`.
+Only Owner/Administrator have automatic workspace-wide property access. All other
+roles require explicit `member_properties` entries; Viewer remains read-only.
+Property Manager can update assigned property details; Staff/Front desk can manage
+assigned bookings. Workspace form configuration and destructive booking deletion
+remain Owner/Administrator operations. Form read access follows resolved assigned
+properties. Booking rows, guests, history, email metadata and transitional document
+reads follow the same property boundary. Brand writes are administrative.
+
+**Breaking cutover impact:** existing Front desk/Viewer members will lose property
+access until explicitly assigned. No blanket migration grants everyone every
+property. Inventory and assign existing members in staging before approving a
+production cutover. This change has not been applied to either live project.
+
+`workspace_create` adds verified-email onboarding for multiple workspaces with a
+caller UUID bound to the creation payload for safe retries (20 self-created
+workspaces/account initial guard). Legacy `create_workspace` stays compatible.
+Team invitations expire after seven days, store only SHA-256 token digests and
+require the intended verified Auth email at acceptance. Pending invitations stop
+working after inviter removal/demotion. Administrators cannot grant Administrator
+or change/remove Owners/Administrators. Owners use a separate transfer request,
+accepted by the named existing verified member within 24 hours; the previous owner
+becomes Administrator. Existing multiple-owner anomalies are blocked from transfer
+until explicitly reconciled. Membership/assignment/invitation/transfer operations
+serialize per workspace and write append-only workspace audit entries. Invitations
+are currently privately shared links; automatic invitation email delivery is pending.
+
+The account web flow uses a request-specific Supabase SSR client behind Vercel API
+handlers. Access/refresh/PKCE cookies are HttpOnly, Secure in HTTPS deployments,
+SameSite=Lax, root path; mutation requests require an exact configured Origin and
+JSON content type. Session responses omit all tokens and are private/no-store.
+The browser never holds Supabase account sessions in localStorage. The earlier
+browser helper is public-only/nonpersistent and is not the account transport.
+Each deployment must configure its own exact APP_URL and approved Supabase redirect
+URLs; no request Host header or user-provided redirect can choose the callback.
+
+The new `/account`, `/workspaces`, `/join` area uses server data and verified
+identity. The existing `/app` area remains a labelled local demo until its store is
+replaced without losing workflows. It is not an authenticated backend dashboard.
+Do not claim full Phase 3 or begin Phase 4/5 production workflows on this basis.
+
+Verified staging project: `yodcmtplejfokvtcpcfw` (Mehmaaan Staging), healthy Nano,
+Free organization, West EU (Ireland), no migrations at initial inspection. Its
+provider's default branch label says Production, but the separate project was
+created expressly for staging; production remains `rynygvjgbjmirakbbycl`.
