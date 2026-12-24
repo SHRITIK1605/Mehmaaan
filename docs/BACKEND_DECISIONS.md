@@ -315,3 +315,22 @@ provider idempotency key; ambiguous sends stop for review before the provider's
 non-production baseline, verified sender, recipient authorization and scheduler.
 These implementation choices do not change the booking state machine or frontend.
 See PHASE2_STATUS.md for passed versus unrun tests and the full remaining checklist.
+
+### 11b. Confirmed project region — 24 Dec 2026
+
+**Decided by owner:** keep the existing project in Ireland (`eu-west-1`). This
+supersedes the historical Mumbai region assumption for this project; do not
+recreate or move it to Mumbai.
+
+**Observed in the signed-in Supabase dashboard:** project `rynygvjgbjmirakbbycl`,
+"hellomehmaaan's Project", organization hellomehmaaan, Free plan, Nano compute.
+GitHub repository hellomehmaaan/Mehmaaan is already connected, working directory
+`.`; automatic production deployment is off. The dashboard shows no recorded
+migrations and zero public-schema tables. These observations do not establish
+that other schemas or providers contain no data.
+
+This project differs from historical project `bvonmqvvvtwsybcznhmr`. Its intended
+application environment (staging/testing versus production) is still unconfirmed;
+the dashboard's default main/PRODUCTION label alone is not authorization to run
+fixture tests. No schema, deployment settings, region or data were changed during
+this inspection. Obtain the environment designation before running database tests.
