@@ -334,3 +334,24 @@ application environment (staging/testing versus production) is still unconfirmed
 the dashboard's default main/PRODUCTION label alone is not authorization to run
 fixture tests. No schema, deployment settings, region or data were changed during
 this inspection. Obtain the environment designation before running database tests.
+
+### 11c. Form/version and role implementation — 24 Dec 2026
+
+Forward migrations 20261224100000_form_versions and 20261224110000_auth_roles
+implement the source-level model described in PHASE2_STATUS.md. No live SQL is
+applied. Preserve workspaces/workspace_members and properties.form_id; new default
+and all-properties settings do not require an assignment junction table.
+
+Implementation decisions: pin the published version/effective house rules when a
+valid guest first opens check-in; refuse property changes once a booking is pinned;
+validate submissions/corrections against that snapshot. Mark legacy submissions
+without historical provenance rather than inventing their original versions.
+Retain published forms and publisher references; archival/anonymization needs a
+separate reviewed workflow. Owner/manager manage configuration, frontdesk manages
+bookings, and viewers cannot perform host mutations. Supabase browser Auth helpers
+exist, but frontend/session/store integration and live provider checks are pending.
+
+The unchanged original 61-observation suite now passes in disposable PostgreSQL
+before and after these migrations with emulated Supabase Auth/Storage schemas.
+This does not replace real non-production Supabase validation or authorize tests
+against the Ireland project's production branch. The Ireland decision is unchanged.

@@ -1,4 +1,94 @@
-# Phase 2 implementation status — 23 December 2026
+# Phase 2 implementation status — 24 December 2026
+
+This remains a partial implementation, NOT production readiness or a deployment.
+Latest source changes are on feat/phase2-backend-foundation. The live Ireland
+project rynygvjgbjmirakbbycl is connected to GitHub but still has no public tables
+or recorded migrations as observed in its dashboard. Automatic production
+deployment is off. No live SQL was applied during this work.
+
+## Completed in source and isolated tests today
+
+- Selectively reconciled Phase 1 forms/types/store/builder/guest/review code and
+  its 15 tests into the main-based backend branch, preserving marketing, dashboard,
+  CRM and Studio files. Added an SSR-safe initialization guard.
+- Added forward migration 20261224100000_form_versions.sql: workspace default,
+  dynamic all-properties marker and existing properties.form_id assignment, no
+  junction/organisations duplication; atomic conflict checks, optimistic draft
+  revisions, same-workspace foreign keys and immutable published configurations.
+- Added form_save, form_publish (retry-safe for unchanged configuration),
+  form_set_default and guarded form_delete. Published forms are retained rather
+  than destructively deleting historical definitions.
+- Adapted all four public check-in RPCs through guarded wrappers; their legacy
+  implementations are no longer directly executable by guests. Published versions
+  and effective rules are pinned on first check-in read and copied into submissions.
+  Edits, publication and reassignment cannot rewrite a pinned submission.
+- Added explicit token revocation and expiry, including existing upload-open checks;
+  invalid/expired/revoked tokens fail closed. Token/code generation remains unchanged.
+- Added 20261224110000_auth_roles.sql: database role restrictions for owner/manager,
+  frontdesk and viewer, protected booking_action and checkin_revoke, auth-created
+  profiles, explicit preference grants and membership-removal access restrictions.
+- Added typed Supabase browser/auth helpers for email sign-in, Google OAuth, PKCE
+  callbacks, logout, verified identity and explicit workspace/role checks. These
+  helpers are NOT connected to LoginPage, protected routes or a remote StoreProvider
+  yet. Do not interpret their presence as completed application Auth integration.
+- Fixed a baseline-runner parser bug: labels containing the word "null" no longer
+  count as failed results. The original SQL fixture file is unchanged.
+
+## Tests and limits of verification
+
+The original 61-observation SQL suite passes in isolated PostgreSQL before changes,
+after form migrations, and after the full new migration chain. The test harness
+uses PGlite with real pgcrypto plus explicitly emulated Supabase auth/storage
+schemas; this is NOT a live Supabase/Auth/Storage/PostgREST test. Test code and
+fixtures create no rows in the Ireland project. New tests cover canonical fields,
+assignment/default resolution, version immutability, publication retry, pinned
+house rules, cross-workspace denial, roles, token revocation and auth-helper calls.
+Run npm test for both Phase 1 and backend tests, and npm run build for the
+TypeScript/client/SSR/SEO build. No lint script exists. The pre-existing consent.js
+bundling warning remains unrelated to these changes. Browser provider sign-in,
+real authenticated API requests and multi-connection contention remain unverified.
+
+## Decisions made during implementation
+
+1. Pin a form at first check-in read, not at the final submission, so a guest never
+   completes one schema and gets validated against another. Reassigning a property
+   on a pinned booking is blocked. Corrections use the saved version.
+2. Freeze accepted effective rules along with version references. Later edits to
+   property rules do not change what an already-opened guest flow accepted.
+3. Existing guest rows without provable historical versions are marked
+   legacy_unversioned; do not fabricate exact historic snapshots. Their document
+   corrections require host review instead of silently using current fields.
+4. Existing form definitions get a current legacy-reconstructed version for future
+   check-ins; old guest rows are not falsely attached to it. Existing workspaces
+   get their earliest form as an initial fallback; their explicit property links
+   remain authoritative. New owners can change the default via RPC.
+5. Archived properties retain explicit claims until released. All-properties mode
+   therefore conflicts with another form's archived-property claim too.
+6. Only owner/manager edit forms/properties/templates/workspace settings; frontdesk
+   may manage bookings; viewer is read-only except their own UI preferences.
+7. Published definitions and publisher references are retained. Account/workspace
+   removal needs an explicit archival/anonymization workflow; never cascade away
+   accepted form evidence. Source migrations are not a production deletion tool.
+
+## Work still required for the full requested Phase 2
+
+| Area | Remaining |
+|---|---|
+| Actual Supabase deployment | Approved non-production Supabase target, full schema/role inspection and real baseline; no fixture tests on production; apply/review forward migrations only after these gates |
+| Auth application integration | Login/callback/protected-route UI, remote store/data access, onboarding screens and verified provider/redirect configuration; do not route authenticated users into seeded demo data |
+| R2 files | Ownership metadata, upload/finalize/download endpoints, verified private buckets and scoped credentials, R2-aware validation/cleanup worker and legacy object cutover. Existing Supabase Storage paths remain transitional; not a completed R2 implementation |
+| Email | Connect durable queue to booking/auth events, verify Resend sender/domain and keys, activate external scheduler, provider acceptance/delivery tests and alerts |
+| localStorage import | Explicit real/demo classification, validated relational/UUID mapping, retry-safe transactional import, R2 attachment migration and import report; prototype migration alone is insufficient |
+| Backups/restore | Encrypted scheduled R2 database/file backups, independent keys, retention and monthly staging restore. No backups or restore drills have run |
+| Frontend persistence | Replace localStorage source of truth without dropping existing guest/co-guest/correction/review workflows or dashboard/Studio functionality |
+| Final security/readiness | Live RLS/token/file tests, API limits, multi-connection races, provider failures, browser acceptance and deployment verification |
+
+The prior dated foundation record follows for provenance; the current status above
+supersedes its "not implemented" statements for forms/roles/auth helper source only.
+
+---
+
+# Foundation record — 23 December 2026
 
 This is a partial, reviewable foundation stage, NOT a production readiness sign-off.
 Branch: feat/phase2-backend-foundation, based on main e2e6e4f.

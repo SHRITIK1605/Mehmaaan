@@ -1,5 +1,6 @@
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useMemo, useState } from "react";
+import { getFormForToken } from "../forms";
 import { useStore } from "../store";
 import { applyTemplate, channelLabel, checkinUrl, formatDate, formatWhen, nights, parseFile, statusLabel, statusTone } from "../lib";
 import { Button, Empty, Field, Modal, Pill, controlClass, useToast } from "../ui";
@@ -189,8 +190,9 @@ function GuestCard({
   onFlag: (fieldId: string) => void;
 }) {
   const toast = useToast();
-  const { form } = useStore();
-  const fields = form.fields.filter((field) => guest.role === "lead" || field.forRole === "all");
+  const store = useStore();
+  const form = store.forms.find((item) => item.id === guest.formId) ?? getFormForToken(store, bookingToken);
+  const fields = (form?.fields ?? []).filter((field) => guest.role === "lead" || field.forRole === "all");
   const link = checkinUrl(bookingToken, guest.role === "co" ? guest.id : undefined);
   return (
     <article className="rounded-3xl border border-line bg-paper p-5">

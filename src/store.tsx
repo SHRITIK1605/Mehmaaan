@@ -1,5 +1,6 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import type { AppState, Booking, Channel, FormConfig, Guest, Property, Template } from "./types";
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import type { AppState, Booking, Channel, GuestForm, Guest, Property, Template } from "./types";
+import { deleteFormError, getFormForToken, migrateState, saveFormState, withoutProperty } from "./forms";
 import { demoState, emptyState } from "./seed";
 import { isEmail, isPhone, nights, uid } from "./lib";
 
@@ -28,7 +29,9 @@ type Store = AppState & {
   scheduleShare: (id: string, when: string, templateId: string, channel: Channel) => string;
   saveTemplate: (template: Template) => string;
   deleteTemplate: (id: string) => string;
-  saveForm: (form: FormConfig) => void;
+  saveForm: (form: GuestForm) => string;
+  deleteForm: (id: string) => string;
+  setDefaultForm: (id: string) => string;
   saveGuest: (token: string, guestId: string, answers: Record<string, string>, submit: boolean) => string;
   addCoGuest: (bookingId: string, name: string) => { error?: string; guest?: Guest };
   removeCoGuest: (bookingId: string, guestId: string) => string;
@@ -47,14 +50,17 @@ type Store = AppState & {
 const Ctx = createContext<Store | null>(null);
 
 function load(): AppState {
+  if (typeof localStorage === "undefined") return demoState();
+  const raw = localStorage.getItem(KEY);
+  if (!raw) return demoState();
   try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return demoState();
-    const parsed = JSON.parse(raw) as AppState;
-    if (!parsed.form || !parsed.bookings) return demoState();
-    return flushScheduled(parsed);
-  } catch {
-    return demoState();
+    return flushScheduled(migrateState(JSON.parse(raw), emptyState()));
+  } catch (error) {
+    // If this backup fails, do not mount a replacement state or overwrite the original.
+    const recoveryStorageKey = `${KEY}-recovery-${Date.now()}`;
+    localStorage.setItem(recoveryStorageKey, raw);
+    console.error("Saved data could not be loaded; a recovery copy was retained.", error);
+    return { ...emptyState(), recoveryStorageKey };
   }
 }
 
@@ -97,7 +103,15 @@ function syncLead(booking: Booking, guest: Guest): Booking {
 }
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<AppState>(load);
+  const [state, updateState] = useState<AppState>(load);
+  const latest = useRef(state);
+  // Keep synchronous business operations on the same latest snapshot, including
+  // multiple calls batched into one React event. Validate before committing.
+  const setState = (update: AppState | ((current: AppState) => AppState)) => {
+    const next = typeof update === "function" ? update(latest.current) : update;
+    latest.current = next;
+    updateState(next);
+  };
 
   useEffect(() => {
     localStorage.setItem(KEY, JSON.stringify(state));
@@ -141,7 +155,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       deleteProperty(id) {
         const used = state.bookings.some((item) => item.propertyId === id && item.status !== "rejected");
         if (used) return "This property still has bookings. Reject or delete those bookings first.";
-        setState((current) => ({ ...current, properties: current.properties.filter((item) => item.id !== id) }));
+        setState((current) => withoutProperty(current, id));
         return "";
       },
       saveBooking(input) {
@@ -290,11 +304,28 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         return "";
       },
       saveForm(form) {
-        setState((current) => ({ ...current, form }));
+        try {
+          const next = saveFormState(latest.current, form);
+          setState(next);
+          return "";
+        } catch (error) { return (error as Error).message; }
+      },
+      deleteForm(id) {
+        const error = deleteFormError(latest.current, id);
+        if (error) return error;
+        setState((current) => ({ ...current, forms: current.forms.filter((form) => form.id !== id) }));
+        return "";
+      },
+      setDefaultForm(id) {
+        if (!latest.current.forms.some((form) => form.id === id)) return "Form not found.";
+        setState((current) => ({ ...current, defaultFormId: id }));
+        return "";
       },
       saveGuest(token, guestId, answers, submit) {
         const currentBooking = bookingByToken(token);
         if (!currentBooking) return "This check-in link is not valid.";
+        const form = getFormForToken(state, token);
+        if (!form) return "No guest form is available. Please contact your host.";
         if (currentBooking.status === "approved") return "This check-in is already approved.";
         if (currentBooking.status === "rejected") return "This check-in was declined. Ask your host to reopen it.";
         setState((current) => ({
@@ -307,6 +338,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
               return {
                 ...guest,
                 name,
+                formId: form.id,
                 answers,
                 status: submit ? "submitted" : "in_progress",
                 correctionNote: submit ? "" : guest.correctionNote,
@@ -462,7 +494,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     };
   }, [state]);
 
-  return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={api}>
+    {state.recoveryStorageKey ? <p role="alert" className="bg-[#fff4df] p-4 text-[14px] text-[#8a5a10]">Saved data could not be loaded. A recovery copy was kept in this browser. Do not clear browser storage. Recovery key: {state.recoveryStorageKey}</p> : null}
+    {children}
+  </Ctx.Provider>;
 }
 
 export function useStore() {

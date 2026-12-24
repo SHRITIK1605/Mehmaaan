@@ -20,7 +20,11 @@ export function parseBaseline(output, exitCode) {
   const observations = output.slice(output.indexOf(marker)).split(/\r?\n/).filter((line) => /^T\d{2}\b/.test(line));
   const ids = observations.map((line) => line.slice(0,3));
   if (new Set(ids).size !== 61 || observations.length !== 61 || !Array.from({length:61},(_,i)=>`T${String(i+1).padStart(2,'0')}`).every((id)=>ids.includes(id))) throw new Error('Incomplete original database baseline');
-  const failed = observations.filter((line) => /\b(false|null)\b/i.test(line) || !/\btrue\b/.test(line));
+  const failed = observations.filter((line) => {
+    // Labels can say 'returns null'; only parse boolean result slots.
+    const results = [...line.replace(/\([^)]*\)/g, '').matchAll(/(?::\s*|\b(?:code_ok|name_trim)=)(true|false|null)\b/gi)].map((match) => match[1].toLowerCase());
+    return !results.length || results.some((value) => value !== 'true');
+  });
   return { total: 61, failed, passed: 61 - failed.length };
 }
 export function main(env = process.env) {

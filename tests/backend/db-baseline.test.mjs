@@ -20,3 +20,7 @@ test('false, null and incomplete reports cannot pass',()=>{
 test('connection string cannot disable TLS verification',()=>{
   assert.throws(()=>baselineTarget({...env,TEST_DATABASE_URL:env.TEST_DATABASE_URL+'?sslmode=disable'}),/TLS/);
 });
+
+test('null/false in a label does not override a true observation',()=>{
+  assert.equal(parseBaseline(report().replace('T27 observation: true','T27 invalid code returns null: true'),3).passed,61);
+});
